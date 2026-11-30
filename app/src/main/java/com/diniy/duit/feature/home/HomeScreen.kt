@@ -567,6 +567,36 @@ private fun SpatialHomeHeader(
     }
 }
 
+/** Verde. bento tile: matte surface, small label, large tabular figure, one caption line. */
+@Composable
+private fun VerdeBentoTile(
+    label: String,
+    value: String,
+    caption: String,
+    semantics: String,
+    masked: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = SpatialTheme.colors
+    val typography = SpatialTheme.typography
+    Column(
+        modifier = modifier
+            .fillMaxHeight()
+            .clip(RoundedCornerShape(SpatialTheme.geometry.radiusLg))
+            .background(colors.elevatedSurface)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = "Open $label", onClick = onClick)
+            .padding(16.dp)
+            .privacySafeAmountSemantics(semantics, masked, value)
+    ) {
+        Text(label, style = typography.caption, color = colors.secondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.height(10.dp))
+        Text(value, style = typography.cardBalance, color = colors.primaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.height(4.dp))
+        Text(caption, style = typography.caption, color = colors.secondaryText, maxLines = 2)
+    }
+}
+
 /** Verde. header: wordmark + greeting, then calendar and settings. */
 @Composable
 private fun VerdeHomeHeader(
@@ -1241,6 +1271,34 @@ private fun SpatialSecondaryFinancialBento(
     val savingsText = maskedBalance(savingsBalanceSen)
     val reservedText = maskedBalance(currentCycleReservedSen)
     val futureText = maskedBalance(upcomingFutureBillsSen)
+
+    if (LocalVisualTheme.current == VisualTheme.VERDE) {
+        // Verde. bento: two matte tiles, big tabular figures, no nested cards. Total balance lives in the hero.
+        Row(
+            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            VerdeBentoTile(
+                label = "Protected savings",
+                value = savingsText,
+                caption = if (activeGoalsCount > 0) "$activeGoalsCount ${if (activeGoalsCount == 1) "goal" else "goals"} · ${(goalFraction * 100).toInt()}% set" else "Kept out of Safe to Spend",
+                semantics = "Protected savings",
+                masked = privacy.isAnyMaskActive,
+                onClick = onOpenSavingsGoals,
+                modifier = Modifier.weight(1f)
+            )
+            VerdeBentoTile(
+                label = "Reserved this cycle",
+                value = reservedText,
+                caption = if (upcomingCount > 0) "$upcomingCount due" else "No unpaid bills",
+                semantics = "Reserved this cycle",
+                masked = privacy.isAnyMaskActive,
+                onClick = onOpenCommitments,
+                modifier = Modifier.weight(1f)
+            )
+        }
+        return
+    }
 
     if (isLiquidGlass) {
         Column(modifier = Modifier.fillMaxWidth().candyEntrance("home_summary")) {

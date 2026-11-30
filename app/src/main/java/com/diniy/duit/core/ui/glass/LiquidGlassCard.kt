@@ -288,6 +288,22 @@ fun LiquidGlassPanelBox(
     content: @Composable BoxScope.() -> Unit
 ) {
     val colors = SpatialTheme.colors
+    // Verde. has its own matte material: shared panel layouts, but no sheen, rim, glint, bloom or shadow.
+    @Suppress("NAME_SHADOWING")
+    val spec = if (com.diniy.duit.core.ui.theme.LocalVisualTheme.current == com.diniy.duit.domain.model.VisualTheme.VERDE) {
+        spec.copy(
+            topSheenAlpha = 0f,
+            bottomReflectionAlpha = 0f,
+            rimHighlightAlpha = 0f,
+            chromaticGlintAlpha = 0f,
+            borderColor = colors.divider,
+            borderWidth = 1.dp,
+            shadowElevation = 0.dp,
+            pressScale = 0.98f,
+            touchBloomAlpha = 0f,
+            usesLiquidSpring = false
+        )
+    } else spec
     val geometry = SpatialTheme.geometry
     val reducedMotion = rememberReducedMotionEnabled()
     val haptic = rememberDuitHaptic()

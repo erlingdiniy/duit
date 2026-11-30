@@ -811,18 +811,7 @@ fun DuitAppShell(
                 containerColor = Color.Transparent,
                 contentWindowInsets = WindowInsets.safeDrawing,
                 bottomBar = {
-                    if (!useNavigationRail && visualTheme == com.diniy.duit.domain.model.VisualTheme.VERDE) {
-                        com.diniy.duit.core.ui.components.VerdeFloatingBottomBar(
-                            items = navItems,
-                            currentRoute = currentRoute,
-                            onSelect = { navigateToRoute(it.route) },
-                            onQuickAddClick = if (!WindowInsets.isImeVisible) {
-                                { showQuickAddSheet = true }
-                            } else {
-                                null
-                            }
-                        )
-                    } else if (!useNavigationRail) {
+                    if (!useNavigationRail) {
                         PrismaticFloatingBottomBar(
                             items = navItems,
                             currentRoute = currentRoute,

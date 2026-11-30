@@ -629,6 +629,15 @@ fun PrismaticFloatingBottomBar(
                     },
                     content = barContent
                 )
+            } else if (visualTheme == com.diniy.duit.domain.model.VisualTheme.VERDE) {
+                // Verde.: matte capsule, hairline edge, no shadow, no sticker outline.
+                Box(
+                    modifier = capsuleMod
+                        .clip(pillShape)
+                        .background(colors.floatingNavSurface)
+                        .border(BorderStroke(1.dp, colors.divider), pillShape),
+                    content = barContent
+                )
             } else {
                 Box(
                     modifier = capsuleMod
@@ -827,8 +836,10 @@ private fun SpatialQuickAddCenterButton(
         ),
         label = "quick_add_center_shift"
     )
-    val buttonShape = RoundedCornerShape(buttonSize * 0.36f)
-    val stickerInk = colors.sticker
+    // Verde.: a matte lime circle; Candy keeps its sticker squircle.
+    val isVerde = com.diniy.duit.core.ui.theme.LocalVisualTheme.current == com.diniy.duit.domain.model.VisualTheme.VERDE
+    val buttonShape = if (isVerde) CircleShape else RoundedCornerShape(buttonSize * 0.36f)
+    val stickerInk = if (isVerde) Color.Transparent else colors.sticker
     val press by animateFloatAsState(
         targetValue = if (isPressed) 1f else 0f,
         animationSpec = prismaticSpring(
@@ -855,7 +866,7 @@ private fun SpatialQuickAddCenterButton(
             .offset(x = shift, y = shift)
             .clip(buttonShape)
             .background(colors.coral)
-            .border(BorderStroke(geometry.stickerBorder, stickerInk), buttonShape)
+            .then(if (isVerde) Modifier else Modifier.border(BorderStroke(geometry.stickerBorder, stickerInk), buttonShape))
             .semantics {
                 contentDescription = "Quick add transaction or action"
             }

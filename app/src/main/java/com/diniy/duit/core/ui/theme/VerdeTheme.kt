@@ -8,6 +8,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /**
  * Verde. design system (v11.1.0). Locked tokens from the approved "duit. — Verde." mockup.
@@ -240,13 +241,14 @@ private fun TextStyle.verde(weight: FontWeight? = null): TextStyle =
     copy(fontFamily = VerdeFamily, fontWeight = weight ?: fontWeight, letterSpacing = letterSpacing)
 
 /** Same scale and hierarchy as Candy/Pure, Verde. family and bolder financial figures. */
+/** Editorial hierarchy: large confident figures, bold headings, tabular numbers, calm body text. */
 val VerdeSpatialTypography = DefaultSpatialTypography.let { t ->
     t.copy(
-        heroBalance = t.heroBalance.verde(FontWeight.Bold).copy(fontSize = t.heroBalance.fontSize, fontFeatureSettings = "tnum"),
-        largeBalance = t.largeBalance.verde(FontWeight.Bold).copy(fontFeatureSettings = "tnum"),
-        cardBalance = t.cardBalance.verde(FontWeight.Bold).copy(fontFeatureSettings = "tnum"),
-        screenHeading = t.screenHeading.verde(FontWeight.Bold).copy(fontSize = t.screenHeading.fontSize * 0.9f),
-        sectionHeading = t.sectionHeading.verde(FontWeight.Bold),
+        heroBalance = t.heroBalance.verde(FontWeight.Bold).copy(fontSize = 44.sp, lineHeight = 50.sp, letterSpacing = (-1.2).sp, fontFeatureSettings = "tnum"),
+        largeBalance = t.largeBalance.verde(FontWeight.Bold).copy(fontSize = 34.sp, lineHeight = 40.sp, letterSpacing = (-0.9).sp, fontFeatureSettings = "tnum"),
+        cardBalance = t.cardBalance.verde(FontWeight.Bold).copy(fontSize = 22.sp, lineHeight = 28.sp, letterSpacing = (-0.4).sp, fontFeatureSettings = "tnum"),
+        screenHeading = t.screenHeading.verde(FontWeight.ExtraBold).copy(fontSize = 30.sp, lineHeight = 36.sp, letterSpacing = (-0.8).sp),
+        sectionHeading = t.sectionHeading.verde(FontWeight.Bold).copy(fontSize = 20.sp, lineHeight = 26.sp, letterSpacing = (-0.3).sp),
         cardTitle = t.cardTitle.verde(FontWeight.SemiBold),
         transactionDescription = t.transactionDescription.verde(FontWeight.SemiBold),
         transactionAmount = t.transactionAmount.verde(FontWeight.Bold).copy(fontFeatureSettings = "tnum"),

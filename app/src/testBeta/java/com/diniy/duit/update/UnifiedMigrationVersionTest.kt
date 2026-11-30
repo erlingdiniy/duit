@@ -97,5 +97,11 @@ class UnifiedMigrationVersionTest {
         val experienceUpdate = selectBetaRelease(minorFeed, repo, installedCode = 11_000_001L, includePrereleases = false)
         assertNotNull(experienceUpdate)
         assertEquals(11_001_000L, experienceUpdate!!.versionCode)
+
+        // v11.1.1 refinement must be offered to 11.1.0 installs (11001000 -> 11001001).
+        val patchFeed = JSONArray(minorFeed.toString().replace("11.1.0", "11.1.1"))
+        val refinement = selectBetaRelease(patchFeed, repo, installedCode = 11_001_000L, includePrereleases = false)
+        assertNotNull(refinement)
+        assertEquals(11_001_001L, refinement!!.versionCode)
     }
 }

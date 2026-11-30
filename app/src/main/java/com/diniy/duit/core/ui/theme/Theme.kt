@@ -241,8 +241,16 @@ fun DuitTheme(
                 com.diniy.duit.BuildConfig.PUBLIC_EDITION -> DuitPublicTypography
                 else -> DuitTypography
             },
-            shapes = DuitShapes,
-            content = content
-        )
+            shapes = DuitShapes
+        ) {
+            // Shape-safe touch feedback for every plain `clickable` (no rectangular ripple boxes).
+            // Character per theme: Candy presses deeper, Pure barely dims, Verde. is crisp and short.
+            val indication = when (visualTheme) {
+                VisualTheme.CANDY_BUBBLE -> com.diniy.duit.core.ui.components.DuitPressIndication(6f, 0.88f, colorScheme.primary)
+                VisualTheme.LIQUID_GLASS -> com.diniy.duit.core.ui.components.DuitPressIndication(3f, 0.92f, colorScheme.primary)
+                VisualTheme.VERDE -> com.diniy.duit.core.ui.components.DuitPressIndication(4f, 0.82f, colorScheme.primary)
+            }
+            CompositionLocalProvider(androidx.compose.foundation.LocalIndication provides indication, content = content)
+        }
     }
 }

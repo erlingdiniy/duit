@@ -29,19 +29,27 @@ The approved "duit. — Verde." mockup is the visual source of truth for Verde. 
 Lime is never text on light surfaces. All text pairs meet WCAG AA 4.5:1 (see `VerdeThemeTest`).
 
 ## Typography
-- Family `VerdeFamily` = Plus Jakarta Sans (OFL 1.1, `res/font/plus_jakarta_sans.ttf`, variable 200-800). Amounts still request `tnum` for aligned figures.
-- Use `SpatialTheme.typography` tokens, never ad-hoc sizes.
+- Family `VerdeFamily` = Plus Jakarta Sans (OFL 1.1, `res/font/plus_jakarta_sans.ttf`, variable 200-800).
+- Amounts always use `fontFeatureSettings = "tnum"`. Use `SpatialTheme.typography` tokens, never ad-hoc sizes.
 
 ## Components (`core/ui/components/VerdeComponents.kt`)
 - Cards: 24dp (`radiusLg`), hero 28dp (`radiusXl`), flat, hairline divider border, no shadow.
 - Buttons and chips: full pills. Selected chip = lime fill + deep olive ink.
 - `VerdePillButton` (Dark / Lime / Soft), `VerdeIconButton` (40dp circle in a 48dp target).
-- `VerdeFloatingBottomBar`: floating pill, 4 icon tabs + centre lime `+` (Quick Action), sliding round indicator (deep olive in light, lime in dark).
-- `VerdeBalanceHeroCard`: total balance, weekly bars (Mon-Sun, today strong), Safe to Spend row, Income / Expense pills, inline Hide Amount button.
+- Navigation (all themes, v11.1.1): the original `PrismaticFloatingBottomBar`, with 4 labelled tabs and a separate Quick Action button on the right. Never put the + in the centre. Verde styling: matte capsule with a hairline edge, lime selected pill, lime circle +.
+- `VerdeBalanceHeroCard`: total balance, weekly bars (Mon-Sun, today strong), Safe to Spend row, Income / Expense pills.
 - Widgets: `bg_widget_*_verde_*` flat cards, no illustrations, lime bars.
+
+## Verde. material (v11.1.1)
+- Its own matte material, not green Pure: `LiquidGlassPanelBox` is flattened for VERDE (no sheen, rim, glint, bloom or shadow; hairline divider border).
+- Editorial type: hero 44sp, large 34sp, card 22sp figures (tnum), screen headings 30sp ExtraBold.
+- Bento tiles for paired metrics (Home: Protected savings | Reserved this cycle) instead of nested rows.
+
+## Touch feedback
+- `LocalIndication` = `DuitPressIndication` (set in `DuitTheme`): scale + dim inside the element's own bounds, plus a focus ring. Never add `ripple()` or `clickable` ripples that draw rectangles. Material components keep their own shape-clipped ripples.
 
 ## Rules
 - Money is `Long` sen. Never show demo values in production UI; previews use the real snapshot with privacy masking.
 - 48dp touch targets, TalkBack labels on icon-only controls, respect `rememberReducedMotionEnabled()`.
-- Motion: `SpatialTheme.motion` (`ThemeMotion.Candy` / `Pure` / `Verde`), haptics via `rememberDuitHaptic()`.
+- Motion: `prismaticSpring` / `prismaticTween` (snap under Reduce Motion). Haptics via `rememberDuitHaptic()`.
 - No blur, glass or heavy gradients in Verde.
