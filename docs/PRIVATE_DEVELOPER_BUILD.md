@@ -1,5 +1,7 @@
 # Private Developer-Enabled Build (`betaDev`) & Maintenance Guide
 
+> **Historical Note:** Since `v11.0.0`, `duit.` runs on the **Unified Public Edition** architecture (single `com.diniy.duit.beta` APK with hidden hardware-backed Owner Mode). See [`AGENTS.md`](../AGENTS.md) and [`docs/CROSS_PC_SETUP.md`](CROSS_PC_SETUP.md) for current workflows.
+
 This document lives only on the private `personal-edition` branch and is blocked from public pushes by `.git/hooks/pre-push`.
 
 ## 1. Edition Matrix
@@ -59,7 +61,7 @@ All financial features, Room migrations, UI screens, themes, and bug fixes live 
 3. Create a non-draft GitHub Release in `erlingdiniy/duit-developer-console` (example tag `v1.2.0-dev.2`, asset `duit-1.2.0-dev.2.apk`, changelog notes):
    ```powershell
    gh release create v1.2.0-dev.2 `
-     "C:\Users\SV\Documents\duit-release-staging\private-dev\v1.2.0-dev.2\duit-1.2.0-dev.2.apk" `
+     "%USERPROFILE%\Documents\duit-release-staging\private-dev\v1.2.0-dev.2\duit-1.2.0-dev.2.apk" `
      -R erlingdiniy/duit-developer-console `
      --title "duit. v1.2.0-dev.2" `
      --notes "## Improvements`n- Describe update here"

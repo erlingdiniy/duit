@@ -24,12 +24,24 @@ param(
 $ErrorActionPreference = "Stop"
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$sdkDir = Join-Path $env:LOCALAPPDATA "Android\Sdk"
+$sdkDir = if ($env:ANDROID_HOME) {
+    $env:ANDROID_HOME
+} elseif ($env:ANDROID_SDK_ROOT) {
+    $env:ANDROID_SDK_ROOT
+} else {
+    $localProps = Join-Path $repoRoot "local.properties"
+    $sdkFromProps = if (Test-Path $localProps) {
+        $line = Get-Content $localProps | Where-Object { $_ -match '^sdk\.dir=' } | Select-Object -First 1
+        if ($line) { ($line -replace '^sdk\.dir=', '' -replace '\\\\', '\' -replace '\\:', ':').Trim() } else { $null }
+    } else { $null }
+    if ($sdkFromProps) { $sdkFromProps } else { Join-Path $env:LOCALAPPDATA "Android\Sdk" }
+}
 $buildTools = Get-ChildItem (Join-Path $sdkDir "build-tools") -Directory | Sort-Object Name -Descending | Select-Object -First 1
 if (-not $buildTools) { throw "Android SDK build-tools missing under $sdkDir" }
 $apksigner = Join-Path $buildTools.FullName "apksigner.bat"
 $apkanalyzer = Join-Path $sdkDir "cmdline-tools\latest\bin\apkanalyzer.bat"
-$keystore = Join-Path $env:LOCALAPPDATA "duit-beta-signing\duit-beta.p12"
+$keystore = if ($env:DUIT_BETA_KEYSTORE) { $env:DUIT_BETA_KEYSTORE } else { Join-Path $env:LOCALAPPDATA "duit-beta-signing\duit-beta.p12" }
+$stagingRoot = if ($env:DUIT_RELEASE_STAGING) { $env:DUIT_RELEASE_STAGING } else { Join-Path ([Environment]::GetFolderPath('MyDocuments')) "duit-release-staging" }
 $expectedSignerSha256 = "e26f499ec2524650f5fbb7cf139e62f3de7dd001ad1afbbe1718034a2b785d14"
 
 function Assert-BranchSynchronized {
@@ -52,7 +64,6 @@ function Assert-BranchSynchronized {
 }
 
 function Assert-NoPublicPrivateLeak {
-    $stagingRoot = "C:\Users\SV\Documents\duit-release-staging"
     $publicStaging = Get-ChildItem $stagingRoot -Directory -ErrorAction SilentlyContinue |
         Where-Object { $_.Name -match "^(release-|publish-|public-)" }
     foreach ($dir in $publicStaging) {
@@ -261,7 +272,7 @@ if ($runStable) {
         Invoke-GradleTarget $stableTasks
         Assert-PublicApk -ApkPath $unsignedPublic -ExpectedVerName $stableCandidate -ExpectedVerCode $stableCode
     }
-    $publicStageDir = "C:\Users\SV\Documents\duit-release-staging\release-v$stableCandidate"
+    $publicStageDir = Join-Path $stagingRoot "release-v$stableCandidate"
     $signedPublic = Sign-Or-Stage -SourceUnsignedApk $unsignedPublic -DestDir $publicStageDir -BaseFileName "duit-$stableCandidate" `
         -PublishHint "gh release create v$stableCandidate `"$publicStageDir\duit-$stableCandidate.apk`" -R erlingdiniy/duit-beta --title `"duit. v$stableCandidate`" --notes-file `"$publicStageDir\RELEASE_NOTES_v$stableCandidate.md`""
     if ($signedPublic) {
@@ -321,7 +332,7 @@ if ($runPrivateDev) {
         Invoke-GradleTarget $devTasks
         Assert-PrivateDevApk -ApkPath $unsignedDev -ExpectedVerName $devVer -ExpectedVerCode $expectedDevCode
     }
-    $devStageDir = Join-Path "C:\Users\SV\Documents\duit-release-staging\private-dev" "v$devVer"
+    $devStageDir = Join-Path (Join-Path $stagingRoot "private-dev") "v$devVer"
     $signedDev = Sign-Or-Stage -SourceUnsignedApk $unsignedDev -DestDir $devStageDir -BaseFileName "duit-$devVer" `
         -PublishHint "gh release create v$devVer `"$devStageDir\duit-$devVer.apk`" -R erlingdiniy/duit-developer-console --title `"duit. v$devVer (Private Developer)`" --notes-file `"$devStageDir\RELEASE_NOTES_v$devVer.md`""
     if ($signedDev) {

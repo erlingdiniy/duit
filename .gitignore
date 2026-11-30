@@ -54,21 +54,29 @@ google-services.json
 *.bak
 *.backup
 *.duitbackup
+*.duitvault
 *.log
 
 # Keep the Gradle wrapper and database schema source
 !gradle/wrapper/gradle-wrapper.jar
 
-# Local AI agent skills and signing helpers
-.agents/
+# Local AI agent tooling & skills (keep only sanitized project skills tracked)
+.agents/*
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/duit-design-system/
+!.agents/skills/android-device-qa/
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/duit-design-system/
+!.claude/skills/android-device-qa/
+.bossku/
 Sign-duit-Beta.cmd
 *.apk.idsig
 
 # Maintainer-only assets and internal developer notes (excluded from public repo)
 app/src/beta/res/raw/support_duitnow_qr.png
-CLAUDE.md
 HANDOVER.md
-.bossku/
-.claude/
 docs/v11.1.0-RC-HANDOFF.md
 docs/screenshots/v11.1.0/

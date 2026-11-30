@@ -1,0 +1,60 @@
+# duit. — Agent & Cross-PC Engineering Guide
+
+Applies to **Claude Code**, **Google Antigravity**, and any contributor on `erlingdiniy/duit`. Read this before touching code, signing keys, devices, or release workflows.
+
+## 1. Current State & Checkpoint
+- **Active Release**: **`v11.1.0 — The Experience Update`** (`versionCode = 11001000`, `versionName = 11.1.0`, published on `erlingdiniy/duit-beta`, commit `43bc643` on `main`).
+- **Edition Architecture**: **Unified Public Edition** (`v11.0.0+`). One public APK (`com.diniy.duit.beta`, signed with `CN=duit. Beta` cert SHA-256 `e26f499ec2524650f5fbb7cf139e62f3de7dd001ad1afbbe1718034a2b785d14`). Never recreate a separate Private Developer APK.
+- **Hidden Owner Mode**: Lives in `app/src/personal/java/com/diniy/duit/devcenter/`, protected by Android Keystore ECDSA PoP enrollment, PIN/biometric gate, server-side Worker authorization, and `FLAG_SECURE` (`WindowManager.LayoutParams.FLAG_SECURE` on sensitive screens). Never weaken or expose in public release notes.
+- **UI/UX Checkpoint**:
+  - Three themes: `CandyBubble` (`CANDY_BUBBLE`), `Pure Liquid Glass` (`LIQUID_GLASS`), and **`Verde.`** (`VERDE`, added in v11.1.0).
+  - Widget Studio screen exists (`WidgetStudioScreen.kt`) but entry stays hidden for now (`WIDGET_STUDIO_ENTRY_ENABLED = false` in `SettingsHubScreen.kt`). Existing launcher widgets keep following app theme/mode.
+- **Roadmap**: Next work should focus on real-device (`90/120 Hz`, TalkBack, `<360dp`/tablet) verification, minor font-scale `2.0x` polish (`"Allocated to Goals"` wrap in `PlanningScreen.kt`), and future opt-in widget customization or Mono. theme work only when approved.
+
+## 2. Hard Architecture Rules
+- **Money math**: Store and compute money strictly as `Long` *sen* (`amountSen`, `balanceSen`). Never use `Float`/`Double` for balances or calculations.
+- **Room database**: Any schema change requires incrementing DB version, writing an explicit `Migration`, exporting schema JSON into `app/schemas/`, and adding an automated migration test. Zero DB schema changes in `v11.1.0`.
+- **Manual DI**: All dependencies are wired manually in `DuitContainer` (`app/src/main/java/com/diniy/duit/di/`). Do not introduce Hilt or Koin.
+- **Source sets & builds** (`app/build.gradle.kts`):
+  - `app/src/main/`: all core local-first finance UI, Room, DataStore, widgets, backup (`.duitbackup` AES-256-GCM).
+  - `app/src/beta/`: public updater (`BetaUpdateModel`, `ReleaseNotes`, `EditionUpdatePrompt`) and optional Firebase SDK (`app/src/beta/google-services.json` is applied automatically only if present).
+  - `app/src/personal/`: Developer Center 3.0 UI (`Overview`, `Analytics`, `Inbox`, `Notify`, `More` hub) & hardware-backed auth.
+- **Privacy & Manifest**: `android:allowBackup="false"`, `android:usesCleartextTraffic="false"`, Firebase Analytics/Crashlytics/ADID default disabled until explicit opt-in consent, zero tracking in personal offline builds. Verified automatically by `:app:verifyBetaReleaseIsolation`.
+
+## 3. Approved Themes & Verde. Design Spec
+Locked visual tokens (`core/ui/theme/VerdeTheme.kt`, `SpatialDesignTokens.kt`, `.claude/skills/duit-design-system/SKILL.md`):
+- **Verde. Light**: background `#EBEEDD`, card `#F7F8F0`, subtle `#E3E8D2`, primary text `#1B2414`, secondary `#5E6A4C`, accent `#CCFF00` (fill only, never text on light surfaces; paired with ink `#1B2414`), income `#3D6B0F`, expense `#B4472C`.
+- **Verde. Dark**: background `#151A0F`, card `#30392A`, subtle `#252C1F`, primary text `#F8F9F5`, secondary `#B5BDA9`, accent `#CCFF00`, income `#CCFF00`, expense `#FF9B85`.
+- **Typography**: `Plus Jakarta Sans` variable font (`res/font/plus_jakarta_sans.ttf`, OFL 1.1) for `VERDE`; Fredoka/Nunito for `CANDY_BUBBLE` / `LIQUID_GLASS`. All monetary values use `fontFeatureSettings = "tnum"`.
+- **Layout rules**:
+  - `VisualTheme.isClean` (`LIQUID_GLASS` or `VERDE`) removes Candy sticker borders/bubbles; optical blur/refraction stays `LIQUID_GLASS`-only (`VERDE` forces subtle glass locally).
+  - Verde Home header contains **only** Calendar and Settings icons; Hide Amount toggle lives inside `VerdeBalanceHeroCard`; Notification Centre opens from Settings; Quick Action uses `VerdeQuickActionSheet`; floating bottom pill nav uses 4 tabs + centered lime `+`.
+- Preserve all three themes (`Candy Bubble 2.0`, `Pure`, `Verde.`) in Light, Dark, and Follow System when modifying shared UI.
+
+## 4. Project Skills & Android Device Safety (Mandatory)
+- **Design system skill**: `.claude/skills/duit-design-system/SKILL.md` (mirrored at `.agents/skills/duit-design-system/SKILL.md`).
+- **Device QA skill**: `.claude/skills/android-device-qa/SKILL.md` (mirrored at `.agents/skills/android-device-qa/SKILL.md`).
+- **Strict ADB rules**:
+  - Run `adb devices -l` before any device action.
+  - **NEVER** run `gradlew installDebug`, `gradlew installBeta`, or `connected*AndroidTest` while a physical phone is connected (Gradle installs to all attached devices).
+  - Always pin explicit serials (`adb -s <serial>` or `$env:ANDROID_SERIAL`).
+  - Use isolated emulators (`adb -s emulator-5554`) for tests and screenshots.
+  - Never uninstall or clear data on the owner's physical phone (`com.diniy.duit.beta`), and always install signed upgrades in-place (`install -r`) only after an encrypted backup and owner approval.
+
+## 5. Portable Toolchain, Signing & Release Workflow
+See `docs/CROSS_PC_SETUP.md` for full setup & recovery instructions. Key scripts (relative to repo root):
+- `scripts/setup-dev-env.ps1`: detects/configures Git, JDK 17+, Android SDK (API 35, `adb`, `build-tools`), generates/repairs `local.properties`, checks dependencies.
+- `scripts/verify-dev-env.ps1`: checks toolchain prerequisites (`-RunBuildCheck` runs unit tests + build).
+- `scripts/connect-wireless-adb.ps1`: discovers ADB, pairs/connects Wireless Debugging, enforces explicit `-Serial` for read-only app checks.
+- `scripts/sign-apk.ps1`: interactive-only production signing (`duit-beta.p12`, alias `duit-beta`, verifies `e26f49...5d14` cert). Never store passwords or regenerate the production keystore.
+- `scripts/export-signing-recovery.ps1` / `scripts/restore-signing-recovery.ps1`: AES-256 + HMAC-SHA256 `.duitvault` backup/restore for `duit-beta.p12` + optional `app/src/beta/google-services.json`.
+
+Standard Gradle verification:
+```powershell
+.\gradlew.bat :app:testDebugUnitTest :app:testBetaUnitTest :app:assembleDebug :app:assembleBeta :app:verifyBetaReleaseIsolation --no-daemon --max-workers=1
+```
+
+## 6. Infrastructure & Security Invariants (RM0 / Zero-Cost)
+- **Repos**: Public source `erlingdiniy/duit` (`main`), public APK/OTA releases + `release-notifications.yml` on `erlingdiniy/duit-beta` (keyless GCP WIF via `ENABLE_LIVE_FCM_DISPATCH`), private Mission Control Worker + D1 (`duit-mission-control.erlingdiniy.workers.dev`) in `erlingdiniy/duit-developer-console`.
+- **Secrets**: Never commit `.p12`, `.jks`, `.duitvault`, `google-services.json`, `local.properties`, GitHub PATs, OAuth tokens, or private backups to Git.
+- **Release notes**: GitHub release body drives `BetaUpdateModel` dialogs (`ReleaseNotes.kt`): lead-in sentence (`releaseHeadline`) + max 5 concise bullets under `## What's New` / `## Improvements` + `## Verification` SHA-256 block. Never leak Owner Mode/internal infrastructure in public notes.

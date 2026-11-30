@@ -43,11 +43,14 @@ function Fail([string]$Message) {
 }
 
 function Get-SdkDir {
+    if ($env:ANDROID_HOME -and (Test-Path $env:ANDROID_HOME)) { return $env:ANDROID_HOME }
+    if ($env:ANDROID_SDK_ROOT -and (Test-Path $env:ANDROID_SDK_ROOT)) { return $env:ANDROID_SDK_ROOT }
     $localProps = Join-Path $repoRoot "local.properties"
     if (Test-Path $localProps) {
         $line = Get-Content $localProps | Where-Object { $_ -match '^sdk\.dir=' } | Select-Object -First 1
         if ($line) {
-            return ($line -replace '^sdk\.dir=', '' -replace '\\\\', '\' -replace '\\:', ':').Trim()
+            $parsed = ($line -replace '^sdk\.dir=', '' -replace '\\\\', '\' -replace '\\:', ':').Trim()
+            if (Test-Path $parsed) { return $parsed }
         }
     }
     return Join-Path $env:LOCALAPPDATA "Android\Sdk"
@@ -62,9 +65,11 @@ function Resolve-SignScript {
         if (Test-Path $env:DUIT_BETA_SIGN_SCRIPT) { return $env:DUIT_BETA_SIGN_SCRIPT }
         Fail "Sign script from DUIT_BETA_SIGN_SCRIPT not found: $($env:DUIT_BETA_SIGN_SCRIPT)"
     }
-    $defaultScript = Join-Path $env:LOCALAPPDATA "duit-beta-signing\Sign-duit-Beta.cmd"
-    if (Test-Path $defaultScript) { return $defaultScript }
-    Fail "Sign-duit-Beta.cmd not found. Pass -SignScript <path> or set DUIT_BETA_SIGN_SCRIPT."
+    $defaultCmd = Join-Path $env:LOCALAPPDATA "duit-beta-signing\Sign-duit-Beta.cmd"
+    if (Test-Path $defaultCmd) { return $defaultCmd }
+    $portablePs1 = Join-Path $PSScriptRoot "sign-apk.ps1"
+    if (Test-Path $portablePs1) { return $portablePs1 }
+    Fail "Sign script not found. Pass -SignScript <path>, set DUIT_BETA_SIGN_SCRIPT, or ensure scripts\sign-apk.ps1 exists."
 }
 
 function Resolve-DeviceSerial([string]$AdbExe) {
@@ -72,9 +77,9 @@ function Resolve-DeviceSerial([string]$AdbExe) {
     $lines = & $AdbExe devices | Where-Object { $_ -match '\tdevice$' }
     if (-not $lines) { Fail "No authorized ADB device connected." }
     $ids = @($lines | ForEach-Object { ($_ -split '\t')[0].Trim() })
-    # Prefer USB transport when both USB and wireless ADB are active for the same phone.
-    $usb = $ids | Where-Object { $_ -notmatch '_adb-tls-connect' } | Select-Object -First 1
-    if ($usb) { return $usb }
+    if ($ids.Count -gt 1) {
+        Fail "Multiple ADB devices connected ($($ids -join ', ')). Re-run with explicit -Serial <device-id> to avoid targeting your personal phone."
+    }
     return $ids[0]
 }
 
@@ -118,30 +123,38 @@ if (-not $SkipBuild) {
 }
 if (-not (Test-Path $unsignedApk)) { Fail "Unsigned APK not found: $unsignedApk" }
 
-# 3. Stage & run existing Sign-duit-Beta.cmd interactively
-Write-Host "[2/5] Launching Sign-duit-Beta.cmd (enter keystore password, then press any key when done)..." -ForegroundColor Cyan
+# 3. Sign APK interactively
 New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
-$stagedUnsigned = Join-Path $stageDir "duit-beta-1-UNSIGNED.apk"
 $stagedSigned = Join-Path $stageDir "duit-beta-1.apk"
-$stagedCmd = Join-Path $stageDir "Sign-duit-Beta.cmd"
 if (Test-Path $stagedSigned) { Remove-Item $stagedSigned -Force }
-Copy-Item $unsignedApk $stagedUnsigned -Force
-Copy-Item $signScriptPath $stagedCmd -Force
 
-if ([Console]::IsInputRedirected) {
-    Write-Host "[INFO] Opened 'Sign duit. Beta' window for secure password entry..." -ForegroundColor Yellow
-    $signProc = Start-Process -FilePath "cmd.exe" -ArgumentList "/c", "`"$stagedCmd`"" -WorkingDirectory $stageDir -Wait -PassThru
-    $signExit = $signProc.ExitCode
-} else {
-    & cmd.exe /c "`"$stagedCmd`""
+if ($signScriptPath -match '\.ps1$') {
+    Write-Host "[2/5] Signing interactively via scripts\sign-apk.ps1..." -ForegroundColor Cyan
+    $signArgs = @{ ApkPath = $unsignedApk; KeystorePath = $keystorePath; OutApk = $stagedSigned }
+    if ([Console]::IsInputRedirected) { $signArgs.OpenWindow = $true }
+    & $signScriptPath @signArgs
     $signExit = $LASTEXITCODE
+} else {
+    Write-Host "[2/5] Launching Sign-duit-Beta.cmd (enter keystore password, then press any key when done)..." -ForegroundColor Cyan
+    $stagedUnsigned = Join-Path $stageDir "duit-beta-1-UNSIGNED.apk"
+    $stagedCmd = Join-Path $stageDir "Sign-duit-Beta.cmd"
+    Copy-Item $unsignedApk $stagedUnsigned -Force
+    Copy-Item $signScriptPath $stagedCmd -Force
+    if ([Console]::IsInputRedirected) {
+        Write-Host "[INFO] Opened 'Sign duit. Beta' window for secure password entry..." -ForegroundColor Yellow
+        $signProc = Start-Process -FilePath "cmd.exe" -ArgumentList "/c", "`"$stagedCmd`"" -WorkingDirectory $stageDir -Wait -PassThru
+        $signExit = $signProc.ExitCode
+    } else {
+        & cmd.exe /c "`"$stagedCmd`""
+        $signExit = $LASTEXITCODE
+    }
 }
 if ($signExit -ne 0 -or -not (Test-Path $stagedSigned)) {
     Fail "Interactive signing did not produce $stagedSigned."
 }
 
-# 4. Verify package, versionCode, Developer Center isolation, and certificate against installed beta
-Write-Host "[3/5] Verifying APK package, versionCode, release isolation, and certificate..." -ForegroundColor Cyan
+# 4. Verify package, versionCode, credential hygiene, and certificate against installed beta
+Write-Host "[3/5] Verifying APK package, versionCode, secret hygiene, and certificate..." -ForegroundColor Cyan
 $badging = & $aapt2 dump badging $stagedSigned 2>&1 | Select-String "^package:" | Select-Object -First 1
 if (-not $badging -or $badging.Line -notmatch "name='([^']+)'\s+versionCode='(\d+)'\s+versionName='([^']+)'") {
     Fail "Could not parse package badging from $stagedSigned"
@@ -153,18 +166,18 @@ if ($newPkg -ne $packageId) { Fail "Unexpected package '$newPkg' (expected '$pac
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $forbiddenBetaMarkers = @(
-    "com/diniy/duit/devcenter",
-    "DevCenter",
-    "devcenter",
-    "DeveloperCenter",
-    "Developer Center",
-    "duit_dev_center_prefs",
-    "duit_dev_center_pat_v1",
-    "duit_dev_center_pin_v1",
-    "duit_dev_center_sheets_v1",
-    "custom-broadcast.yml",
-    "ENABLE_CUSTOM_FCM_DISPATCH",
-    "QA_FCM_TOKEN_COPY"
+    "BEGIN PRIVATE KEY",
+    "BEGIN RSA PRIVATE KEY",
+    "ADMIN_BOOTSTRAP_SECRET",
+    "SYNC_HMAC_SECRET",
+    "JWT_SIGNING_KEY",
+    "duit-beta.p12",
+    ("github_pat" + "_11"),
+    ("ghp" + "_"),
+    ("gho" + "_"),
+    ("ghs" + "_"),
+    ("ya29" + "."),
+    ("GOCSPX" + "-")
 )
 $zipArchive = [System.IO.Compression.ZipFile]::OpenRead($stagedSigned)
 try {
