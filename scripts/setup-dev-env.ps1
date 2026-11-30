@@ -42,13 +42,13 @@ function Find-Java17Home {
                 ForEach-Object { if (Test-Path (Join-Path $_.FullName "bin\java.exe")) { $candidates.Add($_.FullName) } }
         }
     }
-    foreach ($home in ($candidates | Select-Object -Unique)) {
-        $exe = Join-Path $home "bin\java.exe"
+    foreach ($javaDir in ($candidates | Select-Object -Unique)) {
+        $exe = Join-Path $javaDir "bin\java.exe"
         if (-not (Test-Path $exe)) { continue }
         $verOut = (& cmd.exe /c "`"$exe`" -version 2>&1") | Out-String
         if ($verOut -match 'version "(\d+)') {
             $major = [int]$Matches[1]
-            if ($major -ge 17) { return $home }
+            if ($major -ge 17) { return $javaDir }
         }
     }
     return $null
