@@ -125,9 +125,26 @@ class SettingsViewModel(
             val themeKey = when (theme) {
                 com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS -> "liquid_glass"
                 com.diniy.duit.domain.model.VisualTheme.CANDY_BUBBLE -> "candy_bubble"
+                com.diniy.duit.domain.model.VisualTheme.VERDE -> "verde"
             }
             com.diniy.duit.analytics.UsageAnalytics.logThemeSelected(themeKey)
         }
+    }
+
+    fun setWidgetStyle(style: com.diniy.duit.domain.model.WidgetStyle) {
+        viewModelScope.launch { userPreferencesRepository.setWidgetStyle(style) }
+    }
+
+    fun setWidgetAppearance(appearance: com.diniy.duit.domain.model.WidgetAppearance) {
+        viewModelScope.launch { userPreferencesRepository.setWidgetAppearance(appearance) }
+    }
+
+    fun setWidgetGoalId(goalId: Long?) {
+        viewModelScope.launch { userPreferencesRepository.setWidgetGoalId(goalId) }
+    }
+
+    fun setAlwaysMaskWidgetAmounts(alwaysMask: Boolean) {
+        viewModelScope.launch { appLockManager.setAlwaysMaskWidgetAmounts(alwaysMask) }
     }
 
     fun setGlassIntensity(intensity: GlassIntensity) {

@@ -33,6 +33,9 @@ class UserPreferencesDataStore(context: Context) {
     private object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val VISUAL_THEME = stringPreferencesKey("visual_theme")
+        val WIDGET_STYLE = stringPreferencesKey("widget_style")
+        val WIDGET_APPEARANCE = stringPreferencesKey("widget_appearance")
+        val WIDGET_GOAL_ID = androidx.datastore.preferences.core.longPreferencesKey("widget_goal_id")
         val GLASS_INTENSITY = stringPreferencesKey("glass_intensity")
         val HAPTIC_FEEDBACK_ENABLED = booleanPreferencesKey("haptic_feedback_enabled")
         val REDUCE_MOTION = booleanPreferencesKey("reduce_motion")
@@ -109,7 +112,12 @@ class UserPreferencesDataStore(context: Context) {
                 ),
                 crashReportingEnabled = prefs[Keys.CRASH_REPORTING_ENABLED] ?: false,
                 usageAnalyticsEnabled = prefs[Keys.USAGE_ANALYTICS_ENABLED] ?: false,
-                hasCompletedOnboarding = prefs[Keys.ONBOARDING_COMPLETED] ?: false
+                hasCompletedOnboarding = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
+                widgetStyle = com.diniy.duit.domain.model.WidgetStyle.entries.firstOrNull { it.name == prefs[Keys.WIDGET_STYLE] }
+                    ?: com.diniy.duit.domain.model.WidgetStyle.FOLLOW_APP,
+                widgetAppearance = com.diniy.duit.domain.model.WidgetAppearance.entries.firstOrNull { it.name == prefs[Keys.WIDGET_APPEARANCE] }
+                    ?: com.diniy.duit.domain.model.WidgetAppearance.FOLLOW_APP,
+                widgetGoalId = prefs[Keys.WIDGET_GOAL_ID]?.takeIf { it > 0L }
             )
         }
 
@@ -138,6 +146,18 @@ class UserPreferencesDataStore(context: Context) {
         dataStore.edit { prefs ->
             prefs[Keys.THEME_MODE] = mode.name
         }
+    }
+
+    suspend fun setWidgetStyle(style: com.diniy.duit.domain.model.WidgetStyle) {
+        dataStore.edit { it[Keys.WIDGET_STYLE] = style.name }
+    }
+
+    suspend fun setWidgetAppearance(appearance: com.diniy.duit.domain.model.WidgetAppearance) {
+        dataStore.edit { it[Keys.WIDGET_APPEARANCE] = appearance.name }
+    }
+
+    suspend fun setWidgetGoalId(goalId: Long?) {
+        dataStore.edit { if (goalId == null) it.remove(Keys.WIDGET_GOAL_ID) else it[Keys.WIDGET_GOAL_ID] = goalId }
     }
 
     suspend fun setVisualTheme(theme: VisualTheme) {

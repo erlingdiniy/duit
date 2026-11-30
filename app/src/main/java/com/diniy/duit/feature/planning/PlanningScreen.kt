@@ -354,8 +354,7 @@ fun PlanningScreen(
             item(key = "my_tax_pocket_shortcut", contentType = "shortcut_card") {
                 val colors = com.diniy.duit.core.ui.theme.SpatialTheme.colors
                 val typography = com.diniy.duit.core.ui.theme.SpatialTheme.typography
-                val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-                    com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+                val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
                 if (isLiquidGlass) {
                     Row(
                         modifier = Modifier
@@ -1695,17 +1694,18 @@ private fun SavingsOverviewDashboardCard(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Column {
+            // Equal columns wrap their labels instead of overlapping at large font sizes.
+            Column(Modifier.weight(1f)) {
                 Text("Allocated to Goals", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(maskedBalance(overview.totalAllocatedToGoalsSen), style = MaterialTheme.typography.titleSmall)
             }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("Unlinked Vaults", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(maskedBalance(overview.unallocatedProtectedWalletSen), style = MaterialTheme.typography.titleSmall)
             }
-            Column(horizontalAlignment = Alignment.End) {
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                 Text("Goal Progress", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(overview.overallProgressPercentDisplay, style = MaterialTheme.typography.titleSmall, color = glass.positiveText)
             }

@@ -273,8 +273,7 @@ fun CandyBubbleCard(
     onClickLabel: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-        com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
     val t = candyTone(tone)
     val effectiveFill = if (isLiquidGlass && containerColor == null) {
         SpatialTheme.colors.elevatedSurface
@@ -312,8 +311,7 @@ fun CandyIconBlob(
     tilt: Float = 0f,
     solid: Boolean = false
 ) {
-    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-        com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
     val colors = SpatialTheme.colors
     val t = candyTone(tone)
     val effectiveTilt = if (isLiquidGlass) 0f else tilt
@@ -358,8 +356,7 @@ fun CandySticker(
     tilt: Float = -4f,
     leadingIcon: ImageVector? = null
 ) {
-    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-        com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
     val t = candyTone(tone)
     val colors = SpatialTheme.colors
     val ink = colors.sticker
@@ -400,8 +397,7 @@ fun CandySticker(
 /** Calm status badge: soft container + dot in Candy Bubble; minimal dot + label in Liquid Glass. */
 @Composable
 fun CandyStatusBadge(text: String, tone: CandyTone, modifier: Modifier = Modifier) {
-    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-        com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
     val t = candyTone(tone)
     if (isLiquidGlass) {
         Row(
@@ -437,8 +433,7 @@ fun CandySectionHeader(
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null
 ) {
-    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-        com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
     val c = SpatialTheme.colors
     val type = SpatialTheme.typography
     Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -504,8 +499,7 @@ fun CandySectionHeader(
 /** Mini calendar tile: coloured month band on top, big day number below (quiet tonal tile in Liquid Glass). */
 @Composable
 fun CandyDateTile(epochDay: Long, tone: CandyTone, modifier: Modifier = Modifier) {
-    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-        com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
     val t = candyTone(tone)
     val c = SpatialTheme.colors
     val date = remember(epochDay) { LocalDate.ofEpochDay(epochDay) }
@@ -698,8 +692,7 @@ fun CandyMintIconButton(
     modifier: Modifier = Modifier,
     pressedTilt: Float = 30f
 ) {
-    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-        com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
     val colors = SpatialTheme.colors
     if (isLiquidGlass) {
         com.diniy.duit.core.ui.glass.LiquidGlassOrbButton(

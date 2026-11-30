@@ -272,6 +272,9 @@ interface UserPreferencesRepository {
     fun observeCommissionFormulaConfig(): Flow<CommissionFormulaConfig>
     suspend fun setThemeMode(mode: ThemeMode)
     suspend fun setVisualTheme(theme: com.diniy.duit.domain.model.VisualTheme) = Unit
+    suspend fun setWidgetStyle(style: com.diniy.duit.domain.model.WidgetStyle) = Unit
+    suspend fun setWidgetAppearance(appearance: com.diniy.duit.domain.model.WidgetAppearance) = Unit
+    suspend fun setWidgetGoalId(goalId: Long?) = Unit
     suspend fun setGlassIntensity(intensity: GlassIntensity)
     suspend fun setHapticFeedbackEnabled(enabled: Boolean)
     suspend fun setReduceMotion(enabled: Boolean)
@@ -2339,6 +2342,9 @@ class OfflineUserPreferencesRepository(
 
     override suspend fun setThemeMode(mode: ThemeMode) = dataStore.setThemeMode(mode)
     override suspend fun setVisualTheme(theme: com.diniy.duit.domain.model.VisualTheme) = dataStore.setVisualTheme(theme)
+    override suspend fun setWidgetStyle(style: com.diniy.duit.domain.model.WidgetStyle) = dataStore.setWidgetStyle(style)
+    override suspend fun setWidgetAppearance(appearance: com.diniy.duit.domain.model.WidgetAppearance) = dataStore.setWidgetAppearance(appearance)
+    override suspend fun setWidgetGoalId(goalId: Long?) = dataStore.setWidgetGoalId(goalId)
     override suspend fun setGlassIntensity(intensity: GlassIntensity) = dataStore.setGlassIntensity(intensity)
     override suspend fun setHapticFeedbackEnabled(enabled: Boolean) = dataStore.setHapticFeedbackEnabled(enabled)
     override suspend fun setReduceMotion(enabled: Boolean) = dataStore.setReduceMotion(enabled)

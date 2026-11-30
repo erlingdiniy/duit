@@ -238,8 +238,7 @@ fun ReceiptVaultScreen(
                     }
 
                     item(key = "search_bar") {
-                        val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-                            com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+                        val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
                         OutlinedTextField(
                             value = state.searchQuery,
                             onValueChange = onSearchQueryChange,

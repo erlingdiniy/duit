@@ -249,8 +249,7 @@ fun CommitmentObligationCard(
     }
     val t = candyTone(tone)
     val urgent = summary.displayState == CommitmentDisplayState.OVERDUE || summary.displayState == CommitmentDisplayState.DUE_TODAY
-    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-        com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
 
     // Bill ticket in Candy Bubble; clean architectural card with hairline divider in Pure.
     SpatialGlassSurface(

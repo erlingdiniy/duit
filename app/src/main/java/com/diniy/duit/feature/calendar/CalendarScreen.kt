@@ -278,8 +278,7 @@ private fun MonthGrid(uiState: CalendarUiState, visibleTypes: Set<CalendarEventT
 @Composable
 private fun DayCell(date: LocalDate, types: List<CalendarEventType>, isSelected: Boolean, isToday: Boolean, onClick: () -> Unit) {
     val colors = SpatialTheme.colors
-    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-        com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
     val selectedFill = if (isLiquidGlass) colors.primaryAction else colors.coral
     val selectedInk = if (isLiquidGlass) colors.onPrimaryAction else colors.onCoral
     val fill by animateColorAsState(

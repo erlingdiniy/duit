@@ -192,12 +192,12 @@ internal fun <T> DevSegmentedBar(
             val isSelected = item == selected
             val badgeCount = badgeCountOf?.invoke(item) ?: 0
             val containerColor = if (isSelected) {
-                if (tokens.style == DevVisualSurfaceStyle.CANDY_BUBBLE) colors.coral else colors.elevatedSurface
+                if (tokens.style == DevVisualSurfaceStyle.CANDY_BUBBLE || tokens.style == DevVisualSurfaceStyle.VERDE) colors.coral else colors.elevatedSurface
             } else {
                 Color.Transparent
             }
             val labelColor = if (isSelected) {
-                if (tokens.style == DevVisualSurfaceStyle.CANDY_BUBBLE) colors.onCoral else colors.primaryAction
+                if (tokens.style == DevVisualSurfaceStyle.CANDY_BUBBLE || tokens.style == DevVisualSurfaceStyle.VERDE) colors.onCoral else colors.primaryAction
             } else {
                 colors.secondaryText
             }

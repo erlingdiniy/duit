@@ -28,8 +28,7 @@ fun CandyDialog(
 ) {
     val reduced = rememberReducedMotionEnabled()
     val maxHeight = (LocalConfiguration.current.screenHeightDp * 0.86f).dp
-    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-        com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
     val colors = com.diniy.duit.core.ui.theme.SpatialTheme.colors
     val intensity = com.diniy.duit.core.ui.theme.LocalGlassIntensity.current
     Dialog(

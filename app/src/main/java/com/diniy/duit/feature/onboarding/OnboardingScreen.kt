@@ -70,7 +70,6 @@ import com.diniy.duit.core.ui.components.candyPressable
 import com.diniy.duit.core.ui.components.candyTone
 import com.diniy.duit.core.ui.components.rememberDuitHaptic
 import com.diniy.duit.core.ui.components.rememberReducedMotionEnabled
-import com.diniy.duit.core.ui.theme.CandyDisplayFamily
 import com.diniy.duit.core.ui.theme.SpatialTheme
 import kotlinx.coroutines.launch
 
@@ -83,20 +82,33 @@ fun OnboardingScreen(
     onFinishTour: () -> Unit,
     onProceedToSetup: () -> Unit,
     modifier: Modifier = Modifier,
-    isReplayTour: Boolean = false
+    isReplayTour: Boolean = false,
+    /** First-run only: "Make it yours" theme step, shown as page 2 right after Welcome. */
+    themePage: (@Composable () -> Unit)? = null,
+    /** True when returning from wallet setup with Back, so the tour reopens on its last page. */
+    startAtLastPage: Boolean = false
 ) {
     val slides = OnboardingContent.slides
-    val pagerState = rememberPagerState(initialPage = 0, pageCount = { slides.size })
+    val hasThemePage = themePage != null && !isReplayTour
+    val pageCount = slides.size + if (hasThemePage) 1 else 0
+    val pagerState = rememberPagerState(initialPage = if (startAtLastPage) pageCount - 1 else 0, pageCount = { pageCount })
+    val reducedPagerMotion = com.diniy.duit.core.ui.components.rememberReducedMotionEnabled()
+    // Page changes snap under Reduce Motion; otherwise they animate and stay interruptible.
+    suspend fun goTo(page: Int) {
+        if (reducedPagerMotion) pagerState.scrollToPage(page) else pagerState.animateScrollToPage(page)
+    }
     val coroutineScope = rememberCoroutineScope()
     val colors = SpatialTheme.colors
+    // Sticker outlines belong to Candy Bubble only; Pure and Verde. stay clean.
+    val ink = if (com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean) androidx.compose.ui.graphics.Color.Transparent else colors.sticker
     val typography = SpatialTheme.typography
     val haptic = rememberDuitHaptic()
-    val isLastPage = pagerState.currentPage == slides.lastIndex
+    val isLastPage = pagerState.currentPage == pageCount - 1
 
     BackHandler(enabled = pagerState.currentPage > 0 || isReplayTour) {
         if (pagerState.currentPage > 0) {
             coroutineScope.launch {
-                pagerState.animateScrollToPage(pagerState.currentPage - 1)
+                goTo(pagerState.currentPage - 1)
             }
         } else if (isReplayTour) {
             onFinishTour()
@@ -125,14 +137,14 @@ fun OnboardingScreen(
                             .size(44.dp)
                             .clip(RoundedCornerShape(14.dp))
                             .background(colors.floatingNavSurface)
-                            .border(BorderStroke(1.5.dp, colors.sticker), RoundedCornerShape(14.dp))
+                            .border(BorderStroke(1.5.dp, ink), RoundedCornerShape(14.dp))
                             .clickable(
                                 role = Role.Button,
                                 onClickLabel = "Previous page"
                             ) {
                                 haptic(HapticFeedbackType.TextHandleMove)
                                 coroutineScope.launch {
-                                    pagerState.animateScrollToPage(pagerState.currentPage - 1)
+                                    goTo(pagerState.currentPage - 1)
                                 }
                             },
                         contentAlignment = Alignment.Center
@@ -150,7 +162,7 @@ fun OnboardingScreen(
                             .size(44.dp)
                             .clip(RoundedCornerShape(14.dp))
                             .background(colors.floatingNavSurface)
-                            .border(BorderStroke(1.5.dp, colors.sticker), RoundedCornerShape(14.dp))
+                            .border(BorderStroke(1.5.dp, ink), RoundedCornerShape(14.dp))
                             .clickable(
                                 role = Role.Button,
                                 onClickLabel = "Close tour"
@@ -227,11 +239,15 @@ fun OnboardingScreen(
                     .weight(1f)
                     .fillMaxWidth()
             ) { page ->
-                val slide = slides[page]
-                OnboardingSlidePage(
-                    slide = slide,
-                    modifier = Modifier.fillMaxSize()
-                )
+                if (hasThemePage && page == 1) {
+                    Box(Modifier.fillMaxSize()) { themePage?.invoke() }
+                } else {
+                    val slide = slides[if (hasThemePage && page > 1) page - 1 else page]
+                    OnboardingSlidePage(
+                        slide = slide,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
             }
 
             Spacer(Modifier.height(16.dp))
@@ -244,12 +260,12 @@ fun OnboardingScreen(
             ) {
                 // Liquid Bubble Progress Dots
                 OnboardingProgressIndicator(
-                    totalPages = slides.size,
+                    totalPages = pageCount,
                     currentPage = pagerState.currentPage,
                     onDotClick = { targetPage ->
                         coroutineScope.launch {
                             haptic(HapticFeedbackType.TextHandleMove)
-                            pagerState.animateScrollToPage(targetPage)
+                            goTo(targetPage)
                         }
                     }
                 )
@@ -269,11 +285,11 @@ fun OnboardingScreen(
                         .drawBehind {
                             val o = 3.dp.toPx()
                             val outline = primaryShape.createOutline(size, layoutDirection, this)
-                            translate(left = 0f, top = o) { drawOutline(outline, colors.sticker) }
+                            translate(left = 0f, top = o) { drawOutline(outline, ink) }
                         }
                         .clip(primaryShape)
                         .background(colors.coral)
-                        .border(BorderStroke(2.dp, colors.sticker), primaryShape)
+                        .border(BorderStroke(2.dp, ink), primaryShape)
                         .candyPressable(
                             onClick = {
                                 haptic(HapticFeedbackType.TextHandleMove)
@@ -281,7 +297,7 @@ fun OnboardingScreen(
                                     if (isReplayTour) onFinishTour() else onProceedToSetup()
                                 } else {
                                     coroutineScope.launch {
-                                        pagerState.animateScrollToPage(pagerState.currentPage + 1)
+                                        goTo(pagerState.currentPage + 1)
                                     }
                                 }
                             },
@@ -300,7 +316,7 @@ fun OnboardingScreen(
                         Text(
                             text = buttonText,
                             style = typography.buttonLabel.copy(
-                                fontFamily = CandyDisplayFamily,
+                                fontFamily = SpatialTheme.typography.screenHeading.fontFamily, // theme display font (Fredoka in Candy/Pure, Plus Jakarta in Verde.)
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold
                             ),
@@ -325,6 +341,8 @@ private fun OnboardingSlidePage(
     modifier: Modifier = Modifier
 ) {
     val colors = SpatialTheme.colors
+    // Sticker outlines belong to Candy Bubble only; Pure and Verde. stay clean.
+    val ink = if (com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean) androidx.compose.ui.graphics.Color.Transparent else colors.sticker
     val typography = SpatialTheme.typography
     val scrollState = rememberScrollState()
 
@@ -359,7 +377,7 @@ private fun OnboardingSlidePage(
             Text(
                 text = slide.title,
                 style = typography.screenHeading.copy(
-                    fontFamily = CandyDisplayFamily,
+                    fontFamily = SpatialTheme.typography.screenHeading.fontFamily, // theme display font (Fredoka in Candy/Pure, Plus Jakarta in Verde.)
                     fontSize = 26.sp,
                     fontWeight = FontWeight.Bold
                 ),
@@ -402,7 +420,7 @@ private fun OnboardingSlidePage(
                                 .size(36.dp)
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(colors.floatingNavSurface)
-                                .border(BorderStroke(1.5.dp, colors.sticker), RoundedCornerShape(12.dp)),
+                                .border(BorderStroke(1.5.dp, ink), RoundedCornerShape(12.dp)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -441,13 +459,15 @@ private fun OnboardingProgressIndicator(
     modifier: Modifier = Modifier
 ) {
     val colors = SpatialTheme.colors
+    // Sticker outlines belong to Candy Bubble only; Pure and Verde. stay clean.
+    val ink = if (com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean) androidx.compose.ui.graphics.Color.Transparent else colors.sticker
     val reducedMotion = rememberReducedMotionEnabled()
 
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
             .background(colors.floatingNavSurface.copy(alpha = 0.8f))
-            .border(BorderStroke(1.5.dp, colors.sticker), RoundedCornerShape(16.dp))
+            .border(BorderStroke(1.5.dp, ink), RoundedCornerShape(16.dp))
             .padding(horizontal = 10.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -456,7 +476,7 @@ private fun OnboardingProgressIndicator(
             val isSelected = index == currentPage
             val dotWidth by animateDpAsState(
                 targetValue = if (isSelected) 24.dp else 8.dp,
-                animationSpec = if (reducedMotion) spring() else spring(dampingRatio = 0.8f, stiffness = 400f),
+                animationSpec = if (reducedMotion) androidx.compose.animation.core.snap() else spring(dampingRatio = 0.8f, stiffness = 400f),
                 label = "onboarding_dot_width"
             )
 

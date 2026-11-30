@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -236,6 +237,7 @@ fun DuitAppShell(
     // Phase 11L: first-run gate. Only a genuine new install sees onboarding (see OnboardingGate).
     var onboardingStage by rememberSaveable { mutableStateOf(OnboardingStage.UNKNOWN) }
     var setupSaving by remember { mutableStateOf(false) }
+    var tourFromSetup by rememberSaveable { mutableStateOf(false) }
     var setupError by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) {
         if (onboardingStage != OnboardingStage.UNKNOWN) return@LaunchedEffect
@@ -250,6 +252,9 @@ fun DuitAppShell(
             }
         }.getOrDefault(false) // on any error, never onboard
         if (decision) {
+            // Explicit "in progress" marker: a theme picked during onboarding counts as a stored
+            // preference, so without it an interrupted first run would be mistaken for an existing user.
+            runCatching { prefs.setOnboardingCompleted(false) }
             onboardingStage = OnboardingStage.TOUR
         } else {
             // Existing install: remember it so deleting all wallets later can never trigger onboarding.
@@ -272,13 +277,26 @@ fun DuitAppShell(
         OnboardingStage.TOUR -> {
             OnboardingScreen(
                 onFinishTour = { onboardingStage = OnboardingStage.SETUP },
-                onProceedToSetup = { onboardingStage = OnboardingStage.SETUP }
+                onProceedToSetup = { onboardingStage = OnboardingStage.SETUP },
+                startAtLastPage = tourFromSetup,
+                themePage = {
+                    // Saved immediately; the app theme (and this onboarding) switches at once.
+                    com.diniy.duit.feature.onboarding.OnboardingThemePage(
+                        selectedTheme = settingsState.appSettings.visualTheme,
+                        selectedMode = settingsState.appSettings.themeMode,
+                        onSelectTheme = settingsViewModel::setVisualTheme,
+                        onSelectMode = settingsViewModel::setThemeMode
+                    )
+                }
             )
             return
         }
         OnboardingStage.SETUP -> {
             // System Back returns to the tour instead of leaving the app mid-setup.
-            androidx.activity.compose.BackHandler { onboardingStage = OnboardingStage.TOUR }
+            androidx.activity.compose.BackHandler {
+                tourFromSetup = true
+                onboardingStage = OnboardingStage.TOUR
+            }
             FirstTimeSetupScreen(
                 hasOsNotificationPermission = notificationState.hasOsPermission,
                 onPermissionUpdated = notificationViewModel::refreshPermissionAndSync,
@@ -346,6 +364,31 @@ fun DuitAppShell(
             },
             onSuccess = { activePinFlowMode = null },
             onCancel = { activePinFlowMode = null }
+        )
+        return
+    }
+
+    // Notification Centre opens on top of Settings or Notification settings; Back returns there.
+    if (showNotificationCentre) {
+        NotificationCentreScreen(
+            uiState = notificationState,
+            onBack = { showNotificationCentre = false },
+            onOpenSettings = {
+                showNotificationCentre = false
+                showNotificationSettings = true
+            },
+            onMarkAsRead = notificationViewModel::markAsRead,
+            onMarkAllAsRead = notificationViewModel::markAllAsRead,
+            onClearHistory = notificationViewModel::clearHistory,
+            onNavigateToTarget = { target, epochDay ->
+                showNotificationCentre = false
+                // Opened from Settings: leave Settings too so the deep link lands on its screen.
+                showNotificationSettings = false
+                showSettingsHub = false
+                if (target == NotificationDeepLink.CALENDAR) container.pendingCalendarEpochDay = epochDay
+                container.setPendingDeepLink(target)
+            },
+            onPermissionUpdated = notificationViewModel::refreshPermissionAndSync
         )
         return
     }
@@ -466,23 +509,7 @@ fun DuitAppShell(
         NotificationDeepLink.CALENDAR -> PlanningSectionTab.GOALS
     }
 
-    if (showNotificationCentre) {
-        NotificationCentreScreen(
-            uiState = notificationState,
-            onBack = { showNotificationCentre = false },
-            onOpenSettings = { showNotificationSettings = true },
-            onMarkAsRead = notificationViewModel::markAsRead,
-            onMarkAllAsRead = notificationViewModel::markAllAsRead,
-            onClearHistory = notificationViewModel::clearHistory,
-            onNavigateToTarget = { target, epochDay ->
-                showNotificationCentre = false
-                if (target == NotificationDeepLink.CALENDAR) container.pendingCalendarEpochDay = epochDay
-                container.setPendingDeepLink(target)
-            },
-            onPermissionUpdated = notificationViewModel::refreshPermissionAndSync
-        )
-        return
-    }
+
 
     val receiptVaultViewModel = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) {
         viewModel<com.diniy.duit.feature.receipts.ReceiptVaultViewModel>(
@@ -784,7 +811,18 @@ fun DuitAppShell(
                 containerColor = Color.Transparent,
                 contentWindowInsets = WindowInsets.safeDrawing,
                 bottomBar = {
-                    if (!useNavigationRail) {
+                    if (!useNavigationRail && visualTheme == com.diniy.duit.domain.model.VisualTheme.VERDE) {
+                        com.diniy.duit.core.ui.components.VerdeFloatingBottomBar(
+                            items = navItems,
+                            currentRoute = currentRoute,
+                            onSelect = { navigateToRoute(it.route) },
+                            onQuickAddClick = if (!WindowInsets.isImeVisible) {
+                                { showQuickAddSheet = true }
+                            } else {
+                                null
+                            }
+                        )
+                    } else if (!useNavigationRail) {
                         PrismaticFloatingBottomBar(
                             items = navItems,
                             currentRoute = currentRoute,
@@ -1143,7 +1181,16 @@ fun DuitAppShell(
         }
     }
 
-    if (showQuickAddSheet && visualTheme != com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS) {
+    if (showQuickAddSheet && visualTheme == com.diniy.duit.domain.model.VisualTheme.VERDE) {
+        com.diniy.duit.core.ui.components.VerdeQuickActionSheet(
+            onDismiss = { showQuickAddSheet = false },
+            onSelectTransactionType = openNewTransaction,
+            onOpenCommissionTools = quickAddCommissionCallback,
+            onOpenCategories = quickAddCategoriesCallback
+        )
+    }
+
+    if (showQuickAddSheet && !visualTheme.isClean) {
         com.diniy.duit.core.ui.components.SpatialQuickAddSheet(
             onDismiss = { showQuickAddSheet = false },
             onSelectTransactionType = openNewTransaction,

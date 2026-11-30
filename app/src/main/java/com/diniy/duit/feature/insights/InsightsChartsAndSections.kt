@@ -126,8 +126,7 @@ fun FinancialOverviewHeroCard(
 ) {
     val colors = SpatialTheme.colors
     val type = SpatialTheme.typography
-    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-        com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
     val intensity = com.diniy.duit.core.ui.theme.LocalGlassIntensity.current
     val masked = LocalPrivacySettings.current.isAnyMaskActive
     val resolved = overview.resolvedPeriod
@@ -768,8 +767,10 @@ fun IncomeVsExpensesChartCard(
             val incomeColor = colors.aqua
             val expenseColor = colors.coral
             val gridColor = colors.divider
-            val highlight = candyTone(CandyTone.Peach).container
-            val ink = colors.sticker
+            val isVerde = com.diniy.duit.core.ui.theme.LocalVisualTheme.current == com.diniy.duit.domain.model.VisualTheme.VERDE
+            val highlight = if (isVerde) colors.baseSurface else candyTone(CandyTone.Peach).container
+            // Verde. bars are flat: no sticker outline.
+            val ink = if (isVerde) Color.Transparent else colors.sticker
 
             Box(
                 modifier = Modifier

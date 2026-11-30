@@ -165,8 +165,7 @@ fun ActivityScreen(
 
         // 2. Search Bar (clean architectural pill in Liquid Glass; candy bubble in Candy Bubble)
         item(key = "search_bar", contentType = "search") {
-            val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-                com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+            val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
             OutlinedTextField(
                 value = uiState.searchQuery,
                 onValueChange = onSearchQueryChange,
@@ -361,8 +360,7 @@ private fun SpatialDateTransactionGroup(
 ) {
     val colors = SpatialTheme.colors
     val typography = SpatialTheme.typography
-    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-        com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
 
     if (isLiquidGlass) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -457,8 +455,7 @@ private fun SpatialCompactTransactionRow(
     val colors = SpatialTheme.colors
     val typography = SpatialTheme.typography
     val privacy = LocalPrivacySettings.current
-    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-        com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
 
     val sourceWalletName = walletsById[transaction.walletId]?.name ?: "Wallet"
     val targetWalletName = transaction.targetWalletId?.let { walletsById[it]?.name }

@@ -96,4 +96,30 @@ class ReleaseNotesTest {
         assertFalse(UpdateProblem.SIGNATURE.canRetry)
         assertTrue(UpdateProblem.NETWORK.canRetry)
     }
+
+    @Test
+    fun highlights_areShortUserFacing_andCappedAtFive() {
+        val raw = """
+            Faster and calmer money tracking.
+            ## Bug Fixes
+            - fix(sync): Wallet balance now refreshes after a transfer
+            ## New Features
+            - feat: New Verde. theme
+            - Pick your theme during setup
+            - Hide amounts from the balance card
+            - refactor: move ThemeTokens into core
+            - Bump Kotlin to 2.1
+            - Merge PR #42 from branch
+            - Widgets follow your theme
+            - Something else that would be the sixth point
+        """.trimIndent()
+        val h = releaseHighlights(raw)
+        assertEquals(5, h.size)
+        assertEquals("New Verde. theme", h.first())
+        assertTrue(h.none { it.contains("refactor", true) || it.contains("Kotlin") || it.contains("#42") })
+        assertEquals("Faster and calmer money tracking.", releaseHeadline(raw))
+        // "improve" must not be mistaken for the technical word "PR".
+        assertEquals(listOf("Improve chart colours"), releaseHighlights("- Improve chart colours"))
+        assertEquals(null, releaseHeadline("## New\n- x"))
+    }
 }

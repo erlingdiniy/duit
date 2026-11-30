@@ -320,8 +320,7 @@ private fun PermissionItemCard(
                         color = colors.primaryText
                     )
                     Spacer(Modifier.height(2.dp))
-                    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-                        com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+                    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
@@ -351,8 +350,7 @@ private fun PermissionItemCard(
             )
 
             if (actionLabel != null && onAction != null) {
-                val isLiquidBtn = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-                    com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+                val isLiquidBtn = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()

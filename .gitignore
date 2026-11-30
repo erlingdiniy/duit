@@ -68,3 +68,7 @@ Sign-duit-Beta.cmd
 app/src/beta/res/raw/support_duitnow_qr.png
 CLAUDE.md
 HANDOVER.md
+.bossku/
+.claude/
+docs/v11.1.0-RC-HANDOFF.md
+docs/screenshots/v11.1.0/

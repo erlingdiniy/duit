@@ -40,8 +40,7 @@ fun PrismaticTextField(
 ) {
     val glass = LocalPrismaticGlass.current
     val spatialColors = com.diniy.duit.core.ui.theme.SpatialTheme.colors
-    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-        com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
     val isError = errorText != null
 
     Column(modifier = modifier.fillMaxWidth()) {

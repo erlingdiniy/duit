@@ -36,4 +36,13 @@ class OnboardingGateTest {
     fun interruptedOnboarding_beforeWallet_showsOnboardingAgain() {
         assertTrue(OnboardingGate.isNewUser(false, 0, hasStoredPreferences = false, isAppLockEnabled = false))
     }
+
+    @Test
+    fun interruptedOnboarding_afterThemeChosen_resumes_butNeverWithData() {
+        // v11.1.0: a theme picked in onboarding is a stored preference; the "in progress" flag keeps the run resumable.
+        assertTrue(OnboardingGate.isNewUser(false, 0, hasStoredPreferences = true, isAppLockEnabled = false))
+        // Data or App Lock still always win: never re-onboard a user who has records or a PIN.
+        assertFalse(OnboardingGate.isNewUser(false, 3, hasStoredPreferences = true, isAppLockEnabled = false))
+        assertFalse(OnboardingGate.isNewUser(false, 0, hasStoredPreferences = true, isAppLockEnabled = true))
+    }
 }

@@ -209,21 +209,17 @@ private fun ColumnScope.OfferContent(
     val colors = SpatialTheme.colors
     val type = SpatialTheme.typography
     val haptic = rememberDuitHaptic()
-    StatusHeader(Icons.Rounded.RocketLaunch, CandyTone.Coral, "A little update for you!", bounce = true)
+    val version = release.versionName.ifBlank { "build ${release.versionCode}" }
+    StatusHeader(Icons.Rounded.RocketLaunch, CandyTone.Coral, "duit. $version is ready", bounce = true)
     Text(
-        "Fresh improvements for duit.",
+        release.notes?.let(::releaseHeadline) ?: "A quick update with fresh improvements.",
         style = type.supportingInfo,
         color = colors.secondaryText,
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
     )
-    Spacer(Modifier.height(14.dp))
-    VersionRow(
-        current = installedVersion.ifBlank { "Installed" },
-        available = release.versionName.ifBlank { "Build ${release.versionCode}" }
-    )
     val meta = listOfNotNull(
-        release.publishedDate.takeIf { it.isNotBlank() }?.let { "Released $it" },
+        installedVersion.takeIf { it.isNotBlank() }?.let { "You have v$it" },
         formatSize(release.size)
     ).joinToString("  ·  ")
     Text(
@@ -231,15 +227,13 @@ private fun ColumnScope.OfferContent(
         style = type.caption,
         color = colors.secondaryText,
         textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+        modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
     )
     if (offer.cancelled) {
         Spacer(Modifier.height(10.dp))
         CandyStatusBadge("Install cancelled. You can try again anytime.", CandyTone.Sunny, Modifier.align(Alignment.CenterHorizontally))
     }
     Spacer(Modifier.height(14.dp))
-    Text("What's New?", style = type.cardTitle, color = colors.primaryText, modifier = Modifier.semantics { heading() })
-    Spacer(Modifier.height(8.dp))
     NotesPanel(notes = release.notes, modifier = Modifier.weight(1f, fill = false))
     Actions(
         primary = "Update Now",
@@ -310,29 +304,21 @@ private fun NotesPanel(notes: String?, modifier: Modifier = Modifier, unavailabl
             .verticalScroll(rememberScrollState())
             .padding(14.dp)
     ) {
-        val sections = remember(notes) { parseReleaseNotes(notes.orEmpty()) }
+        val highlights = remember(notes) { releaseHighlights(notes.orEmpty()) }
+        Text("What's new", style = type.cardTitle, color = colors.primaryText, modifier = Modifier.semantics { heading() })
         when {
             notes == null && !unavailable -> Text("Loading release notes…", style = type.supportingInfo, color = colors.secondaryText)
-            sections.isEmpty() -> {
-                NotesHeading("✨", "What's New")
-                Text(
-                    if (unavailable) "We couldn't load the release notes right now. Everything else is ready to go."
-                    else "This update doesn't include release notes.",
-                    style = type.supportingInfo,
-                    color = colors.secondaryText
-                )
-            }
+            highlights.isEmpty() -> Text(
+                if (unavailable) "We couldn't load the release notes right now. Everything else is ready to go."
+                else "This update doesn't include release notes.",
+                style = type.supportingInfo,
+                color = colors.secondaryText
+            )
         }
-        sections.forEachIndexed { index, section ->
-            if (index > 0) Spacer(Modifier.height(12.dp))
-            if (section.title.isNotBlank()) NotesHeading(section.icon, section.title)
-            section.items.forEach { item ->
-                Text(
-                    text = if (item.bullet) "•  ${item.text}" else item.text,
-                    style = type.supportingInfo,
-                    color = colors.primaryText,
-                    modifier = Modifier.padding(top = 4.dp, start = if (item.bullet) 4.dp else 0.dp)
-                )
+        highlights.forEach { line ->
+            Row(Modifier.padding(top = 8.dp)) {
+                Text("•", style = type.supportingInfo, color = colors.primaryAction, modifier = Modifier.padding(end = 8.dp))
+                Text(line, style = type.supportingInfo, color = colors.primaryText)
             }
         }
     }
@@ -343,25 +329,20 @@ private fun NotesPanel(notes: String?, modifier: Modifier = Modifier, unavailabl
 private fun WhatsNewScreen(state: WhatsNewState, onDone: () -> Unit) {
     val haptic = rememberDuitHaptic()
     CandyUpdateDialog(onDismiss = onDone, dismissible = false) {
-        StatusHeader(Icons.Rounded.Celebration, CandyTone.Mint, "Welcome to the new duit.!", bounce = true)
+        val version = state.versionName.ifBlank { "build ${state.versionCode}" }
+        StatusHeader(Icons.Rounded.Celebration, CandyTone.Mint, "What's new in $version", bounce = true)
         Text(
-            "Here's what's fresh in your money world.",
+            state.notes?.let(::releaseHeadline) ?: "Here's what changed in this update.",
             style = SpatialTheme.typography.supportingInfo,
             color = SpatialTheme.colors.secondaryText,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
         )
-        Spacer(Modifier.height(12.dp))
-        CandyStatusBadge(
-            "v${state.versionName.ifBlank { "build ${state.versionCode}" }}",
-            CandyTone.Mint,
-            Modifier.align(Alignment.CenterHorizontally)
-        )
         Spacer(Modifier.height(14.dp))
         NotesPanel(notes = state.notes, unavailable = state.unavailable, modifier = Modifier.weight(1f, fill = false))
         Spacer(Modifier.height(18.dp))
         PrismaticButton(
-            text = "Let's Go!",
+            text = "Got it",
             onClick = {
                 haptic(HapticFeedbackType.Confirm)
                 onDone()
@@ -446,56 +427,6 @@ private fun StatusHeader(icon: ImageVector, tone: CandyTone, title: String, boun
             modifier = Modifier.semantics { heading() }
         )
     }
-}
-
-@Composable
-private fun VersionRow(current: String, available: String) {
-    val reduced = rememberReducedMotionEnabled()
-    val shown = remember { MutableTransitionState(reduced).apply { targetState = true } }
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        VersionChip("Current", "v$current", CandyTone.Neutral)
-        Icon(
-            Icons.AutoMirrored.Rounded.ArrowForward,
-            contentDescription = null,
-            tint = SpatialTheme.colors.secondaryText,
-            modifier = Modifier.padding(horizontal = 8.dp)
-        )
-        AnimatedVisibility(
-            visibleState = shown,
-            enter = fadeIn(tween(240, delayMillis = 140)) + slideInHorizontally(tween(240, delayMillis = 140)) { it / 3 }
-        ) {
-            VersionChip("New", "v$available", CandyTone.Mint)
-        }
-    }
-}
-
-@Composable
-private fun VersionChip(label: String, version: String, tone: CandyTone) {
-    val t = candyTone(tone)
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .background(t.container, RoundedCornerShape(16.dp))
-            .padding(horizontal = 12.dp, vertical = 8.dp)
-            .semantics(mergeDescendants = true) {}
-    ) {
-        Text(label, style = SpatialTheme.typography.caption, color = SpatialTheme.colors.secondaryText)
-        Text(version, style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText, fontWeight = FontWeight.Bold)
-    }
-}
-
-@Composable
-private fun NotesHeading(icon: String, title: String) {
-    Text(
-        "$icon  $title",
-        style = SpatialTheme.typography.cardTitle,
-        color = SpatialTheme.colors.primaryText,
-        modifier = Modifier.semantics { heading() }
-    )
 }
 
 @Composable

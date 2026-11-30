@@ -74,5 +74,28 @@ class UnifiedMigrationVersionTest {
         val futurePatch = selectBetaRelease(nextPatchFeed, repo, installedCode = v11Code, includePrereleases = false)
         assertNotNull(futurePatch)
         assertEquals(11_000_001L, futurePatch!!.versionCode)
+
+        // v11.1.0 "The Experience Update" must be offered to 11.0.1 installs by the public OTA.
+        val minorFeed = JSONArray().put(
+            JSONObject()
+                .put("tag_name", "v11.1.0")
+                .put("draft", false)
+                .put("prerelease", false)
+                .put("name", "duit. v11.1.0")
+                .put(
+                    "assets",
+                    JSONArray().put(
+                        JSONObject()
+                            .put("name", "duit-11.1.0.apk")
+                            .put("state", "uploaded")
+                            .put("size", 9_000_000)
+                            .put("browser_download_url", "https://github.com/$repo/releases/download/v11.1.0/duit-11.1.0.apk")
+                            .put("digest", validDigest)
+                    )
+                )
+        )
+        val experienceUpdate = selectBetaRelease(minorFeed, repo, installedCode = 11_000_001L, includePrereleases = false)
+        assertNotNull(experienceUpdate)
+        assertEquals(11_001_000L, experienceUpdate!!.versionCode)
     }
 }

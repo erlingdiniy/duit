@@ -15,6 +15,7 @@ object OnboardingGate {
     ): Boolean =
         completedFlag != true &&
             financialRecordCount == 0 &&
-            !hasStoredPreferences &&
-            !isAppLockEnabled
+            !isAppLockEnabled &&
+            // false = a first run that was interrupted (theme already chosen): resume it.
+            (completedFlag == false || !hasStoredPreferences)
 }

@@ -233,8 +233,7 @@ fun InsightsScreen(
                                     style = typography.cardTitle,
                                     color = colors.primaryText
                                 )
-                                val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-                                    com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+                                val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
                                 // Active period type stays visible (plus dates for a custom range)
                                 Text(
                                     text = if (uiState.periodPreset == InsightsPeriodPreset.CUSTOM_RANGE &&
@@ -571,12 +570,14 @@ private fun InsightsSectionPillBar(
     val typography = SpatialTheme.typography
     val geometry = SpatialTheme.geometry
     val haptic = com.diniy.duit.core.ui.components.rememberDuitHaptic()
-    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-        com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
     val isLiquidLow = com.diniy.duit.core.ui.theme.LocalGlassIntensity.current ==
         com.diniy.duit.domain.model.GlassIntensity.SUBTLE
-    val trackShape = RoundedCornerShape(if (isLiquidGlass) 16.dp else geometry.radiusPill)
-    val itemShape = RoundedCornerShape(if (isLiquidGlass) 12.dp else geometry.radiusPill)
+    // Verde.: pill track with a lime selected pill (approved mockup).
+    val isVerdeTabs = com.diniy.duit.core.ui.theme.LocalVisualTheme.current == com.diniy.duit.domain.model.VisualTheme.VERDE
+    val tabsScroll = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.15f
+    val trackShape = RoundedCornerShape(if (isLiquidGlass && !isVerdeTabs) 16.dp else geometry.radiusPill)
+    val itemShape = RoundedCornerShape(if (isLiquidGlass && !isVerdeTabs) 12.dp else geometry.radiusPill)
 
     Row(
         modifier = modifier
@@ -584,6 +585,8 @@ private fun InsightsSectionPillBar(
             .clip(trackShape)
             .background(if (isLiquidGlass) colors.baseSurface else if (colors.isDark) colors.glassSurfaceSubtle else colors.baseSurface)
             .then(if (isLiquidGlass) Modifier.border(0.75.dp, colors.divider, trackShape) else Modifier)
+            // Four tabs: scroll instead of cutting "Commitments" at larger font sizes.
+            .then(if (tabsScroll) Modifier.horizontalScroll(rememberScrollState()) else Modifier)
             .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
@@ -591,6 +594,7 @@ private fun InsightsSectionPillBar(
             val selected = tab == selectedTab
             val bgColor by animateColorAsState(
                 targetValue = when {
+                    selected && isVerdeTabs -> com.diniy.duit.core.ui.theme.VerdePalette.Lime
                     selected && isLiquidGlass -> colors.elevatedSurface
                     selected -> if (colors.isDark) colors.floatingNavActivePill else colors.glassSurfaceElevated
                     else -> Color.Transparent
@@ -598,12 +602,12 @@ private fun InsightsSectionPillBar(
                 label = "insights_tab_bg"
             )
             val textColor by animateColorAsState(
-                targetValue = if (selected) colors.primaryAction else colors.secondaryText,
+                targetValue = if (selected && isVerdeTabs) com.diniy.duit.core.ui.theme.VerdePalette.DeepOlive else if (selected) colors.primaryAction else colors.secondaryText,
                 label = "insights_tab_fg"
             )
             Box(
                 modifier = Modifier
-                    .weight(1f)
+                    .then(if (tabsScroll) Modifier else Modifier.weight(1f))
                     .heightIn(min = if (isLiquidGlass) 44.dp else 42.dp)
                     .then(
                         if (selected && (!isLiquidGlass || !isLiquidLow)) {
@@ -620,7 +624,7 @@ private fun InsightsSectionPillBar(
                     .clip(itemShape)
                     .background(bgColor)
                     .then(
-                        if (selected && isLiquidGlass) {
+                        if (selected && isLiquidGlass && !isVerdeTabs) {
                             Modifier.border(0.75.dp, colors.divider, itemShape)
                         } else {
                             Modifier
@@ -630,7 +634,7 @@ private fun InsightsSectionPillBar(
                         if (!selected) haptic(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
                         onSelectTab(tab)
                     }
-                    .padding(horizontal = 6.dp, vertical = 9.dp),
+                    .padding(horizontal = if (tabsScroll) 14.dp else 6.dp, vertical = 9.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(

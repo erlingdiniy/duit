@@ -103,22 +103,31 @@ fun SpatialAnimatedCounterText(
     val finalFormattedTarget = MyrFormatter.format(amountSen, includePlusSign = includePlusSign)
     val renderedText = if (isMasked) PrivacyMask.MASKED_MYR else visibleFormatted
 
-    Text(
-        text = if (splitMinorScale != null) {
-            candyMoneyAnnotated(renderedText, splitMinorScale, style.fontSize)
-        } else {
-            androidx.compose.ui.text.AnnotatedString(renderedText)
-        },
-        style = style,
-        color = color,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
+    // Real values only (no counting through fake amounts): a short cross-fade when the amount
+    // changes or Hide Amount toggles. Snaps under Reduce Motion; interruptible by the next change.
+    androidx.compose.animation.Crossfade(
+        targetState = renderedText,
+        // Privacy: hiding snaps instantly so a real amount never fades out on screen.
+        animationSpec = prismaticTween(reducedMotion = reducedMotion || isMasked, durationMillis = motionTokens.durationFastMs),
         modifier = modifier.privacySafeAmountSemantics(
             label = accessibilityLabel,
             isMasked = isMasked,
             visibleFormattedAmount = finalFormattedTarget
+        ),
+        label = "amount_change"
+    ) { shown ->
+        Text(
+            text = if (splitMinorScale != null) {
+                candyMoneyAnnotated(shown, splitMinorScale, style.fontSize)
+            } else {
+                androidx.compose.ui.text.AnnotatedString(shown)
+            },
+            style = style,
+            color = color,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
-    )
+    }
 }
 
 /**

@@ -15,8 +15,7 @@ import com.diniy.duit.core.ui.theme.SpatialTheme
 @Composable
 fun candySwitchColors(personal: SwitchColors = SwitchDefaults.colors()): SwitchColors {
     val colors = SpatialTheme.colors
-    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-        com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
     if (isLiquidGlass) {
         return SwitchDefaults.colors(
             checkedThumbColor = Color.White,

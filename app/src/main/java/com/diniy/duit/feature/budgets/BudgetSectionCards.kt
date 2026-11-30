@@ -91,13 +91,14 @@ fun PlanningSectionPillBar(
     val typography = com.diniy.duit.core.ui.theme.SpatialTheme.typography
     val geometry = com.diniy.duit.core.ui.theme.SpatialTheme.geometry
     val haptic = com.diniy.duit.core.ui.components.rememberDuitHaptic()
-    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-        com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
     val isLiquidLow = com.diniy.duit.core.ui.theme.LocalGlassIntensity.current ==
         com.diniy.duit.domain.model.GlassIntensity.SUBTLE
-    val scrollable = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.35f
-    val trackShape = RoundedCornerShape(if (isLiquidGlass) 16.dp else geometry.radiusPill)
-    val itemShape = RoundedCornerShape(if (isLiquidGlass) 12.dp else geometry.radiusPill)
+    val scrollable = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.15f
+    // Verde.: pill track with a lime selected pill (approved mockup).
+    val isVerdeTabs = com.diniy.duit.core.ui.theme.LocalVisualTheme.current == com.diniy.duit.domain.model.VisualTheme.VERDE
+    val trackShape = RoundedCornerShape(if (isLiquidGlass && !isVerdeTabs) 16.dp else geometry.radiusPill)
+    val itemShape = RoundedCornerShape(if (isLiquidGlass && !isVerdeTabs) 12.dp else geometry.radiusPill)
 
     Row(
         modifier = modifier
@@ -113,6 +114,7 @@ fun PlanningSectionPillBar(
             val selected = tab == selectedTab
             val bgColor by animateColorAsState(
                 targetValue = when {
+                    selected && isVerdeTabs -> com.diniy.duit.core.ui.theme.VerdePalette.Lime
                     selected && isLiquidGlass -> colors.elevatedSurface
                     selected -> if (colors.isDark) colors.floatingNavActivePill else colors.glassSurfaceElevated
                     else -> Color.Transparent
@@ -120,7 +122,7 @@ fun PlanningSectionPillBar(
                 label = "planning_pill_bg"
             )
             val textColor by animateColorAsState(
-                targetValue = if (selected) colors.primaryAction else colors.secondaryText,
+                targetValue = if (selected && isVerdeTabs) com.diniy.duit.core.ui.theme.VerdePalette.DeepOlive else if (selected) colors.primaryAction else colors.secondaryText,
                 label = "planning_pill_fg"
             )
             Box(
@@ -142,7 +144,7 @@ fun PlanningSectionPillBar(
                     .clip(itemShape)
                     .background(bgColor)
                     .then(
-                        if (selected && isLiquidGlass) {
+                        if (selected && isLiquidGlass && !isVerdeTabs) {
                             Modifier.border(0.75.dp, colors.divider, itemShape)
                         } else {
                             Modifier

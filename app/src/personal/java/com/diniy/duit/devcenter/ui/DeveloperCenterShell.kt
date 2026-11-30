@@ -72,6 +72,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -780,6 +781,16 @@ private fun DevCenterBottomBar(
                 modifier = capsuleMod,
                 content = { barContent() }
             )
+        } else if (visualTheme == VisualTheme.VERDE) {
+            // Verde.: flat floating pill, soft shadow, no sticker outline.
+            Box(
+                modifier = capsuleMod
+                    .shadow(6.dp, pillShape, ambientColor = colors.glassShadowAmbient, spotColor = colors.glassShadowSpot)
+                    .clip(pillShape)
+                    .background(colors.floatingNavSurface)
+            ) {
+                barContent()
+            }
         } else if (visualTheme == VisualTheme.LIQUID_GLASS) {
             Box(
                 modifier = capsuleMod

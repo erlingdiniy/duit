@@ -22,6 +22,8 @@ import com.diniy.duit.security.SecurityRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
@@ -66,9 +68,12 @@ class WidgetDataProvider(
         coreFlow,
         obligationAndSavingsFlow,
         securityRepository.observeSecurityConfig(),
-        userPreferencesRepository.observeThemeMode(),
+        userPreferencesRepository.observeAppSettings()
+            .map { Triple(it.effectiveWidgetThemeMode, it.effectiveWidgetVisualTheme, it.widgetGoalId) }
+            .distinctUntilChanged(),
         budgetFlow
-    ) { core, obl, security, themeMode, budgetBundle ->
+    ) { core, obl, security, appearance, budgetBundle ->
+        val (themeMode, visualTheme, goalId) = appearance
         WidgetSnapshotCalculator.build(
             wallets = core.wallets,
             transactions = core.transactions,
@@ -81,10 +86,18 @@ class WidgetDataProvider(
             activeCycle = core.activeCycle,
             security = security,
             themeMode = themeMode,
+            visualTheme = visualTheme,
             budgets = budgetBundle.first,
             categories = budgetBundle.second
-        )
+        ).withPreferredGoal(goalId)
     }.flowOn(Dispatchers.IO)
+
+    /** Widgets show the first goal, so the goal picked in Widget Studio moves to the front. */
+    private fun DuitWidgetsSnapshot.withPreferredGoal(goalId: Long?): DuitWidgetsSnapshot {
+        val goals = savingsGoals.goals
+        val picked = goals.firstOrNull { it.id == goalId } ?: return this
+        return copy(savingsGoals = savingsGoals.copy(goals = listOf(picked) + (goals - picked)))
+    }
 
     suspend fun loadSnapshot(): DuitWidgetsSnapshot = observeSnapshot().first()
 

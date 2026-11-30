@@ -1094,8 +1094,7 @@ fun SpatialQuickAddSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState
     ) {
-        val isPure = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-            com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+        val isPure = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
         Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -1287,8 +1286,12 @@ fun PureQuickActionSheetOverlay(
     val dragFade = 1f - (dragOffsetPx.value / dragFadeDistPx).coerceIn(0f, 0.7f)
     val scrimFraction = (progress.value * dragFade).coerceIn(0f, 1f)
 
-    val sheetSpec = remember(colors, intensity) {
-        LiquidGlassPresets.quickActionSheet(colors, intensity)
+    val isVerdeSheet = com.diniy.duit.core.ui.theme.LocalVisualTheme.current == com.diniy.duit.domain.model.VisualTheme.VERDE
+    val sheetSpec = remember(colors, intensity, isVerdeSheet) {
+        LiquidGlassPresets.quickActionSheet(colors, intensity).let {
+            // Verde.: solid olive card sheet instead of Pure's cool blue-white.
+            if (isVerdeSheet) it.copy(tintColor = colors.bottomSheetSurface, borderColor = colors.divider) else it
+        }
     }
     val tileSpec = remember(colors, intensity) {
         LiquidGlassPresets.quickActionTileSpec(colors, intensity)
@@ -1371,7 +1374,13 @@ fun PureQuickActionSheetOverlay(
                 LiquidGlassSurface(
                     backdropState = LocalLiquidGlassBackdrop.current,
                     spec = sheetSpec,
-                    modifier = Modifier.fillMaxWidth()
+                    // Verde.: fully opaque sheet so nothing shows through (no glass in Verde.).
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(
+                            if (isVerdeSheet) Modifier.clip(RoundedCornerShape(sheetSpec.cornerRadius)).background(colors.bottomSheetSurface)
+                            else Modifier
+                        )
                 ) {
                     val glazeTopColor = Color.White.copy(alpha = if (colors.isDark) 0.08f else 0.36f)
                     val handleColor = colors.primaryText.copy(alpha = if (colors.isDark) 0.24f else 0.16f)
@@ -1483,7 +1492,7 @@ fun PureQuickActionSheetOverlay(
                                         subtitle = "Between wallets",
                                         accentColor = colors.skyBlue,
                                         icon = Icons.Rounded.SwapHoriz,
-                                        iconTint = if (colors.isDark) colors.skyBlue else Color(0xFF0369A1),
+                                        iconTint = if (isVerdeSheet) colors.savings else if (colors.isDark) colors.skyBlue else Color(0xFF0369A1),
                                         spec = tileSpec,
                                         onClick = {
                                             haptic(HapticFeedbackType.TextHandleMove)
@@ -1517,7 +1526,7 @@ fun PureQuickActionSheetOverlay(
                                     subtitle = "Between wallets",
                                     accentColor = colors.skyBlue,
                                     icon = Icons.Rounded.SwapHoriz,
-                                    iconTint = if (colors.isDark) colors.skyBlue else Color(0xFF0369A1),
+                                    iconTint = if (isVerdeSheet) colors.savings else if (colors.isDark) colors.skyBlue else Color(0xFF0369A1),
                                     spec = tileSpec,
                                     onClick = {
                                         haptic(HapticFeedbackType.TextHandleMove)
@@ -1534,7 +1543,7 @@ fun PureQuickActionSheetOverlay(
                                 subtitle = "Income & expense categories",
                                 accentColor = colors.aqua,
                                 icon = Icons.Rounded.Category,
-                                iconTint = if (colors.isDark) colors.aqua else Color(0xFF0F766E),
+                                iconTint = if (isVerdeSheet) colors.income else if (colors.isDark) colors.aqua else Color(0xFF0F766E),
                                 spec = tileSpec,
                                 onClick = {
                                     haptic(HapticFeedbackType.TextHandleMove)
@@ -1563,8 +1572,7 @@ private fun QuickAddTile(
 ) {
     val colors = SpatialTheme.colors
     val typography = SpatialTheme.typography
-    val isPure = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-        com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+    val isPure = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
     if (isPure) {
         PureQuickActionTile(
             title = title,

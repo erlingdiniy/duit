@@ -30,6 +30,13 @@ import com.diniy.duit.notifications.AndroidNotificationHelper
 import com.diniy.duit.notifications.NotificationDeepLink
 import com.diniy.duit.security.BiometricAuthResult
 import com.diniy.duit.widgets.WidgetDeepLink
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.background
+import com.diniy.duit.core.ui.theme.SpatialTheme
 
 class MainActivity : FragmentActivity() {
 
@@ -180,6 +187,14 @@ class MainActivity : FragmentActivity() {
                             updatesReady = splashDone
                         )
                         }
+                        // Edge-to-edge: on every screen, scrolled content fades under the status bar
+                        // instead of running into the clock and icons (all themes, light and dark).
+                        androidx.compose.foundation.layout.Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .windowInsetsTopHeight(WindowInsets.statusBars)
+                                .background(SpatialTheme.colors.appBackground.copy(alpha = 0.94f))
+                        )
                         // App Lock / Home renders underneath, so the splash never delays startup.
                         if (!splashDone) {
                             com.diniy.duit.core.ui.components.CandySplash(onFinished = { splashDone = true }, isDark = isDark)

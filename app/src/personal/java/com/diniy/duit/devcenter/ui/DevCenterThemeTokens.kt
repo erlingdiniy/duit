@@ -65,6 +65,7 @@ import com.diniy.duit.domain.model.VisualTheme
 enum class DevVisualSurfaceStyle {
     CANDY_BUBBLE,
     LIQUID_GLASS,
+    VERDE,
     MONO_READY
 }
 
@@ -144,6 +145,29 @@ internal fun rememberDevThemeTokens(): DevCenterThemeTokens {
             navContainerColor = colors.floatingNavSurface.copy(alpha = if (colors.isDark) 0.88f else 0.92f),
             navIndicatorColor = colors.primaryAction.copy(alpha = if (colors.isDark) 0.22f else 0.14f),
             navActiveContentColor = colors.primaryAction,
+            navInactiveContentColor = colors.secondaryText,
+            dividerColor = colors.divider,
+            skeletonBaseColor = colors.baseSurface,
+            skeletonHighlightColor = colors.elevatedSurface
+        )
+        VisualTheme.VERDE -> DevCenterThemeTokens(
+            style = DevVisualSurfaceStyle.VERDE,
+            primaryAccent = colors.primaryAction,
+            secondaryAccent = colors.aqua,
+            healthyTint = colors.success,
+            warningTint = colors.warning,
+            dangerTint = colors.error,
+            chartStrokeWidthDp = 2.5f,
+            cardCornerDp = 24,
+            innerCornerDp = 16,
+            sectionSpacingDp = 12,
+            gridGapDp = 10,
+            contentHorizontalPaddingDp = 16,
+            kpiTextStyle = kpiBase.copy(fontFamily = com.diniy.duit.core.ui.theme.VerdeFamily, fontWeight = FontWeight.Bold),
+            compactKpiTextStyle = kpiCompact.copy(fontFamily = com.diniy.duit.core.ui.theme.VerdeFamily, fontWeight = FontWeight.Bold),
+            navContainerColor = colors.floatingNavSurface,
+            navIndicatorColor = colors.coral,
+            navActiveContentColor = colors.onCoral,
             navInactiveContentColor = colors.secondaryText,
             dividerColor = colors.divider,
             skeletonBaseColor = colors.baseSurface,

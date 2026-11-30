@@ -102,6 +102,7 @@ fun NotificationCentreScreen(
 
     PrismaticBackground {
         val screenPadding = com.diniy.duit.core.ui.components.rememberSpatialScreenPadding(hasFloatingBottomBar = false)
+        var historyFilter by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(com.diniy.duit.notifications.NotificationFilter.ALL) }
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = screenPadding,
@@ -166,7 +167,12 @@ fun NotificationCentreScreen(
                             }
                         }
                         Spacer(Modifier.height(10.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        // Wraps instead of truncating labels on narrow screens and large font sizes.
+                        @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                        androidx.compose.foundation.layout.FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !permissionRequester.isPromptBlockedBySystem) {
                                 PrismaticButton(
                                     text = "Allow Notifications",
@@ -286,18 +292,40 @@ fun NotificationCentreScreen(
                 }
             }
 
-            if (uiState.history.isEmpty()) {
-                item(key = "history_empty") {
+            item(key = "history_filters") {
+                androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(com.diniy.duit.notifications.NotificationFilter.entries, key = { it.name }) { f ->
+                        val unread = uiState.history.count { !it.isRead && f.matches(it.category) }
+                        com.diniy.duit.core.ui.components.SpatialGlassPill(
+                            label = if (unread > 0) "${f.label} · $unread" else f.label,
+                            selected = f == historyFilter,
+                            onClick = { historyFilter = f }
+                        )
+                    }
+                }
+            }
+            val shownHistory = uiState.history
+                .filter { historyFilter.matches(it.category) }
+                .sortedByDescending { it.deliveredAtEpochMs }
+            if (shownHistory.isEmpty()) {
+                item(key = "history_empty_${historyFilter.name}") {
                     PrismaticGlassCard(modifier = Modifier.fillMaxWidth(), tier = GlassCardTier.Muted) {
                         Text(
-                            text = "Delivered reminder logs appear here without duplicating real financial transactions.",
+                            text = when (historyFilter) {
+                                com.diniy.duit.notifications.NotificationFilter.ALL ->
+                                    "Delivered reminder logs appear here without duplicating real financial transactions."
+                                com.diniy.duit.notifications.NotificationFilter.APP_UPDATES,
+                                com.diniy.duit.notifications.NotificationFilter.ANNOUNCEMENTS ->
+                                    "App updates and announcements from duit. arrive as system notifications on this phone, so they are not listed here."
+                                else -> "No ${historyFilter.label.lowercase()} notifications yet."
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
             } else {
-                items(uiState.history, key = { "hist_${it.id}" }) { entry ->
+                items(shownHistory, key = { "hist_${it.id}" }) { entry ->
                     NotificationHistoryRowCard(
                         item = entry,
                         maskAmounts = privacySettings.isAnyMaskActive,

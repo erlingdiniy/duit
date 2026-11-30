@@ -120,6 +120,8 @@ data class QuickAddWidgetData(
  */
 data class DuitWidgetsSnapshot(
     val themeMode: ThemeMode,
+    /** Widgets follow the app's design theme; only Verde. has its own widget skin, others use Candy. */
+    val visualTheme: com.diniy.duit.domain.model.VisualTheme = com.diniy.duit.domain.model.VisualTheme.CANDY_BUBBLE,
     val isAppLockEnabled: Boolean,
     val shouldMaskAmounts: Boolean,
     val balance: BalanceWidgetData,
@@ -160,7 +162,8 @@ object WidgetSnapshotCalculator {
         today: LocalDate = LocalDate.now(),
         nowEpochMs: Long = System.currentTimeMillis(),
         budgets: List<Budget> = emptyList(),
-        categories: List<Category> = emptyList()
+        categories: List<Category> = emptyList(),
+        visualTheme: com.diniy.duit.domain.model.VisualTheme = com.diniy.duit.domain.model.VisualTheme.CANDY_BUBBLE
     ): DuitWidgetsSnapshot {
         val privacySettings = PrivacySettings(
             hideSensitiveBalances = security.hideSensitiveBalances,
@@ -327,6 +330,7 @@ object WidgetSnapshotCalculator {
 
         return DuitWidgetsSnapshot(
             themeMode = themeMode,
+            visualTheme = visualTheme,
             isAppLockEnabled = security.isAppLockEnabled,
             shouldMaskAmounts = shouldMask,
             balance = BalanceWidgetData(

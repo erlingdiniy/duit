@@ -140,8 +140,7 @@ fun FeatureGuideScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-                            com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+                        val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
                         Box(
                             modifier = Modifier
                                 .size(if (isLiquidGlass) 44.dp else 48.dp)
@@ -355,8 +354,7 @@ private fun FeatureGuideSectionCard(
                                 verticalAlignment = Alignment.Top,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                val isLiquidStep = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-                                    com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+                                val isLiquidStep = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
                                 Box(
                                     modifier = Modifier
                                         .padding(top = 2.dp)

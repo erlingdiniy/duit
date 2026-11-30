@@ -45,19 +45,18 @@ class UpdateDialogUiTest {
     )
 
     @Test
-    fun detectedUpdate_showsCandyDialog_withRealVersionsAndCategorisedNotes() {
+    fun detectedUpdate_showsCompactDialog_withRealVersionAndHighlights() {
         val release = selectBetaRelease(feed("## New Features\n- Candy popup\n## Bug Fixes\n- Fixed a crash"), repo, installedCode = 3)!!
         var updates = 0
         var later = 0
         show { UpdateOfferDialog(BetaUpdateState.Offer(release), "0.1.0-beta.3", onUpdate = { updates++ }, onLater = { later++ }) }
-        compose.onNodeWithText("A little update for you!").assertIsDisplayed()
-        compose.onNodeWithText("Fresh improvements for duit.").assertIsDisplayed()
-        compose.onNodeWithText("v0.1.0-beta.3").assertIsDisplayed()
-        compose.onNodeWithText("v0.1.0-beta.4").assertExists()
-        compose.onNodeWithText("Released 2026-11-20  ·  7.1 MB").assertIsDisplayed()
-        compose.onNodeWithText("✨  What's New").assertExists()
-        compose.onNodeWithText("🛠  Bug Fixes").assertExists()
-        compose.onNodeWithText("•  Fixed a crash").assertExists()
+        compose.onNodeWithText("duit. 0.1.0-beta.4 is ready").assertIsDisplayed()
+        compose.onNodeWithText("A quick update with fresh improvements.").assertIsDisplayed()
+        compose.onNodeWithText("You have v0.1.0-beta.3  ·  7.1 MB").assertIsDisplayed()
+        compose.onNodeWithText("What's new").assertExists()
+        // Highlights come from the release's own notes, features before fixes.
+        compose.onNodeWithText("Candy popup").assertExists()
+        compose.onNodeWithText("Fixed a crash").assertExists()
         // Buttons ignore taps in their first 600 ms of uptime (double-submit guard); move the clock past it.
         org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(1))
         compose.onNodeWithText("Update Now").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)

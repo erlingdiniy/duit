@@ -50,6 +50,42 @@ internal fun parseReleaseNotes(raw: String): List<NotesSection> {
     return sections
 }
 
+/**
+ * The 3-5 points a person actually needs in the update dialogs, taken only from the release's own
+ * notes (never invented). New features first, then improvements, then fixes. Lines that read like
+ * development detail (commit hashes, PR numbers, refactor/chore/ci prefixes) are left out.
+ */
+internal fun releaseHighlights(raw: String, max: Int = 5): List<String> {
+    // An untitled lead-in before titled sections is the headline, not a highlight.
+    val sections = parseReleaseNotes(raw).let { all -> if (all.size > 1) all.filter { it.title.isNotBlank() } else all }
+    fun rank(title: String) = when (title) {
+        "What's New", "" -> 0
+        "Improvements" -> 1
+        "Bug Fixes" -> 2
+        else -> 3
+    }
+    return sections
+        .sortedBy { rank(it.title) }
+        .flatMap { section -> section.items.filter { it.bullet }.ifEmpty { section.items } }
+        .map { CONVENTIONAL_PREFIX.replace(it.text, "").trim() }
+        .filter { it.isNotBlank() && !TECHNICAL.containsMatchIn(it) }
+        .map { it.replaceFirstChar(Char::uppercaseChar).shorten(110) }
+        .distinct()
+        .take(max)
+}
+
+/** A short lead-in line written before the first bullet, if the author gave one. */
+internal fun releaseHeadline(raw: String): String? = raw.take(12_000).lineSequence()
+    .map { it.trim() }
+    .filter { it.isNotEmpty() && !CHECKSUM.containsMatchIn(it) }
+    .firstOrNull()
+    ?.takeIf { !HEADING.matches(it) && !BULLET.matches(it) }
+    ?.let(::plainText)
+    ?.takeIf { it.length in 4..90 && !TECHNICAL.containsMatchIn(it) }
+
+private fun String.shorten(limit: Int): String =
+    if (length <= limit) this else take(limit).substringBeforeLast(' ').trimEnd(',', ';', ':', '-') + "…"
+
 /** Only headings the author wrote are categorised; untitled notes stay together under "What's New". */
 private fun sectionFor(heading: String?, items: List<NoteItem>): NotesSection {
     val h = heading?.lowercase().orEmpty()
@@ -77,6 +113,11 @@ private fun startsWithHeading(raw: String): Boolean =
         ?.let { HEADING.matches(it) } == true
 
 private val CHECKSUM = Regex("sha-?256", RegexOption.IGNORE_CASE)
+private val CONVENTIONAL_PREFIX = Regex("""^(feat|fix|perf|docs|style)(\([^)]*\))?!?:\s*""", RegexOption.IGNORE_CASE)
+private val TECHNICAL = Regex(
+    """\b[0-9a-f]{7,40}\b|(?:^|\s)#\d+\b|\bPR\b|\bcommit\b|^(refactor|chore|ci|build|test|merge)\b|\bbump\b|versionCode|\bgradle\b|\bkotlin\b""",
+    RegexOption.IGNORE_CASE
+)
 private val HEADING = Regex("""#{1,6}\s+(.+?)\s*#*""")
 private val BULLET = Regex("""(?:[-*+•]|\d+[.)])\s+(.+)""")
 private val IMAGE = Regex("""!\[[^\]]*]\([^)]*\)""")

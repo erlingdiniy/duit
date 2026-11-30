@@ -90,7 +90,11 @@ data class ResolvedWidgetTheme(
             ThemeMode.SYSTEM -> DayNightColorProvider(day = light, night = dark)
         }
 
-        fun forThemeMode(mode: ThemeMode): ResolvedWidgetTheme {
+        fun forThemeMode(
+            mode: ThemeMode,
+            visual: com.diniy.duit.domain.model.VisualTheme = com.diniy.duit.domain.model.VisualTheme.CANDY_BUBBLE
+        ): ResolvedWidgetTheme {
+            if (visual == com.diniy.duit.domain.model.VisualTheme.VERDE) return verde(mode)
             val surfaceRes = when (mode) {
                 ThemeMode.LIGHT -> R.drawable.bg_widget_surface_light
                 ThemeMode.DARK -> R.drawable.bg_widget_surface_dark
@@ -117,6 +121,34 @@ data class ResolvedWidgetTheme(
     }
 }
 
+private fun verde(mode: ThemeMode): ResolvedWidgetTheme {
+    fun dual(light: Long, dark: Long): ColorProvider = when (mode) {
+        ThemeMode.LIGHT -> ColorProvider(Color(light))
+        ThemeMode.DARK -> ColorProvider(Color(dark))
+        ThemeMode.SYSTEM -> DayNightColorProvider(day = Color(light), night = Color(dark))
+    }
+    return ResolvedWidgetTheme(
+        surfaceBgRes = when (mode) {
+            ThemeMode.LIGHT -> R.drawable.bg_widget_surface_verde_light
+            ThemeMode.DARK -> R.drawable.bg_widget_surface_verde_dark
+            ThemeMode.SYSTEM -> R.drawable.bg_widget_surface_verde_auto
+        },
+        tileBgRes = when (mode) {
+            ThemeMode.LIGHT -> R.drawable.bg_widget_tile_verde_light
+            ThemeMode.DARK -> R.drawable.bg_widget_tile_verde_dark
+            ThemeMode.SYSTEM -> R.drawable.bg_widget_tile_verde_auto
+        },
+        textPrimary = dual(0xFF1B2414, 0xFFF8F9F5),
+        textSecondary = dual(0xFF5E6A4C, 0xFFB5BDA9),
+        aquaAccent = dual(0xFF3D6B0F, 0xFFCCFF00),
+        lavenderAccent = dual(0xFF1B2414, 0xFFCCFF00),
+        skyAccent = dual(0xFF405B2E, 0xFFB9CBA1),
+        peachAccent = dual(0xFFB4472C, 0xFFFF9B85),
+        slateAccent = dual(0xFF1B2414, 0xFFF8F9F5),
+        progressTrack = dual(0xFFC5CFAB, 0xFF3A4630)
+    )
+}
+
 abstract class DuitGlanceWidgetBase : GlanceAppWidget() {
 
     // Candy cards lay out against the real launcher cell size (Phase 11N).
@@ -136,7 +168,7 @@ abstract class DuitGlanceWidgetBase : GlanceAppWidget() {
                 .observeSnapshot()
                 .catch { emit(initialSnapshot) }
                 .collectAsState(initial = initialSnapshot)
-            val theme = ResolvedWidgetTheme.forThemeMode(snapshot.themeMode)
+            val theme = ResolvedWidgetTheme.forThemeMode(snapshot.themeMode, snapshot.visualTheme)
             Content(snapshot = snapshot, theme = theme)
         }
     }

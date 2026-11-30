@@ -427,6 +427,52 @@ data class SpatialMotionTokens(
     }
 }
 
+/**
+ * One motion system, three characters (v11.1.0). Every component reads these through
+ * [SpatialTheme.motion], so a theme changes its feel here and nowhere else.
+ * Reduce Motion and the system animator scale still turn all of it into snaps.
+ */
+object ThemeMotion {
+    /** Candy Bubble 2.0: playful, controlled bounce with squash on press. */
+    val Candy = SpatialMotionTokens()
+
+    /** Pure: soft, fluid, no squash, gentle settle. */
+    val Pure = SpatialMotionTokens(
+        durationFastMs = 170,
+        durationStandardMs = 280,
+        durationEmphasizedMs = 360,
+        pressDampingRatio = 0.85f,
+        pressStiffness = Spring.StiffnessMedium,
+        spatialDampingRatio = 0.88f,
+        spatialStiffness = Spring.StiffnessLow,
+        morphDampingRatio = 0.9f,
+        morphStiffness = Spring.StiffnessLow,
+        pressedScaleCard = 0.985f,
+        pressedScaleButton = 0.975f,
+        selectedScaleIcon = 1.04f,
+        squashScaleX = 1f,
+        squashScaleY = 1f
+    )
+
+    /** Verde.: precise and quick, critically damped (no overshoot), small press depth. */
+    val Verde = SpatialMotionTokens(
+        durationFastMs = 120,
+        durationStandardMs = 200,
+        durationEmphasizedMs = 260,
+        pressDampingRatio = 1f,
+        pressStiffness = Spring.StiffnessMediumLow * 2f,
+        spatialDampingRatio = 0.95f,
+        spatialStiffness = Spring.StiffnessMedium,
+        morphDampingRatio = 1f,
+        morphStiffness = Spring.StiffnessMediumLow,
+        pressedScaleCard = 0.98f,
+        pressedScaleButton = 0.97f,
+        selectedScaleIcon = 1.04f,
+        squashScaleX = 1f,
+        squashScaleY = 1f
+    )
+}
+
 val LocalSpatialColors = staticCompositionLocalOf { LightSpatialColors }
 val LocalSpatialSpacing = staticCompositionLocalOf { SpatialSpacingTokens() }
 val LocalSpatialGeometry = staticCompositionLocalOf { SpatialGeometryTokens() }

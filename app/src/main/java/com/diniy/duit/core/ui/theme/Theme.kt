@@ -204,10 +204,12 @@ fun DuitTheme(
     val colorScheme = when (visualTheme) {
         VisualTheme.CANDY_BUBBLE -> if (isDark) DarkColorScheme else LightColorScheme
         VisualTheme.LIQUID_GLASS -> if (isDark) LiquidGlassDarkColorScheme else LiquidGlassLightColorScheme
+        VisualTheme.VERDE -> if (isDark) VerdeDarkColorScheme else VerdeLightColorScheme
     }
     val baseSpatialColors = when (visualTheme) {
         VisualTheme.CANDY_BUBBLE -> if (isDark) DarkSpatialColors else LightSpatialColors
         VisualTheme.LIQUID_GLASS -> if (isDark) LiquidGlassDarkSpatialColors else LiquidGlassLightSpatialColors
+        VisualTheme.VERDE -> if (isDark) VerdeDarkSpatialColors else VerdeLightSpatialColors
     }
     val spatialColors = if (visualTheme == VisualTheme.LIQUID_GLASS) {
         baseSpatialColors.withGlassIntensity(glassIntensity)
@@ -215,20 +217,30 @@ fun DuitTheme(
         baseSpatialColors
     }
     val glassTokens = spatialColors.toPrismaticGlassTokens()
+    val isVerde = visualTheme == VisualTheme.VERDE
 
     CompositionLocalProvider(
         LocalPrismaticGlass provides glassTokens,
         LocalVisualTheme provides visualTheme,
-        LocalGlassIntensity provides glassIntensity,
+        // Verde. reuses the clean Pure layouts but always as solid surfaces: no blur, glass or refraction.
+        LocalGlassIntensity provides if (isVerde) GlassIntensity.SUBTLE else glassIntensity,
         LocalSpatialColors provides spatialColors,
-        LocalSpatialTypography provides DefaultSpatialTypography,
+        LocalSpatialTypography provides if (isVerde) VerdeSpatialTypography else DefaultSpatialTypography,
         LocalSpatialSpacing provides SpatialSpacingTokens(),
-        LocalSpatialGeometry provides SpatialGeometryTokens(),
-        LocalSpatialMotion provides SpatialMotionTokens()
+        LocalSpatialGeometry provides if (isVerde) VerdeGeometry else SpatialGeometryTokens(),
+        LocalSpatialMotion provides when (visualTheme) {
+            VisualTheme.CANDY_BUBBLE -> ThemeMotion.Candy
+            VisualTheme.LIQUID_GLASS -> ThemeMotion.Pure
+            VisualTheme.VERDE -> ThemeMotion.Verde
+        }
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) DuitPublicTypography else DuitTypography,
+            typography = when {
+                isVerde -> VerdeTypography
+                com.diniy.duit.BuildConfig.PUBLIC_EDITION -> DuitPublicTypography
+                else -> DuitTypography
+            },
             shapes = DuitShapes,
             content = content
         )

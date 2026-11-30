@@ -21,22 +21,28 @@ Third-Party Software and Assets Included in This Repository / Binary Releases
    Full license text: app/src/main/assets/licenses/Nunito-OFL.txt
    Available at: http://scripts.sil.org/OFL
 
-3. AndroidX & Jetpack Compose
+3. Plus Jakarta Sans (Font, Verde. theme)
+   Copyright 2020 The Plus Jakarta Sans Project Authors (https://github.com/tokotype/PlusJakartaSans)
+   Licensed under the SIL Open Font License, Version 1.1.
+   Full license text: app/src/main/assets/licenses/PlusJakartaSans-OFL.txt
+   Available at: http://scripts.sil.org/OFL
+
+4. AndroidX & Jetpack Compose
    Copyright The Android Open Source Project
    Includes Core KTX, Lifecycle, Activity Compose, Fragment KTX, Biometric,
    WorkManager, Glance AppWidget, Compose UI, Material 3, Material Icons,
    Navigation Compose, Room, and DataStore Preferences.
    Licensed under the Apache License, Version 2.0.
 
-4. Kotlin & kotlinx.coroutines
+5. Kotlin & kotlinx.coroutines
    Copyright JetBrains s.r.o. and Kotlin Programming Language contributors
    Licensed under the Apache License, Version 2.0.
 
-5. Firebase Android SDK (firebase-bom / firebase-messaging — public beta build only)
+6. Firebase Android SDK (firebase-bom / firebase-messaging — public beta build only)
    Copyright Google LLC
    Licensed under the Apache License, Version 2.0.
 
-6. Gradle Wrapper (gradle/wrapper/*, gradlew, gradlew.bat)
+7. Gradle Wrapper (gradle/wrapper/*, gradlew, gradlew.bat)
    Copyright Gradle Inc.
    Licensed under the Apache License, Version 2.0.
 

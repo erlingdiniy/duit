@@ -131,8 +131,7 @@ fun PrismaticEmptyStateCard(
     ) {
         Row(verticalAlignment = Alignment.Top) {
             val spatialColors = com.diniy.duit.core.ui.theme.SpatialTheme.colors
-            val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-                com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+            val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
             Box(
                 modifier = Modifier
                     .size(if (isLiquidGlass) 44.dp else 48.dp)
@@ -171,23 +170,23 @@ fun PrismaticEmptyStateCard(
 
         if (actionLabel != null && onActionClick != null) {
             Spacer(Modifier.height(16.dp))
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                PrismaticButton(
-                    text = actionLabel,
-                    onClick = onActionClick,
-                    variant = PrismaticButtonVariant.Primary,
-                    modifier = Modifier.weight(1f)
-                )
-                if (secondaryActionLabel != null && onSecondaryActionClick != null) {
-                    PrismaticButton(
-                        text = secondaryActionLabel,
-                        onClick = onSecondaryActionClick,
-                        variant = PrismaticButtonVariant.Secondary,
-                        modifier = Modifier.weight(1f)
-                    )
+            // Large font sizes stack the two actions so neither label is cut off.
+            val stack = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.15f
+            val primary: @Composable (Modifier) -> Unit = { m ->
+                PrismaticButton(text = actionLabel, onClick = onActionClick, variant = PrismaticButtonVariant.Primary, modifier = m)
+            }
+            val secondary: (@Composable (Modifier) -> Unit)? = if (secondaryActionLabel != null && onSecondaryActionClick != null) {
+                { m -> PrismaticButton(text = secondaryActionLabel, onClick = onSecondaryActionClick, variant = PrismaticButtonVariant.Secondary, modifier = m) }
+            } else null
+            if (stack) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    primary(Modifier.fillMaxWidth())
+                    secondary?.invoke(Modifier.fillMaxWidth())
+                }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    primary(Modifier.weight(1f))
+                    secondary?.invoke(Modifier.weight(1f))
                 }
             }
         }

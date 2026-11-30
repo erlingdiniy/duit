@@ -341,8 +341,7 @@ fun LittleWinsClubScreen(
                                 )
                             }
                             Spacer(Modifier.height(10.dp))
-                            val isLiquidBar = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-                                com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+                            val isLiquidBar = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -523,8 +522,7 @@ private fun LittleWinStickerCard(
                         overflow = TextOverflow.Ellipsis
                     )
                 } else {
-                    val isLiquidProg = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-                        com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+                    val isLiquidProg = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()

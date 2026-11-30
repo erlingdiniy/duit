@@ -170,7 +170,7 @@ object DeveloperCenterEntryPoint {
     fun SettingsDeveloperSection(onOpenDeveloperCenter: () -> Unit) {
         val colors = SpatialTheme.colors
         val typography = SpatialTheme.typography
-        val isLiquidGlass = LocalVisualTheme.current == VisualTheme.LIQUID_GLASS
+        val isLiquidGlass = LocalVisualTheme.current.isClean
         val accent = colors.lavender
 
         SpatialGlassSection(title = "Developer") {

@@ -533,7 +533,7 @@ class DevCenterThemeScreenshotsTest {
             val values = ContentValues().apply {
                 put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
                 put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-                put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/v11_0_1_after")
+                put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/v11_1_0_after")
                 put(MediaStore.Images.Media.IS_PENDING, 1)
             }
             val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
@@ -678,5 +678,21 @@ class DevCenterThemeScreenshotsTest {
         visualTheme = VisualTheme.LIQUID_GLASS
         themeMode = ThemeMode.DARK
         snap("20_more_hub_font_scale_130.png")
+
+        // 21-26. v11.1.0 Verde. Light/Dark across the primary destinations (isolated QA data only).
+        fontScaleMultiplier = 1f
+        visualTheme = VisualTheme.VERDE
+        listOf(
+            DevCenterSection.OVERVIEW to "overview",
+            DevCenterSection.ANALYTICS to "analytics",
+            DevCenterSection.FEEDBACK to "inbox"
+        ).forEachIndexed { i, (section, name) ->
+            vm.selectSection(section)
+            vm.clearBanners()
+            themeMode = ThemeMode.LIGHT
+            snap("${21 + i * 2}_${name}_verde_light.png")
+            themeMode = ThemeMode.DARK
+            snap("${22 + i * 2}_${name}_verde_dark.png")
+        }
     }
 }

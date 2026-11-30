@@ -5,8 +5,17 @@ enum class VisualTheme(
     val summary: String
 ) {
     CANDY_BUBBLE("Candy Bubble", "Playful pastel cards, sticker outlines & soft shadows"),
-    LIQUID_GLASS("Pure", "Translucent optical glass, bevel refraction & specular rims")
+    LIQUID_GLASS("Pure", "Translucent optical glass, bevel refraction & specular rims"),
+    VERDE("Verde.", "Pale olive surfaces, lime actions & calm, scannable cards");
+
+    /** Pure and Verde. share the clean layout (no stickers, tilts or decor). Optical glass stays Pure-only. */
+    val isClean: Boolean get() = this != CANDY_BUBBLE
 }
+
+/** Widget Studio: widgets can follow the app or use their own design and colour mode. */
+enum class WidgetStyle(val label: String) { FOLLOW_APP("Follow app"), CANDY_BUBBLE("Candy"), VERDE("Verde.") }
+
+enum class WidgetAppearance(val label: String) { FOLLOW_APP("Follow app"), SYSTEM("System"), LIGHT("Light"), DARK("Dark") }
 
 enum class GlassIntensity(
     val label: String,
@@ -72,5 +81,26 @@ data class AppSettingsSnapshot(
     val commissionFormulaConfig: CommissionFormulaConfig = CommissionFormulaConfig(),
     val crashReportingEnabled: Boolean = false,
     val usageAnalyticsEnabled: Boolean = false,
-    val hasCompletedOnboarding: Boolean = false
-)
+    val hasCompletedOnboarding: Boolean = false,
+    val widgetStyle: WidgetStyle = WidgetStyle.FOLLOW_APP,
+    val widgetAppearance: WidgetAppearance = WidgetAppearance.FOLLOW_APP,
+    /** Savings goal shown on the Savings Goals widget; null = the top goal. */
+    val widgetGoalId: Long? = null
+) {
+    /** Colour mode the widgets render in. */
+    val effectiveWidgetThemeMode: ThemeMode
+        get() = when (widgetAppearance) {
+            WidgetAppearance.FOLLOW_APP -> themeMode
+            WidgetAppearance.SYSTEM -> ThemeMode.SYSTEM
+            WidgetAppearance.LIGHT -> ThemeMode.LIGHT
+            WidgetAppearance.DARK -> ThemeMode.DARK
+        }
+
+    /** Design the widgets render in. Pure has no widget skin of its own, so it uses Candy as before. */
+    val effectiveWidgetVisualTheme: VisualTheme
+        get() = when (widgetStyle) {
+            WidgetStyle.FOLLOW_APP -> visualTheme
+            WidgetStyle.CANDY_BUBBLE -> VisualTheme.CANDY_BUBBLE
+            WidgetStyle.VERDE -> VisualTheme.VERDE
+        }
+}

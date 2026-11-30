@@ -73,7 +73,6 @@ import com.diniy.duit.core.ui.components.PrismaticBackground
 import com.diniy.duit.core.ui.components.PrismaticTextField
 import com.diniy.duit.core.ui.components.candyPressable
 import com.diniy.duit.core.ui.components.rememberDuitHaptic
-import com.diniy.duit.core.ui.theme.CandyDisplayFamily
 import com.diniy.duit.core.ui.theme.SpatialTheme
 import com.diniy.duit.domain.model.PrismaticAccentToken
 import com.diniy.duit.domain.model.WalletType
@@ -101,6 +100,8 @@ fun FirstTimeSetupScreen(
     errorMessage: String? = null
 ) {
     val colors = SpatialTheme.colors
+    // Sticker outlines belong to Candy Bubble only; Pure and Verde. stay clean.
+    val ink = if (com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean) androidx.compose.ui.graphics.Color.Transparent else colors.sticker
     val typography = SpatialTheme.typography
     val haptic = rememberDuitHaptic()
     val scrollState = rememberScrollState()
@@ -149,7 +150,7 @@ fun FirstTimeSetupScreen(
                     Text(
                         text = "Add Your First Wallet",
                         style = typography.screenHeading.copy(
-                            fontFamily = CandyDisplayFamily,
+                            fontFamily = SpatialTheme.typography.screenHeading.fontFamily, // theme display font (Fredoka in Candy/Pure, Plus Jakarta in Verde.)
                             fontSize = 24.sp,
                             fontWeight = FontWeight.Bold
                         ),
@@ -171,7 +172,7 @@ fun FirstTimeSetupScreen(
                     modifier = Modifier
                         .clip(RoundedCornerShape(12.dp))
                         .background(colors.floatingNavSurface)
-                        .border(BorderStroke(1.5.dp, colors.sticker), RoundedCornerShape(12.dp))
+                        .border(BorderStroke(1.5.dp, ink), RoundedCornerShape(12.dp))
                         .padding(horizontal = 14.dp, vertical = 6.dp)
                 ) {
                     Text(
@@ -238,7 +239,7 @@ fun FirstTimeSetupScreen(
                                         .clip(pillShape)
                                         .background(if (isSelected) colors.coral else colors.floatingNavSurface)
                                         .border(
-                                            BorderStroke(1.5.dp, if (isSelected) colors.sticker else colors.secondaryText.copy(alpha = 0.3f)),
+                                            BorderStroke(1.5.dp, if (isSelected) ink else colors.secondaryText.copy(alpha = 0.3f)),
                                             pillShape
                                         )
                                         .candyPressable(
@@ -327,7 +328,7 @@ fun FirstTimeSetupScreen(
                                         .size(36.dp)
                                         .clip(RoundedCornerShape(12.dp))
                                         .background(colors.floatingNavSurface)
-                                        .border(BorderStroke(1.5.dp, colors.sticker), RoundedCornerShape(12.dp)),
+                                        .border(BorderStroke(1.5.dp, ink), RoundedCornerShape(12.dp)),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
@@ -387,7 +388,7 @@ fun FirstTimeSetupScreen(
                                     .size(36.dp)
                                     .clip(RoundedCornerShape(12.dp))
                                     .background(colors.floatingNavSurface)
-                                    .border(BorderStroke(1.5.dp, colors.sticker), RoundedCornerShape(12.dp)),
+                                    .border(BorderStroke(1.5.dp, ink), RoundedCornerShape(12.dp)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
@@ -426,11 +427,11 @@ fun FirstTimeSetupScreen(
                     .drawBehind {
                         val o = 3.dp.toPx()
                         val outline = primaryShape.createOutline(size, layoutDirection, this)
-                        translate(left = 0f, top = o) { drawOutline(outline, colors.sticker) }
+                        translate(left = 0f, top = o) { drawOutline(outline, ink) }
                     }
                     .clip(primaryShape)
                     .background(colors.coral)
-                    .border(BorderStroke(2.dp, colors.sticker), primaryShape)
+                    .border(BorderStroke(2.dp, ink), primaryShape)
                     .candyPressable(
                         onClick = {
                             val trimmedName = walletName.trim()
@@ -470,7 +471,7 @@ fun FirstTimeSetupScreen(
                     Text(
                         text = "Finish Setup & Start",
                         style = typography.buttonLabel.copy(
-                            fontFamily = CandyDisplayFamily,
+                            fontFamily = SpatialTheme.typography.screenHeading.fontFamily, // theme display font (Fredoka in Candy/Pure, Plus Jakarta in Verde.)
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold
                         ),

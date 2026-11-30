@@ -130,6 +130,24 @@ data class NotificationSettingsSnapshot(
         }
 }
 
+/** Notification Centre filter tabs (v11.1.0). Pure mapping over [NotificationCategory]. */
+enum class NotificationFilter(val label: String) {
+    ALL("All"), REMINDERS("Reminders"), COMMITMENTS("Commitments"), SAVINGS("Savings"),
+    APP_UPDATES("App Updates"), ANNOUNCEMENTS("Announcements");
+
+    fun matches(category: NotificationCategory): Boolean = when (this) {
+        ALL -> true
+        COMMITMENTS -> category == NotificationCategory.COMMITMENTS ||
+            category == NotificationCategory.PAYLATER ||
+            category == NotificationCategory.DEBT_REPAYMENTS
+        SAVINGS -> category == NotificationCategory.SAVINGS_GOALS
+        REMINDERS -> !COMMITMENTS.matches(category) && !SAVINGS.matches(category)
+        // Release updates and developer announcements arrive by FCM as system notifications;
+        // they are not kept in the local reminder history.
+        APP_UPDATES, ANNOUNCEMENTS -> false
+    }
+}
+
 data class NotificationHistoryItem(
     val id: Long,
     val dedupKey: String,

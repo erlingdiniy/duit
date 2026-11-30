@@ -2,6 +2,7 @@ package com.diniy.duit.feature.settings
 
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.ui.text.withStyle
 import androidx.compose.foundation.layout.width
 import com.diniy.duit.core.ui.components.candyPressable
@@ -92,6 +93,12 @@ import com.diniy.duit.domain.model.DashboardSectionKey
 import com.diniy.duit.domain.model.GlassIntensity
 import com.diniy.duit.domain.model.ThemeMode
 
+/**
+ * Widget Studio is built (route WIDGETS, WidgetStudioScreen) but its Settings entry is hidden until a
+ * later update. Launcher widgets and their saved settings keep working. Flip to true to show it again.
+ */
+internal const val WIDGET_STUDIO_ENTRY_ENABLED = false
+
 enum class SettingsHubRoute {
     HUB,
     APPEARANCE,
@@ -104,7 +111,8 @@ enum class SettingsHubRoute {
     FEATURE_GUIDE,
     APP_PERMISSIONS,
     PRIVACY_DATA,
-    HELP_CENTRE
+    HELP_CENTRE,
+    WIDGETS
 }
 
 @Composable
@@ -167,6 +175,15 @@ fun SettingsHubContainerScreen(
             onSelectTheme = viewModel::setThemeMode,
             onSelectGlassIntensity = viewModel::setGlassIntensity,
             onOpenHomeLayout = { onNavigateRoute(SettingsHubRoute.DASHBOARD) }
+        )
+        SettingsHubRoute.WIDGETS -> WidgetStudioScreen(
+            uiState = uiState,
+            onBack = { onNavigateRoute(SettingsHubRoute.HUB) },
+            onOpenAppearance = { onNavigateRoute(SettingsHubRoute.APPEARANCE) },
+            onSetAlwaysMask = viewModel::setAlwaysMaskWidgetAmounts,
+            onSetWidgetStyle = viewModel::setWidgetStyle,
+            onSetWidgetAppearance = viewModel::setWidgetAppearance,
+            onSetWidgetGoal = viewModel::setWidgetGoalId
         )
         SettingsHubRoute.DASHBOARD -> DashboardCustomizationScreen(
             uiState = uiState,
@@ -293,6 +310,15 @@ private fun SettingsHubOverviewScreen(
                         subtitle = "${app.visualTheme.label} · ${app.themeMode.label}",
                         onClick = { onSelectRoute(SettingsHubRoute.APPEARANCE) }
                     )
+                    if (WIDGET_STUDIO_ENTRY_ENABLED) {
+                        SettingsGroupedRowItem(
+                            icon = Icons.Rounded.Widgets,
+                            accent = colors.aqua,
+                            title = "Widgets",
+                            subtitle = "Home screen widgets, previews & privacy",
+                            onClick = { onSelectRoute(SettingsHubRoute.WIDGETS) }
+                        )
+                    }
                     if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) {
                         val budgetPeriodLabel = if (app.defaultBudgetPeriodType == BudgetPeriodType.MONTHLY) "Monthly" else "Salary cycle"
                         SettingsGroupedRowItem(
@@ -315,6 +341,16 @@ private fun SettingsHubOverviewScreen(
                         },
                         onClick = onOpenNotifications
                     )
+                    // Verde. Home has no bell, so Notification Centre gets a direct row here.
+                    if (com.diniy.duit.core.ui.theme.LocalVisualTheme.current == com.diniy.duit.domain.model.VisualTheme.VERDE) {
+                        SettingsGroupedRowItem(
+                            icon = Icons.Rounded.Notifications,
+                            accent = colors.aqua,
+                            title = "Notification Centre",
+                            subtitle = "Recent reminders and alerts",
+                            onClick = onOpenNotificationCentre
+                        )
+                    }
                     if (!com.diniy.duit.BuildConfig.PUBLIC_EDITION) {
                         SettingsGroupedRowItem(
                             icon = Icons.Rounded.Shield,
@@ -615,7 +651,7 @@ private fun AppearanceSettingsScreen(
                 contentPadding = PaddingValues(16.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    val isLiquid = settings.visualTheme == com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+                    val isLiquid = settings.visualTheme.isClean
                     Box(
                         modifier = Modifier
                             .size(if (isLiquid) 38.dp else 40.dp)
@@ -644,19 +680,11 @@ private fun AppearanceSettingsScreen(
                     }
                 }
                 Spacer(Modifier.height(12.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    com.diniy.duit.domain.model.VisualTheme.entries.forEach { style ->
-                        com.diniy.duit.core.ui.components.SpatialGlassPill(
-                            label = style.label,
-                            modifier = Modifier.weight(1f),
-                            selected = settings.visualTheme == style,
-                            onClick = { onSelectVisualTheme(style) }
-                        )
-                    }
-                }
+                // Live previews, each drawn by its own theme (shared with onboarding). Tap applies at once.
+                com.diniy.duit.feature.onboarding.ThemeChoiceCards(
+                    selectedTheme = settings.visualTheme,
+                    previewDark = colors.isDark
+                ) { style -> if (style != settings.visualTheme) onSelectVisualTheme(style) }
             }
         }
 
@@ -714,6 +742,34 @@ private fun AppearanceSettingsScreen(
                         }
                     }
                 }
+            }
+        }
+
+        item(key = "appearance_reset") {
+            var confirmReset by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+            com.diniy.duit.core.ui.components.SpatialGlassButton(
+                text = "Reset appearance",
+                onClick = { confirmReset = true },
+                variant = com.diniy.duit.core.ui.components.SpatialButtonVariant.Ghost,
+                modifier = Modifier.fillMaxWidth()
+            )
+            if (confirmReset) {
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = { confirmReset = false },
+                    title = { Text("Reset appearance?") },
+                    text = { Text("Design theme goes back to Candy Bubble, colour mode to System and Glass Intensity to Mid. Your money, Home layout and other settings stay as they are.") },
+                    confirmButton = {
+                        androidx.compose.material3.TextButton(onClick = {
+                            confirmReset = false
+                            onSelectVisualTheme(com.diniy.duit.domain.model.VisualTheme.CANDY_BUBBLE)
+                            onSelectTheme(ThemeMode.SYSTEM)
+                            onSelectGlassIntensity(GlassIntensity.BALANCED)
+                        }) { Text("Reset") }
+                    },
+                    dismissButton = {
+                        androidx.compose.material3.TextButton(onClick = { confirmReset = false }) { Text("Cancel") }
+                    }
+                )
             }
         }
 
@@ -1082,8 +1138,7 @@ private fun AboutMainPage(
                         }
                 )
                 Spacer(Modifier.height(14.dp))
-                val isLiquidAbout = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-                    com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+                val isLiquidAbout = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
                 Text(
                     text = androidx.compose.ui.text.buildAnnotatedString {
                         append("duit")
@@ -1155,8 +1210,7 @@ private fun AboutMainPage(
 private fun AboutInfoCard(icon: ImageVector, accent: Color, title: String, body: String) {
     val colors = com.diniy.duit.core.ui.theme.SpatialTheme.colors
     val typography = com.diniy.duit.core.ui.theme.SpatialTheme.typography
-    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-        com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
     com.diniy.duit.core.ui.components.SpatialGlassCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(if (isLiquidGlass) 20.dp else 26.dp),
@@ -1241,6 +1295,11 @@ private val BaseLicenseNotices = listOf(
         "Nunito (font)",
         "Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)",
         "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://scripts.sil.org/OFL"
+    ),
+    LicenseNotice(
+        "Plus Jakarta Sans (font)",
+        "Copyright 2020 The Plus Jakarta Sans Project Authors (https://github.com/tokotype/PlusJakartaSans)",
+        "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL"
     ),
     LicenseNotice(
         "AndroidX & Jetpack Compose",
@@ -1387,8 +1446,7 @@ private fun SettingsGroupedRowItem(
 ) {
     val colors = com.diniy.duit.core.ui.theme.SpatialTheme.colors
     val typography = com.diniy.duit.core.ui.theme.SpatialTheme.typography
-    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-        com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
 
     Row(
         modifier = Modifier
@@ -1487,8 +1545,7 @@ private fun SettingsGroupedSwitchItem(
     val colors = com.diniy.duit.core.ui.theme.SpatialTheme.colors
     val typography = com.diniy.duit.core.ui.theme.SpatialTheme.typography
     val haptic = com.diniy.duit.core.ui.components.rememberDuitHaptic()
-    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-        com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
     Row(
         modifier = Modifier
             .fillMaxWidth()

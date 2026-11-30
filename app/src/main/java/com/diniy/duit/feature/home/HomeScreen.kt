@@ -294,6 +294,27 @@ fun HomeScreen(
             } else {
                 // 2. Primary Hero — Safe to Spend (Always Pinned)
                 item(key = "hero_safe_to_spend", contentType = "hero") {
+                    if (LocalVisualTheme.current == VisualTheme.VERDE) {
+                        val today = remember { java.time.LocalDate.now() }
+                        val weekly = remember(uiState.transactions, today) {
+                            com.diniy.duit.core.ui.components.weeklyExpenseSen(uiState.transactions, today)
+                        }
+                        com.diniy.duit.core.ui.components.VerdeBalanceHeroCard(
+                            totalBalanceSen = uiState.summary.totalBalanceSen,
+                            walletCount = uiState.wallets.size,
+                            safeToSpendSen = uiState.summary.safeToSpendSen,
+                            activeReservePeriodLabel = uiState.summary.activeReservePeriodLabel,
+                            weeklySen = weekly,
+                            todayIndex = com.diniy.duit.core.ui.components.weekdayIndex(today),
+                            onToggleBalanceVisibility = {
+                                performHaptic(HapticFeedbackType.TextHandleMove)
+                                onToggleBalanceVisibility()
+                            },
+                            onAddIncome = { onOpenTransactionEditor(TransactionType.INCOME) },
+                            onAddExpense = { onOpenTransactionEditor(TransactionType.EXPENSE) }
+                        )
+                        return@item
+                    }
                     SpatialSafeToSpendHeroCard(
                         safeToSpendSen = uiState.summary.safeToSpendSen,
                         upcomingUnreservedSen = uiState.summary.upcomingCommitmentsUnreservedSen,
@@ -479,6 +500,17 @@ private fun SpatialHomeHeader(
     // Experiment 01: privacy lives in the hero, notifications in Settings. Callbacks stay wired.
     val colors = SpatialTheme.colors
     val typography = SpatialTheme.typography
+    if (LocalVisualTheme.current == VisualTheme.VERDE) {
+        VerdeHomeHeader(
+            isSamplePreview = isSamplePreview,
+            unreadNotificationCount = unreadNotificationCount,
+            onToggleBalanceVisibility = onToggleBalanceVisibility,
+            onOpenNotifications = onOpenNotifications,
+            onOpenSettingsHub = onOpenSettingsHub,
+            onOpenCalendar = onOpenCalendar
+        )
+        return
+    }
 
     Row(
         modifier = Modifier
@@ -514,7 +546,7 @@ private fun SpatialHomeHeader(
             // Phase 11I: cycle subtitle removed; the cycle is shown inside the Safe to Spend card.
         }
 
-        val isLiquidGlass = LocalVisualTheme.current == VisualTheme.LIQUID_GLASS
+        val isLiquidGlass = LocalVisualTheme.current.isClean
         if (onOpenCalendar != null) {
             if (isLiquidGlass) {
                 LiquidGlassOrbButton(
@@ -535,10 +567,59 @@ private fun SpatialHomeHeader(
     }
 }
 
+/** Verde. header: wordmark + greeting, then calendar and settings. */
+@Composable
+private fun VerdeHomeHeader(
+    isSamplePreview: Boolean,
+    unreadNotificationCount: Int,
+    onToggleBalanceVisibility: () -> Unit,
+    onOpenNotifications: () -> Unit,
+    onOpenSettingsHub: () -> Unit,
+    onOpenCalendar: (() -> Unit)?
+) {
+    val colors = SpatialTheme.colors
+    val typography = SpatialTheme.typography
+    val greeting = remember {
+        when (java.time.LocalTime.now().hour) {
+            in 5..11 -> "Good morning"
+            in 12..17 -> "Good afternoon"
+            else -> "Good evening"
+        }
+    }
+    Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "duit.",
+                    style = typography.screenHeading,
+                    color = colors.primaryText,
+                    modifier = Modifier.semantics { heading() }
+                )
+                if (isSamplePreview) CandyStatusBadge(text = "Sample", tone = CandyTone.Sunny)
+            }
+            Text(greeting, style = typography.supportingInfo, color = colors.secondaryText)
+        }
+        // Privacy toggle lives on the Total balance card; notifications live in Settings.
+        if (onOpenCalendar != null) {
+            com.diniy.duit.core.ui.components.VerdeIconButton(
+                icon = Icons.Rounded.CalendarMonth,
+                contentDescription = "Money Calendar",
+                onClick = onOpenCalendar
+            )
+        }
+        com.diniy.duit.core.ui.components.VerdeIconButton(
+            icon = Icons.Rounded.Settings,
+            contentDescription = "Settings hub",
+            onClick = onOpenSettingsHub,
+            filled = true
+        )
+    }
+}
+
 /** Phase 11E: mint Candy Bubble settings button; Phase 10E: optical Liquid Glass orb in Liquid Glass theme. */
 @Composable
 private fun HomeSettingsButton(onClick: () -> Unit) {
-    if (LocalVisualTheme.current == VisualTheme.LIQUID_GLASS) {
+    if (LocalVisualTheme.current.isClean) {
         LiquidGlassOrbButton(
             icon = Icons.Rounded.Settings,
             contentDescription = "Settings hub",
@@ -561,7 +642,7 @@ private fun HomeSectionHeader(
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null
 ) {
-    if (LocalVisualTheme.current != VisualTheme.LIQUID_GLASS) {
+    if (!LocalVisualTheme.current.isClean) {
         CandySectionHeader(
             title = title,
             count = count,
@@ -635,7 +716,7 @@ private fun SpatialSafeToSpendHeroCard(
     savingsBalanceSen: Long = 0L,
     onToggleBalanceVisibility: () -> Unit
 ) {
-    if (LocalVisualTheme.current == VisualTheme.LIQUID_GLASS) {
+    if (LocalVisualTheme.current.isClean) {
         LiquidGlassSafeToSpendHeroCard(
             safeToSpendSen = safeToSpendSen,
             upcomingUnreservedSen = upcomingUnreservedSen,
@@ -1150,7 +1231,7 @@ private fun SpatialSecondaryFinancialBento(
 ) {
     val colors = SpatialTheme.colors
     val typography = SpatialTheme.typography
-    val isLiquidGlass = LocalVisualTheme.current == VisualTheme.LIQUID_GLASS
+    val isLiquidGlass = LocalVisualTheme.current.isClean
     val privacy = LocalPrivacySettings.current
     val walletCaption = if (walletCount == 1) "1 wallet" else "$walletCount wallets"
     val goalFraction = if (savingsBalanceSen > 0L) {
@@ -1171,6 +1252,8 @@ private fun SpatialSecondaryFinancialBento(
                     .padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // Verde. already shows Total balance in the hero card, so only Protected savings stays here.
+                if (LocalVisualTheme.current != VisualTheme.VERDE) {
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -1194,6 +1277,7 @@ private fun SpatialSecondaryFinancialBento(
                         .fillMaxHeight(0.74f)
                         .background(colors.divider)
                 )
+                }
 
                 val savingsCaption = if (activeGoalsCount > 0) {
                     val unit = if (activeGoalsCount == 1) "goal" else "goals"
@@ -1399,7 +1483,7 @@ private fun SpatialPendingCommissionsCard(
     val privacy = LocalPrivacySettings.current
     val amount = maskedBalance(pendingCommissionsSen)
 
-    if (LocalVisualTheme.current == VisualTheme.LIQUID_GLASS) {
+    if (LocalVisualTheme.current.isClean) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier
@@ -1480,7 +1564,7 @@ private fun SpatialUpcomingPaymentsPreviewSection(
     val privacy = LocalPrivacySettings.current
     val previewItems = commitments.take(3)
 
-    val isLiquidGlass = LocalVisualTheme.current == VisualTheme.LIQUID_GLASS
+    val isLiquidGlass = LocalVisualTheme.current.isClean
     Column(verticalArrangement = Arrangement.spacedBy(if (isLiquidGlass) 4.dp else 10.dp)) {
         HomeSectionHeader(
             title = if (isSamplePreview) "Coming up · Sample" else "Coming up",
@@ -1684,7 +1768,7 @@ private fun SpatialWalletsPreviewSection(
     val privacy = LocalPrivacySettings.current
     val totalWalletsCount = activeWallets.size + archivedCount
 
-    val isLiquidGlass = LocalVisualTheme.current == VisualTheme.LIQUID_GLASS
+    val isLiquidGlass = LocalVisualTheme.current.isClean
     Column(verticalArrangement = Arrangement.spacedBy(if (isLiquidGlass) 4.dp else 10.dp)) {
         HomeSectionHeader(
             title = if (isSamplePreview) "Wallets · Sample" else "Wallets",
@@ -1908,7 +1992,7 @@ private fun SpatialRecentTransactionsPreviewSection(
     val typography = SpatialTheme.typography
     val privacy = LocalPrivacySettings.current
 
-    val isLiquidGlass = LocalVisualTheme.current == VisualTheme.LIQUID_GLASS
+    val isLiquidGlass = LocalVisualTheme.current.isClean
     Column(verticalArrangement = Arrangement.spacedBy(if (isLiquidGlass) 4.dp else 10.dp)) {
         HomeSectionHeader(
             title = if (isSamplePreview) "Recent activity · Sample" else "Recent activity",
@@ -2100,7 +2184,7 @@ private fun AllWalletsBottomSheet(
             Spacer(Modifier.height(if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) 20.dp else 14.dp))
         }
 
-        val isLiquidGlass = LocalVisualTheme.current == VisualTheme.LIQUID_GLASS
+        val isLiquidGlass = LocalVisualTheme.current.isClean
         if (activeWallets.isNotEmpty()) {
             Text(
                 text = "Active Wallets (${activeWallets.size})",

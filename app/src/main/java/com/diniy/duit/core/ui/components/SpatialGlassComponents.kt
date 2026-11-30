@@ -141,8 +141,7 @@ fun SpatialGlassSurface(
     val colors = SpatialTheme.colors
     val geometry = SpatialTheme.geometry
     val motion = SpatialTheme.motion
-    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-        com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
     val glassIntensity = com.diniy.duit.core.ui.theme.LocalGlassIntensity.current
     val effectiveSticker = sticker && !isLiquidGlass
     val reducedMotion = rememberReducedMotionEnabled()
@@ -400,9 +399,9 @@ fun SpatialGlassButton(
         label = "spatial_button_scale"
     )
 
-    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-        com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
-    val shape = RoundedCornerShape(if (isLiquidGlass) 14.dp else geometry.radiusMd)
+    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
+    val isVerde = com.diniy.duit.core.ui.theme.LocalVisualTheme.current == com.diniy.duit.domain.model.VisualTheme.VERDE
+    val shape = RoundedCornerShape(if (isVerde) geometry.radiusPill else if (isLiquidGlass) 14.dp else geometry.radiusMd)
     val isSticker = !isLiquidGlass && variant == SpatialButtonVariant.Primary && isInteractive
     val lastClickAt = remember { androidx.compose.runtime.mutableLongStateOf(0L) }
     // Public edition: soft Candy shadow (translucent ink, smaller lift, thinner tinted outline).
@@ -575,8 +574,7 @@ fun SpatialGlassIconButton(
 ) {
     val colors = SpatialTheme.colors
     val geometry = SpatialTheme.geometry
-    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-        com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
     val iconTint = when {
         !enabled -> colors.disabledText
         selected -> accentTint ?: colors.primaryAction
@@ -638,18 +636,20 @@ fun SpatialGlassPill(
     val colors = SpatialTheme.colors
     val geometry = SpatialTheme.geometry
     val typography = SpatialTheme.typography
-    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-        com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
-    val shape = RoundedCornerShape(if (isLiquidGlass) 14.dp else geometry.radiusPill)
+    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
+    val isVerde = com.diniy.duit.core.ui.theme.LocalVisualTheme.current == com.diniy.duit.domain.model.VisualTheme.VERDE
+    val shape = RoundedCornerShape(if (isLiquidGlass && !isVerde) 14.dp else geometry.radiusPill)
 
     // Candy Pop: selected pills become grape "stickers"; Liquid Glass: crisp solid active pill / quiet hairline idle pill.
     val resolvedContainer = containerColor ?: when {
+        isVerde && selected -> com.diniy.duit.core.ui.theme.VerdePalette.Lime
         isLiquidGlass && selected -> colors.primaryAction
         isLiquidGlass -> colors.elevatedSurface
         selected -> accentColor ?: colors.primaryAction
         else -> colors.glassSurfaceElevated
     }
     val resolvedContent = contentColor ?: when {
+        isVerde && selected -> com.diniy.duit.core.ui.theme.VerdePalette.DeepOlive
         isLiquidGlass && selected -> colors.onPrimaryAction
         isLiquidGlass -> colors.secondaryText
         selected && accentColor == null -> colors.onPrimaryAction
@@ -789,8 +789,7 @@ fun SpatialGlassBottomSheetSurface(
     val geometry = SpatialTheme.geometry
     val typography = SpatialTheme.typography
     val publicSpacing = com.diniy.duit.BuildConfig.PUBLIC_EDITION
-    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-        com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+    val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
 
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
