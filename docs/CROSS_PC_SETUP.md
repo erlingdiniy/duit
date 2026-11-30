@@ -95,3 +95,8 @@ Do **not** provision duplicate Workers, D1 databases, or Firebase projects from 
 | **Firebase & GA4** | Firebase project `duit-beta` | Package config restored via `restore-signing-recovery.ps1` (`app/src/beta/google-services.json`); console access uses Google account sign-in |
 | **Owner Mode Device Key** | Android Keystore ECDSA key on owner's phone + D1 enrollment | Lives on phone hardware across app upgrades; if moving to a **new phone**, run `scripts\enroll-device.mjs` in `duit-developer-console` and revoke the old device via `scripts\revoke-device.mjs` or Dev Center Settings |
 | **Feedback (`Code.gs`)** | Google Apps Script & Cloudflare Worker `/v1/feedback` | Already wired via `gradle.properties` (`duitDevBackendUrl`) + Mission Control Worker |
+| **Crashlytics, Remote Config, GA4** | Same Firebase project `duit-beta` (Spark, free) | Nothing to install for builds; dashboards via Google sign-in. Collection stays opt-in in the app (consent). Never enable billing. |
+| **Keyless WIF (GitHub → Google Cloud)** | Workload Identity pool bound to `erlingdiniy/duit-beta` Actions; service account with `roles/cloudconfig.admin` + FCM sender role | No keys to copy. Only for admin changes: `gcloud auth login` with the owner Google account. Release dispatch needs nothing from the new PC. |
+| **Local Developer Console** | `duit-developer-console` (`npm start` → `node server/index.mjs`) | `git clone`, `npm install`, `gh auth login`; FCM single-device tests use a short-lived `gcloud auth print-access-token` (never a stored key). |
+
+**Signing & secrets are never in Git.** `duit-beta.p12` and `google-services.json` travel only inside the encrypted `.duitvault` (moved by USB/password manager), restored with `scripts\restore-signing-recovery.ps1`.

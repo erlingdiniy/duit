@@ -1,6 +1,6 @@
 # duit. — Claude Code Instructions
 
-See [`AGENTS.md`](AGENTS.md) for the authoritative project architecture, Unified Edition layout, Verde./Pure/Candy themes, project skills, ADB safety rules, build/signing scripts, and `v11.1.0` checkpoint.
+New PC? Start with [`START-HERE.md`](START-HERE.md). See [`AGENTS.md`](AGENTS.md) for the authoritative project architecture, Unified Edition layout, Verde./Pure/Candy themes, project skills, ADB safety rules, build/signing scripts, and the current (`v11.1.1`) checkpoint.
 
 ## Communication & Style
 - Communicate with the user in casual **Bahasa Melayu**.
