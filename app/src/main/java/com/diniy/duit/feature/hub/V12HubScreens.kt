@@ -436,3 +436,122 @@ internal fun LazyListScope.billSplitTool() = item(key = "split") {
         }
     }
 }
+
+// ---------------- CSV import ----------------
+
+private const val MAX_CSV_BYTES = 5 * 1024 * 1024
+
+internal fun LazyListScope.csvImportTool() = item(key = "csv") {
+    val c = container()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val wallets by c.walletRepository.observeActiveWallets().collectAsState(initial = emptyList())
+    val existing by c.transactionRepository.observeTransactions().collectAsState(initial = emptyList())
+    val categories by c.categoryRepository.observeCategories().collectAsState(initial = emptyList())
+    var rows by remember { mutableStateOf<List<List<String>>>(emptyList()) }
+    var mapping by remember { mutableStateOf<com.diniy.duit.domain.importer.CsvImport.Mapping?>(null) }
+    var walletIndex by rememberSaveable { mutableStateOf(0) }
+    var message by rememberSaveable { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    val zone = remember { java.time.ZoneId.systemDefault() }
+
+    val picker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        message = null
+        runCatching {
+            context.contentResolver.openInputStream(uri)!!.use { input ->
+                val out = java.io.ByteArrayOutputStream()
+                val buf = ByteArray(16 * 1024)
+                while (true) {
+                    val n = input.read(buf)
+                    if (n < 0) break
+                    out.write(buf, 0, n)
+                    require(out.size() <= MAX_CSV_BYTES) { "File is larger than 5 MB." }
+                }
+                val bytes = out.toByteArray()
+                com.diniy.duit.domain.importer.CsvImport.parse(String(bytes, Charsets.UTF_8))
+            }
+        }.onSuccess { parsed ->
+            rows = parsed
+            mapping = parsed.firstOrNull()?.let { com.diniy.duit.domain.importer.CsvImport.guessMapping(it) }
+            if (parsed.size < 2) message = "No rows found in this file."
+        }.onFailure { message = it.message ?: "Couldn't read this file." }
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        InputsCard {
+            Caption("Export a CSV from your bank's website or app, then pick it here. The file is read on this phone and nothing is saved until you tap Import.")
+            PrismaticButton(text = if (rows.isEmpty()) "Choose CSV file" else "Choose another file", modifier = Modifier.fillMaxWidth(),
+                onClick = { picker.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "application/vnd.ms-excel")) })
+            val wallet = wallets.getOrNull(walletIndex)
+            PrismaticButton(text = "Into wallet: ${wallet?.name ?: "Add a wallet first"}", variant = PrismaticButtonVariant.Ghost, enabled = wallets.size > 1,
+                modifier = Modifier.fillMaxWidth(), onClick = { walletIndex = (walletIndex + 1) % wallets.size })
+            message?.let { Text(it, style = SpatialTheme.typography.supportingInfo, color = SpatialTheme.colors.primaryText) }
+        }
+        val header = rows.firstOrNull()
+        val m = mapping
+        if (header != null && m != null) {
+            InputsCard {
+                Text("Columns", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+                fun label(i: Int) = if (i < 0) "None" else header.getOrNull(i)?.ifBlank { "Column ${i + 1}" } ?: "None"
+                fun next(i: Int) = if (i + 1 >= header.size) -1 else i + 1
+                listOf<Triple<String, Int, (Int) -> com.diniy.duit.domain.importer.CsvImport.Mapping>>(
+                    Triple("Date", m.dateCol) { v -> m.copy(dateCol = v) },
+                    Triple("Description", m.descriptionCol) { v -> m.copy(descriptionCol = v) },
+                    Triple("Amount (+/-)", m.amountCol) { v -> m.copy(amountCol = v) },
+                    Triple("Money out", m.debitCol) { v -> m.copy(debitCol = v) },
+                    Triple("Money in", m.creditCol) { v -> m.copy(creditCol = v) }
+                ).forEach { (role, col, set) ->
+                    PrismaticButton(text = "$role: ${label(col)}", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { mapping = set(next(col)) })
+                }
+                Caption("Tap a role to change its column. Use either Amount, or Money out / Money in.")
+            }
+            val wallet = wallets.getOrNull(walletIndex)
+            if (m.isValid && wallet != null) {
+                val preview = remember(rows, m, existing, wallet.id) {
+                    com.diniy.duit.domain.importer.CsvImport.buildPreview(rows, m, hasHeader = true, existing = existing, walletId = wallet.id, zone = zone)
+                }
+                val ok = preview.filter { it.status == com.diniy.duit.domain.importer.CsvImport.Status.OK }
+                ResultCard(
+                    "Preview",
+                    listOf(
+                        "Ready to import" to ok.size.toString(),
+                        "Duplicates skipped" to preview.count { it.status == com.diniy.duit.domain.importer.CsvImport.Status.DUPLICATE }.toString(),
+                        "Unclear rows skipped" to preview.count { it.status == com.diniy.duit.domain.importer.CsvImport.Status.INVALID }.toString(),
+                        "Money in" to MyrFormatter.format(ok.filter { it.type == TransactionType.INCOME }.sumOf { it.amountSen }),
+                        "Money out" to MyrFormatter.format(ok.filter { it.type == TransactionType.EXPENSE }.sumOf { it.amountSen })
+                    ),
+                    note = preview.take(12).joinToString("\n") { r ->
+                        val amt = if (r.status == com.diniy.duit.domain.importer.CsvImport.Status.INVALID) "" else " ${if (r.type == TransactionType.INCOME) "+" else "-"}${MyrFormatter.format(r.amountSen)}"
+                        "#${r.index} ${r.date ?: "?"} ${r.description.take(24)}$amt" + if (r.reason.isNotEmpty()) " · ${r.reason}" else ""
+                    }
+                )
+                PrismaticButton(text = "Import ${ok.size} transactions", enabled = ok.isNotEmpty() && !busy, isLoading = busy, modifier = Modifier.fillMaxWidth(), onClick = {
+                    busy = true
+                    scope.launch {
+                        var done = 0
+                        ok.forEach { r ->
+                            val type = r.type ?: return@forEach
+                            val catName = com.diniy.duit.domain.automation.MerchantCategorizer.keywordCategory(r.description)
+                            val cat = categories.firstOrNull { it.name == catName && it.type == type && !it.isArchived }
+                            val at = com.diniy.duit.domain.importer.CsvImport.occurredAt(r.date!!, zone)
+                            runCatching {
+                                c.transactionRepository.recordTransaction(
+                                    com.diniy.duit.domain.model.FinanceTransaction(
+                                        id = 0L, walletId = wallet.id, targetWalletId = null, type = type, amountSen = r.amountSen,
+                                        category = cat?.name ?: if (type == TransactionType.INCOME) "Other Income" else "Other Expense",
+                                        title = r.description, note = "Imported from CSV", commitmentId = null, occurredAtEpochMs = at,
+                                        createdAtEpochMs = System.currentTimeMillis(), categoryId = cat?.id, submissionId = "csv:${r.key}"
+                                    )
+                                )
+                            }.onSuccess { done++ }
+                        }
+                        busy = false
+                        message = "Imported $done of ${ok.size}. Wallet balance updated."
+                        rows = emptyList(); mapping = null
+                    }
+                })
+            }
+        }
+    }
+}
