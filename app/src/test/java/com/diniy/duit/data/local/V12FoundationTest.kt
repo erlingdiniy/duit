@@ -60,7 +60,7 @@ class V12FoundationTest {
             sqlite.execSQL("INSERT INTO wallets VALUES (1, 'Main', 'CASH', 153800, 0, 'CORAL', 1, 1, 1, 0)")
         }
         val migrated = Room.databaseBuilder(ctx, DuitDatabase::class.java, dbName)
-            .addMigrations(DuitDatabase.MIGRATION_14_15, DuitDatabase.MIGRATION_15_16, DuitDatabase.MIGRATION_16_17).allowMainThreadQueries().build()
+            .addMigrations(DuitDatabase.MIGRATION_14_15, DuitDatabase.MIGRATION_15_16, DuitDatabase.MIGRATION_16_17, DuitDatabase.MIGRATION_17_18).allowMainThreadQueries().build()
         try {
             assertEquals(153_800L, migrated.walletDao().observeAll().first().single().balanceSen)
             val wealth = WealthRepository(migrated)

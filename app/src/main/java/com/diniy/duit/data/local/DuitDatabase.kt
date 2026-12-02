@@ -96,9 +96,10 @@ import com.diniy.duit.data.local.entity.WalletEntity
         com.diniy.duit.data.local.entity.LifeItemEntity::class,
         com.diniy.duit.data.local.entity.LifeEntryEntity::class,
         com.diniy.duit.data.local.entity.CardEntity::class,
-        com.diniy.duit.data.local.entity.CardEntryEntity::class
+        com.diniy.duit.data.local.entity.CardEntryEntity::class,
+        com.diniy.duit.data.local.entity.AssetCashflowEntity::class
     ],
-    version = 17,
+    version = 18,
     exportSchema = true
 )
 @TypeConverters(DuitTypeConverters::class)
@@ -677,6 +678,14 @@ abstract class DuitDatabase : RoomDatabase() {
             }
         }
 
+        /** duit. 12: asset cash flows (contributions, withdrawals, dividends) for returns and XIRR. Additive only. */
+        val MIGRATION_17_18 = object : Migration(17, 18) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `asset_cashflows` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `assetId` INTEGER NOT NULL, `kind` TEXT NOT NULL, `amountSen` INTEGER NOT NULL, `epochDay` INTEGER NOT NULL, `note` TEXT NOT NULL, FOREIGN KEY(`assetId`) REFERENCES `assets`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_asset_cashflows_assetId_epochDay` ON `asset_cashflows` (`assetId`, `epochDay`)")
+            }
+        }
+
         @Volatile
         private var instance: DuitDatabase? = null
 
@@ -703,7 +712,8 @@ abstract class DuitDatabase : RoomDatabase() {
                         MIGRATION_13_14,
                         MIGRATION_14_15,
                         MIGRATION_15_16,
-                        MIGRATION_16_17
+                        MIGRATION_16_17,
+                        MIGRATION_17_18
                     )
                     .build()
                     .also { instance = it }

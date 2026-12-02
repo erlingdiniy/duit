@@ -60,8 +60,8 @@ internal fun LazyListScope.autoBackupTool() = item(key = "autobackup") {
             PrismaticButton(text = if (s.folderUri == null) "Choose backup folder" else "Change folder", variant = PrismaticButtonVariant.Secondary, modifier = Modifier.fillMaxWidth(), onClick = { folderPicker.launch(null) })
             s.folderUri?.let { Caption("Folder: ${it.lastPathSegment?.substringAfterLast(':') ?: it}") }
             if (!s.enabled) {
-                PrismaticTextField(pw, { pw = it.take(64) }, "Backup password (8+ characters)", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
-                PrismaticTextField(pw2, { pw2 = it.take(64) }, "Repeat password", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                PrismaticTextField(pw, { pw = it.take(64) }, "Backup password (8+ characters)", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false), visualTransformation = PasswordVisualTransformation())
+                PrismaticTextField(pw2, { pw2 = it.take(64) }, "Repeat password", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false), visualTransformation = PasswordVisualTransformation(),
                     errorText = if (pw2.isNotEmpty() && pw2 != pw) "Passwords don't match" else null)
                 Caption("Keep this password safe. duit. can't recover it, and you need it to restore on a new phone.")
             }
@@ -97,7 +97,7 @@ internal fun LazyListScope.autoBackupTool() = item(key = "autobackup") {
             InputsCard {
                 Text("Restore ${f.name}", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
                 if (pending == null) {
-                    PrismaticTextField(restorePw, { restorePw = it.take(64) }, "Backup password", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
+                    PrismaticTextField(restorePw, { restorePw = it.take(64) }, "Backup password", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false), visualTransformation = PasswordVisualTransformation())
                     PrismaticButton(text = "Check backup", enabled = restorePw.isNotEmpty() && !busy, modifier = Modifier.fillMaxWidth(), onClick = {
                         busy = true
                         scope.launch {

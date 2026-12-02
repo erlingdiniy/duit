@@ -239,6 +239,37 @@ internal fun LazyListScope.netWorthTool() = item(key = "networth") {
                 }
             }
         }
+        val flows by c.wealthRepository.observeCashflows().collectAsState(initial = emptyList())
+        val focus = assets.firstOrNull { it.id == editingId }
+        if (showForm && focus != null) {
+            val mine = flows.filter { it.assetId == focus.id }
+            val r = com.diniy.duit.domain.wealth.InvestmentReturns.summary(mine, focus.valueSen, java.time.LocalDate.now().toEpochDay())
+            ResultCard("Returns · ${focus.name}", listOf(
+                "Put in" to money(r.contributedSen), "Taken out" to money(r.withdrawnSen), "Dividends" to money(r.dividendsSen),
+                "Gain" to money(r.gainSen), "Total return" to (r.totalReturnBps?.let { pct(it) } ?: "—"),
+                "Yearly return (XIRR)" to (r.xirrBps?.let { pct(it) } ?: "—"), "Dividend yield (12 months)" to (r.yieldBps?.let { pct(it) } ?: "—")
+            ), note = "From the money you record below and the current value above. Past returns are not a forecast.")
+            var flowKind by rememberSaveable(focus.id) { mutableStateOf("CONTRIBUTION") }
+            var flowAmount by rememberSaveable(focus.id) { mutableStateOf("") }
+            var flowDate by rememberSaveable(focus.id) { mutableStateOf(java.time.LocalDate.now().toString()) }
+            InputsCard {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("CONTRIBUTION" to "Put in", "WITHDRAWAL" to "Took out", "DIVIDEND" to "Dividend").forEach { (k, l) ->
+                        PrismaticButton(text = l, modifier = Modifier.weight(1f), onClick = { flowKind = k }, variant = if (flowKind == k) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost)
+                    }
+                }
+                PrismaticMoneyField(flowAmount, { flowAmount = it }, "Amount")
+                PrismaticTextField(flowDate, { flowDate = it.take(10) }, "Date (YYYY-MM-DD)")
+                PrismaticButton(text = "Add", modifier = Modifier.fillMaxWidth(), onClick = {
+                    val amt = sen(flowAmount); val d = runCatching { java.time.LocalDate.parse(flowDate) }.getOrNull()
+                    if (amt == null || d == null) { error = "Enter an amount and a valid date."; return@PrismaticButton }
+                    scope.launch { runCatching { c.wealthRepository.addCashflow(focus.id, flowKind, amt, d.toEpochDay(), "") }.onSuccess { flowAmount = "" }.onFailure { error = it.message } }
+                })
+                mine.sortedByDescending { it.epochDay }.take(10).forEach { fl ->
+                    HubRow("${fl.kind.lowercase().replaceFirstChar { ch -> ch.uppercase() }} · ${money(fl.amountSen)}", "${java.time.LocalDate.ofEpochDay(fl.epochDay)} · tap to delete") { scope.launch { c.wealthRepository.deleteCashflow(fl.id) } }
+                }
+            }
+        }
         Caption("duit. does not connect to KWSP, PNB, Tabung Haji or brokers. Update values yourself when your statement arrives.")
     }
 }

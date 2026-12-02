@@ -46,6 +46,17 @@ class WealthRepository(private val database: DuitDatabase, private val clock: ()
 
     suspend fun deleteAsset(id: Long) = dao.delete(id)
 
+    fun observeCashflows() = dao.observeCashflows()
+
+    suspend fun addCashflow(assetId: Long, kind: String, amountSen: Long, epochDay: Long, note: String): Long {
+        require(kind in setOf("CONTRIBUTION", "WITHDRAWAL", "DIVIDEND")) { "Unknown kind" }
+        require(amountSen in 1..MAX_SEN) { "Amount must be above zero" }
+        requireNotNull(dao.get(assetId)) { "Asset not found" }
+        return dao.insertCashflow(com.diniy.duit.data.local.entity.AssetCashflowEntity(0, assetId, kind, amountSen, epochDay, note.trim().take(80)))
+    }
+
+    suspend fun deleteCashflow(id: Long) = dao.deleteCashflow(id)
+
     companion object { const val MAX_SEN = 100_000_000_000L } // RM1 billion
 }
 

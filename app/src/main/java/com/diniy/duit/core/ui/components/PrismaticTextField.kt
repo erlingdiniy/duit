@@ -36,7 +36,8 @@ fun PrismaticTextField(
     singleLine: Boolean = true,
     enabled: Boolean = true,
     keyboardOptions: KeyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-    keyboardActions: KeyboardActions = KeyboardActions.Default
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    visualTransformation: androidx.compose.ui.text.input.VisualTransformation = androidx.compose.ui.text.input.VisualTransformation.None
 ) {
     val glass = LocalPrismaticGlass.current
     val spatialColors = com.diniy.duit.core.ui.theme.SpatialTheme.colors
@@ -85,6 +86,7 @@ fun PrismaticTextField(
             ),
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
+            visualTransformation = visualTransformation,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 52.dp)

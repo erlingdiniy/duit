@@ -30,6 +30,13 @@ interface AssetDao {
 
     @Query("SELECT * FROM asset_valuations ORDER BY epochDay ASC")
     fun observeValuations(): Flow<List<AssetValuationEntity>>
+
+    @Query("SELECT * FROM asset_cashflows ORDER BY epochDay ASC, id ASC")
+    fun observeCashflows(): Flow<List<com.diniy.duit.data.local.entity.AssetCashflowEntity>>
+
+    @Insert suspend fun insertCashflow(flow: com.diniy.duit.data.local.entity.AssetCashflowEntity): Long
+
+    @Query("DELETE FROM asset_cashflows WHERE id = :id") suspend fun deleteCashflow(id: Long)
 }
 
 @Dao

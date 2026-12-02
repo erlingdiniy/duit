@@ -78,7 +78,9 @@ data class LedgerDatabaseSnapshot(
     val lifeEntries: List<com.diniy.duit.data.local.entity.LifeEntryEntity> = emptyList(),
     /** Schema v17+. */
     val cards: List<com.diniy.duit.data.local.entity.CardEntity> = emptyList(),
-    val cardEntries: List<com.diniy.duit.data.local.entity.CardEntryEntity> = emptyList()
+    val cardEntries: List<com.diniy.duit.data.local.entity.CardEntryEntity> = emptyList(),
+    /** Schema v18+. */
+    val assetCashflows: List<com.diniy.duit.data.local.entity.AssetCashflowEntity> = emptyList()
 )
 
 @Dao
@@ -267,6 +269,9 @@ interface BackupDao {
     @Query("DELETE FROM life_entries")
     suspend fun deleteAllLifeEntries()
 
+    @Query("SELECT * FROM asset_cashflows ORDER BY id ASC") suspend fun getAllAssetCashflows(): List<com.diniy.duit.data.local.entity.AssetCashflowEntity>
+    @Insert(onConflict = OnConflictStrategy.ABORT) suspend fun insertAssetCashflows(items: List<com.diniy.duit.data.local.entity.AssetCashflowEntity>)
+    @Query("DELETE FROM asset_cashflows") suspend fun deleteAllAssetCashflows()
     @Query("SELECT * FROM cards ORDER BY id ASC") suspend fun getAllCards(): List<com.diniy.duit.data.local.entity.CardEntity>
     @Query("SELECT * FROM card_entries ORDER BY id ASC") suspend fun getAllCardEntries(): List<com.diniy.duit.data.local.entity.CardEntryEntity>
     @Insert(onConflict = OnConflictStrategy.ABORT) suspend fun insertCards(items: List<com.diniy.duit.data.local.entity.CardEntity>)
@@ -314,7 +319,8 @@ interface BackupDao {
         lifeItems = getAllLifeItems(),
         lifeEntries = getAllLifeEntries(),
         cards = getAllCards(),
-        cardEntries = getAllCardEntries()
+        cardEntries = getAllCardEntries(),
+        assetCashflows = getAllAssetCashflows()
     )
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
@@ -481,6 +487,7 @@ interface BackupDao {
         deleteAllBizItems()
         deleteAllBizParties()
         deleteAllBizSpaces()
+        deleteAllAssetCashflows()
         deleteAllAssetValuations()
         deleteAllAssets()
         deleteAllAutomationInbox()
@@ -555,5 +562,6 @@ interface BackupDao {
         insertLifeEntries(snapshot.lifeEntries)
         insertCards(snapshot.cards)
         insertCardEntries(snapshot.cardEntries)
+        insertAssetCashflows(snapshot.assetCashflows)
     }
 }

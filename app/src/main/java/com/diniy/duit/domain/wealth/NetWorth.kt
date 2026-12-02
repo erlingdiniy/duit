@@ -79,3 +79,34 @@ object AssetHistory {
         }
     }
 }
+
+/**
+ * Investment returns from the user's own records. Money stays Long sen; only the rate solver uses Double
+ * (a rate is not money). XIRR is null when it can't be solved (e.g. no money in, or fewer than 2 dated flows).
+ */
+object InvestmentReturns {
+    data class Summary(val contributedSen: Long, val withdrawnSen: Long, val dividendsSen: Long, val valueSen: Long,
+                       val gainSen: Long, val totalReturnBps: Int?, val xirrBps: Int?, val dividendsLast12mSen: Long, val yieldBps: Int?)
+
+    fun summary(flows: List<com.diniy.duit.data.local.entity.AssetCashflowEntity>, valueSen: Long, todayEpochDay: Long): Summary {
+        val c = flows.filter { it.kind == "CONTRIBUTION" }.sumOf { it.amountSen }
+        val w = flows.filter { it.kind == "WITHDRAWAL" }.sumOf { it.amountSen }
+        val d = flows.filter { it.kind == "DIVIDEND" }.sumOf { it.amountSen }
+        val gain = valueSen + w + d - c
+        val d12 = flows.filter { it.kind == "DIVIDEND" && it.epochDay > todayEpochDay - 365 }.sumOf { it.amountSen }
+        val dated = flows.map { it.epochDay to if (it.kind == "CONTRIBUTION") -it.amountSen else it.amountSen } + (todayEpochDay to valueSen)
+        return Summary(c, w, d, valueSen, gain, if (c > 0) (gain * 10_000 / c).toInt() else null, xirrBps(dated),
+            d12, if (valueSen > 0) (d12 * 10_000 / valueSen).toInt() else null)
+    }
+
+    /** Annualised internal rate of return by bisection on the NPV (days / 365). */
+    fun xirrBps(flows: List<Pair<Long, Long>>): Int? {
+        if (flows.size < 2 || flows.none { it.second < 0 } || flows.none { it.second > 0 }) return null
+        val t0 = flows.minOf { it.first }
+        fun npv(r: Double) = flows.sumOf { (day, sen) -> sen / Math.pow(1 + r, (day - t0) / 365.0) }
+        var lo = -0.9999; var hi = 10.0
+        if (npv(lo) * npv(hi) > 0) return null
+        repeat(200) { val mid = (lo + hi) / 2; if (npv(lo) * npv(mid) <= 0) hi = mid else lo = mid }
+        return Math.round((lo + hi) / 2 * 10_000).toInt()
+    }
+}

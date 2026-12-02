@@ -67,3 +67,19 @@ data class CardEntryEntity(
     val submissionId: String?,
     val createdAtEpochMs: Long
 )
+
+/** Schema v18: money put into or taken out of an asset, and dividends received, for returns and XIRR. */
+@Entity(
+    tableName = "asset_cashflows",
+    foreignKeys = [ForeignKey(entity = AssetEntity::class, parentColumns = ["id"], childColumns = ["assetId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index(value = ["assetId", "epochDay"])]
+)
+data class AssetCashflowEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0L,
+    val assetId: Long,
+    /** CONTRIBUTION, WITHDRAWAL, DIVIDEND. */
+    val kind: String,
+    val amountSen: Long,
+    val epochDay: Long,
+    val note: String
+)
