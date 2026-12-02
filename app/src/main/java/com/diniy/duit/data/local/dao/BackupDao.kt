@@ -66,7 +66,16 @@ data class LedgerDatabaseSnapshot(
     val assets: List<com.diniy.duit.data.local.entity.AssetEntity> = emptyList(),
     val assetValuations: List<com.diniy.duit.data.local.entity.AssetValuationEntity> = emptyList(),
     val automationInbox: List<com.diniy.duit.data.local.entity.AutomationInboxEntity> = emptyList(),
-    val automationRules: List<com.diniy.duit.data.local.entity.AutomationRuleEntity> = emptyList()
+    val automationRules: List<com.diniy.duit.data.local.entity.AutomationRuleEntity> = emptyList(),
+    /** Schema v16+. Older backups have none, so these default to empty on restore. */
+    val bizSpaces: List<com.diniy.duit.data.local.entity.BizSpaceEntity> = emptyList(),
+    val bizParties: List<com.diniy.duit.data.local.entity.BizPartyEntity> = emptyList(),
+    val bizItems: List<com.diniy.duit.data.local.entity.BizItemEntity> = emptyList(),
+    val bizDocuments: List<com.diniy.duit.data.local.entity.BizDocumentEntity> = emptyList(),
+    val bizLines: List<com.diniy.duit.data.local.entity.BizLineEntity> = emptyList(),
+    val bizEntries: List<com.diniy.duit.data.local.entity.BizEntryEntity> = emptyList(),
+    val lifeItems: List<com.diniy.duit.data.local.entity.LifeItemEntity> = emptyList(),
+    val lifeEntries: List<com.diniy.duit.data.local.entity.LifeEntryEntity> = emptyList()
 )
 
 @Dao
@@ -183,6 +192,78 @@ interface BackupDao {
     @Query("DELETE FROM automation_rules")
     suspend fun deleteAllAutomationRules()
 
+    @Query("SELECT * FROM biz_spaces ORDER BY id ASC")
+    suspend fun getAllBizSpaces(): List<com.diniy.duit.data.local.entity.BizSpaceEntity>
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertBizSpaces(items: List<com.diniy.duit.data.local.entity.BizSpaceEntity>)
+
+    @Query("DELETE FROM biz_spaces")
+    suspend fun deleteAllBizSpaces()
+
+    @Query("SELECT * FROM biz_parties ORDER BY id ASC")
+    suspend fun getAllBizParties(): List<com.diniy.duit.data.local.entity.BizPartyEntity>
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertBizParties(items: List<com.diniy.duit.data.local.entity.BizPartyEntity>)
+
+    @Query("DELETE FROM biz_parties")
+    suspend fun deleteAllBizParties()
+
+    @Query("SELECT * FROM biz_items ORDER BY id ASC")
+    suspend fun getAllBizItems(): List<com.diniy.duit.data.local.entity.BizItemEntity>
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertBizItems(items: List<com.diniy.duit.data.local.entity.BizItemEntity>)
+
+    @Query("DELETE FROM biz_items")
+    suspend fun deleteAllBizItems()
+
+    @Query("SELECT * FROM biz_documents ORDER BY id ASC")
+    suspend fun getAllBizDocuments(): List<com.diniy.duit.data.local.entity.BizDocumentEntity>
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertBizDocuments(items: List<com.diniy.duit.data.local.entity.BizDocumentEntity>)
+
+    @Query("DELETE FROM biz_documents")
+    suspend fun deleteAllBizDocuments()
+
+    @Query("SELECT * FROM biz_lines ORDER BY id ASC")
+    suspend fun getAllBizLines(): List<com.diniy.duit.data.local.entity.BizLineEntity>
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertBizLines(items: List<com.diniy.duit.data.local.entity.BizLineEntity>)
+
+    @Query("DELETE FROM biz_lines")
+    suspend fun deleteAllBizLines()
+
+    @Query("SELECT * FROM biz_entries ORDER BY id ASC")
+    suspend fun getAllBizEntries(): List<com.diniy.duit.data.local.entity.BizEntryEntity>
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertBizEntries(items: List<com.diniy.duit.data.local.entity.BizEntryEntity>)
+
+    @Query("DELETE FROM biz_entries")
+    suspend fun deleteAllBizEntries()
+
+    @Query("SELECT * FROM life_items ORDER BY id ASC")
+    suspend fun getAllLifeItems(): List<com.diniy.duit.data.local.entity.LifeItemEntity>
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertLifeItems(items: List<com.diniy.duit.data.local.entity.LifeItemEntity>)
+
+    @Query("DELETE FROM life_items")
+    suspend fun deleteAllLifeItems()
+
+    @Query("SELECT * FROM life_entries ORDER BY id ASC")
+    suspend fun getAllLifeEntries(): List<com.diniy.duit.data.local.entity.LifeEntryEntity>
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertLifeEntries(items: List<com.diniy.duit.data.local.entity.LifeEntryEntity>)
+
+    @Query("DELETE FROM life_entries")
+    suspend fun deleteAllLifeEntries()
+
     @Transaction
     suspend fun exportFullSnapshot(): LedgerDatabaseSnapshot = LedgerDatabaseSnapshot(
         wallets = getAllWallets(),
@@ -213,7 +294,15 @@ interface BackupDao {
         assets = getAllAssets(),
         assetValuations = getAllAssetValuations(),
         automationInbox = getAllAutomationInbox(),
-        automationRules = getAllAutomationRules()
+        automationRules = getAllAutomationRules(),
+        bizSpaces = getAllBizSpaces(),
+        bizParties = getAllBizParties(),
+        bizItems = getAllBizItems(),
+        bizDocuments = getAllBizDocuments(),
+        bizLines = getAllBizLines(),
+        bizEntries = getAllBizEntries(),
+        lifeItems = getAllLifeItems(),
+        lifeEntries = getAllLifeEntries()
     )
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
@@ -370,6 +459,14 @@ interface BackupDao {
     suspend fun deleteAllLedgerDataAtomically() {
         // Delete child/FK-referencing tables first to honor ForeignKey constraints.
         deleteAllTaxReliefEntries()
+        deleteAllLifeEntries()
+        deleteAllLifeItems()
+        deleteAllBizEntries()
+        deleteAllBizLines()
+        deleteAllBizDocuments()
+        deleteAllBizItems()
+        deleteAllBizParties()
+        deleteAllBizSpaces()
         deleteAllAssetValuations()
         deleteAllAssets()
         deleteAllAutomationInbox()
@@ -434,5 +531,13 @@ interface BackupDao {
         insertAssetValuations(snapshot.assetValuations)
         insertAutomationInbox(snapshot.automationInbox)
         insertAutomationRules(snapshot.automationRules)
+        insertBizSpaces(snapshot.bizSpaces)
+        insertBizParties(snapshot.bizParties)
+        insertBizItems(snapshot.bizItems)
+        insertBizDocuments(snapshot.bizDocuments)
+        insertBizLines(snapshot.bizLines)
+        insertBizEntries(snapshot.bizEntries)
+        insertLifeItems(snapshot.lifeItems)
+        insertLifeEntries(snapshot.lifeEntries)
     }
 }

@@ -25,7 +25,9 @@ class DuitNotificationListener : NotificationListenerService() {
         val extras = sbn.notification.extras
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
         val text = (extras.getCharSequence(Notification.EXTRA_BIG_TEXT) ?: extras.getCharSequence(Notification.EXTRA_TEXT))?.toString()
-        scope.launch { runCatching { app.container.automationRepository.ingest(sbn.packageName, title, text, sbn.postTime) } }
+        // notification.when stays the same when an app re-posts or updates a notification, so updates dedupe cleanly.
+        val at = sbn.notification.`when`.takeIf { it > 0 } ?: sbn.postTime
+        scope.launch { runCatching { app.container.automationRepository.ingest(sbn.packageName, title, text, at) } }
     }
 
     override fun onDestroy() {

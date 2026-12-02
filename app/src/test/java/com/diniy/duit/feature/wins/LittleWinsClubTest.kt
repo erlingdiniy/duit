@@ -168,7 +168,7 @@ class LittleWinsClubTest {
 
         val db = Room.databaseBuilder(context, DuitDatabase::class.java, dbFile.absolutePath)
             .setJournalMode(RoomDatabase.JournalMode.TRUNCATE)
-            .addMigrations(DuitDatabase.MIGRATION_12_13, DuitDatabase.MIGRATION_13_14, DuitDatabase.MIGRATION_14_15)
+            .addMigrations(DuitDatabase.MIGRATION_12_13, DuitDatabase.MIGRATION_13_14, DuitDatabase.MIGRATION_14_15, DuitDatabase.MIGRATION_15_16)
             .allowMainThreadQueries()
             .build()
         try {

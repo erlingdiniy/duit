@@ -71,6 +71,25 @@ object LoanCalculator {
     }
 }
 
+/** PTPTN: ujrah (fee) charged yearly on the outstanding balance; paid down by a fixed monthly amount. */
+object PtptnCalculator {
+    data class Result(val months: Int?, val totalUjrahSen: Long)
+
+    fun payoff(balanceSen: Long, ujrahBps: Int, monthlyPaymentSen: Long): Result {
+        require(balanceSen >= 0 && ujrahBps >= 0 && monthlyPaymentSen >= 0)
+        var bal = balanceSen
+        var fees = 0L
+        var month = 0
+        while (bal > 0 && month < 600) {
+            if (month % 12 == 0) { val fee = percentOf(bal, ujrahBps); bal += fee; fees += fee }
+            bal -= minOf(monthlyPaymentSen, bal)
+            month++
+            if (monthlyPaymentSen == 0L) break
+        }
+        return Result(if (bal <= 0) month else null, fees)
+    }
+}
+
 object DebtPayoffPlanner {
     enum class Strategy { SNOWBALL, AVALANCHE }
 

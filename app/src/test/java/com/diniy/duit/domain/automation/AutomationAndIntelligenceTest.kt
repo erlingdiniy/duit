@@ -30,7 +30,8 @@ class AutomationAndIntelligenceTest {
         assertNull(NotificationParser.parse(tng, "OTP", "Your OTP for RM20.00 payment is 123456"))
         assertNull(NotificationParser.parse(tng, null, "Use TAC 555 to approve RM10"))
         assertNull(NotificationParser.parse(tng, null, "Big sale this weekend! Save up to RM50"))
-        assertNull(NotificationParser.parse(tng, null, "Refund of payment RM10.00")) // both directions -> unclear
+        assertEquals(Kind.REFUND, NotificationParser.parse(tng, null, "Refund of payment RM10.00")?.kind)
+        assertNull(NotificationParser.parse(tng, null, "Payment received or sent RM10.00")) // both directions -> unclear
         assertNull(NotificationParser.parse("com.whatsapp", null, "You paid RM10.00 to Ali"))
     }
 

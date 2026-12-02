@@ -111,4 +111,31 @@ class HubCalculatorsTest {
         assertEquals(83_334L, PlanningCalculators.monthlyToReach(1_000_000, 0, 12))
         assertEquals(0L, PlanningCalculators.monthlyToReach(1_000, 5_000, 3))
     }
+
+    @Test fun mtdMatchesComputerisedFormula() {
+        // RM5,000 from January, EPF RM550: P = 4,450 + 4,686.36 x 11 - 9,000 = RM47,000 (EPF relief spread to RM4,000)
+        val jan = MalaysiaStatutory.mtd(500_000, 55_000, monthsRemainingAfterThis = 11)
+        assertTrue(kotlin.math.abs(jan.chargeableEstimateSen - 4_700_000L) <= 100)
+        assertEquals(11_000L, jan.mtdSen)
+        // December with RM1,210 already deducted: 1,320 - 1,210 = RM110 left
+        val dec = MalaysiaStatutory.mtd(500_000, 0, 0, ytdGrossSen = 5_500_000, ytdEpfSen = 400_000, ytdMtdPaidSen = 121_000)
+        assertEquals(11_000L, dec.mtdSen)
+        // Low income: under RM10 is not deducted
+        val low = MalaysiaStatutory.mtd(300_000, 33_000, 11)
+        assertEquals(0L, low.mtdSen)
+        // Category 2 pays less than Category 1 on the same pay
+        assertTrue(MalaysiaStatutory.mtd(800_000, 88_000, 11, category = MalaysiaStatutory.MtdCategory.SPOUSE_NOT_WORKING).mtdSen <
+            MalaysiaStatutory.mtd(800_000, 88_000, 11).mtdSen)
+        assertEquals(0L, MalaysiaStatutory.mtd(800_000, 88_000, 11).mtdSen % 5)
+    }
+
+    @Test fun roadTaxAndPtptn() {
+        assertEquals(9_000L, MalaysiaStatutory.roadTaxPeninsularSaloon(1_598))
+        assertEquals(28_000L + 199 * 50, MalaysiaStatutory.roadTaxPeninsularSaloon(1_999))
+        assertEquals(2_000L, MalaysiaStatutory.roadTaxPeninsularSaloon(998))
+        val p = PtptnCalculator.payoff(1_200_000, 100, 20_000)
+        assertTrue(p.months!! in 60..63)
+        assertTrue(p.totalUjrahSen > 0)
+        assertNull(PtptnCalculator.payoff(1_000, 100, 0).months)
+    }
 }

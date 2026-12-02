@@ -47,6 +47,9 @@ enum class HubTool(val group: String, val title: String, val subtitle: String) {
     BILL_SPLIT("Life & Family", "Bill Split", "Split a bill with service charge and SST, equally or by share"),
     AUTOMATION("Automation", "Smart Automation", "Detect bank and e-wallet payments, review them in the Inbox"),
     SALARY("Malaysian Finance", "Salary Calculator", "Take-home pay after EPF, SOCSO, EIS and PCB"),
+    MTD("Malaysian Finance", "PCB / MTD Calculator", "LHDN computerised formula with year-to-date figures"),
+    ROAD_TAX("Malaysian Finance", "Road Tax", "Peninsular private car road tax by engine cc"),
+    PTPTN("Malaysian Finance", "PTPTN Payoff", "How long until your PTPTN is settled, and the ujrah paid"),
     INCOME_TAX("Malaysian Finance", "Income Tax Estimator", "Resident tax for YA 2025 with reliefs and rebate"),
     ZAKAT("Malaysian Finance", "Zakat Calculator", "2.5% once your amount reaches the gold nisab"),
     HOUSING_LOAN("Calculators", "Housing & Personal Loan", "Reducing-balance instalment and total interest"),
@@ -124,6 +127,9 @@ private fun HubToolScreen(tool: HubTool, onBack: () -> Unit) {
             HubTool.BILL_SPLIT -> billSplitTool()
             HubTool.IMPORT_CSV -> csvImportTool()
             HubTool.LIFE_GOALS -> lifeGoalsTool()
+            HubTool.MTD -> mtdTool()
+            HubTool.ROAD_TAX -> roadTaxTool()
+            HubTool.PTPTN -> ptptnTool()
             HubTool.SALARY -> salaryTool()
             HubTool.INCOME_TAX -> incomeTaxTool()
             HubTool.ZAKAT -> zakatTool()
@@ -147,12 +153,12 @@ private fun HubToolScreen(tool: HubTool, onBack: () -> Unit) {
 internal fun sen(raw: String): Long? = if (raw.isBlank()) null else MyrFormatter.parseToSen(raw)
 
 /** "4.25" (%) -> 425 bps, reusing the 2-decimal money parser. */
-private fun bps(raw: String): Int? = sen(raw)?.takeIf { it <= 100_00 }?.toInt()
+internal fun bps(raw: String): Int? = sen(raw)?.takeIf { it <= 100_00 }?.toInt()
 
-private fun int(raw: String, range: IntRange): Int? = raw.trim().toIntOrNull()?.takeIf { it in range }
+internal fun int(raw: String, range: IntRange): Int? = raw.trim().toIntOrNull()?.takeIf { it in range }
 
 @Composable
-private fun PercentField(value: String, onChange: (String) -> Unit, label: String) {
+internal fun PercentField(value: String, onChange: (String) -> Unit, label: String) {
     PrismaticTextField(
         value = value,
         onValueChange = { v -> if (v.isEmpty() || Regex("""\d{0,3}(\.\d{0,2})?""").matches(v)) onChange(v) },
@@ -163,7 +169,7 @@ private fun PercentField(value: String, onChange: (String) -> Unit, label: Strin
 }
 
 @Composable
-private fun CountField(value: String, onChange: (String) -> Unit, label: String, suffix: String) {
+internal fun CountField(value: String, onChange: (String) -> Unit, label: String, suffix: String) {
     PrismaticTextField(
         value = value,
         onValueChange = { v -> if (v.length <= 4 && v.all { it.isDigit() }) onChange(v) },
@@ -205,9 +211,9 @@ internal fun NeedInput(text: String = "Fill in the fields above to see the resul
     Text(text, style = SpatialTheme.typography.supportingInfo, color = SpatialTheme.colors.secondaryText)
 }
 
-private fun rm(sen: Long) = MyrFormatter.format(sen)
-private fun pct(bps: Int) = "${bps / 100}.${(bps % 100).toString().padStart(2, '0')}%"
-private fun duration(months: Int) = when {
+internal fun rm(sen: Long) = MyrFormatter.format(sen)
+internal fun pct(bps: Int) = "${bps / 100}.${(bps % 100).toString().padStart(2, '0')}%"
+internal fun duration(months: Int) = when {
     months < 12 -> "$months mo"
     months % 12 == 0 -> "${months / 12} yr"
     else -> "${months / 12} yr ${months % 12} mo"
@@ -215,15 +221,14 @@ private fun duration(months: Int) = when {
 
 private fun LazyListScope.salaryTool() = item(key = "salary") {
     var gross by rememberSaveable { mutableStateOf("") }
-    var reliefs by rememberSaveable { mutableStateOf("") }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         InputsCard {
             PrismaticMoneyField(gross, { gross = it }, "Monthly gross salary")
-            PrismaticMoneyField(reliefs, { reliefs = it }, "Other yearly tax reliefs (optional)", supportingText = "Individual RM9,000 and EPF relief are added for you")
+            Caption("PCB uses LHDN's computerised MTD formula for January, single or spouse working, no children. Use the PCB / MTD Calculator for other months and family situations.")
         }
         val g = sen(gross)
         if (g == null || g == 0L) NeedInput() else {
-            val s = MalaysiaStatutory.salary(g, sen(reliefs) ?: 0)
+            val s = MalaysiaStatutory.salary(g)
             ResultCard(
                 "Take-home pay ${rm(s.netSen)}",
                 listOf(
@@ -231,12 +236,12 @@ private fun LazyListScope.salaryTool() = item(key = "salary") {
                     "EPF (you, 11%)" to "-${rm(s.epf.employeeSen)}",
                     "SOCSO (you)" to "-${rm(s.perkeso.socsoEmployeeSen)}",
                     "EIS (you)" to "-${rm(s.perkeso.eisEmployeeSen)}",
-                    "PCB estimate" to "-${rm(s.pcbSen)}",
+                    "PCB (MTD)" to "-${rm(s.pcbSen)}",
                     "Employer EPF" to rm(s.epf.employerSen),
                     "Employer SOCSO + EIS" to rm(s.perkeso.socsoEmployerSen + s.perkeso.eisEmployerSen),
                     "Total employer cost" to rm(s.employerCostSen)
                 ),
-                note = "Malaysian employee under 60. PCB is yearly tax ÷ 12, a simplified MTD estimate."
+                note = "Malaysian employee under 60. EPF and PERKESO follow the published bands approximately; your payslip may differ by a few sen."
             )
         }
     }
@@ -261,7 +266,7 @@ private fun LazyListScope.incomeTaxTool() = item(key = "tax") {
                     "Chargeable income" to rm(t.chargeableIncomeSen),
                     "Tax before rebate" to rm(t.taxBeforeRebateSen),
                     "RM400 rebate" to "-${rm(t.rebateSen)}",
-                    "Monthly (÷12)" to rm(t.monthlyPcbEstimateSen),
+                    "Budget per month (÷12)" to rm(t.monthlyPcbEstimateSen),
                     "Effective rate" to pct(t.effectiveRateBps)
                 ),
                 note = "Resident individual, YA 2025 rates. Non-residents pay a flat 30% and get no reliefs."

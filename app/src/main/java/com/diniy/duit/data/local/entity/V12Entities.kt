@@ -62,7 +62,10 @@ data class AutomationInboxEntity(
     val transactionId: Long?,
     /** 0-100. */
     val confidence: Int,
-    val createdAtEpochMs: Long
+    val createdAtEpochMs: Long,
+    /** [com.diniy.duit.domain.automation.Kind] name (schema v16). */
+    @androidx.room.ColumnInfo(defaultValue = "PAYMENT")
+    val kind: String = "PAYMENT"
 )
 
 /** "If the merchant contains [matchText], use this category / wallet." USER rules win over LEARNED ones. */

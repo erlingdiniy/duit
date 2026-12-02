@@ -86,9 +86,17 @@ import com.diniy.duit.data.local.entity.WalletEntity
         com.diniy.duit.data.local.entity.AssetEntity::class,
         com.diniy.duit.data.local.entity.AssetValuationEntity::class,
         com.diniy.duit.data.local.entity.AutomationInboxEntity::class,
-        com.diniy.duit.data.local.entity.AutomationRuleEntity::class
+        com.diniy.duit.data.local.entity.AutomationRuleEntity::class,
+        com.diniy.duit.data.local.entity.BizSpaceEntity::class,
+        com.diniy.duit.data.local.entity.BizPartyEntity::class,
+        com.diniy.duit.data.local.entity.BizItemEntity::class,
+        com.diniy.duit.data.local.entity.BizDocumentEntity::class,
+        com.diniy.duit.data.local.entity.BizLineEntity::class,
+        com.diniy.duit.data.local.entity.BizEntryEntity::class,
+        com.diniy.duit.data.local.entity.LifeItemEntity::class,
+        com.diniy.duit.data.local.entity.LifeEntryEntity::class
     ],
-    version = 15,
+    version = 16,
     exportSchema = true
 )
 @TypeConverters(DuitTypeConverters::class)
@@ -119,6 +127,8 @@ abstract class DuitDatabase : RoomDatabase() {
     abstract fun taxReliefDao(): com.diniy.duit.data.local.dao.TaxReliefDao
     abstract fun assetDao(): com.diniy.duit.data.local.dao.AssetDao
     abstract fun automationDao(): com.diniy.duit.data.local.dao.AutomationDao
+    abstract fun bizDao(): com.diniy.duit.data.local.dao.BizDao
+    abstract fun lifeDao(): com.diniy.duit.data.local.dao.LifeDao
 
     companion object {
         private const val DATABASE_NAME = "duit_ledger.db"
@@ -624,6 +634,32 @@ abstract class DuitDatabase : RoomDatabase() {
             }
         }
 
+        /** duit. 12: Business Spaces, Life & Family tables, and the Automation Inbox kind. Additive only. */
+        val MIGRATION_15_16 = object : Migration(15, 16) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `automation_inbox` ADD COLUMN `kind` TEXT NOT NULL DEFAULT 'PAYMENT'")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `biz_spaces` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `registrationNo` TEXT NOT NULL, `defaultTaxBps` INTEGER NOT NULL, `isArchived` INTEGER NOT NULL, `createdAtEpochMs` INTEGER NOT NULL)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `biz_parties` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `spaceId` INTEGER NOT NULL, `kind` TEXT NOT NULL, `name` TEXT NOT NULL, `contact` TEXT NOT NULL, `note` TEXT NOT NULL, FOREIGN KEY(`spaceId`) REFERENCES `biz_spaces`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_biz_parties_spaceId_kind` ON `biz_parties` (`spaceId`, `kind`)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `biz_items` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `spaceId` INTEGER NOT NULL, `name` TEXT NOT NULL, `costSen` INTEGER NOT NULL, `priceSen` INTEGER NOT NULL, `stockMilli` INTEGER NOT NULL, `isArchived` INTEGER NOT NULL, FOREIGN KEY(`spaceId`) REFERENCES `biz_spaces`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_biz_items_spaceId` ON `biz_items` (`spaceId`)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `biz_documents` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `spaceId` INTEGER NOT NULL, `kind` TEXT NOT NULL, `number` TEXT NOT NULL, `partyId` INTEGER, `issueEpochDay` INTEGER NOT NULL, `dueEpochDay` INTEGER, `status` TEXT NOT NULL, `subtotalSen` INTEGER NOT NULL, `taxBps` INTEGER NOT NULL, `taxSen` INTEGER NOT NULL, `totalSen` INTEGER NOT NULL, `paidSen` INTEGER NOT NULL, `note` TEXT NOT NULL, `createdAtEpochMs` INTEGER NOT NULL, FOREIGN KEY(`spaceId`) REFERENCES `biz_spaces`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`partyId`) REFERENCES `biz_parties`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_biz_documents_spaceId_kind_number` ON `biz_documents` (`spaceId`, `kind`, `number`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_biz_documents_partyId` ON `biz_documents` (`partyId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_biz_documents_spaceId_issueEpochDay` ON `biz_documents` (`spaceId`, `issueEpochDay`)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `biz_lines` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `documentId` INTEGER NOT NULL, `itemId` INTEGER, `description` TEXT NOT NULL, `quantityMilli` INTEGER NOT NULL, `unitPriceSen` INTEGER NOT NULL, `lineTotalSen` INTEGER NOT NULL, FOREIGN KEY(`documentId`) REFERENCES `biz_documents`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`itemId`) REFERENCES `biz_items`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_biz_lines_documentId` ON `biz_lines` (`documentId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_biz_lines_itemId` ON `biz_lines` (`itemId`)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `biz_entries` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `spaceId` INTEGER NOT NULL, `kind` TEXT NOT NULL, `documentId` INTEGER, `category` TEXT NOT NULL, `amountSen` INTEGER NOT NULL, `costSen` INTEGER NOT NULL, `epochDay` INTEGER NOT NULL, `note` TEXT NOT NULL, `createdAtEpochMs` INTEGER NOT NULL, FOREIGN KEY(`spaceId`) REFERENCES `biz_spaces`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`documentId`) REFERENCES `biz_documents`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_biz_entries_spaceId_epochDay` ON `biz_entries` (`spaceId`, `epochDay`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_biz_entries_documentId` ON `biz_entries` (`documentId`)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `life_items` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `kind` TEXT NOT NULL, `title` TEXT NOT NULL, `amountSen` INTEGER, `startEpochDay` INTEGER, `endEpochDay` INTEGER, `members` TEXT NOT NULL, `status` TEXT NOT NULL, `note` TEXT NOT NULL, `createdAtEpochMs` INTEGER NOT NULL)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_life_items_kind_status` ON `life_items` (`kind`, `status`)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `life_entries` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `itemId` INTEGER NOT NULL, `amountSen` INTEGER NOT NULL, `person` TEXT NOT NULL, `note` TEXT NOT NULL, `epochDay` INTEGER NOT NULL, FOREIGN KEY(`itemId`) REFERENCES `life_items`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_life_entries_itemId` ON `life_entries` (`itemId`)")
+            }
+        }
+
         @Volatile
         private var instance: DuitDatabase? = null
 
@@ -648,7 +684,8 @@ abstract class DuitDatabase : RoomDatabase() {
                         MIGRATION_11_12,
                         MIGRATION_12_13,
                         MIGRATION_13_14,
-                        MIGRATION_14_15
+                        MIGRATION_14_15,
+                        MIGRATION_15_16
                     )
                     .build()
                     .also { instance = it }

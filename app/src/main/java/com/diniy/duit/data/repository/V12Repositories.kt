@@ -90,11 +90,12 @@ class AutomationRepository(
                 providerKey = parsed.providerKey, direction = parsed.direction.name, amountSen = parsed.amountSen,
                 merchant = parsed.merchant, postedAtEpochMs = postedAtEpochMs, fingerprint = fingerprint, status = STATUS_PENDING,
                 suggestedCategoryId = categoryId, suggestedWalletId = rule?.walletId, transactionId = null,
-                confidence = parsed.confidence, createdAtEpochMs = clock()
+                confidence = parsed.confidence, createdAtEpochMs = clock(), kind = parsed.kind.name
             )
         )
         if (id == -1L) return null
-        if (_mode.value == AutomationMode.AUTO && rule?.walletId != null && rule.categoryId != null && parsed.confidence >= AUTO_MIN_CONFIDENCE) {
+        // Only plain payments with a saved rule may be recorded automatically; transfers, refunds and income always wait for review.
+        if (_mode.value == AutomationMode.AUTO && parsed.kind == com.diniy.duit.domain.automation.Kind.PAYMENT && rule?.walletId != null && rule.categoryId != null && parsed.confidence >= AUTO_MIN_CONFIDENCE) {
             runCatching { accept(id, rule.walletId, rule.categoryId, learn = false) }
         }
         return id
@@ -112,7 +113,9 @@ class AutomationRepository(
             FinanceTransaction(
                 id = 0L, walletId = walletId, targetWalletId = null, type = type, amountSen = item.amountSen,
                 category = category?.name ?: if (type == TransactionType.INCOME) "Other Income" else "Other Expense",
-                title = item.merchant.ifBlank { provider }, note = "Detected from $provider", commitmentId = null,
+                title = item.merchant.ifBlank { provider },
+                note = "${com.diniy.duit.domain.automation.Kind.entries.firstOrNull { it.name == item.kind }?.label ?: "Payment"} detected from $provider",
+                commitmentId = null,
                 occurredAtEpochMs = item.postedAtEpochMs, createdAtEpochMs = now, categoryId = category?.id,
                 submissionId = "auto:${item.fingerprint}"
             )

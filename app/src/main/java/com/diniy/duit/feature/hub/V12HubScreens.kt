@@ -62,7 +62,7 @@ private fun container() = (LocalContext.current.applicationContext as DuitApplic
 private fun money(sen: Long): String = PrivacyMask.formatBalance(sen, LocalPrivacySettings.current)
 
 @Composable
-private fun Caption(text: String) =
+internal fun Caption(text: String) =
     Text(text, style = SpatialTheme.typography.caption, color = SpatialTheme.colors.secondaryText)
 
 // ---------------- Financial Health ----------------
@@ -278,7 +278,7 @@ internal fun LazyListScope.automationTool() = item(key = "automation") {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         val sign = if (type == TransactionType.INCOME) "+" else "-"
                         Text("$sign${money(item.amountSen)} · ${item.merchant.ifBlank { "Unknown merchant" }}", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
-                        Caption("${Providers.forKey(item.providerKey)?.displayName ?: item.providerKey} · confidence ${item.confidence}%")
+                        Caption("${com.diniy.duit.domain.automation.Kind.entries.firstOrNull { it.name == item.kind }?.label ?: "Payment"} · ${Providers.forKey(item.providerKey)?.displayName ?: item.providerKey} · confidence ${item.confidence}%")
                         val wallet = wallets.getOrNull(walletIndex)
                         PrismaticButton(
                             text = "Wallet: ${wallet?.name ?: "Add a wallet first"}",
@@ -327,7 +327,7 @@ internal fun LazyListScope.automationTool() = item(key = "automation") {
             SpatialGlassCard(modifier = Modifier.fillMaxWidth()) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Providers.all.forEach { p ->
-                        Caption("${p.displayName} · " + if (p.formatValidated) "Validated" else "Beta: format not yet validated on real notifications")
+                        Caption("${p.displayName} · " + (if (p.packageVerified) "app ID checked on Google Play" else "app ID unverified") + " · " + if (p.formatValidated) "formats validated" else "Beta: message formats not yet validated, always reviewed by you")
                     }
                 }
             }

@@ -105,6 +105,7 @@ object MalaysiaStatutory {
         val taxBeforeRebateSen: Long,
         val rebateSen: Long,
         val taxPayableSen: Long,
+        /** Yearly tax / 12, a budgeting figure only; payroll MTD comes from [mtd]. */
         val monthlyPcbEstimateSen: Long,
         val effectiveRateBps: Int
     )
@@ -126,6 +127,78 @@ object MalaysiaStatutory {
         return IncomeTaxResult(chargeable, gross, rebate, payable, divRound(payable, 12), effective)
     }
 
+    // ---------- MTD / PCB (computerised method structure) ----------
+
+    enum class MtdCategory(val label: String) {
+        SINGLE_OR_SPOUSE_WORKING("Single, or spouse has income (Category 1/3)"),
+        SPOUSE_NOT_WORKING("Married, spouse has no income (Category 2)")
+    }
+
+    data class MtdResult(val chargeableEstimateSen: Long, val mtdSen: Long, val belowMinimum: Boolean)
+
+    /**
+     * Current-month MTD using LHDN's computerised formula: MTD = [(P - M) x R + B - (Z + X)] / (n + 1).
+     * P projects this year's chargeable income from year-to-date figures plus this month repeated for the remaining
+     * [monthsRemainingAfterThis] months, minus reliefs (individual RM9,000, spouse RM4,000 for Category 2,
+     * RM2,000 per child) and EPF capped at RM4,000 a year. B = tax on M less the rebate (RM400, or RM800 for
+     * Category 2) for the first two bands. Net MTD is rounded up to the next 5 sen; under RM10 is not deducted.
+     * shortcut: no bonus, benefits-in-kind, other LP deductions or non-resident cases; e-PCB stays the authority.
+     */
+    fun mtd(
+        monthlyGrossSen: Long,
+        monthlyEpfSen: Long,
+        monthsRemainingAfterThis: Int,
+        ytdGrossSen: Long = 0,
+        ytdEpfSen: Long = 0,
+        ytdMtdPaidSen: Long = 0,
+        ytdZakatSen: Long = 0,
+        category: MtdCategory = MtdCategory.SINGLE_OR_SPOUSE_WORKING,
+        children: Int = 0
+    ): MtdResult {
+        val n = monthsRemainingAfterThis
+        require(n in 0..11 && monthlyGrossSen >= 0 && monthlyEpfSen >= 0 && children in 0..20)
+        val k = minOf(monthlyEpfSen, (EPF_RELIEF_CAP_SEN - ytdEpfSen).coerceAtLeast(0))
+        val kt = if (n == 0) 0L else minOf(monthlyEpfSen, divRound((EPF_RELIEF_CAP_SEN - ytdEpfSen - k).coerceAtLeast(0), n.toLong()))
+        val reliefs = INDIVIDUAL_RELIEF_SEN + (if (category == MtdCategory.SPOUSE_NOT_WORKING) 400_000L else 0L) + children * 200_000L
+        val p = ((ytdGrossSen - minOf(ytdEpfSen, EPF_RELIEF_CAP_SEN)) + (monthlyGrossSen - k) + (monthlyGrossSen - kt) * n - reliefs).coerceAtLeast(0)
+        val rebate = if (category == MtdCategory.SPOUSE_NOT_WORKING) 80_000L else REBATE_SEN
+        var lower = 0L
+        var band: Pair<Long?, Int> = TAX_BANDS_YA2025.first()
+        for (b in TAX_BANDS_YA2025) {
+            band = b
+            if (b.first == null || p <= b.first!!) break
+            lower = b.first!!
+        }
+        val m = lower
+        val bSen = taxOnChargeableIncome(m) - if (m < REBATE_THRESHOLD_SEN) rebate else 0L
+        val gross = percentOf(p - m, band.second) + bSen - (ytdZakatSen + ytdMtdPaidSen)
+        val raw = if (gross <= 0) 0L else BigDecimal(gross).divide(BigDecimal(n + 1), 0, RoundingMode.CEILING).toLong()
+        val rounded = ceilTo(raw, 5L)
+        return MtdResult(p, if (rounded < 1_000L) 0L else rounded, rounded in 1 until 1_000L)
+    }
+
+    // ---------- Road tax (JPJ, Peninsular Malaysia, private saloon, individual owner) ----------
+
+    /**
+     * Yearly road tax by engine cc for petrol/diesel private saloon cars in Peninsular Malaysia.
+     * shortcut: Sabah/Sarawak, company-owned, MPV/SUV and EV (kW-based) rates are not covered.
+     */
+    fun roadTaxPeninsularSaloon(cc: Int): Long {
+        require(cc in 1..10_000)
+        fun over(base: Long, from: Int, perCcSen: Long) = base + (cc - from) * perCcSen
+        return when {
+            cc <= 1_000 -> 2_000L
+            cc <= 1_200 -> 5_500L
+            cc <= 1_400 -> 7_000L
+            cc <= 1_600 -> 9_000L
+            cc <= 1_800 -> over(20_000L, 1_600, 40)
+            cc <= 2_000 -> over(28_000L, 1_800, 50)
+            cc <= 2_500 -> over(38_000L, 2_000, 100)
+            cc <= 3_000 -> over(88_000L, 2_500, 250)
+            else -> over(213_000L, 3_000, 450)
+        }
+    }
+
     // ---------- Salary (take-home) ----------
 
     data class SalaryResult(
@@ -137,13 +210,14 @@ object MalaysiaStatutory {
         val employerCostSen: Long
     )
 
-    fun salary(monthlyGrossSen: Long, otherAnnualReliefsSen: Long = 0): SalaryResult {
+    /** January-start, same pay every month: MTD for month 1 via [mtd] (other reliefs are not part of MTD here). */
+    fun salary(monthlyGrossSen: Long, category: MtdCategory = MtdCategory.SINGLE_OR_SPOUSE_WORKING, children: Int = 0): SalaryResult {
         val epf = epf(monthlyGrossSen)
         val perkeso = perkeso(monthlyGrossSen)
-        val tax = incomeTax(monthlyGrossSen * 12, epf.employeeSen * 12, otherAnnualReliefsSen)
-        val net = monthlyGrossSen - epf.employeeSen - perkeso.socsoEmployeeSen - perkeso.eisEmployeeSen - tax.monthlyPcbEstimateSen
+        val pcb = mtd(monthlyGrossSen, epf.employeeSen, monthsRemainingAfterThis = 11, category = category, children = children).mtdSen
+        val net = monthlyGrossSen - epf.employeeSen - perkeso.socsoEmployeeSen - perkeso.eisEmployeeSen - pcb
         val employerCost = monthlyGrossSen + epf.employerSen + perkeso.socsoEmployerSen + perkeso.eisEmployerSen
-        return SalaryResult(monthlyGrossSen, epf, perkeso, tax.monthlyPcbEstimateSen, net, employerCost)
+        return SalaryResult(monthlyGrossSen, epf, perkeso, pcb, net, employerCost)
     }
 
     // ---------- Zakat ----------
