@@ -1,0 +1,440 @@
+package com.diniy.duit.feature.hub
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.diniy.duit.core.currency.MyrFormatter
+import com.diniy.duit.core.ui.components.PrismaticButton
+import com.diniy.duit.core.ui.components.PrismaticButtonVariant
+import com.diniy.duit.core.ui.components.PrismaticMoneyField
+import com.diniy.duit.core.ui.components.PrismaticTextField
+import com.diniy.duit.core.ui.components.SpatialGlassCard
+import com.diniy.duit.core.ui.components.SpatialGlassSection
+import com.diniy.duit.core.ui.components.candyPressable
+import com.diniy.duit.core.ui.theme.SpatialTheme
+import com.diniy.duit.domain.hub.DebtPayoffPlanner
+import com.diniy.duit.domain.hub.LoanCalculator
+import com.diniy.duit.domain.hub.MalaysiaStatutory
+import com.diniy.duit.domain.hub.PlanningCalculators
+import com.diniy.duit.feature.settings.SettingsPageScaffold
+
+/** Every tool listed here is fully working; nothing is a placeholder. */
+enum class HubTool(val group: String, val title: String, val subtitle: String) {
+    SALARY("Malaysian Finance", "Salary Calculator", "Take-home pay after EPF, SOCSO, EIS and PCB"),
+    INCOME_TAX("Malaysian Finance", "Income Tax Estimator", "Resident tax for YA 2025 with reliefs and rebate"),
+    ZAKAT("Malaysian Finance", "Zakat Calculator", "2.5% once your amount reaches the gold nisab"),
+    HOUSING_LOAN("Calculators", "Housing & Personal Loan", "Reducing-balance instalment and total interest"),
+    CAR_LOAN("Calculators", "Car Loan (Hire Purchase)", "Flat-rate instalment used by Malaysian car loans"),
+    AFFORDABILITY("Calculators", "Affordability", "How much loan your income can carry"),
+    DEBT_PAYOFF("Debt", "Debt Snowball vs Avalanche", "Payoff order, months and interest for each method"),
+    EMERGENCY_FUND("Planning", "Emergency Fund Planner", "Target and how long it takes to get there"),
+    FINANCIAL_FREEDOM("Planning", "Financial Freedom", "Your FI number and a projected timeline")
+}
+
+@Composable
+fun FinancialHubScreen(onBack: () -> Unit) {
+    var tool by rememberSaveable { mutableStateOf<HubTool?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val open = tool
+    if (open != null) {
+        HubToolScreen(open, onBack = { tool = null })
+        return
+    }
+    SettingsPageScaffold(title = "Financial Hub", subtitle = "Calculators and Malaysian money tools, all on this phone", onBack = onBack) {
+        item(key = "hub_search") {
+            PrismaticTextField(value = query, onValueChange = { query = it }, label = "Search tools")
+        }
+        val matches = HubTool.entries.filter {
+            query.isBlank() || it.title.contains(query.trim(), true) || it.subtitle.contains(query.trim(), true) || it.group.contains(query.trim(), true)
+        }
+        if (matches.isEmpty()) {
+            item(key = "hub_empty") {
+                Text("No tools match \"$query\".", style = SpatialTheme.typography.supportingInfo, color = SpatialTheme.colors.secondaryText)
+            }
+        }
+        matches.groupBy { it.group }.forEach { (group, tools) ->
+            item(key = "hub_group_$group") {
+                SpatialGlassSection(title = group) {
+                    SpatialGlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp)) {
+                        tools.forEach { t -> HubRow(t.title, t.subtitle) { tool = t } }
+                    }
+                }
+            }
+        }
+        item(key = "hub_note") {
+            Text(
+                "Results are estimates from ${MalaysiaStatutory.RULESET_LABEL}. Check KWSP, PERKESO and LHDN for official figures.",
+                style = SpatialTheme.typography.caption,
+                color = SpatialTheme.colors.secondaryText
+            )
+        }
+    }
+}
+
+@Composable
+private fun HubRow(title: String, subtitle: String, onClick: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .candyPressable(onClick = onClick, onClickLabel = "Open $title")
+            .padding(horizontal = 14.dp, vertical = 11.dp)
+    ) {
+        Text(title, style = SpatialTheme.typography.transactionDescription, color = SpatialTheme.colors.primaryText)
+        Text(subtitle, style = SpatialTheme.typography.caption, color = SpatialTheme.colors.secondaryText)
+    }
+}
+
+// ---------------- Tool pages ----------------
+
+@Composable
+private fun HubToolScreen(tool: HubTool, onBack: () -> Unit) {
+    SettingsPageScaffold(title = tool.title, subtitle = tool.subtitle, onBack = onBack) {
+        when (tool) {
+            HubTool.SALARY -> salaryTool()
+            HubTool.INCOME_TAX -> incomeTaxTool()
+            HubTool.ZAKAT -> zakatTool()
+            HubTool.HOUSING_LOAN -> loanTool(flat = false)
+            HubTool.CAR_LOAN -> loanTool(flat = true)
+            HubTool.AFFORDABILITY -> affordabilityTool()
+            HubTool.DEBT_PAYOFF -> debtTool()
+            HubTool.EMERGENCY_FUND -> emergencyTool()
+            HubTool.FINANCIAL_FREEDOM -> freedomTool()
+        }
+        item(key = "tool_disclaimer") {
+            Text(
+                "Estimate only, not financial advice. Nothing here is saved or changes your records.",
+                style = SpatialTheme.typography.caption,
+                color = SpatialTheme.colors.secondaryText
+            )
+        }
+    }
+}
+
+private fun sen(raw: String): Long? = if (raw.isBlank()) null else MyrFormatter.parseToSen(raw)
+
+/** "4.25" (%) -> 425 bps, reusing the 2-decimal money parser. */
+private fun bps(raw: String): Int? = sen(raw)?.takeIf { it <= 100_00 }?.toInt()
+
+private fun int(raw: String, range: IntRange): Int? = raw.trim().toIntOrNull()?.takeIf { it in range }
+
+@Composable
+private fun PercentField(value: String, onChange: (String) -> Unit, label: String) {
+    PrismaticTextField(
+        value = value,
+        onValueChange = { v -> if (v.isEmpty() || Regex("""\d{0,3}(\.\d{0,2})?""").matches(v)) onChange(v) },
+        label = label,
+        suffixText = "%",
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+    )
+}
+
+@Composable
+private fun CountField(value: String, onChange: (String) -> Unit, label: String, suffix: String) {
+    PrismaticTextField(
+        value = value,
+        onValueChange = { v -> if (v.length <= 4 && v.all { it.isDigit() }) onChange(v) },
+        label = label,
+        suffixText = suffix,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+    )
+}
+
+@Composable
+private fun InputsCard(content: @Composable () -> Unit) {
+    SpatialGlassCard(modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }
+    }
+}
+
+@Composable
+private fun ResultCard(title: String, rows: List<Pair<String, String>>, note: String? = null) {
+    val colors = SpatialTheme.colors
+    val type = SpatialTheme.typography
+    SpatialGlassCard(modifier = Modifier.fillMaxWidth()) {
+        Text(title, style = type.cardTitle, color = colors.primaryText, modifier = Modifier.semantics { heading() })
+        rows.forEachIndexed { i, (label, value) ->
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = if (i == 0) 8.dp else 6.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(label, style = type.supportingInfo, color = colors.secondaryText, modifier = Modifier.weight(1f).padding(end = 8.dp))
+                Text(value, style = type.transactionAmount, color = colors.primaryText)
+            }
+        }
+        if (note != null) Text(note, style = type.caption, color = colors.secondaryText, modifier = Modifier.padding(top = 10.dp))
+    }
+}
+
+@Composable
+private fun NeedInput(text: String = "Fill in the fields above to see the result.") {
+    Text(text, style = SpatialTheme.typography.supportingInfo, color = SpatialTheme.colors.secondaryText)
+}
+
+private fun rm(sen: Long) = MyrFormatter.format(sen)
+private fun pct(bps: Int) = "${bps / 100}.${(bps % 100).toString().padStart(2, '0')}%"
+private fun duration(months: Int) = when {
+    months < 12 -> "$months mo"
+    months % 12 == 0 -> "${months / 12} yr"
+    else -> "${months / 12} yr ${months % 12} mo"
+}
+
+private fun LazyListScope.salaryTool() = item(key = "salary") {
+    var gross by rememberSaveable { mutableStateOf("") }
+    var reliefs by rememberSaveable { mutableStateOf("") }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        InputsCard {
+            PrismaticMoneyField(gross, { gross = it }, "Monthly gross salary")
+            PrismaticMoneyField(reliefs, { reliefs = it }, "Other yearly tax reliefs (optional)", supportingText = "Individual RM9,000 and EPF relief are added for you")
+        }
+        val g = sen(gross)
+        if (g == null || g == 0L) NeedInput() else {
+            val s = MalaysiaStatutory.salary(g, sen(reliefs) ?: 0)
+            ResultCard(
+                "Take-home pay ${rm(s.netSen)}",
+                listOf(
+                    "Gross" to rm(s.grossSen),
+                    "EPF (you, 11%)" to "-${rm(s.epf.employeeSen)}",
+                    "SOCSO (you)" to "-${rm(s.perkeso.socsoEmployeeSen)}",
+                    "EIS (you)" to "-${rm(s.perkeso.eisEmployeeSen)}",
+                    "PCB estimate" to "-${rm(s.pcbSen)}",
+                    "Employer EPF" to rm(s.epf.employerSen),
+                    "Employer SOCSO + EIS" to rm(s.perkeso.socsoEmployerSen + s.perkeso.eisEmployerSen),
+                    "Total employer cost" to rm(s.employerCostSen)
+                ),
+                note = "Malaysian employee under 60. PCB is yearly tax ÷ 12, a simplified MTD estimate."
+            )
+        }
+    }
+}
+
+private fun LazyListScope.incomeTaxTool() = item(key = "tax") {
+    var income by rememberSaveable { mutableStateOf("") }
+    var epf by rememberSaveable { mutableStateOf("") }
+    var reliefs by rememberSaveable { mutableStateOf("") }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        InputsCard {
+            PrismaticMoneyField(income, { income = it }, "Yearly income")
+            PrismaticMoneyField(epf, { epf = it }, "Your EPF contributions this year", supportingText = "Relief capped at RM4,000")
+            PrismaticMoneyField(reliefs, { reliefs = it }, "Other reliefs you qualify for")
+        }
+        val i = sen(income)
+        if (i == null) NeedInput() else {
+            val t = MalaysiaStatutory.incomeTax(i, sen(epf) ?: 0, sen(reliefs) ?: 0)
+            ResultCard(
+                "Tax payable ${rm(t.taxPayableSen)}",
+                listOf(
+                    "Chargeable income" to rm(t.chargeableIncomeSen),
+                    "Tax before rebate" to rm(t.taxBeforeRebateSen),
+                    "RM400 rebate" to "-${rm(t.rebateSen)}",
+                    "Monthly (÷12)" to rm(t.monthlyPcbEstimateSen),
+                    "Effective rate" to pct(t.effectiveRateBps)
+                ),
+                note = "Resident individual, YA 2025 rates. Non-residents pay a flat 30% and get no reliefs."
+            )
+        }
+    }
+}
+
+private fun LazyListScope.zakatTool() = item(key = "zakat") {
+    var amount by rememberSaveable { mutableStateOf("") }
+    var gold by rememberSaveable { mutableStateOf("") }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        InputsCard {
+            PrismaticMoneyField(amount, { amount = it }, "Zakatable savings or income")
+            PrismaticMoneyField(gold, { gold = it }, "Gold price per gram", supportingText = "Use the price your state zakat office announces")
+        }
+        val a = sen(amount)
+        val g = sen(gold)
+        if (a == null || g == null || g == 0L) NeedInput() else {
+            val z = MalaysiaStatutory.zakat(a, g)
+            ResultCard(
+                if (z.reachesNisab) "Zakat due ${rm(z.zakatSen)}" else "Below nisab",
+                listOf("Nisab (85 g gold)" to rm(z.nisabSen), "Your amount" to rm(a), "Zakat (2.5%)" to rm(z.zakatSen)),
+                note = "Rulings differ by state and type of zakat. Confirm with your state zakat body."
+            )
+        }
+    }
+}
+
+private fun LazyListScope.loanTool(flat: Boolean) = item(key = "loan_$flat") {
+    var principal by rememberSaveable { mutableStateOf("") }
+    var rate by rememberSaveable { mutableStateOf("") }
+    var years by rememberSaveable { mutableStateOf(if (flat) "9" else "35") }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        InputsCard {
+            PrismaticMoneyField(principal, { principal = it }, "Loan amount")
+            PercentField(rate, { rate = it }, if (flat) "Flat rate per year" else "Interest / profit rate per year")
+            CountField(years, { years = it }, "Tenure", "years")
+        }
+        val p = sen(principal)
+        val r = bps(rate)
+        val y = int(years, 1..40)
+        if (p == null || r == null || y == null) NeedInput() else {
+            val res = if (flat) LoanCalculator.flatRate(p, r, y * 12) else LoanCalculator.reducingBalance(p, r, y * 12)
+            ResultCard(
+                "Monthly ${rm(res.monthlyPaymentSen)}",
+                listOf("Loan" to rm(p), "Total interest" to rm(res.totalInterestSen), "Total paid" to rm(res.totalPaidSen), "Payments" to "${y * 12}"),
+                note = if (flat) "Flat rate charges interest on the original amount for the whole tenure." else "Reducing balance: interest is charged on what you still owe."
+            )
+            if (!flat) {
+                val first = LoanCalculator.schedule(p, r, y * 12).take(1).firstOrNull()
+                if (first != null) ResultCard("First payment split", listOf("Interest" to rm(first.interestSen), "Principal" to rm(first.principalSen)))
+            }
+        }
+    }
+}
+
+private fun LazyListScope.affordabilityTool() = item(key = "afford") {
+    var income by rememberSaveable { mutableStateOf("") }
+    var commitments by rememberSaveable { mutableStateOf("") }
+    var dsr by rememberSaveable { mutableStateOf("60") }
+    var rate by rememberSaveable { mutableStateOf("") }
+    var years by rememberSaveable { mutableStateOf("35") }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        InputsCard {
+            PrismaticMoneyField(income, { income = it }, "Monthly net income")
+            PrismaticMoneyField(commitments, { commitments = it }, "Existing monthly commitments")
+            PercentField(dsr, { dsr = it }, "Max debt service ratio (DSR)")
+            PercentField(rate, { rate = it }, "Interest / profit rate per year")
+            CountField(years, { years = it }, "Tenure", "years")
+        }
+        val i = sen(income)
+        val d = bps(dsr)
+        val r = bps(rate)
+        val y = int(years, 1..40)
+        if (i == null || d == null || r == null || y == null) NeedInput() else {
+            val (instalment, principal) = LoanCalculator.affordability(i, sen(commitments) ?: 0, d, r, y * 12)
+            ResultCard(
+                "Up to ${rm(principal)}",
+                listOf("Max new instalment" to rm(instalment), "DSR used" to pct(d)),
+                note = "Banks set their own DSR limits and also check credit history."
+            )
+        }
+    }
+}
+
+private fun LazyListScope.debtTool() = item(key = "debt") {
+    val names = remember { Array(3) { mutableStateOf("") } }
+    val balances = remember { Array(3) { mutableStateOf("") } }
+    val rates = remember { Array(3) { mutableStateOf("") } }
+    val mins = remember { Array(3) { mutableStateOf("") } }
+    var budget by rememberSaveable { mutableStateOf("") }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        for (i in 0 until 3) {
+            InputsCard {
+                PrismaticTextField(names[i].value, { names[i].value = it.take(24) }, "Debt ${i + 1} name")
+                PrismaticMoneyField(balances[i].value, { balances[i].value = it }, "Balance")
+                PercentField(rates[i].value, { rates[i].value = it }, "Rate per year")
+                PrismaticMoneyField(mins[i].value, { mins[i].value = it }, "Minimum monthly payment")
+            }
+        }
+        InputsCard { PrismaticMoneyField(budget, { budget = it }, "Total you can pay each month") }
+        val debts = (0 until 3).mapNotNull { i ->
+            val b = sen(balances[i].value) ?: return@mapNotNull null
+            if (b == 0L) return@mapNotNull null
+            DebtPayoffPlanner.Debt(names[i].value.ifBlank { "Debt ${i + 1}" }, b, bps(rates[i].value) ?: 0, sen(mins[i].value) ?: 0)
+        }
+        val total = sen(budget)
+        if (debts.isEmpty() || total == null) NeedInput() else if (total < debts.sumOf { it.minimumPaymentSen }) {
+            NeedInput("Your monthly amount is below the total of the minimum payments.")
+        } else {
+            DebtPayoffPlanner.Strategy.entries.forEach { s ->
+                val plan = DebtPayoffPlanner.plan(debts, total, s)
+                val label = if (s == DebtPayoffPlanner.Strategy.SNOWBALL) "Snowball (smallest first)" else "Avalanche (highest rate first)"
+                if (!plan.feasible) {
+                    ResultCard(label, listOf("Result" to "Not paid off in 50 years"), note = "Interest grows faster than your payments.")
+                } else {
+                    ResultCard(
+                        label,
+                        listOf("Debt-free in" to duration(plan.months), "Total interest" to rm(plan.totalInterestSen)),
+                        note = "Order: " + plan.payoffOrder.joinToString(" → ")
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun LazyListScope.emergencyTool() = item(key = "emergency") {
+    var essentials by rememberSaveable { mutableStateOf("") }
+    var months by rememberSaveable { mutableStateOf("6") }
+    var current by rememberSaveable { mutableStateOf("") }
+    var saving by rememberSaveable { mutableStateOf("") }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        InputsCard {
+            PrismaticMoneyField(essentials, { essentials = it }, "Monthly essential spending")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("3", "6", "12").forEach { m ->
+                    PrismaticButton(
+                        text = "$m months",
+                        onClick = { months = m },
+                        variant = if (months == m) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+            PrismaticMoneyField(current, { current = it }, "Already saved")
+            PrismaticMoneyField(saving, { saving = it }, "You can save each month")
+        }
+        val e = sen(essentials)
+        if (e == null || e == 0L) NeedInput() else {
+            val ef = PlanningCalculators.emergencyFund(e, months.toInt(), sen(current) ?: 0, sen(saving) ?: 0)
+            ResultCard(
+                "Target ${rm(ef.targetSen)}",
+                listOf(
+                    "Still needed" to rm(ef.gapSen),
+                    "Time to reach" to (ef.monthsToTarget?.let { if (it == 0) "Reached" else duration(it) } ?: "Add a monthly saving")
+                )
+            )
+        }
+    }
+}
+
+private fun LazyListScope.freedomTool() = item(key = "freedom") {
+    var expenses by rememberSaveable { mutableStateOf("") }
+    var swr by rememberSaveable { mutableStateOf("4") }
+    var current by rememberSaveable { mutableStateOf("") }
+    var monthly by rememberSaveable { mutableStateOf("") }
+    var ret by rememberSaveable { mutableStateOf("5") }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        InputsCard {
+            PrismaticMoneyField(expenses, { expenses = it }, "Yearly spending in retirement")
+            PercentField(swr, { swr = it }, "Safe withdrawal rate")
+            PrismaticMoneyField(current, { current = it }, "Invested today")
+            PrismaticMoneyField(monthly, { monthly = it }, "Monthly investing")
+            PercentField(ret, { ret = it }, "Expected yearly return")
+        }
+        val e = sen(expenses)
+        val w = bps(swr)?.takeIf { it > 0 }
+        val r = bps(ret)
+        if (e == null || w == null || r == null) NeedInput() else {
+            val fi = PlanningCalculators.financialFreedom(e, w, sen(current) ?: 0, sen(monthly) ?: 0, r)
+            ResultCard(
+                "FI number ${rm(fi.targetSen)}",
+                listOf("Projected time" to (fi.monthsToTarget?.let { duration(it) } ?: "Over 100 years")),
+                note = "Projection based on the return you entered. Real returns vary and are not guaranteed."
+            )
+        }
+    }
+}

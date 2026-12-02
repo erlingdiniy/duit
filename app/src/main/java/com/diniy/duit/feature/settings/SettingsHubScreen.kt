@@ -112,7 +112,8 @@ enum class SettingsHubRoute {
     APP_PERMISSIONS,
     PRIVACY_DATA,
     HELP_CENTRE,
-    WIDGETS
+    WIDGETS,
+    FINANCIAL_HUB
 }
 
 @Composable
@@ -244,6 +245,9 @@ fun SettingsHubContainerScreen(
             onBack = { onNavigateRoute(SettingsHubRoute.HUB) },
             onReplayTour = onReplayTour
         )
+        SettingsHubRoute.FINANCIAL_HUB -> com.diniy.duit.feature.hub.FinancialHubScreen(
+            onBack = { onNavigateRoute(SettingsHubRoute.HUB) }
+        )
         SettingsHubRoute.APP_PERMISSIONS -> AppPermissionsScreen(
             hasOsNotificationPermission = hasOsNotificationPermission,
             biometricAvailability = uiState.securityState.biometricAvailability,
@@ -295,6 +299,24 @@ private fun SettingsHubOverviewScreen(
         onClearFeedback = {}
     ) {
         // Phase 9: organized into clear categories (Preferences, Security & Privacy, Backup & Data, Help & About).
+        item(key = "group_financial_hub") {
+            com.diniy.duit.core.ui.components.SpatialGlassSection(title = "Tools") {
+                com.diniy.duit.core.ui.components.SpatialGlassCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    tier = com.diniy.duit.core.ui.components.SpatialGlassTier.Standard,
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+                    contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp)
+                ) {
+                    SettingsGroupedRowItem(
+                        icon = Icons.Rounded.Calculate,
+                        accent = colors.aqua,
+                        title = "Financial Hub",
+                        subtitle = "Salary, tax, zakat, loans, debt payoff & planning",
+                        onClick = { onSelectRoute(SettingsHubRoute.FINANCIAL_HUB) }
+                    )
+                }
+            }
+        }
         item(key = "group_personal") {
             com.diniy.duit.core.ui.components.SpatialGlassSection(title = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) "Preferences" else "Make it yours") {
                 com.diniy.duit.core.ui.components.SpatialGlassCard(
