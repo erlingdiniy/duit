@@ -80,7 +80,9 @@ data class LedgerDatabaseSnapshot(
     val cards: List<com.diniy.duit.data.local.entity.CardEntity> = emptyList(),
     val cardEntries: List<com.diniy.duit.data.local.entity.CardEntryEntity> = emptyList(),
     /** Schema v18+. */
-    val assetCashflows: List<com.diniy.duit.data.local.entity.AssetCashflowEntity> = emptyList()
+    val assetCashflows: List<com.diniy.duit.data.local.entity.AssetCashflowEntity> = emptyList(),
+    // v19: stable sync ids and tombstones. Empty from older backups: restore then assigns fresh ids.
+    val syncRecords: List<com.diniy.duit.data.local.entity.SyncRecordEntity> = emptyList()
 )
 
 @Dao
@@ -271,6 +273,9 @@ interface BackupDao {
 
     @Query("SELECT * FROM asset_cashflows ORDER BY id ASC") suspend fun getAllAssetCashflows(): List<com.diniy.duit.data.local.entity.AssetCashflowEntity>
     @Insert(onConflict = OnConflictStrategy.ABORT) suspend fun insertAssetCashflows(items: List<com.diniy.duit.data.local.entity.AssetCashflowEntity>)
+    @Query("SELECT * FROM sync_records ORDER BY tableName ASC, rowId ASC") suspend fun getAllSyncRecords(): List<com.diniy.duit.data.local.entity.SyncRecordEntity>
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertSyncRecords(items: List<com.diniy.duit.data.local.entity.SyncRecordEntity>)
+    @Query("DELETE FROM sync_records") suspend fun deleteAllSyncRecords()
     @Query("DELETE FROM asset_cashflows") suspend fun deleteAllAssetCashflows()
     @Query("SELECT * FROM cards ORDER BY id ASC") suspend fun getAllCards(): List<com.diniy.duit.data.local.entity.CardEntity>
     @Query("SELECT * FROM card_entries ORDER BY id ASC") suspend fun getAllCardEntries(): List<com.diniy.duit.data.local.entity.CardEntryEntity>
@@ -320,7 +325,8 @@ interface BackupDao {
         lifeEntries = getAllLifeEntries(),
         cards = getAllCards(),
         cardEntries = getAllCardEntries(),
-        assetCashflows = getAllAssetCashflows()
+        assetCashflows = getAllAssetCashflows(),
+        syncRecords = getAllSyncRecords()
     )
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
@@ -517,6 +523,8 @@ interface BackupDao {
         deleteAllMoneyReminders()
         deleteAllEarnedMilestones()
         deleteAllWallets()
+        // The delete triggers just tombstoned every row; an emptied ledger has nothing left to identify.
+        deleteAllSyncRecords()
     }
 
     @Transaction
@@ -563,5 +571,8 @@ interface BackupDao {
         insertCards(snapshot.cards)
         insertCardEntries(snapshot.cardEntries)
         insertAssetCashflows(snapshot.assetCashflows)
+        // Insert triggers gave every restored row a fresh id; a v19 backup brings back the original ids instead.
+        // REPLACE on (tableName, rowId): rows the backup has no record for keep the id their trigger gave them.
+        if (snapshot.syncRecords.isNotEmpty()) insertSyncRecords(snapshot.syncRecords)
     }
 }

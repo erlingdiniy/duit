@@ -97,9 +97,10 @@ import com.diniy.duit.data.local.entity.WalletEntity
         com.diniy.duit.data.local.entity.LifeEntryEntity::class,
         com.diniy.duit.data.local.entity.CardEntity::class,
         com.diniy.duit.data.local.entity.CardEntryEntity::class,
-        com.diniy.duit.data.local.entity.AssetCashflowEntity::class
+        com.diniy.duit.data.local.entity.AssetCashflowEntity::class,
+        com.diniy.duit.data.local.entity.SyncRecordEntity::class
     ],
-    version = 18,
+    version = 19,
     exportSchema = true
 )
 @TypeConverters(DuitTypeConverters::class)
@@ -686,6 +687,21 @@ abstract class DuitDatabase : RoomDatabase() {
             }
         }
 
+        /** duit. 12: stable sync ids for every ledger row (sync_records + triggers), backfilled for existing rows. Additive only. */
+        val MIGRATION_18_19 = object : Migration(18, 19) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `sync_records` (`tableName` TEXT NOT NULL, `rowId` INTEGER NOT NULL, `syncId` TEXT NOT NULL, `updatedAtMs` INTEGER NOT NULL, `deleted` INTEGER NOT NULL, PRIMARY KEY(`tableName`, `rowId`))")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_sync_records_syncId` ON `sync_records` (`syncId`)")
+                SyncRecords.backfill(db)
+                SyncRecords.installTriggers(db)
+            }
+        }
+
+        /** Triggers are not part of Room's schema, so they are (re)created on every open: fresh installs included. */
+        val SYNC_TRIGGERS_CALLBACK = object : RoomDatabase.Callback() {
+            override fun onOpen(db: SupportSQLiteDatabase) = SyncRecords.installTriggers(db)
+        }
+
         @Volatile
         private var instance: DuitDatabase? = null
 
@@ -713,8 +729,10 @@ abstract class DuitDatabase : RoomDatabase() {
                         MIGRATION_14_15,
                         MIGRATION_15_16,
                         MIGRATION_16_17,
-                        MIGRATION_17_18
+                        MIGRATION_17_18,
+                        MIGRATION_18_19
                     )
+                    .addCallback(SYNC_TRIGGERS_CALLBACK)
                     .build()
                     .also { instance = it }
             }

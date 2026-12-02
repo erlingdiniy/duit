@@ -123,7 +123,7 @@ class SmartCardsTest {
             }
             s.execSQL("INSERT INTO wallets VALUES (1, 'Main', 'CASH', 5000, 0, 'CORAL', 1, 1, 1, 0)")
         }
-        val m = Room.databaseBuilder(ctx, DuitDatabase::class.java, name).addMigrations(DuitDatabase.MIGRATION_16_17, DuitDatabase.MIGRATION_17_18).allowMainThreadQueries().build()
+        val m = Room.databaseBuilder(ctx, DuitDatabase::class.java, name).addMigrations(DuitDatabase.MIGRATION_16_17, DuitDatabase.MIGRATION_17_18, DuitDatabase.MIGRATION_18_19).allowMainThreadQueries().build()
         try {
             assertEquals(5_000L, m.walletDao().observeAll().first().single().balanceSen)
             assertTrue(m.cardDao().activeCards().isEmpty())

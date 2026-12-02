@@ -139,9 +139,9 @@ object BackupSerializer {
         }.toString()
     }
 
-    /** SHA-256 of the ledger JSON, without notification history (device-local, changes without user edits). */
+    /** SHA-256 of the ledger JSON, without notification history (device-local) or sync bookkeeping (timestamps). */
     fun ledgerFingerprint(ledger: LedgerDatabaseSnapshot): String {
-        val json = encodeLedger(ledger.copy(notificationHistory = emptyList())).toString()
+        val json = encodeLedger(ledger.copy(notificationHistory = emptyList(), syncRecords = emptyList())).toString()
         return java.security.MessageDigest.getInstance("SHA-256").digest(json.toByteArray(Charsets.UTF_8))
             .joinToString("") { "%02x".format(it) }
     }
@@ -260,6 +260,13 @@ object BackupSerializer {
             ledger.bizEntries.any { it.spaceId !in bizSpaceIds || (it.documentId != null && it.documentId !in bizDocIds) }
         ) throw BackupFormatException("Backup business records have invalid references.")
         if (ledger.assetCashflows.any { f -> ledger.assets.none { it.id == f.assetId } }) throw BackupFormatException("Backup asset cash flows have invalid references.")
+        if (ledger.syncRecords.isNotEmpty()) {
+            val idPattern = Regex("[0-9a-f]{32}")
+            if (ledger.syncRecords.any { it.tableName !in com.diniy.duit.data.local.SyncRecords.TABLES || !idPattern.matches(it.syncId) } ||
+                ledger.syncRecords.map { it.syncId }.toSet().size != ledger.syncRecords.size ||
+                ledger.syncRecords.map { it.tableName to it.rowId }.toSet().size != ledger.syncRecords.size
+            ) throw BackupFormatException("Backup sync records are damaged.")
+        }
         val cardIds = ledger.cards.map { it.id }.toSet()
         if (ledger.cards.any { it.walletId != null && it.walletId !in walletIds } || ledger.cardEntries.any { it.cardId !in cardIds })
             throw BackupFormatException("Backup cards have invalid references.")
@@ -711,6 +718,7 @@ object BackupSerializer {
         put("cards", JSONArray().apply { s.cards.forEach { x -> put(JSONObject().apply { put("id", x.id); put("name", x.name); put("kind", x.kind); put("bank", x.bank); put("network", x.network); put("last4", x.last4); putNullable("expiryMonth", x.expiryMonth); putNullable("expiryYear", x.expiryYear); put("colorArgb", x.colorArgb); putNullable("walletId", x.walletId); putNullable("linkedDebtId", x.linkedDebtId); putNullable("creditLimitSen", x.creditLimitSen); putNullable("statementDay", x.statementDay); putNullable("dueDays", x.dueDays); put("minPaymentBps", x.minPaymentBps); put("minPaymentFloorSen", x.minPaymentFloorSen); putNullable("monthlyLimitSen", x.monthlyLimitSen); put("cashbackBps", x.cashbackBps); put("isArchived", x.isArchived); put("createdAtEpochMs", x.createdAtEpochMs) }) } })
         put("cardEntries", JSONArray().apply { s.cardEntries.forEach { x -> put(JSONObject().apply { put("id", x.id); put("cardId", x.cardId); put("kind", x.kind); put("amount", x.amount); put("merchant", x.merchant); put("category", x.category); put("epochDay", x.epochDay); putNullable("transactionId", x.transactionId); putNullable("submissionId", x.submissionId); put("createdAtEpochMs", x.createdAtEpochMs) }) } })
         put("assetCashflows", JSONArray().apply { s.assetCashflows.forEach { x -> put(JSONObject().apply { put("id", x.id); put("assetId", x.assetId); put("kind", x.kind); put("amountSen", x.amountSen); put("epochDay", x.epochDay); put("note", x.note) }) } })
+        put("syncRecords", JSONArray().apply { s.syncRecords.forEach { x -> put(JSONObject().apply { put("t", x.tableName); put("r", x.rowId); put("id", x.syncId); put("u", x.updatedAtMs); put("d", x.deleted) }) } })
         put("automationRules", JSONArray().apply {
             s.automationRules.forEach { r ->
                 put(JSONObject().apply {
@@ -1118,6 +1126,7 @@ object BackupSerializer {
         cards = json.optArrayObjects("cards").map { o -> com.diniy.duit.data.local.entity.CardEntity(id = o.getLong("id"), name = o.optString("name", ""), kind = o.optString("kind", ""), bank = o.optString("bank", ""), network = o.optString("network", ""), last4 = o.optString("last4", ""), expiryMonth = o.optNullableLong("expiryMonth")?.toInt(), expiryYear = o.optNullableLong("expiryYear")?.toInt(), colorArgb = o.getLong("colorArgb"), walletId = o.optNullableLong("walletId"), linkedDebtId = o.optNullableLong("linkedDebtId"), creditLimitSen = o.optNullableLong("creditLimitSen"), statementDay = o.optNullableLong("statementDay")?.toInt(), dueDays = o.optNullableLong("dueDays")?.toInt(), minPaymentBps = o.optInt("minPaymentBps", 0), minPaymentFloorSen = o.getLong("minPaymentFloorSen"), monthlyLimitSen = o.optNullableLong("monthlyLimitSen"), cashbackBps = o.optInt("cashbackBps", 0), isArchived = o.optBoolean("isArchived", false), createdAtEpochMs = o.getLong("createdAtEpochMs")) },
         cardEntries = json.optArrayObjects("cardEntries").map { o -> com.diniy.duit.data.local.entity.CardEntryEntity(id = o.getLong("id"), cardId = o.getLong("cardId"), kind = o.optString("kind", ""), amount = o.getLong("amount"), merchant = o.optString("merchant", ""), category = o.optString("category", ""), epochDay = o.getLong("epochDay"), transactionId = o.optNullableLong("transactionId"), submissionId = if (o.isNull("submissionId")) null else o.optString("submissionId"), createdAtEpochMs = o.getLong("createdAtEpochMs")) },
         assetCashflows = json.optArrayObjects("assetCashflows").map { o -> com.diniy.duit.data.local.entity.AssetCashflowEntity(id = o.getLong("id"), assetId = o.getLong("assetId"), kind = o.optString("kind", "CONTRIBUTION"), amountSen = o.getLong("amountSen"), epochDay = o.getLong("epochDay"), note = o.optString("note", "")) },
+        syncRecords = json.optArrayObjects("syncRecords").map { o -> com.diniy.duit.data.local.entity.SyncRecordEntity(tableName = o.getString("t"), rowId = o.getLong("r"), syncId = o.getString("id"), updatedAtMs = o.getLong("u"), deleted = o.optBoolean("d", false)) },
         automationRules = json.optArrayObjects("automationRules").map { o ->
             com.diniy.duit.data.local.entity.AutomationRuleEntity(
                 id = o.getLong("id"), matchText = o.getString("matchText"), categoryId = o.optNullableLong("categoryId"),

@@ -278,7 +278,7 @@ class MyTaxPocketTest {
         }
 
         val migrated = Room.databaseBuilder(ctx, DuitDatabase::class.java, dbName)
-            .addMigrations(DuitDatabase.MIGRATION_13_14, DuitDatabase.MIGRATION_14_15, DuitDatabase.MIGRATION_15_16, DuitDatabase.MIGRATION_16_17, DuitDatabase.MIGRATION_17_18)
+            .addMigrations(DuitDatabase.MIGRATION_13_14, DuitDatabase.MIGRATION_14_15, DuitDatabase.MIGRATION_15_16, DuitDatabase.MIGRATION_16_17, DuitDatabase.MIGRATION_17_18, DuitDatabase.MIGRATION_18_19)
             .allowMainThreadQueries()
             .build()
         try {

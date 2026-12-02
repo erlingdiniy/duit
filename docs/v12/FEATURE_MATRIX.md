@@ -13,6 +13,7 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 - **CP8** `faccb83` LHDN MTD formula, road tax, PTPTN, Play-verified provider IDs, parser kinds, schema v16.
 - **CP9** `12c04b6`/`46402e2` Business accounting + Business Mode UI, PDF/XLSX writers, FileProvider in main.
 - **CP10** `59a29cb` Assistant, Replay week/month/year + reports, Debt Dashboard, Life & Family.
+- **CP16** Schema v19: stable sync ids (`sync_records` + SQLite triggers), backups carry them.
 - **CP15** `eb35e18`+ Onboarding 3.0 module step, BM/EN app language, Device Sync (Beta), Mono. widget skin, Settings "Connected devices".
 - **CP14** `175d4b1` Dividends + XIRR (schema v18 asset_cashflows), masked backup passwords.
 - **CP13** `7995c46`..`7f83af3` Smart Cards (schema v17, engine, UI, automation matching), automatic encrypted backup to a chosen folder (Google Drive via system picker).
@@ -21,8 +22,8 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 
 ## Next tasks (resume here)
 1. BM localisation, rest of the app: move remaining hard-coded UI strings (~780 `Text("…")` sites: Hub tools, Home, Activity, Planning, Insights, sub-settings, dynamic subtitles) into `values/strings.xml` + `values-ms`; `StringsParityTest` keeps keys in sync. Infrastructure is done.
-2. **Owner decision needed** for record-level sync / Shared Finance: stable global ids (UUID column on every synced table, schema v19) are required before per-record merge or multi-user spaces. Device Sync today is whole-ledger handoff.
-3. Shared Finance (authenticated invites, revocable access) and Desktop/Web/Wear companions: blocked on item 2 and on an RM0-compatible design for invite authentication (no server).
+2. Record-level merge on top of v19 sync ids: change sets (rows with `updatedAtMs` after the last sync + tombstones), map foreign keys through sync ids, per-record last-writer-wins with a merge preview. `challenge_skipped_slots` needs its own AUTOINCREMENT id first (row-id reuse). Device Sync stays whole-ledger handoff until then.
+3. Shared Finance (authenticated invites, revocable access) and Desktop/Web/Wear companions: need item 2, plus an owner decision on invite authentication without a server (RM0).
 4. Developer Center 4.0: lives in the private `duit-developer-console` repo, not this repo.
 5. Remaining Settings 3.0: Data Management sub-grouping; Widget Studio placement re-test.
 6. QA still open: TalkBack pass, Pure/Candy/Verde screenshots of new screens, small-screen (<360dp), LHDN e-PCB cross-check, real thermal-receipt OCR, real bank PDF layouts, real card notification formats.
@@ -34,6 +35,7 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 `com.diniy.duit.bench`, debug-signed, its own data. Staged copy: `Documents\duit-release-staging\v12.0.0-qa\duit-12.0.0-qa-bench.apk` (outside Git). Production `com.diniy.duit.beta` v11.1.1 is untouched. A public v12.0.0 later uses `duitBetaVersionName=12.0.0`, `duitBetaVersionCode=12000000`.
 
 ## Database
+- Schema **v19** (`MIGRATION_18_19`: `sync_records` table, unique `syncId`, backfill of every existing row). Triggers `sync_v1_{ins,upd,del}_<table>` on 39 ledger tables (not notification_history) are created on every open (`SYNC_TRIGGERS_CALLBACK`): insert gives a random 128-bit id, Room REPLACE upserts keep it, update bumps `updatedAtMs`, delete leaves a tombstone. Backup `dbSchemaVersion` 19 carries `syncRecords` (validated: known tables, 32-hex ids, unique); older backups get fresh ids on restore; erase-all clears them. Ledger fingerprint ignores them.
 - Schema **v18** (`MIGRATION_17_18`: asset_cashflows). Schema v17 (`MIGRATION_16_17`: cards, card_entries, automation_inbox.cardId; additive; tested). Schema v16: `MIGRATION_14_15` (assets, valuations, automation inbox/rules) and `MIGRATION_15_16` (8 business/life tables + `automation_inbox.kind` default PAYMENT) are additive. Tested 14→15, 15→16 and all older chains.
 - Encrypted backup `dbSchemaVersion` 16 carries all new tables with FK validation; older backups restore them as empty. Automation mode is device-only (SharedPreferences), not backed up.
 
@@ -71,7 +73,8 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 | 11 | Couple/family sync, shared wallets, wishlist, journal | not started / blocked | Real multi-user sync needs authenticated encrypted backend (owner decision) |
 | 12 | Quick Settings tile, launcher shortcuts | verified | |
 | 12 | Device Sync (Beta): one AES-256-GCM sync file in a user-chosen folder (Drive via picker), generation-based optimistic concurrency, fast-forward / conflict choice / rollback refusal, safety backup before replacing local data, wrong-password detection | Verified | Unit tests (planner, envelope, round trip, restore fingerprint). Emulator, one device simulating two: push, up to date, wrong password, rollback refused, first-join conflict → pull with safety backup, no false conflict after pull. **Whole-ledger handoff, not record merge, not real-time, not multi-user.** Two real devices + Drive not tested |
-| 12 | Multi-user shared finance, Wear OS, desktop, web | blocked | Needs global record ids (owner decision) and an RM0 invite design |
+| 12 | Stable sync ids for every ledger row (schema v19) | Verified | Unit: migration 18→19 backfill, REPLACE keeps id, tombstones, backup round trip, legacy backups, damaged records rejected, all v1→19 migration chains. Emulator: upgrade with existing data, new wallet, sync push v4 + up to date |
+| 12 | Record-level merge, multi-user shared finance, Wear OS, desktop, web | Not started / blocked | Foundation (sync ids) done; merge engine next; invites need an RM0 auth design |
 | 12 | Voice entry, interactive notifications, tablet layouts | not started | |
 | 13 | Mono. theme (light/dark) | Verified | AA contrast test; dark switch fixed (CP12) |
 | 13 | Mono. widget skin (flat white/black cards, ink bars, Widget Studio "Mono." style) | Implemented (unverified) | Unit-tested token/drawable selection; not yet placed on an emulator home screen |
@@ -97,7 +100,11 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 | 12 | Automatic encrypted backup to chosen folder incl. Google Drive (system picker), schedule, history, restore | Verified | Emulator: local folder; Google Drive provider not tested on emulator (needs a signed-in Drive app) |
 | 15 | Full suite green, isolation check | Verified | See below |
 
-## Last verification (CP15)
+## Last verification (CP16)
+- `:app:testDebugUnitTest` 377/377, `:app:testBetaUnitTest` 410 (4 skipped render tests), `:app:assembleBenchmark`. Beta test executor exited mid-run twice with ~1.5 GB free RAM (emulator running); passed on retry after `forkEvery = 50`.
+- Emulator: v18→v19 upgrade kept wallets, assets and sync state; per-app locale `ms` survives reinstall (one earlier unexplained reset to `en` was seen once, not reproduced).
+
+## CP15 verification
 - `:app:testDebugUnitTest` 373/373 (after updating the Settings route-count guard to 20), `:app:testBetaUnitTest` 390/390, `:app:assembleDebug`, `:app:assembleBeta`, `:app:verifyBetaReleaseIsolation`, `:app:assembleBenchmark` pass (built one at a time: running all four in one long-lived daemon hit a D8/lint OutOfMemory).
 - Emulator `emulator-5554`, `com.diniy.duit.bench` only (bench data cleared for the new-user flow): onboarding module step, BM switch, Connected devices, Device Sync scenarios, XIRR/dividends, password masking. Upgrade install kept data.
 - QA APK: `Documents\duit-release-staging12.0.0-qa\duit-12.0.0-qa-bench.apk`, SHA-256 `7791fc7d9c01c6d7c8483a77b06db8df86eb26fcae25539f0a5da09765479b7a`.

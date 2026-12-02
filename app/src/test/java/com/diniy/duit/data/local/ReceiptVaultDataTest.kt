@@ -103,7 +103,7 @@ class ReceiptVaultDataTest {
         val (dir, storage) = tempStorage()
         val db = Room.databaseBuilder(context, DuitDatabase::class.java, dbFile.absolutePath)
             .setJournalMode(RoomDatabase.JournalMode.TRUNCATE)
-            .addMigrations(DuitDatabase.MIGRATION_11_12, DuitDatabase.MIGRATION_12_13, DuitDatabase.MIGRATION_13_14, DuitDatabase.MIGRATION_14_15, DuitDatabase.MIGRATION_15_16, DuitDatabase.MIGRATION_16_17, DuitDatabase.MIGRATION_17_18)
+            .addMigrations(DuitDatabase.MIGRATION_11_12, DuitDatabase.MIGRATION_12_13, DuitDatabase.MIGRATION_13_14, DuitDatabase.MIGRATION_14_15, DuitDatabase.MIGRATION_15_16, DuitDatabase.MIGRATION_16_17, DuitDatabase.MIGRATION_17_18, DuitDatabase.MIGRATION_18_19)
             .allowMainThreadQueries()
             .build()
         try {

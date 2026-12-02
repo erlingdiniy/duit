@@ -124,7 +124,7 @@ class BusinessAndLifeTest {
             }
             s.execSQL("INSERT INTO automation_inbox (providerKey, direction, amountSen, merchant, postedAtEpochMs, fingerprint, status, confidence, createdAtEpochMs) VALUES ('TNG','EXPENSE',100,'x',1,'f','PENDING',50,1)")
         }
-        val migrated = Room.databaseBuilder(ctx, DuitDatabase::class.java, name).addMigrations(DuitDatabase.MIGRATION_15_16, DuitDatabase.MIGRATION_16_17, DuitDatabase.MIGRATION_17_18).allowMainThreadQueries().build()
+        val migrated = Room.databaseBuilder(ctx, DuitDatabase::class.java, name).addMigrations(DuitDatabase.MIGRATION_15_16, DuitDatabase.MIGRATION_16_17, DuitDatabase.MIGRATION_17_18, DuitDatabase.MIGRATION_18_19).allowMainThreadQueries().build()
         try {
             assertEquals("PAYMENT", migrated.automationDao().observePending().first().single().kind)
             assertTrue(BusinessRepository(migrated).saveSpace(null, "Biz", "", 800) > 0)
