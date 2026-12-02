@@ -408,7 +408,8 @@ internal fun LazyListScope.csvImportTool() = item(key = "csv") {
                     require(out.size() <= MAX_CSV_BYTES) { "File is larger than 5 MB." }
                 }
                 val bytes = out.toByteArray()
-                com.diniy.duit.domain.importer.CsvImport.parse(String(bytes, Charsets.UTF_8))
+                if (com.diniy.duit.domain.importer.XlsxReader.isXlsx(bytes)) com.diniy.duit.domain.importer.XlsxReader.read(bytes)
+                else com.diniy.duit.domain.importer.CsvImport.parse(String(bytes, Charsets.UTF_8))
             }
         }.onSuccess { parsed ->
             rows = parsed
@@ -419,9 +420,9 @@ internal fun LazyListScope.csvImportTool() = item(key = "csv") {
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         InputsCard {
-            Caption("Export a CSV from your bank's website or app, then pick it here. The file is read on this phone and nothing is saved until you tap Import.")
-            PrismaticButton(text = if (rows.isEmpty()) "Choose CSV file" else "Choose another file", modifier = Modifier.fillMaxWidth(),
-                onClick = { picker.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "application/vnd.ms-excel")) })
+            Caption("Export a CSV or Excel (.xlsx) statement from your bank's website or app, then pick it here. The file is read on this phone and nothing is saved until you tap Import.")
+            PrismaticButton(text = if (rows.isEmpty()) "Choose CSV or Excel file" else "Choose another file", modifier = Modifier.fillMaxWidth(),
+                onClick = { picker.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")) })
             val wallet = wallets.getOrNull(walletIndex)
             PrismaticButton(text = "Into wallet: ${wallet?.name ?: "Add a wallet first"}", variant = PrismaticButtonVariant.Ghost, enabled = wallets.size > 1,
                 modifier = Modifier.fillMaxWidth(), onClick = { walletIndex = (walletIndex + 1) % wallets.size })

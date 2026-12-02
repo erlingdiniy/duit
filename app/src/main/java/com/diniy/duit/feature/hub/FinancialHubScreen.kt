@@ -42,7 +42,7 @@ enum class HubTool(val group: String, val title: String, val subtitle: String) {
     HEALTH("Intelligence", "Financial Health", "Score, 30-day forecast, unusual spending and subscriptions"),
     NET_WORTH("Wealth", "Net Worth & Assets", "EPF, ASB, Tabung Haji, investments, property and more"),
     BUSINESS("Business", "Business Mode", "Separate business spaces: invoices, quotations, stock, P&L and cash flow"),
-    IMPORT_CSV("Manage", "Import Bank Statement (CSV)", "Preview, map columns, skip duplicates, then import"),
+    IMPORT_CSV("Manage", "Import Bank Statement", "CSV or Excel: preview, map columns, skip duplicates, then import"),
     ASSISTANT("Intelligence", "Financial Assistant", "Ask about your spending, income, net worth and more"),
     MONTHLY_REPLAY("Reports", "Replay & Reports", "Weekly, monthly and yearly review with PDF and Excel export"),
     DEBT_DASHBOARD("Debt", "Debt Dashboard", "All your debts and PayLater in one place, with a debt-free date"),

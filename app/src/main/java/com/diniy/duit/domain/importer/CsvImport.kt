@@ -75,6 +75,8 @@ object CsvImport {
     ).map { DateTimeFormatterBuilder().parseCaseInsensitive().appendPattern(it).toFormatter(Locale.ENGLISH) }
 
     fun parseDate(raw: String): LocalDate? {
+        // Excel stores dates as serial day numbers (1 = 1900-01-01, with the 1900 leap-year quirk).
+        raw.trim().toDoubleOrNull()?.takeIf { it in 20_000.0..80_000.0 }?.let { return LocalDate.of(1899, 12, 30).plusDays(it.toLong()) }
         val v = raw.trim().substringBefore(' ').takeIf { !raw.trim().contains(Regex("[A-Za-z]")) } ?: raw.trim()
         for (f in dateFormats) runCatching { return LocalDate.parse(v, f) }
         return null
