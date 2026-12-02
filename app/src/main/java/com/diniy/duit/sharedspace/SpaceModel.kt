@@ -7,41 +7,106 @@ import org.json.JSONObject
 
 class InviteException(message: String) : IllegalArgumentException(message)
 
-/** What the admin's phone shows as a QR (or a code) in person. Carries a secret: never send it through chat. */
-data class Invite(
-    val spaceId: String,
-    val spaceName: String,
-    val epoch: Int,
-    val key: ByteArray,
-    val adminId: String,
-    val adminPublicKey: ByteArray,
-    val expiresAtMs: Long
-) {
+/**
+ * An invite holds no secret: space id and name, the admin's public key and an expiry, signed by the admin. Space keys
+ * are only handed out after the admin approves the joiner in person. The QR carries the whole record; the short
+ * code is a 60-bit hash of it, so a record found in the shared folder can't be swapped for one with another admin key.
+ */
+data class Invite(val spaceId: String, val spaceName: String, val adminId: String, val adminPublicKey: ByteArray, val expiresAtMs: Long, val nonce: String) {
     companion object {
-        private const val PREFIX = "DUITSPACE1."
         const val VALID_MS = 24L * 60 * 60 * 1000
-
-        fun decode(text: String, nowMs: Long): Invite {
-            val t = text.trim().replace(Regex("\\s"), "")
-            if (!t.startsWith(PREFIX)) throw InviteException("This isn't a duit. Shared Finance invite.")
-            val parts = t.removePrefix(PREFIX).split('.')
-            if (parts.size != 2) throw InviteException("The invite code is incomplete.")
-            val json = runCatching { String(SpaceCrypto.dec(parts[0]), Charsets.UTF_8) }.getOrNull() ?: throw InviteException("The invite code is damaged.")
-            if (SpaceCrypto.enc(SpaceCrypto.sha256(json.toByteArray()).copyOf(6)) != parts[1]) throw InviteException("The invite code has a typo or is damaged.")
-            val o = JSONObject(json)
-            val inv = Invite(o.getString("s"), o.getString("n"), o.getInt("e"), SpaceCrypto.dec(o.getString("k")), o.getString("a"),
-                SpaceCrypto.dec(o.getString("p")), o.getLong("x"))
-            if (inv.key.size != 32) throw InviteException("The invite code is damaged.")
-            if (nowMs > inv.expiresAtMs) throw InviteException("This invite has expired. Ask for a new one.")
-            return inv
+        internal fun parse(body: String): Invite = JSONObject(body).let { o ->
+            Invite(o.getString("s"), o.getString("n"), o.getString("a"), SpaceCrypto.dec(o.getString("p")), o.getLong("x"), o.getString("r"))
         }
     }
 
-    fun encode(): String {
-        val json = JSONObject().put("s", spaceId).put("n", spaceName).put("e", epoch).put("k", SpaceCrypto.enc(key)).put("a", adminId)
-            .put("p", SpaceCrypto.enc(adminPublicKey)).put("x", expiresAtMs).toString()
-        return PREFIX + SpaceCrypto.enc(json.toByteArray()) + "." + SpaceCrypto.enc(SpaceCrypto.sha256(json.toByteArray()).copyOf(6))
+    fun body(): String = JSONObject().put("s", spaceId).put("n", spaceName).put("a", adminId).put("p", SpaceCrypto.enc(adminPublicKey))
+        .put("x", expiresAtMs).put("r", nonce).toString()
+}
+
+class SignedInvite private constructor(val body: String, val sig: String) {
+    val invite: Invite = Invite.parse(body)
+    val shortCode: String get() = ShortCode.of(body.toByteArray(Charsets.UTF_8))
+    fun qrText(): String = PREFIX + SpaceCrypto.enc(body.toByteArray()) + "." + sig
+    fun fileText(): String = JSONObject().put("b", body).put("s", sig).toString()
+
+    companion object {
+        private const val PREFIX = "DUITSPACE2."
+
+        fun create(invite: Invite, admin: java.security.PrivateKey): SignedInvite = invite.body().let { SignedInvite(it, SpaceCrypto.sign(admin, it)) }
+
+        private fun checked(body: String, sig: String, nowMs: Long): SignedInvite {
+            val si = runCatching { SignedInvite(body, sig) }.getOrNull() ?: throw InviteException("The invite is damaged.")
+            if (!SpaceCrypto.verify(SpaceCrypto.publicKey(si.invite.adminPublicKey), body, sig)) throw InviteException("The invite is damaged.")
+            if (nowMs > si.invite.expiresAtMs) throw InviteException("This invite has expired. Ask for a new one.")
+            return si
+        }
+
+        fun fromQr(text: String, nowMs: Long): SignedInvite {
+            val t = text.trim()
+            if (!t.startsWith(PREFIX)) throw InviteException("This isn't a duit. Shared Finance invite.")
+            val parts = t.removePrefix(PREFIX).split('.')
+            if (parts.size != 2) throw InviteException("The invite is damaged.")
+            val body = runCatching { String(SpaceCrypto.dec(parts[0]), Charsets.UTF_8) }.getOrNull() ?: throw InviteException("The invite is damaged.")
+            return checked(body, parts[1], nowMs)
+        }
+
+        /** Finds the invite whose hash is [code] among invite files read from the shared folder. */
+        fun fromFolder(code: String, fileTexts: List<String>, nowMs: Long): SignedInvite {
+            val want = ShortCode.normalize(code)
+            if (want.length != ShortCode.LENGTH) throw InviteException("Invite codes have ${ShortCode.LENGTH} letters and numbers.")
+            val match = fileTexts.mapNotNull { runCatching { JSONObject(it) }.getOrNull() }
+                .firstOrNull { ShortCode.of(it.optString("b").toByteArray(Charsets.UTF_8)) == want }
+                ?: throw InviteException("No invite with that code in this folder. Check the code, and that the folder has finished syncing.")
+            return checked(match.getString("b"), match.getString("s"), nowMs)
+        }
     }
+}
+
+/** 12 Crockford base32 characters = 60 bits; easy to read aloud and type (no I, L, O or U). */
+object ShortCode {
+    const val LENGTH = 12
+    private const val ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+
+    fun of(bytes: ByteArray): String {
+        val h = SpaceCrypto.sha256(bytes)
+        var v = 0L
+        for (i in 0 until 8) v = (v shl 8) or (h[i].toLong() and 0xff)
+        v = v ushr 4
+        return (0 until LENGTH).map { ALPHABET[((v ushr (55 - 5 * it)) and 31).toInt()] }.joinToString("")
+    }
+
+    fun normalize(input: String): String = input.uppercase().replace('I', '1').replace('L', '1').replace('O', '0').filter { it in ALPHABET }
+    fun pretty(code: String): String = code.chunked(4).joinToString("-")
+}
+
+/**
+ * A request to join, readable only by the admin (ECDH-wrapped to the admin's key) and signed by the joiner's key.
+ * File: `duit-space-<space>-<member>.join`.
+ */
+object JoinRequests {
+    data class Request(val memberId: String, val name: String, val publicKey: ByteArray, val nonce: String)
+
+    private fun context(spaceId: String, memberId: String) = "duit-space-join|$spaceId|$memberId"
+
+    fun encode(spaceId: String, admin: java.security.PublicKey, memberId: String, name: String, me: java.security.KeyPair, nonce: String): String {
+        val inner = JSONObject().put("member", memberId).put("name", name).put("pub", SpaceCrypto.enc(me.public.encoded)).put("nonce", nonce).toString()
+        val signed = JSONObject().put("b", inner).put("s", SpaceCrypto.sign(me.private, inner)).toString()
+        val (eph, ct) = SpaceCrypto.wrapFor(admin, signed.toByteArray(), context(spaceId, memberId))
+        return JSONObject().put("v", 1).put("space", spaceId).put("member", memberId).put("eph", eph).put("ct", ct).toString()
+    }
+
+    /** null if it isn't for this admin, was altered, or isn't signed by the key it carries. */
+    fun decode(spaceId: String, text: String, admin: java.security.PrivateKey): Request? = runCatching {
+        val o = JSONObject(text)
+        if (o.getString("space") != spaceId) return null
+        val member = o.getString("member")
+        val signed = JSONObject(String(SpaceCrypto.unwrap(admin, o.getString("eph"), o.getString("ct"), context(spaceId, member)), Charsets.UTF_8))
+        val inner = JSONObject(signed.getString("b"))
+        val pub = SpaceCrypto.dec(inner.getString("pub"))
+        if (inner.getString("member") != member || !SpaceCrypto.verify(SpaceCrypto.publicKey(pub), signed.getString("b"), signed.getString("s"))) return null
+        Request(member, inner.getString("name").take(40), pub, inner.getString("nonce"))
+    }.getOrNull()
 }
 
 /** One signed entry in a member's own log. [body] is signed exactly as stored, so no canonical form is needed. */
@@ -126,7 +191,8 @@ object SpaceFiles {
     }
 }
 
-enum class MemberStatus { PENDING, APPROVED, REVOKED }
+/** APPROVED_SYNCING: approved by the admin, but their phone hasn't written to the folder yet (can't be split with). */
+enum class MemberStatus { PENDING, APPROVED, APPROVED_SYNCING, REVOKED }
 
 data class SpaceMember(val id: String, val name: String, val publicKey: ByteArray, val status: MemberStatus, val isAdmin: Boolean) {
     fun safetyCode(spaceId: String) = SpaceCrypto.safetyCode(spaceId, publicKey)
@@ -145,7 +211,9 @@ data class SpaceState(
     val suggested: List<Transfer>,
     val warnings: List<String>,
     /** Member files sealed with a key this phone doesn't have (it was left out of a key change). */
-    val lockedFiles: Int = 0
+    val lockedFiles: Int = 0,
+    /** This phone asked to join and holds no space key yet. */
+    val awaitingApproval: Boolean = false
 ) {
     fun name(id: String) = members.firstOrNull { it.id == id }?.name ?: "Former member"
 }

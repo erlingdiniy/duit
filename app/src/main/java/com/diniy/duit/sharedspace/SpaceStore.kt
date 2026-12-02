@@ -87,10 +87,11 @@ object SpaceStore {
         runCatching { String(com.diniy.duit.backup.BackupCryptoEngine.readBoundedBackup(i, null, MAX_FILE_BYTES), Charsets.UTF_8) }.getOrNull()
     }
 
-    private fun currentEpoch(sec: Secrets) = sec.keyring.keys.max()
+    private fun currentEpoch(sec: Secrets) = sec.keyring.keys.maxOrNull() ?: -1
 
     private fun publishMine(c: Context, s: Space, sec: Secrets) {
         val e = currentEpoch(sec)
+        if (e < 0) return // not approved yet: nothing to encrypt with
         write(c, s.folder, SpaceFiles.logName(s.id, s.me), SpaceFiles.encodeLog(s.id, s.me, e, sec.keyring.getValue(e), s.myPublicKey, s.events))
     }
 
@@ -118,24 +119,42 @@ object SpaceStore {
         return s
     }
 
-    /** The QR/code the admin shows in person. Valid for 24 hours. */
-    fun invite(c: Context, s: Space): Invite {
+    /** A new invite (valid 24 hours), also placed in the shared folder so the short code can find it. Holds no key. */
+    fun invite(c: Context, s: Space): SignedInvite {
         check(s.isAdmin) { "Only the admin can invite." }
-        val sec = secrets(s); val e = currentEpoch(sec)
-        return Invite(s.id, s.name, e, sec.keyring.getValue(e), s.adminId, s.adminPublicKey, System.currentTimeMillis() + Invite.VALID_MS)
+        val sec = secrets(s)
+        val inv = Invite(s.id, s.name, s.adminId, s.adminPublicKey, System.currentTimeMillis() + Invite.VALID_MS, SpaceCrypto.newId())
+        val signed = SignedInvite.create(inv, SpaceCrypto.privateKey(sec.privateKey))
+        write(c, s.folder, "duit-space-${s.id}-invite-${inv.nonce}.json", signed.fileText())
+        s.json.put("invites", (s.json.optJSONArray("invites") ?: JSONArray()).put(JSONObject().put("nonce", inv.nonce).put("x", inv.expiresAtMs)))
+        save(c, s)
+        return signed
     }
 
-    fun join(c: Context, invite: Invite, myName: String, folder: Uri): Space {
+    /** Joiner: finds the invite for a typed short code in the folder they picked. */
+    fun lookupInvite(c: Context, folder: Uri, code: String): SignedInvite {
+        val texts = children(c, folder).filter { it.first.startsWith("duit-space-") && it.first.contains("-invite-") && it.first.endsWith(".json") }
+            .mapNotNull { read(c, it.second) }
+        return SignedInvite.fromFolder(code, texts, System.currentTimeMillis())
+    }
+
+    /**
+     * Joiner: sends a join request only the admin can read. Space keys arrive after the admin approves in person,
+     * so until then this phone can't read the space at all.
+     */
+    fun join(c: Context, signed: SignedInvite, myName: String, folder: Uri): Space {
+        val invite = signed.invite
         require(list(c).none { it.id == invite.spaceId }) { "This phone is already in that space." }
         takeFolder(c, folder)
         val identity = SpaceCrypto.newIdentity()
         val s = Space(JSONObject().put("id", invite.spaceId).put("name", invite.spaceName).put("me", SpaceCrypto.newId()).put("myName", myName.trim().take(40))
             .put("adminId", invite.adminId).put("adminPub", SpaceCrypto.enc(invite.adminPublicKey)).put("myPub", SpaceCrypto.enc(identity.public.encoded))
             .put("folder", folder.toString()).put("events", JSONArray()))
-        val sec = Secrets(identity.private.encoded, mutableMapOf(invite.epoch to invite.key))
+        val sec = Secrets(identity.private.encoded, mutableMapOf())
         appendEvent(s, sec, "join") { put("name", s.myName); put("pub", SpaceCrypto.enc(s.myPublicKey)) }
         seal(s, sec); save(c, s)
-        publishMine(c, s, sec)
+        write(c, folder, "duit-space-${s.id}-${s.me}.join",
+            JoinRequests.encode(s.id, SpaceCrypto.publicKey(invite.adminPublicKey), s.me, s.myName, identity, invite.nonce))
         return s
     }
 
@@ -152,16 +171,32 @@ object SpaceStore {
         val logs = files.filter { it.first.endsWith(".log") }.mapNotNull { (_, uri) ->
             runCatching { read(c, uri)?.let { SpaceFiles.decodeLog(s.id, it, sec.keyring) ?: run { locked++; null } } }.getOrNull()
         }
+        if (sec.keyring.isEmpty()) {
+            seal(s, sec); save(c, s)
+            return SpaceState(emptyList(), emptyList(), emptyList(), emptyMap(), emptyList(), emptyList(), awaitingApproval = true)
+        }
+        // Admin: join requests addressed to this admin, for invites this phone issued.
+        val issued = s.json.optJSONArray("invites")?.let { a -> (0 until a.length()).map { a.getJSONObject(it).getString("nonce") }.toSet() }.orEmpty()
+        val requests = if (!s.isAdmin) emptyList() else files.filter { it.first.endsWith(".join") }.mapNotNull { (_, uri) ->
+            read(c, uri)?.let { JoinRequests.decode(s.id, it, SpaceCrypto.privateKey(sec.privateKey)) }
+        }.filter { it.nonce in issued }
         val writtenEpoch = s.json.optInt("writtenEpoch", -1)
         seal(s, sec)
         if (writtenEpoch != currentEpoch(sec)) { publishMine(c, s, sec); s.json.put("writtenEpoch", currentEpoch(sec)) }
         save(c, s)
-        return SpaceReducer.reduce(s.id, s.adminId, s.adminPublicKey, logs).let { st ->
+        // This phone's own entries are authoritative here, even before the folder shows the file just written.
+        val withMine = logs.filter { it.memberId != s.me } + SpaceFiles.Log(s.me, s.myPublicKey, s.events)
+        val approvedByMe = if (s.isAdmin) s.events.map { it.json }.filter { it.optString("t") == "approve" }.map { it.getString("member") }.toSet() else emptySet()
+        return SpaceReducer.reduce(s.id, s.adminId, s.adminPublicKey, withMine).let { st ->
             var w = st.warnings
             if (locked > 0) w = w.filterNot { it.startsWith("The admin's file") } +
                 "$locked member file(s) use a newer space key that this phone wasn't given. If the admin removed you, you can't read or add anything new."
-            if (logs.none { it.memberId == s.me }) w = w + "Your own file isn't in the folder yet. Check the folder is shared and synced."
-            st.copy(warnings = w, lockedFiles = locked)
+            if (logs.none { it.memberId == s.me } && writtenEpoch == currentEpoch(sec)) w = w + "Your own file isn't in the folder yet. Check the folder is shared and synced."
+            val known = st.members.map { it.id }.toSet()
+            // Approved members whose phone hasn't synced yet show as approved; the rest wait for the safety-code check.
+            val pending = requests.filter { it.memberId !in known }.distinctBy { it.memberId }
+                .map { SpaceMember(it.memberId, it.name, it.publicKey, if (it.memberId in approvedByMe) MemberStatus.APPROVED_SYNCING else MemberStatus.PENDING, false) }
+            st.copy(members = st.members + pending, warnings = w, lockedFiles = locked)
         }
     }
 

@@ -15,7 +15,7 @@ import org.robolectric.annotation.GraphicsMode
 class QrCodesTest {
     @Test fun realInviteSurvivesQrRoundTrip() {
         val admin = SpaceCrypto.newIdentity()
-        val text = Invite("spaceId123", "Rumah Kita", 2, SpaceCrypto.newSpaceKey(), "adminId", admin.public.encoded, 1_900_000_000_000).encode()
+        val text = SignedInvite.create(Invite("spaceId123", "Rumah Kita", "adminId", admin.public.encoded, 1_900_000_000_000, "nonce1"), admin.private).qrText()
         val file = File.createTempFile("invite-qr", ".png")
         try {
             file.outputStream().use { QrCodes.encode(text, 720).compress(Bitmap.CompressFormat.PNG, 100, it) }

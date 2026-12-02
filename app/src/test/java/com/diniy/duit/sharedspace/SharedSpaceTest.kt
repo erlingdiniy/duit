@@ -39,14 +39,33 @@ class SharedSpaceTest {
     private fun expense(d: Device, id: String, sen: Long, vararg split: String) =
         d.add("expense") { put("id", id); put("title", id); put("amount", sen); put("split", JSONArray(split.toList())); put("day", 1L) }
 
-    @Test fun inviteRoundTrip_typoAndExpiry() {
-        val inv = Invite(space, "Rumah", 0, k0, admin.id, admin.pub, now + Invite.VALID_MS)
-        val back = Invite.decode(inv.encode(), now)
-        assertEquals(inv.spaceId, back.spaceId); assertTrue(back.key.contentEquals(k0)); assertTrue(back.adminPublicKey.contentEquals(admin.pub))
-        val code = inv.encode()
-        val typo = code.substring(0, 20) + (if (code[20] == 'A') 'B' else 'A') + code.substring(21)
-        assertTrue(runCatching { Invite.decode(typo, now) }.exceptionOrNull() is InviteException)
-        assertTrue(runCatching { Invite.decode(code, now + Invite.VALID_MS + 1) }.exceptionOrNull()?.message!!.contains("expired"))
+    @Test fun invitesCarryNoKey_qrAndShortCodeRoundTrip_tamperAndExpiry() {
+        val inv = Invite(space, "Rumah", admin.id, admin.pub, now + Invite.VALID_MS, "n1")
+        val signed = SignedInvite.create(inv, admin.keys.private)
+        assertTrue(!signed.qrText().contains(SpaceCrypto.enc(k0)))
+        assertEquals(inv, SignedInvite.fromQr(signed.qrText(), now).invite.copy(adminPublicKey = inv.adminPublicKey))
+        val code = signed.shortCode
+        assertEquals(12, code.length)
+        // Typed loosely: lower case, dashes, O for 0 and I/L for 1 all work.
+        val typed = ShortCode.pretty(code).lowercase().replace('0', 'o').replace('1', 'l')
+        val other = SignedInvite.create(inv.copy(nonce = "n2"), admin.keys.private)
+        assertEquals(inv.nonce, SignedInvite.fromFolder(typed, listOf(other.fileText(), signed.fileText()), now).invite.nonce)
+        // Someone with folder access swaps in their own admin key: the code no longer matches.
+        val evil = Device("A", "Aina")
+        val forged = SignedInvite.create(inv.copy(adminPublicKey = evil.pub), evil.keys.private)
+        assertTrue(runCatching { SignedInvite.fromFolder(code, listOf(forged.fileText()), now) }.exceptionOrNull() is InviteException)
+        assertTrue(runCatching { SignedInvite.fromQr(signed.qrText(), now + Invite.VALID_MS + 1) }.exceptionOrNull()?.message!!.contains("expired"))
+        assertTrue(runCatching { SignedInvite.fromQr(signed.qrText().dropLast(4) + "AAAA", now) }.exceptionOrNull() is InviteException)
+    }
+
+    @Test fun joinRequestIsForTheAdminOnly_andMustBeSignedByItsKey() {
+        val bee = Device("B", "Badrul")
+        val text = JoinRequests.encode(space, admin.keys.public, "B", "Badrul", bee.keys, "n1")
+        val req = JoinRequests.decode(space, text, admin.keys.private)!!
+        assertEquals("Badrul", req.name); assertTrue(req.publicKey.contentEquals(bee.pub)); assertEquals("n1", req.nonce)
+        assertNull(JoinRequests.decode(space, text, Device("X", "x").keys.private))
+        assertNull(JoinRequests.decode("otherSpace", text, admin.keys.private))
+        assertEquals(SpaceCrypto.safetyCode(space, bee.pub), SpaceMember("B", req.name, req.publicKey, MemberStatus.PENDING, false).safetyCode(space))
     }
 
     @Test fun joinNeedsInPersonApproval_andForgeriesAreIgnored() {
