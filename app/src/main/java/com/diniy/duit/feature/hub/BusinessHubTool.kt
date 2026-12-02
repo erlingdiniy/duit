@@ -1,0 +1,353 @@
+package com.diniy.duit.feature.hub
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import com.diniy.duit.DuitApplication
+import com.diniy.duit.core.currency.MyrFormatter
+import com.diniy.duit.core.export.ReportDoc
+import com.diniy.duit.core.export.ReportFiles
+import com.diniy.duit.core.ui.components.PrismaticButton
+import com.diniy.duit.core.ui.components.PrismaticButtonVariant
+import com.diniy.duit.core.ui.components.PrismaticMoneyField
+import com.diniy.duit.core.ui.components.PrismaticTextField
+import com.diniy.duit.core.ui.components.SpatialGlassCard
+import com.diniy.duit.core.ui.components.SpatialGlassSection
+import com.diniy.duit.core.ui.theme.SpatialTheme
+import com.diniy.duit.data.local.entity.BizDocumentEntity
+import com.diniy.duit.domain.business.BusinessAccounting
+import com.diniy.duit.domain.business.DocKind
+import com.diniy.duit.domain.business.DocStatus
+import java.time.LocalDate
+import java.time.YearMonth
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
+
+private enum class BizTab(val label: String) { OVERVIEW("Overview"), DOCUMENTS("Documents"), CONTACTS("Contacts"), ITEMS("Stock"), CASH("Cash") }
+
+@OptIn(ExperimentalLayoutApi::class)
+internal fun LazyListScope.businessTool() = item(key = "business") {
+    val c = (LocalContext.current.applicationContext as DuitApplication).container
+    val repo = c.businessRepository
+    val scope = rememberCoroutineScope()
+    val spaces by repo.dao.observeSpaces().collectAsState(initial = emptyList())
+    var spaceId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var tab by rememberSaveable { mutableStateOf(BizTab.OVERVIEW.name) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val space = spaces.firstOrNull { it.id == spaceId } ?: spaces.firstOrNull()
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Caption("Business Spaces keep business money fully separate from your personal wallets. Simple bookkeeping only: not an e-Invoice (MyInvois) or audited accounting system.")
+        if (spaces.isEmpty() || spaceId == -1L) {
+            NewSpaceForm(onCreate = { name, reg, sst -> scope.launch { runCatching { spaceId = repo.saveSpace(null, name, reg, sst) }.onFailure { error = it.message } } })
+            if (spaces.isNotEmpty()) PrismaticButton(text = "Cancel", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { spaceId = null })
+        } else if (space != null) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                spaces.forEach { s -> PrismaticButton(text = s.name, onClick = { spaceId = s.id }, variant = if (s.id == space.id) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost) }
+                PrismaticButton(text = "+ Space", variant = PrismaticButtonVariant.Ghost, onClick = { spaceId = -1L })
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                BizTab.entries.forEach { t -> PrismaticButton(text = t.label, onClick = { tab = t.name }, variant = if (tab == t.name) PrismaticButtonVariant.Secondary else PrismaticButtonVariant.Ghost) }
+            }
+            error?.let { Text(it, color = SpatialTheme.colors.expense, style = SpatialTheme.typography.supportingInfo) }
+            val onError: (Throwable) -> Unit = { error = it.message ?: "Something went wrong" }
+            when (BizTab.valueOf(tab)) {
+                BizTab.OVERVIEW -> BizOverview(space.id, space.name)
+                BizTab.DOCUMENTS -> BizDocuments(space.id, space.name, space.defaultTaxBps, onError)
+                BizTab.CONTACTS -> BizContacts(space.id, onError)
+                BizTab.ITEMS -> BizItems(space.id, onError)
+                BizTab.CASH -> BizCash(space.id, onError)
+            }
+        }
+    }
+}
+
+@Composable
+private fun NewSpaceForm(onCreate: (String, String, Int) -> Unit) {
+    var name by rememberSaveable { mutableStateOf("") }
+    var reg by rememberSaveable { mutableStateOf("") }
+    var sst by rememberSaveable { mutableStateOf("") }
+    InputsCard {
+        Text("New business space", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+        PrismaticTextField(name, { name = it.take(60) }, "Business name")
+        PrismaticTextField(reg, { reg = it.take(40) }, "SSM / registration no. (optional)")
+        PercentField(sst, { sst = it }, "SST on invoices (leave empty if not registered)")
+        PrismaticButton(text = "Create space", enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth(), onClick = { onCreate(name, reg, bps(sst) ?: 0) })
+    }
+}
+
+private fun today() = LocalDate.now().toEpochDay()
+
+@Composable
+private fun BizOverview(spaceId: Long, spaceName: String) {
+    val c = (LocalContext.current.applicationContext as DuitApplication).container
+    val repo = c.businessRepository
+    val context = LocalContext.current
+    val docs by repo.dao.observeDocuments(spaceId).collectAsState(initial = emptyList())
+    val entries by repo.dao.observeEntries(spaceId).collectAsState(initial = emptyList())
+    var monthOffset by rememberSaveable { mutableStateOf(0) }
+    val month = YearMonth.now().minusMonths(monthOffset.toLong())
+    val st by produceState<BusinessAccounting.Statement?>(null, docs, entries, month) {
+        val costs = docs.filter { it.kind == DocKind.INVOICE }.associate { it.id to repo.invoiceCost(it) }
+        value = BusinessAccounting.statement(docs, entries, month.atDay(1).toEpochDay(), month.atEndOfMonth().toEpochDay(), today()) { costs[it.id] ?: 0L }
+    }
+    val s = st ?: return
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        PrismaticButton(text = "Previous", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = { monthOffset++ })
+        PrismaticButton(text = "Next", variant = PrismaticButtonVariant.Ghost, enabled = monthOffset > 0, modifier = Modifier.weight(1f), onClick = { monthOffset-- })
+    }
+    val label = "${month.month.name.lowercase().replaceFirstChar { it.uppercase() }} ${month.year}"
+    val pl = listOf(
+        "Revenue (excl. SST)" to MyrFormatter.format(s.revenueSen),
+        "Cost of sales" to MyrFormatter.format(s.costOfSalesSen),
+        "Gross profit" to MyrFormatter.format(s.grossProfitSen),
+        "Gross margin" to (s.grossMarginBps?.let { pct(it) } ?: "—"),
+        "Expenses" to MyrFormatter.format(s.expensesSen),
+        "Net profit" to MyrFormatter.format(s.netProfitSen)
+    )
+    val cash = listOf("Cash in" to MyrFormatter.format(s.cashInSen), "Cash out" to MyrFormatter.format(s.cashOutSen), "Net cash" to MyrFormatter.format(s.netCashSen))
+    val balances = listOf(
+        "Customers owe you" to MyrFormatter.format(s.receivableSen),
+        "You owe suppliers & claims" to MyrFormatter.format(s.payableSen),
+        "Overdue invoices" to s.overdueInvoices.toString(),
+        "SST charged this month" to MyrFormatter.format(s.sstCollectedSen)
+    )
+    ResultCard("Profit & Loss · $label", pl, note = "Accrual basis: invoices and bills count on their date. Cost of sales uses each stock item's cost.")
+    ResultCard("Cash flow · $label", cash, note = "Cash basis: money actually received and paid.")
+    ResultCard("Balances today", balances)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val doc = ReportDoc("$spaceName — $label", listOf("Business report", "Generated ${LocalDate.now()}"), listOf("Profit & Loss" to pl, "Cash flow" to cash, "Balances" to balances))
+        PrismaticButton(text = "PDF", variant = PrismaticButtonVariant.Secondary, modifier = Modifier.weight(1f), onClick = { ReportFiles.exportAndShare(context, doc, "duit-business-$month", pdf = true) })
+        PrismaticButton(text = "Excel", variant = PrismaticButtonVariant.Secondary, modifier = Modifier.weight(1f), onClick = { ReportFiles.exportAndShare(context, doc, "duit-business-$month", pdf = false) })
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BizDocuments(spaceId: Long, spaceName: String, defaultTaxBps: Int, onError: (Throwable) -> Unit) {
+    val c = (LocalContext.current.applicationContext as DuitApplication).container
+    val repo = c.businessRepository
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val docs by repo.dao.observeDocuments(spaceId).collectAsState(initial = emptyList())
+    val parties by repo.dao.observeParties(spaceId).collectAsState(initial = emptyList())
+    val items by repo.dao.observeItems(spaceId).collectAsState(initial = emptyList())
+    var creating by rememberSaveable { mutableStateOf(false) }
+    var kind by rememberSaveable { mutableStateOf(DocKind.INVOICE) }
+    var partyIndex by rememberSaveable { mutableStateOf(-1) }
+    var dueDays by rememberSaveable { mutableStateOf("14") }
+    var tax by rememberSaveable { mutableStateOf(if (defaultTaxBps > 0) pct(defaultTaxBps).removeSuffix("%") else "") }
+    val descs = remember { androidx.compose.runtime.mutableStateListOf("", "", "") }
+    val qtys = remember { androidx.compose.runtime.mutableStateListOf("1", "1", "1") }
+    val prices = remember { androidx.compose.runtime.mutableStateListOf("", "", "") }
+    val itemIds = remember { androidx.compose.runtime.mutableStateListOf<Long?>(null, null, null) }
+    var payFor by rememberSaveable { mutableStateOf<Long?>(null) }
+    var payAmount by rememberSaveable { mutableStateOf("") }
+
+    if (!creating) {
+        PrismaticButton(text = "New invoice, quotation, bill or claim", modifier = Modifier.fillMaxWidth(), onClick = { creating = true })
+    } else {
+        InputsCard {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(DocKind.INVOICE to "Invoice", DocKind.QUOTATION to "Quotation", DocKind.BILL to "Supplier bill", DocKind.CLAIM to "Expense claim").forEach { (k, l) ->
+                    PrismaticButton(text = l, onClick = { kind = k }, variant = if (kind == k) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost)
+                }
+            }
+            val wanted = if (kind == DocKind.BILL) "SUPPLIER" else "CUSTOMER"
+            val choices = parties.filter { it.kind == wanted }
+            PrismaticButton(
+                text = (if (wanted == "SUPPLIER") "Supplier: " else "Customer: ") + (choices.getOrNull(partyIndex)?.name ?: "None"),
+                variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = choices.isNotEmpty(),
+                onClick = { partyIndex = if (partyIndex + 1 >= choices.size) -1 else partyIndex + 1 }
+            )
+            (0 until 3).forEach { i ->
+                Text("Line ${i + 1}", style = SpatialTheme.typography.caption, color = SpatialTheme.colors.secondaryText)
+                if (kind == DocKind.INVOICE || kind == DocKind.QUOTATION) {
+                    val it = items.firstOrNull { x -> x.id == itemIds[i] }
+                    PrismaticButton(text = "From stock: ${it?.name ?: "No (free text)"}", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = items.isNotEmpty(), onClick = {
+                        val idx = items.indexOfFirst { x -> x.id == itemIds[i] }
+                        val next = items.getOrNull(idx + 1)
+                        itemIds[i] = next?.id
+                        if (next != null) { descs[i] = next.name; prices[i] = MyrFormatter.formatInputValue(next.priceSen) }
+                    })
+                }
+                PrismaticTextField(descs[i], { descs[i] = it.take(120) }, "Description")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.weight(1f)) { PrismaticTextField(qtys[i], { v -> if (Regex("""\d{0,5}(\.\d{0,3})?""").matches(v)) qtys[i] = v }, "Qty") }
+                    Column(Modifier.weight(2f)) { PrismaticMoneyField(prices[i], { prices[i] = it }, "Unit price") }
+                }
+            }
+            if (kind == DocKind.INVOICE || kind == DocKind.QUOTATION) PercentField(tax, { tax = it }, "SST")
+            if (kind != DocKind.QUOTATION) CountField(dueDays, { dueDays = it }, "Due in", "days")
+            val lines = (0 until 3).mapNotNull { i ->
+                val p = sen(prices[i]) ?: return@mapNotNull null
+                val q = qtys[i].toBigDecimalOrNull()?.movePointRight(3)?.toLong()?.takeIf { it > 0 } ?: return@mapNotNull null
+                if (descs[i].isBlank()) null else BusinessAccounting.LineInput(descs[i], q, p, itemIds[i])
+            }
+            val taxBps = if (kind == DocKind.INVOICE || kind == DocKind.QUOTATION) bps(tax) ?: 0 else 0
+            if (lines.isNotEmpty()) {
+                val t = BusinessAccounting.totals(lines, taxBps)
+                Caption("Subtotal ${MyrFormatter.format(t.subtotalSen)} · SST ${MyrFormatter.format(t.taxSen)} · Total ${MyrFormatter.format(t.totalSen)}")
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PrismaticButton(text = "Save", enabled = lines.isNotEmpty(), modifier = Modifier.weight(1f), onClick = {
+                    scope.launch {
+                        runCatching {
+                            repo.createDocument(spaceId, kind, choices.getOrNull(partyIndex)?.id, today(),
+                                if (kind == DocKind.QUOTATION) null else today() + (dueDays.toLongOrNull() ?: 0), lines, taxBps, "")
+                        }.onSuccess { creating = false; (0 until 3).forEach { descs[it] = ""; prices[it] = ""; qtys[it] = "1"; itemIds[it] = null } }.onFailure(onError)
+                    }
+                })
+                PrismaticButton(text = "Cancel", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = { creating = false })
+            }
+        }
+    }
+
+    if (docs.isEmpty()) Caption("No documents yet.")
+    docs.take(50).forEach { d ->
+        val party = parties.firstOrNull { it.id == d.partyId }?.name.orEmpty()
+        SpatialGlassCard(modifier = Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("${d.number} · ${MyrFormatter.format(d.totalSen)}", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+                val owed = d.totalSen - d.paidSen
+                Caption(listOfNotNull(party.ifBlank { null }, LocalDate.ofEpochDay(d.issueEpochDay).toString(), d.status.lowercase().replaceFirstChar { it.uppercase() },
+                    if (d.kind != DocKind.QUOTATION && d.status == DocStatus.OPEN) "owed ${MyrFormatter.format(owed)}" else null).joinToString(" · "))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    PrismaticButton(text = "PDF", variant = PrismaticButtonVariant.Ghost, onClick = {
+                        scope.launch {
+                            val lines = repo.dao.linesFor(d.id)
+                            val rows = lines.map { l -> "${l.description} × ${l.quantityMilli.toBigDecimal().movePointLeft(3).stripTrailingZeros().toPlainString()} @ ${MyrFormatter.format(l.unitPriceSen)}" to MyrFormatter.format(l.lineTotalSen) }
+                            val totals = listOf("Subtotal" to MyrFormatter.format(d.subtotalSen), "SST" to MyrFormatter.format(d.taxSen), "Total" to MyrFormatter.format(d.totalSen), "Paid" to MyrFormatter.format(d.paidSen), "Balance due" to MyrFormatter.format(d.totalSen - d.paidSen))
+                            val title = when (d.kind) { DocKind.INVOICE -> "Invoice"; DocKind.QUOTATION -> "Quotation"; DocKind.BILL -> "Supplier bill"; else -> "Expense claim" }
+                            ReportFiles.exportAndShare(context, ReportDoc("$title ${d.number}", listOfNotNull(spaceName, party.ifBlank { null }?.let { "To: $it" }, "Date: ${LocalDate.ofEpochDay(d.issueEpochDay)}", d.dueEpochDay?.let { "Due: ${LocalDate.ofEpochDay(it)}" }), listOf("Items" to rows, "Totals" to totals)), d.number, pdf = true)
+                        }
+                    })
+                    if (d.kind != DocKind.QUOTATION && d.status == DocStatus.OPEN) PrismaticButton(text = if (d.kind == DocKind.INVOICE) "Record payment" else "Pay", variant = PrismaticButtonVariant.Secondary, onClick = { payFor = d.id; payAmount = MyrFormatter.formatInputValue(d.totalSen - d.paidSen) })
+                    if (d.kind == DocKind.QUOTATION && d.status == DocStatus.OPEN) PrismaticButton(text = "Convert to invoice", variant = PrismaticButtonVariant.Secondary, onClick = { scope.launch { runCatching { repo.convertQuotation(d.id, today(), today() + 14) }.onFailure(onError) } })
+                    if (d.status != DocStatus.VOID && d.paidSen == 0L) PrismaticButton(text = "Void", variant = PrismaticButtonVariant.Ghost, onClick = { scope.launch { runCatching { repo.voidDocument(d.id) }.onFailure(onError) } })
+                }
+                if (payFor == d.id) {
+                    PrismaticMoneyField(payAmount, { payAmount = it }, "Amount")
+                    PrismaticButton(text = "Confirm", modifier = Modifier.fillMaxWidth(), onClick = {
+                        val a = sen(payAmount) ?: return@PrismaticButton
+                        scope.launch { runCatching { repo.recordPayment(d.id, a, today()) }.onSuccess { payFor = null }.onFailure(onError) }
+                    })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BizContacts(spaceId: Long, onError: (Throwable) -> Unit) {
+    val repo = (LocalContext.current.applicationContext as DuitApplication).container.businessRepository
+    val scope = rememberCoroutineScope()
+    val parties by repo.dao.observeParties(spaceId).collectAsState(initial = emptyList())
+    var name by rememberSaveable { mutableStateOf("") }
+    var contact by rememberSaveable { mutableStateOf("") }
+    var supplier by rememberSaveable { mutableStateOf(false) }
+    InputsCard {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PrismaticButton(text = "Customer", modifier = Modifier.weight(1f), onClick = { supplier = false }, variant = if (!supplier) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost)
+            PrismaticButton(text = "Supplier", modifier = Modifier.weight(1f), onClick = { supplier = true }, variant = if (supplier) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost)
+        }
+        PrismaticTextField(name, { name = it.take(80) }, "Name")
+        PrismaticTextField(contact, { contact = it.take(120) }, "Phone or email (optional)")
+        PrismaticButton(text = "Add", enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth(), onClick = {
+            scope.launch { runCatching { repo.saveParty(spaceId, null, if (supplier) "SUPPLIER" else "CUSTOMER", name, contact) }.onSuccess { name = ""; contact = "" }.onFailure(onError) }
+        })
+    }
+    listOf("CUSTOMER" to "Customers", "SUPPLIER" to "Suppliers").forEach { (k, title) ->
+        val list = parties.filter { it.kind == k }
+        if (list.isNotEmpty()) SpatialGlassSection(title = title) {
+            SpatialGlassCard(modifier = Modifier.fillMaxWidth()) { list.forEach { p -> HubRow(p.name, p.contact.ifBlank { "—" }) {} } }
+        }
+    }
+}
+
+@Composable
+private fun BizItems(spaceId: Long, onError: (Throwable) -> Unit) {
+    val repo = (LocalContext.current.applicationContext as DuitApplication).container.businessRepository
+    val scope = rememberCoroutineScope()
+    val items by repo.dao.observeItems(spaceId).collectAsState(initial = emptyList())
+    var name by rememberSaveable { mutableStateOf("") }
+    var cost by rememberSaveable { mutableStateOf("") }
+    var price by rememberSaveable { mutableStateOf("") }
+    var stock by rememberSaveable { mutableStateOf("") }
+    var editId by rememberSaveable { mutableStateOf<Long?>(null) }
+    InputsCard {
+        PrismaticTextField(name, { name = it.take(80) }, "Item name")
+        PrismaticMoneyField(cost, { cost = it }, "Cost per unit")
+        PrismaticMoneyField(price, { price = it }, "Selling price")
+        PrismaticTextField(stock, { v -> if (Regex("""\d{0,6}(\.\d{0,3})?""").matches(v)) stock = v }, "Stock on hand")
+        PrismaticButton(text = if (editId == null) "Add item" else "Save item", enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth(), onClick = {
+            scope.launch {
+                runCatching { repo.saveItem(spaceId, editId, name, sen(cost) ?: 0, sen(price) ?: 0, stock.toBigDecimalOrNull()?.movePointRight(3)?.toLong() ?: 0) }
+                    .onSuccess { name = ""; cost = ""; price = ""; stock = ""; editId = null }.onFailure(onError)
+            }
+        })
+    }
+    items.forEach { i ->
+        val margin = if (i.priceSen > 0) pct(((i.priceSen - i.costSen) * 10_000 / i.priceSen).toInt()) else "—"
+        HubRow(i.name, "Stock ${i.stockMilli.toBigDecimal().movePointLeft(3).stripTrailingZeros().toPlainString()} · cost ${MyrFormatter.format(i.costSen)} · price ${MyrFormatter.format(i.priceSen)} · margin $margin" + if (i.stockMilli <= 0) " · out of stock" else "") {
+            editId = i.id; name = i.name; cost = MyrFormatter.formatInputValue(i.costSen); price = MyrFormatter.formatInputValue(i.priceSen)
+            stock = i.stockMilli.toBigDecimal().movePointLeft(3).stripTrailingZeros().toPlainString()
+        }
+    }
+}
+
+@Composable
+private fun BizCash(spaceId: Long, onError: (Throwable) -> Unit) {
+    val repo = (LocalContext.current.applicationContext as DuitApplication).container.businessRepository
+    val scope = rememberCoroutineScope()
+    val entries by repo.dao.observeEntries(spaceId).collectAsState(initial = emptyList())
+    val items by repo.dao.observeItems(spaceId).collectAsState(initial = emptyList())
+    var sale by rememberSaveable { mutableStateOf(true) }
+    var amount by rememberSaveable { mutableStateOf("") }
+    var category by rememberSaveable { mutableStateOf("") }
+    var itemIndex by rememberSaveable { mutableStateOf(-1) }
+    var qty by rememberSaveable { mutableStateOf("1") }
+    InputsCard {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PrismaticButton(text = "Cash sale", modifier = Modifier.weight(1f), onClick = { sale = true }, variant = if (sale) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost)
+            PrismaticButton(text = "Expense", modifier = Modifier.weight(1f), onClick = { sale = false }, variant = if (!sale) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost)
+        }
+        if (sale) {
+            PrismaticButton(text = "Item: ${items.getOrNull(itemIndex)?.name ?: "None"}", variant = PrismaticButtonVariant.Ghost, enabled = items.isNotEmpty(), modifier = Modifier.fillMaxWidth(),
+                onClick = { itemIndex = if (itemIndex + 1 >= items.size) -1 else itemIndex + 1; items.getOrNull(itemIndex)?.let { amount = MyrFormatter.formatInputValue(it.priceSen) } })
+            if (itemIndex >= 0) PrismaticTextField(qty, { v -> if (Regex("""\d{0,5}(\.\d{0,3})?""").matches(v)) qty = v }, "Quantity")
+        } else {
+            PrismaticTextField(category, { category = it.take(40) }, "Category (e.g. Rent, Supplies, Fuel)")
+        }
+        PrismaticMoneyField(amount, { amount = it }, "Amount")
+        PrismaticButton(text = "Record", modifier = Modifier.fillMaxWidth(), onClick = {
+            val a = sen(amount) ?: return@PrismaticButton
+            scope.launch {
+                runCatching {
+                    if (sale) repo.cashSale(spaceId, items.getOrNull(itemIndex)?.id, qty.toBigDecimalOrNull()?.movePointRight(3)?.toLong() ?: 1_000, a, today(), "")
+                    else repo.cashExpense(spaceId, category, a, today(), "")
+                }.onSuccess { amount = "" }.onFailure(onError)
+            }
+        })
+    }
+    entries.take(30).forEach { e ->
+        HubRow("${e.kind.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }} · ${MyrFormatter.format(e.amountSen)}", "${LocalDate.ofEpochDay(e.epochDay)} · ${e.category}${if (e.note.isNotBlank()) " · ${e.note}" else ""}") {}
+    }
+}

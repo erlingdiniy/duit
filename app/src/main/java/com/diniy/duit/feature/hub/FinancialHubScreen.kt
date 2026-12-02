@@ -41,6 +41,7 @@ import com.diniy.duit.feature.settings.SettingsPageScaffold
 enum class HubTool(val group: String, val title: String, val subtitle: String) {
     HEALTH("Intelligence", "Financial Health", "Score, 30-day forecast, unusual spending and subscriptions"),
     NET_WORTH("Wealth", "Net Worth & Assets", "EPF, ASB, Tabung Haji, investments, property and more"),
+    BUSINESS("Business", "Business Mode", "Separate business spaces: invoices, quotations, stock, P&L and cash flow"),
     IMPORT_CSV("Manage", "Import Bank Statement (CSV)", "Preview, map columns, skip duplicates, then import"),
     MONTHLY_REPLAY("Reports", "Monthly Replay", "Your month in review, spending heatmap and a private share card"),
     LIFE_GOALS("Life & Family", "Raya, Wedding & Haji Planner", "How much to save each month for a big life event"),
@@ -128,6 +129,7 @@ private fun HubToolScreen(tool: HubTool, onBack: () -> Unit) {
             HubTool.IMPORT_CSV -> csvImportTool()
             HubTool.LIFE_GOALS -> lifeGoalsTool()
             HubTool.MTD -> mtdTool()
+            HubTool.BUSINESS -> businessTool()
             HubTool.ROAD_TAX -> roadTaxTool()
             HubTool.PTPTN -> ptptnTool()
             HubTool.SALARY -> salaryTool()
