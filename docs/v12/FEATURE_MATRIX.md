@@ -1,6 +1,6 @@
 # duit. v12.0.0 — Feature Completion Matrix
 
-Status: **verified** = code + unit tests + checked on emulator · **partial** = works with the stated limits · **blocked** = needs something outside the repo or an owner decision · **not started**.
+Status: **Verified** = code + automated tests + checked on emulator · **Implemented (unverified)** = code + compile, not yet exercised on device or by tests · **Partial** = works with the stated limits · **Blocked** = needs an owner decision or external authorisation · **Not started**.
 A screen existing is not "verified". Update this file at every checkpoint. Branch: `feat/v12-dev` (not merged, not published).
 
 ## Checkpoint log
@@ -10,6 +10,18 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 - **CP4** `09d3272` Mono. theme + `isMatte` / `LocalMatteTokens`.
 - **CP5** `c9e5717` Monthly Replay + heatmap, Bill Split, QS tile, launcher shortcuts.
 - **CP6** `643ded9` CSV statement import. **CP7** Life goal planner, docs.
+- **CP8** `faccb83` LHDN MTD formula, road tax, PTPTN, Play-verified provider IDs, parser kinds, schema v16.
+- **CP9** `12c04b6`/`46402e2` Business accounting + Business Mode UI, PDF/XLSX writers, FileProvider in main.
+- **CP10** `59a29cb` Assistant, Replay week/month/year + reports, Debt Dashboard, Life & Family.
+
+## Next tasks (resume here)
+1. Receipt OCR (ML Kit on-device text recognition) into a review form; XLSX statement import (reuse CsvImport preview); PDF statement import via PdfRenderer + OCR (Beta).
+2. Settings 3.0 regroup (Appearance, Financial Preferences, Financial Spaces, Smart Automation, Intelligence, Connected Devices, Notifications, Privacy & Security, Data Management, Support, Owner Developer Center); enable Widget Studio entry + Mono widget skin.
+3. Onboarding 3.0 for new users only (theme + module picks -> Home modules); never re-run for existing users.
+4. Bahasa Melayu: app-language setting + string resources for v12 screens first, then legacy screens.
+5. Wealth: valuation history chart, dividends, investment performance; EPF/ASB dividend projection.
+6. Developer Center 4.0 (needs private Worker repo); Drive backup/sync/Wear/desktop/web remain Blocked on owner OAuth/infrastructure decisions.
+7. QA: TalkBack, font 2.0x, tablet + small screen, Pure/Candy/Verde/Mono on new screens, perf, full regression.
 
 ## QA build (isolated, never touches production)
 ```powershell
@@ -18,14 +30,14 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 `com.diniy.duit.bench`, debug-signed, its own data. Staged copy: `Documents\duit-release-staging\v12.0.0-qa\duit-12.0.0-qa-bench.apk` (outside Git). Production `com.diniy.duit.beta` v11.1.1 is untouched. A public v12.0.0 later uses `duitBetaVersionName=12.0.0`, `duitBetaVersionCode=12000000`.
 
 ## Database
-- Schema **v15**, `MIGRATION_14_15` is additive only (4 new tables, no column changes). Tested: v14 file → v15 keeps wallets; all older chains (1→15) pass.
-- Encrypted backup `dbSchemaVersion` 15 carries the new tables; v14 and older backups restore them as empty. Automation mode is device-only (SharedPreferences), not backed up.
+- Schema **v16**: `MIGRATION_14_15` (assets, valuations, automation inbox/rules) and `MIGRATION_15_16` (8 business/life tables + `automation_inbox.kind` default PAYMENT) are additive. Tested 14→15, 15→16 and all older chains.
+- Encrypted backup `dbSchemaVersion` 16 carries all new tables with FK validation; older backups restore them as empty. Automation mode is device-only (SharedPreferences), not backed up.
 
 ## Matrix
 | Phase | Feature | Status | Notes |
 |---|---|---|---|
 | 1 | Schema v15, migration, backup | verified | Spaces (personal/business separation) not started |
-| 2 | Financial Hub (search, groups, 16 tools) | verified | Settings → Tools, and Home card |
+| 2 | Financial Hub (search, groups, 25 tools) | Verified | Settings → Tools, and Home card |
 | 2 | Home 3.0 "Financial overview" module | verified | Reorder/hide via existing Home layout; hidden in sample preview |
 | 2 | Settings 3.0 regroup, personalised onboarding | not started | Mono. added to onboarding theme choice |
 | 3 | Notification parser, dedupe, OTP filter, Inbox, rules, learning, 3 modes | partial | Logic unit-tested; listener registers on device. **No provider format validated with real notifications; package IDs need confirmation** |
@@ -54,7 +66,16 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 | 13 | Mono. theme (light/dark) | verified | AA contrast test. Widgets still use the Pure/Candy skin under Mono |
 | 13 | Custom accents, app icons, Lite mode, BM localisation | not started | |
 | 14 | Developer Center 4.0 | not started | 3.0 untouched; Mono maps to Verde tokens there |
-| 15 | Full suite green, isolation check | verified | See below |
+| 7 | PCB/MTD (LHDN computerised formula, YTD, cat 1/2/3, children, 5-sen rounding, RM10 minimum) | Partial | Formula unit-tested against hand calculation; not yet cross-checked with LHDN e-PCB; bonus/BIK not covered |
+| 7 | Road tax (Peninsular private saloon), PTPTN payoff | Verified | Other regions/EV not covered (labelled) |
+| 3 | Provider package IDs | Verified | Checked on Google Play listings 2 Dec 2026 |
+| 3 | Parser kinds (payment, income, refund, transfer in/out), failed/promo ignored, notification.when dedupe | Verified | 15 synthetic fixtures; real-sample format validation still pending, all providers Beta |
+| 10 | Business Spaces (multi-space), customers/suppliers, invoices/quotations/bills/claims, payments, void, quote→invoice, stock with exact milli-units, cash sales/expenses, P&L (accrual), cash flow (cash), AR/AP, PDF/Excel | Verified | Tested lifecycle + isolation from personal ledger; emulator: invoice, payment, P&L, PDF share. Not MyInvois e-invoicing |
+| 5 | Financial Assistant (rule-based, EN/BM keywords) | Verified | Supported question list only |
+| 9 | Weekly / Yearly replay, PDF + Excel reports | Verified | Business reports too |
+| 8 | Debt Dashboard from saved debts + PayLater, debt-free date | Verified | Rates entered per session (not stored) |
+| 11 | Wishlist, event/travel budgets, group expenses + settle-up, no-spend challenge, journal | Implemented (unverified) | Settle-up and no-spend unit-tested; UI not yet exercised on emulator |
+| 15 | Full suite green, isolation check | Verified | See below |
 
 ## Last verification (CP6)
 - `:app:testDebugUnitTest` 331/331, `:app:testBetaUnitTest` 364/364, `:app:assembleDebug`, `:app:assembleBeta`, `:app:verifyBetaReleaseIsolation` all pass.
