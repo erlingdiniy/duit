@@ -36,7 +36,8 @@ class SyncRecordsTest {
     private val schemaDir = "schemas/com.diniy.duit.data.local.DuitDatabase"
 
     private fun memoryDb() = Room.inMemoryDatabaseBuilder(ctx, DuitDatabase::class.java)
-        .addCallback(DuitDatabase.SYNC_TRIGGERS_CALLBACK).allowMainThreadQueries().build()
+        .addCallback(DuitDatabase.SYNC_TRIGGERS_CALLBACK).allowMainThreadQueries()
+        .setQueryExecutor { it.run() }.setTransactionExecutor { it.run() }.build() // inline: no Room work left running after close()
 
     private fun wallet(name: String, id: Long = 0) = WalletEntity(id = id, name = name, type = WalletType.BANK, balanceSen = 100,
         isExcludedFromSafeToSpend = false, accentToken = PrismaticAccentToken.AQUA, createdAtEpochMs = 1, updatedAtEpochMs = 1)
@@ -65,7 +66,8 @@ class SyncRecordsTest {
             s.execSQL("INSERT INTO wallets (id, name, type, balanceSen, isExcludedFromSafeToSpend, accentToken, createdAtEpochMs, updatedAtEpochMs, isIncludedInTotalBalance, isArchived) VALUES (2, 'MAE', 'BANK', 9000, 0, 'AQUA', 1, 1, 1, 0)")
         }
         val db = Room.databaseBuilder(ctx, DuitDatabase::class.java, name).addMigrations(DuitDatabase.MIGRATION_18_19)
-            .addCallback(DuitDatabase.SYNC_TRIGGERS_CALLBACK).allowMainThreadQueries().build()
+            .addCallback(DuitDatabase.SYNC_TRIGGERS_CALLBACK).allowMainThreadQueries()
+        .setQueryExecutor { it.run() }.setTransactionExecutor { it.run() }.build() // inline: no Room work left running after close()
         try {
             val backfilled = db.records()
             assertEquals(listOf(1L, 2L), backfilled.map { it.rowId })

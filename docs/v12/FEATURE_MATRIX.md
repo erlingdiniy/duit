@@ -13,6 +13,7 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 - **CP8** `faccb83` LHDN MTD formula, road tax, PTPTN, Play-verified provider IDs, parser kinds, schema v16.
 - **CP9** `12c04b6`/`46402e2` Business accounting + Business Mode UI, PDF/XLSX writers, FileProvider in main.
 - **CP10** `59a29cb` Assistant, Replay week/month/year + reports, Debt Dashboard, Life & Family.
+- **CP17** Record-level three-way merge in Device Sync ("Merge both" with preview), merge base kept per device.
 - **CP16** Schema v19: stable sync ids (`sync_records` + SQLite triggers), backups carry them.
 - **CP15** `eb35e18`+ Onboarding 3.0 module step, BM/EN app language, Device Sync (Beta), Mono. widget skin, Settings "Connected devices".
 - **CP14** `175d4b1` Dividends + XIRR (schema v18 asset_cashflows), masked backup passwords.
@@ -22,7 +23,7 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 
 ## Next tasks (resume here)
 1. BM localisation, rest of the app: move remaining hard-coded UI strings (~780 `Text("…")` sites: Hub tools, Home, Activity, Planning, Insights, sub-settings, dynamic subtitles) into `values/strings.xml` + `values-ms`; `StringsParityTest` keeps keys in sync. Infrastructure is done.
-2. Record-level merge on top of v19 sync ids: change sets (rows with `updatedAtMs` after the last sync + tombstones), map foreign keys through sync ids, per-record last-writer-wins with a merge preview. `challenge_skipped_slots` needs its own AUTOINCREMENT id first (row-id reuse). Device Sync stays whole-ledger handoff until then.
+2. Merge follow-ups: `challenge_skipped_slots` needs its own AUTOINCREMENT id (row-id reuse can revive an old sync id); natural-key clashes (same category/rule/milestone created on both devices) are skipped and listed, not unified; `submissionId` strings that embed local ids are copied as-is. Real Google Drive between two physical phones not tested.
 3. Shared Finance (authenticated invites, revocable access) and Desktop/Web/Wear companions: need item 2, plus an owner decision on invite authentication without a server (RM0).
 4. Developer Center 4.0: lives in the private `duit-developer-console` repo, not this repo.
 5. Remaining Settings 3.0: Data Management sub-grouping; Widget Studio placement re-test.
@@ -74,7 +75,8 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 | 12 | Quick Settings tile, launcher shortcuts | verified | |
 | 12 | Device Sync (Beta): one AES-256-GCM sync file in a user-chosen folder (Drive via picker), generation-based optimistic concurrency, fast-forward / conflict choice / rollback refusal, safety backup before replacing local data, wrong-password detection | Verified | Unit tests (planner, envelope, round trip, restore fingerprint). Emulator, one device simulating two: push, up to date, wrong password, rollback refused, first-join conflict → pull with safety backup, no false conflict after pull. **Whole-ledger handoff, not record merge, not real-time, not multi-user.** Two real devices + Drive not tested |
 | 12 | Stable sync ids for every ledger row (schema v19) | Verified | Unit: migration 18→19 backfill, REPLACE keeps id, tombstones, backup round trip, legacy backups, damaged records rejected, all v1→19 migration chains. Emulator: upgrade with existing data, new wallet, sync push v4 + up to date |
-| 12 | Record-level merge, multi-user shared finance, Wear OS, desktop, web | Not started / blocked | Foundation (sync ids) done; merge engine next; invites need an RM0 auth design |
+| 12 | Record-level merge ("Merge both"): three-way per column against the last synced file, running totals (wallet balance, paidSen, allocatedSen, stockMilli) add both deltas, timestamps take the later value, other double edits last-writer-wins and listed, delete-vs-edit keeps the row, references re-linked through sync ids (incl. obligation payments and late links), preview before apply, safety backup, one transaction | Verified | 7 unit tests (balances add up, FK relink with clashing local ids, symmetry, no double count with the new base, LWW conflict, delete propagation, polymorphic + second-pass links, reference map vs schema). Two emulators (file copied between them as the shared folder): join, independent wallets on each, merge preview "+1 new", merge → v6, other device pulls, both up to date with 5 wallets |
+| 12 | Multi-user shared finance, Wear OS, desktop, web | Not started / blocked | Merge engine done; invites need an owner decision on RM0 authentication |
 | 12 | Voice entry, interactive notifications, tablet layouts | not started | |
 | 13 | Mono. theme (light/dark) | Verified | AA contrast test; dark switch fixed (CP12) |
 | 13 | Mono. widget skin (flat white/black cards, ink bars, Widget Studio "Mono." style) | Implemented (unverified) | Unit-tested token/drawable selection; not yet placed on an emulator home screen |
@@ -100,7 +102,13 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 | 12 | Automatic encrypted backup to chosen folder incl. Google Drive (system picker), schedule, history, restore | Verified | Emulator: local folder; Google Drive provider not tested on emulator (needs a signed-in Drive app) |
 | 15 | Full suite green, isolation check | Verified | See below |
 
-## Last verification (CP16)
+## Last verification (CP17)
+- `:app:testDebugUnitTest` 384/384 (twice in a row), `:app:testBetaUnitTest` 417 (4 skipped), `assembleBenchmark`, `assembleBeta`, `verifyBetaReleaseIsolation`.
+- Fixed a test leak: CalendarViewModelTest now runs on a plain Application (DuitApplication start-up IO work outlived the test); its DB test and the new sync tests use inline Room executors.
+- `onOpen` now checks the trigger count with one query and only recreates triggers when some are missing.
+- QA APK SHA-256 `645c9fde9cfadfc08323c6d37fb8aa3904b648bd14f101e3642f05705a8a964d`.
+
+## CP16 verification
 - `:app:testDebugUnitTest` 377/377, `:app:testBetaUnitTest` 410 (4 skipped render tests), `:app:assembleBenchmark`. Beta test executor exited mid-run twice with ~1.5 GB free RAM (emulator running); passed on retry after `forkEvery = 50`.
 - Emulator: v18→v19 upgrade kept wallets, assets and sync state; per-app locale `ms` survives reinstall (one earlier unexplained reset to `en` was seen once, not reproduced).
 

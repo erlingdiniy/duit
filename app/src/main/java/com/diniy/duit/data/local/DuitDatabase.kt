@@ -699,7 +699,7 @@ abstract class DuitDatabase : RoomDatabase() {
 
         /** Triggers are not part of Room's schema, so they are (re)created on every open: fresh installs included. */
         val SYNC_TRIGGERS_CALLBACK = object : RoomDatabase.Callback() {
-            override fun onOpen(db: SupportSQLiteDatabase) = SyncRecords.installTriggers(db)
+            override fun onOpen(db: SupportSQLiteDatabase) = SyncRecords.ensureTriggers(db)
         }
 
         @Volatile

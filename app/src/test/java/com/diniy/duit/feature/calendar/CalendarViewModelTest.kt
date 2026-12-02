@@ -44,7 +44,8 @@ import org.robolectric.annotation.Config
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+// Plain Application: DuitApplication start-up work on Dispatchers.IO can outlive a test and fail the next runTest.
+@Config(sdk = [34], application = android.app.Application::class)
 class CalendarViewModelTest {
     private val kl = ZoneId.of("Asia/Kuala_Lumpur")
     private val today = LocalDate.of(2026, 11, 21)
@@ -154,8 +155,9 @@ class CalendarViewModelTest {
 
     @Test
     fun daoRangeQuery_includesStart_excludesEnd() = runTest {
+        // Inline executors: Room's invalidation refresh must not outlive close() and leak into the next test.
         val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), DuitDatabase::class.java)
-            .allowMainThreadQueries().build()
+            .allowMainThreadQueries().setQueryExecutor { it.run() }.setTransactionExecutor { it.run() }.build()
         try {
             val wallet = db.walletDao().upsert(WalletEntity(name = "Cash", type = WalletType.CASH, balanceSen = 0,
                 isExcludedFromSafeToSpend = false, accentToken = PrismaticAccentToken.AQUA, createdAtEpochMs = 0, updatedAtEpochMs = 0))

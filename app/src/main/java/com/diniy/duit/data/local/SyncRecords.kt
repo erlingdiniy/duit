@@ -28,6 +28,12 @@ object SyncRecords {
     private const val NOW = "CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)"
     private const val NEW_ID = "lower(hex(randomblob(16)))"
 
+    /** One cheap query on a normal open; the full CREATE set only when a trigger is missing (new install, upgrade). */
+    fun ensureTriggers(db: SupportSQLiteDatabase) {
+        val have = db.query("SELECT COUNT(*) FROM sqlite_master WHERE type = 'trigger' AND name LIKE 'sync_v1_%'").use { it.moveToFirst(); it.getInt(0) }
+        if (have != TABLES.size * 3) installTriggers(db)
+    }
+
     fun installTriggers(db: SupportSQLiteDatabase) {
         TABLES.forEach { t ->
             // Not INSERT OR IGNORE: inside a trigger, the outer statement's conflict policy wins, so Room's

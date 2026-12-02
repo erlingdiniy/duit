@@ -91,7 +91,7 @@ internal fun LazyListScope.deviceSyncTool() = item(key = "devicesync") {
                     is SyncDecision.UpToDate -> {
                         Text("Up to date", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
                         d.adopt?.let { meta ->
-                            androidx.compose.runtime.LaunchedEffect(meta) { DeviceSync.adopt(context, meta) }
+                            androidx.compose.runtime.LaunchedEffect(meta) { DeviceSync.adopt(context, meta, ck.remoteBytes) }
                             Caption("This device already matches the folder.")
                         }
                     }
@@ -107,18 +107,50 @@ internal fun LazyListScope.deviceSyncTool() = item(key = "devicesync") {
                         ResultCard("In the folder (from ${when_(d.remote.writtenAtEpochMs)})", remoteRows, note = "This device has no changes since the last sync. A safety backup of it is saved to the folder first.")
                         PrismaticButton(text = "Update this device", enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
                             val b = ck.remote ?: return@PrismaticButton
-                            run { val safety = DeviceSync.pull(context, d.remote, b); "Updated. Safety backup: $safety" }
+                            val bytes = ck.remoteBytes ?: return@PrismaticButton
+                            run { val safety = DeviceSync.pull(context, d.remote, b, bytes); "Updated. Safety backup: $safety" }
                         })
                     }
                     is SyncDecision.Conflict -> {
                         Text(if (d.firstJoin) "Join this sync folder" else "Both devices changed", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
                         ResultCard("In the folder: ${d.remote.writerDeviceName}, ${when_(d.remote.writtenAtEpochMs)}", remoteRows,
                             note = if (d.firstJoin) "This device has never synced with this folder. Choose which data to keep. The other side is replaced, after a safety backup."
-                            else "duit. can't merge two sets of changes. Choose which to keep; the other side's changes since the last sync are replaced (a safety backup is saved when this device is replaced).")
+                            else if (ck.canMerge) "Both devices changed since the last sync. Merge keeps both; or choose one side to keep."
+                            else "These changes can't be merged this time. Choose which to keep; the other side's changes since the last sync are replaced (a safety backup is saved when this device is replaced).")
                         if (ck.duplicateFiles > 0) Caption("The folder holds ${ck.duplicateFiles + 1} sync files, probably from two devices writing at once. Keeping one side tidies them up.")
+                        if (ck.canMerge) {
+                            var plan by remember(ck) { mutableStateOf<com.diniy.duit.backup.RecordMerge.Plan?>(null) }
+                            androidx.compose.runtime.LaunchedEffect(ck) {
+                                val remote = ck.remote ?: return@LaunchedEffect
+                                plan = runCatching { DeviceSync.previewMerge(context, remote) }.onFailure { message = it.message }.getOrNull()
+                            }
+                            plan?.let { p ->
+                                ResultCard("Merge both (recommended)", p.countsByTable().map { (t, n) ->
+                                    t.replace('_', ' ').replaceFirstChar { it.uppercase() } to listOfNotNull(
+                                        n.first.takeIf { it > 0 }?.let { "+$it new" }, n.second.takeIf { it > 0 }?.let { "$it updated" }, n.third.takeIf { it > 0 }?.let { "$it removed" }
+                                    ).joinToString(", ")
+                                }.ifEmpty { listOf("Changes from the other device" to "none") },
+                                    note = "Keeps the changes from both devices. Balances add up both sides' spending. A safety backup is saved first." +
+                                        if (p.conflicts.isEmpty()) "" else " ${p.conflicts.size} item(s) were edited on both devices; the newer edit is kept:")
+                                p.conflicts.take(5).forEach { Caption(it) }
+                                if (p.conflicts.size > 5) Caption("…and ${p.conflicts.size - 5} more.")
+                                PrismaticButton(text = "Merge both", enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
+                                    val b = ck.remote ?: return@PrismaticButton
+                                    val bytes = ck.remoteBytes ?: return@PrismaticButton
+                                    run {
+                                        val res = DeviceSync.merge(context, d.remote, b, bytes)
+                                        "Merged: ${res.inserted} added, ${res.updated} updated, ${res.deleted} removed." +
+                                            if (res.skipped.isEmpty()) "" else " ${res.skipped.size} not merged: ${res.skipped.take(3).joinToString(" ")}"
+                                    }
+                                })
+                            } ?: Caption("Preparing a merge preview…")
+                        } else if (!d.firstJoin) {
+                            Caption("Merging needs the copy from this device's last sync, which it doesn't have (for example after an update). Choose which data to keep this time; next time both can be merged.")
+                        }
                         PrismaticButton(text = "Keep the folder's data", enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
                             val b = ck.remote ?: return@PrismaticButton
-                            run { val safety = DeviceSync.pull(context, d.remote, b); "This device now matches the folder. Safety backup: $safety" }
+                            val bytes = ck.remoteBytes ?: return@PrismaticButton
+                            run { val safety = DeviceSync.pull(context, d.remote, b, bytes); "This device now matches the folder. Safety backup: $safety" }
                         })
                         PrismaticButton(text = "Keep this device's data", variant = PrismaticButtonVariant.Secondary, enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
                             run { DeviceSync.push(context, d.remote.generation + 1, d.remote.generation); "The folder now holds this device's data." }
