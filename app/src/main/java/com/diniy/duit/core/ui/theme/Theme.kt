@@ -205,11 +205,13 @@ fun DuitTheme(
         VisualTheme.CANDY_BUBBLE -> if (isDark) DarkColorScheme else LightColorScheme
         VisualTheme.LIQUID_GLASS -> if (isDark) LiquidGlassDarkColorScheme else LiquidGlassLightColorScheme
         VisualTheme.VERDE -> if (isDark) VerdeDarkColorScheme else VerdeLightColorScheme
+        VisualTheme.MONO -> if (isDark) MonoDarkColorScheme else MonoLightColorScheme
     }
     val baseSpatialColors = when (visualTheme) {
         VisualTheme.CANDY_BUBBLE -> if (isDark) DarkSpatialColors else LightSpatialColors
         VisualTheme.LIQUID_GLASS -> if (isDark) LiquidGlassDarkSpatialColors else LiquidGlassLightSpatialColors
         VisualTheme.VERDE -> if (isDark) VerdeDarkSpatialColors else VerdeLightSpatialColors
+        VisualTheme.MONO -> if (isDark) MonoDarkSpatialColors else MonoLightSpatialColors
     }
     val spatialColors = if (visualTheme == VisualTheme.LIQUID_GLASS) {
         baseSpatialColors.withGlassIntensity(glassIntensity)
@@ -217,7 +219,8 @@ fun DuitTheme(
         baseSpatialColors
     }
     val glassTokens = spatialColors.toPrismaticGlassTokens()
-    val isVerde = visualTheme == VisualTheme.VERDE
+    val isVerde = visualTheme.isMatte
+    val isMono = visualTheme == VisualTheme.MONO
 
     CompositionLocalProvider(
         LocalPrismaticGlass provides glassTokens,
@@ -225,18 +228,20 @@ fun DuitTheme(
         // Verde. reuses the clean Pure layouts but always as solid surfaces: no blur, glass or refraction.
         LocalGlassIntensity provides if (isVerde) GlassIntensity.SUBTLE else glassIntensity,
         LocalSpatialColors provides spatialColors,
-        LocalSpatialTypography provides if (isVerde) VerdeSpatialTypography else DefaultSpatialTypography,
+        LocalSpatialTypography provides if (isMono) MonoSpatialTypography else if (isVerde) VerdeSpatialTypography else DefaultSpatialTypography,
+        LocalMatteTokens provides if (isMono) (if (isDark) MonoDarkMatteTokens else MonoLightMatteTokens) else VerdeMatteTokens,
         LocalSpatialSpacing provides SpatialSpacingTokens(),
-        LocalSpatialGeometry provides if (isVerde) VerdeGeometry else SpatialGeometryTokens(),
+        LocalSpatialGeometry provides if (isMono) MonoGeometry else if (isVerde) VerdeGeometry else SpatialGeometryTokens(),
         LocalSpatialMotion provides when (visualTheme) {
             VisualTheme.CANDY_BUBBLE -> ThemeMotion.Candy
             VisualTheme.LIQUID_GLASS -> ThemeMotion.Pure
-            VisualTheme.VERDE -> ThemeMotion.Verde
+            VisualTheme.VERDE, VisualTheme.MONO -> ThemeMotion.Verde
         }
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = when {
+                isMono -> MonoTypography
                 isVerde -> VerdeTypography
                 com.diniy.duit.BuildConfig.PUBLIC_EDITION -> DuitPublicTypography
                 else -> DuitTypography
@@ -249,6 +254,7 @@ fun DuitTheme(
                 VisualTheme.CANDY_BUBBLE -> com.diniy.duit.core.ui.components.DuitPressIndication(6f, 0.88f, colorScheme.primary)
                 VisualTheme.LIQUID_GLASS -> com.diniy.duit.core.ui.components.DuitPressIndication(3f, 0.92f, colorScheme.primary)
                 VisualTheme.VERDE -> com.diniy.duit.core.ui.components.DuitPressIndication(4f, 0.82f, colorScheme.primary)
+                VisualTheme.MONO -> com.diniy.duit.core.ui.components.DuitPressIndication(2f, 0.85f, colorScheme.primary)
             }
             CompositionLocalProvider(androidx.compose.foundation.LocalIndication provides indication, content = content)
         }

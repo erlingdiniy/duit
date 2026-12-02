@@ -97,7 +97,7 @@ fun OnboardingThemePage(
 @Composable
 fun ThemeChoiceCards(selectedTheme: VisualTheme, previewDark: Boolean, onSelect: (VisualTheme) -> Unit) {
     val colors = SpatialTheme.colors
-    listOf(VisualTheme.VERDE, VisualTheme.LIQUID_GLASS, VisualTheme.CANDY_BUBBLE).forEach { theme ->
+    listOf(VisualTheme.VERDE, VisualTheme.MONO, VisualTheme.LIQUID_GLASS, VisualTheme.CANDY_BUBBLE).forEach { theme ->
         val selected = theme == selectedTheme
         Box(
             modifier = Modifier

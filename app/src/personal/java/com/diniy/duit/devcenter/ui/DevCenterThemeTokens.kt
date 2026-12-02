@@ -150,7 +150,7 @@ internal fun rememberDevThemeTokens(): DevCenterThemeTokens {
             skeletonBaseColor = colors.baseSurface,
             skeletonHighlightColor = colors.elevatedSurface
         )
-        VisualTheme.VERDE -> DevCenterThemeTokens(
+        VisualTheme.VERDE, VisualTheme.MONO -> DevCenterThemeTokens(
             style = DevVisualSurfaceStyle.VERDE,
             primaryAccent = colors.primaryAction,
             secondaryAccent = colors.aqua,

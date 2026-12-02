@@ -126,6 +126,7 @@ class SettingsViewModel(
                 com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS -> "liquid_glass"
                 com.diniy.duit.domain.model.VisualTheme.CANDY_BUBBLE -> "candy_bubble"
                 com.diniy.duit.domain.model.VisualTheme.VERDE -> "verde"
+                com.diniy.duit.domain.model.VisualTheme.MONO -> "mono"
             }
             com.diniy.duit.analytics.UsageAnalytics.logThemeSelected(themeKey)
         }

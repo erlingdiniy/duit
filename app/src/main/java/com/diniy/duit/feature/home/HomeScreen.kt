@@ -295,7 +295,7 @@ fun HomeScreen(
             } else {
                 // 2. Primary Hero — Safe to Spend (Always Pinned)
                 item(key = "hero_safe_to_spend", contentType = "hero") {
-                    if (LocalVisualTheme.current == VisualTheme.VERDE) {
+                    if (LocalVisualTheme.current.isMatte) {
                         val today = remember { java.time.LocalDate.now() }
                         val weekly = remember(uiState.transactions, today) {
                             com.diniy.duit.core.ui.components.weeklyExpenseSen(uiState.transactions, today)
@@ -511,7 +511,7 @@ private fun SpatialHomeHeader(
     // Experiment 01: privacy lives in the hero, notifications in Settings. Callbacks stay wired.
     val colors = SpatialTheme.colors
     val typography = SpatialTheme.typography
-    if (LocalVisualTheme.current == VisualTheme.VERDE) {
+    if (LocalVisualTheme.current.isMatte) {
         VerdeHomeHeader(
             isSamplePreview = isSamplePreview,
             unreadNotificationCount = unreadNotificationCount,
@@ -1283,7 +1283,7 @@ private fun SpatialSecondaryFinancialBento(
     val reservedText = maskedBalance(currentCycleReservedSen)
     val futureText = maskedBalance(upcomingFutureBillsSen)
 
-    if (LocalVisualTheme.current == VisualTheme.VERDE) {
+    if (LocalVisualTheme.current.isMatte) {
         // Verde. bento: two matte tiles, big tabular figures, no nested cards. Total balance lives in the hero.
         Row(
             modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
@@ -1322,7 +1322,7 @@ private fun SpatialSecondaryFinancialBento(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // Verde. already shows Total balance in the hero card, so only Protected savings stays here.
-                if (LocalVisualTheme.current != VisualTheme.VERDE) {
+                if (!LocalVisualTheme.current.isMatte) {
                 Column(
                     modifier = Modifier
                         .weight(1f)

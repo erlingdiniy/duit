@@ -574,7 +574,7 @@ private fun InsightsSectionPillBar(
     val isLiquidLow = com.diniy.duit.core.ui.theme.LocalGlassIntensity.current ==
         com.diniy.duit.domain.model.GlassIntensity.SUBTLE
     // Verde.: pill track with a lime selected pill (approved mockup).
-    val isVerdeTabs = com.diniy.duit.core.ui.theme.LocalVisualTheme.current == com.diniy.duit.domain.model.VisualTheme.VERDE
+    val isVerdeTabs = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isMatte
     val tabsScroll = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.15f
     val trackShape = RoundedCornerShape(if (isLiquidGlass && !isVerdeTabs) 16.dp else geometry.radiusPill)
     val itemShape = RoundedCornerShape(if (isLiquidGlass && !isVerdeTabs) 12.dp else geometry.radiusPill)
@@ -594,7 +594,7 @@ private fun InsightsSectionPillBar(
             val selected = tab == selectedTab
             val bgColor by animateColorAsState(
                 targetValue = when {
-                    selected && isVerdeTabs -> com.diniy.duit.core.ui.theme.VerdePalette.Lime
+                    selected && isVerdeTabs -> com.diniy.duit.core.ui.theme.LocalMatteTokens.current.accent
                     selected && isLiquidGlass -> colors.elevatedSurface
                     selected -> if (colors.isDark) colors.floatingNavActivePill else colors.glassSurfaceElevated
                     else -> Color.Transparent
@@ -602,7 +602,7 @@ private fun InsightsSectionPillBar(
                 label = "insights_tab_bg"
             )
             val textColor by animateColorAsState(
-                targetValue = if (selected && isVerdeTabs) com.diniy.duit.core.ui.theme.VerdePalette.DeepOlive else if (selected) colors.primaryAction else colors.secondaryText,
+                targetValue = if (selected && isVerdeTabs) com.diniy.duit.core.ui.theme.LocalMatteTokens.current.onAccent else if (selected) colors.primaryAction else colors.secondaryText,
                 label = "insights_tab_fg"
             )
             Box(

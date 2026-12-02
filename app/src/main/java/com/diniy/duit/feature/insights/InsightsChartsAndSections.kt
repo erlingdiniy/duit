@@ -767,7 +767,7 @@ fun IncomeVsExpensesChartCard(
             val incomeColor = colors.aqua
             val expenseColor = colors.coral
             val gridColor = colors.divider
-            val isVerde = com.diniy.duit.core.ui.theme.LocalVisualTheme.current == com.diniy.duit.domain.model.VisualTheme.VERDE
+            val isVerde = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isMatte
             val highlight = if (isVerde) colors.baseSurface else candyTone(CandyTone.Peach).container
             // Verde. bars are flat: no sticker outline.
             val ink = if (isVerde) Color.Transparent else colors.sticker

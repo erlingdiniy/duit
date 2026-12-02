@@ -400,7 +400,7 @@ fun SpatialGlassButton(
     )
 
     val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
-    val isVerde = com.diniy.duit.core.ui.theme.LocalVisualTheme.current == com.diniy.duit.domain.model.VisualTheme.VERDE
+    val isVerde = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isMatte
     val shape = RoundedCornerShape(if (isVerde) geometry.radiusPill else if (isLiquidGlass) 14.dp else geometry.radiusMd)
     val isSticker = !isLiquidGlass && variant == SpatialButtonVariant.Primary && isInteractive
     val lastClickAt = remember { androidx.compose.runtime.mutableLongStateOf(0L) }
@@ -637,19 +637,19 @@ fun SpatialGlassPill(
     val geometry = SpatialTheme.geometry
     val typography = SpatialTheme.typography
     val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
-    val isVerde = com.diniy.duit.core.ui.theme.LocalVisualTheme.current == com.diniy.duit.domain.model.VisualTheme.VERDE
+    val isVerde = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isMatte
     val shape = RoundedCornerShape(if (isLiquidGlass && !isVerde) 14.dp else geometry.radiusPill)
 
     // Candy Pop: selected pills become grape "stickers"; Liquid Glass: crisp solid active pill / quiet hairline idle pill.
     val resolvedContainer = containerColor ?: when {
-        isVerde && selected -> com.diniy.duit.core.ui.theme.VerdePalette.Lime
+        isVerde && selected -> com.diniy.duit.core.ui.theme.LocalMatteTokens.current.accent
         isLiquidGlass && selected -> colors.primaryAction
         isLiquidGlass -> colors.elevatedSurface
         selected -> accentColor ?: colors.primaryAction
         else -> colors.glassSurfaceElevated
     }
     val resolvedContent = contentColor ?: when {
-        isVerde && selected -> com.diniy.duit.core.ui.theme.VerdePalette.DeepOlive
+        isVerde && selected -> com.diniy.duit.core.ui.theme.LocalMatteTokens.current.onAccent
         isLiquidGlass && selected -> colors.onPrimaryAction
         isLiquidGlass -> colors.secondaryText
         selected && accentColor == null -> colors.onPrimaryAction

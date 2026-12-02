@@ -118,9 +118,10 @@ fun VerdeWeeklyBars(
     val growMs = SpatialTheme.motion.durationEmphasizedMs * 2
     LaunchedEffect(Unit) { if (!reduced) grow.animateTo(1f, prismaticTween(reducedMotion = false, durationMillis = growMs)) }
     val max = (valuesSen.maxOrNull() ?: 0L).coerceAtLeast(1L)
-    val track = if (colors.isDark) Color.White.copy(alpha = 0.10f) else VerdePalette.MutedOlive.copy(alpha = 0.55f)
-    val strong = if (colors.isDark) VerdePalette.Lime else VerdePalette.DeepOlive
-    val soft = if (colors.isDark) VerdePalette.Sage.copy(alpha = 0.75f) else VerdePalette.Lime
+    val matte = com.diniy.duit.core.ui.theme.LocalMatteTokens.current
+    val track = if (colors.isDark) Color.White.copy(alpha = 0.10f) else matte.track.copy(alpha = 0.55f)
+    val strong = if (colors.isDark) matte.accent else matte.inkFill
+    val soft = if (colors.isDark) matte.softBarDark.copy(alpha = 0.75f) else matte.softBarLight
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -177,8 +178,8 @@ fun VerdePillButton(
 ) {
     val colors = SpatialTheme.colors
     val (bg, fg) = when (style) {
-        VerdePillStyle.Dark -> if (colors.isDark) Color.White.copy(alpha = 0.10f) to colors.primaryText else VerdePalette.DeepOlive to VerdePalette.LightCard
-        VerdePillStyle.Lime -> VerdePalette.Lime to VerdePalette.DeepOlive
+        VerdePillStyle.Dark -> if (colors.isDark) Color.White.copy(alpha = 0.10f) to colors.primaryText else com.diniy.duit.core.ui.theme.LocalMatteTokens.current.inkFill to com.diniy.duit.core.ui.theme.LocalMatteTokens.current.onInkFill
+        VerdePillStyle.Lime -> com.diniy.duit.core.ui.theme.LocalMatteTokens.current.accent to com.diniy.duit.core.ui.theme.LocalMatteTokens.current.onAccent
         VerdePillStyle.Soft -> colors.baseSurface to colors.primaryText
     }
     val interaction = remember { MutableInteractionSource() }
@@ -259,7 +260,7 @@ fun VerdeIconButton(
                     .offset(x = (-6).dp, y = 6.dp)
                     .size(10.dp)
                     .clip(CircleShape)
-                    .background(VerdePalette.Lime)
+                    .background(com.diniy.duit.core.ui.theme.LocalMatteTokens.current.accent)
             )
         }
     }
@@ -461,11 +462,11 @@ private fun VerdeActionTile(
     val colors = SpatialTheme.colors
     val typography = SpatialTheme.typography
     val (bg, ink, sub, iconBg) = when (style) {
-        VerdeTileStyle.Lime -> listOf(VerdePalette.Lime, VerdePalette.DeepOlive, VerdePalette.DeepOlive.copy(alpha = 0.72f), VerdePalette.DeepOlive.copy(alpha = 0.10f))
+        VerdeTileStyle.Lime -> com.diniy.duit.core.ui.theme.LocalMatteTokens.current.let { m -> listOf(m.accent, m.onAccent, m.onAccent.copy(alpha = 0.72f), m.onAccent.copy(alpha = 0.10f)) }
         VerdeTileStyle.Dark -> if (colors.isDark) {
             listOf(colors.glassSurfaceElevated, colors.primaryText, colors.secondaryText, Color.White.copy(alpha = 0.10f))
         } else {
-            listOf(VerdePalette.DeepOlive, VerdePalette.LightCard, VerdePalette.LightCard.copy(alpha = 0.72f), Color.White.copy(alpha = 0.12f))
+            com.diniy.duit.core.ui.theme.LocalMatteTokens.current.let { m -> listOf(m.inkFill, m.onInkFill, m.onInkFill.copy(alpha = 0.72f), Color.White.copy(alpha = 0.12f)) }
         }
         VerdeTileStyle.Card -> listOf(colors.baseSurface, colors.primaryText, colors.secondaryText, colors.elevatedSurface)
     }

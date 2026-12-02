@@ -629,7 +629,7 @@ fun PrismaticFloatingBottomBar(
                     },
                     content = barContent
                 )
-            } else if (visualTheme == com.diniy.duit.domain.model.VisualTheme.VERDE) {
+            } else if (visualTheme.isMatte) {
                 // Verde.: matte capsule, hairline edge, no shadow, no sticker outline.
                 Box(
                     modifier = capsuleMod
@@ -837,7 +837,7 @@ private fun SpatialQuickAddCenterButton(
         label = "quick_add_center_shift"
     )
     // Verde.: a matte lime circle; Candy keeps its sticker squircle.
-    val isVerde = com.diniy.duit.core.ui.theme.LocalVisualTheme.current == com.diniy.duit.domain.model.VisualTheme.VERDE
+    val isVerde = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isMatte
     val buttonShape = if (isVerde) CircleShape else RoundedCornerShape(buttonSize * 0.36f)
     val stickerInk = if (isVerde) Color.Transparent else colors.sticker
     val press by animateFloatAsState(
@@ -1297,7 +1297,7 @@ fun PureQuickActionSheetOverlay(
     val dragFade = 1f - (dragOffsetPx.value / dragFadeDistPx).coerceIn(0f, 0.7f)
     val scrimFraction = (progress.value * dragFade).coerceIn(0f, 1f)
 
-    val isVerdeSheet = com.diniy.duit.core.ui.theme.LocalVisualTheme.current == com.diniy.duit.domain.model.VisualTheme.VERDE
+    val isVerdeSheet = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isMatte
     val sheetSpec = remember(colors, intensity, isVerdeSheet) {
         LiquidGlassPresets.quickActionSheet(colors, intensity).let {
             // Verde.: solid olive card sheet instead of Pure's cool blue-white.

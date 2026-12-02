@@ -6,10 +6,14 @@ enum class VisualTheme(
 ) {
     CANDY_BUBBLE("Candy Bubble", "Playful pastel cards, sticker outlines & soft shadows"),
     LIQUID_GLASS("Pure", "Translucent optical glass, bevel refraction & specular rims"),
-    VERDE("Verde.", "Pale olive surfaces, lime actions & calm, scannable cards");
+    VERDE("Verde.", "Pale olive surfaces, lime actions & calm, scannable cards"),
+    MONO("Mono.", "Black and white Swiss minimalism, strong type & a precise grid");
 
-    /** Pure and Verde. share the clean layout (no stickers, tilts or decor). Optical glass stays Pure-only. */
+    /** Pure, Verde. and Mono. share the clean layout (no stickers, tilts or decor). Optical glass stays Pure-only. */
     val isClean: Boolean get() = this != CANDY_BUBBLE
+
+    /** Verde. and Mono. share the solid matte material and editorial/bento layouts; colours come from their own tokens. */
+    val isMatte: Boolean get() = this == VERDE || this == MONO
 }
 
 /** Widget Studio: widgets can follow the app or use their own design and colour mode. */

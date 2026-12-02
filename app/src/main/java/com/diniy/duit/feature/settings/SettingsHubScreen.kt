@@ -364,7 +364,7 @@ private fun SettingsHubOverviewScreen(
                         onClick = onOpenNotifications
                     )
                     // Verde. Home has no bell, so Notification Centre gets a direct row here.
-                    if (com.diniy.duit.core.ui.theme.LocalVisualTheme.current == com.diniy.duit.domain.model.VisualTheme.VERDE) {
+                    if (com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isMatte) {
                         SettingsGroupedRowItem(
                             icon = Icons.Rounded.Notifications,
                             accent = colors.aqua,

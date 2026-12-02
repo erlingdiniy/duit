@@ -1184,7 +1184,7 @@ fun DuitAppShell(
         }
     }
 
-    if (showQuickAddSheet && visualTheme == com.diniy.duit.domain.model.VisualTheme.VERDE) {
+    if (showQuickAddSheet && visualTheme.isMatte) {
         com.diniy.duit.core.ui.components.VerdeQuickActionSheet(
             onDismiss = { showQuickAddSheet = false },
             onSelectTransactionType = openNewTransaction,

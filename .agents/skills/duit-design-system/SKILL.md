@@ -1,6 +1,6 @@
 ---
 name: duit-design-system
-description: Use when building or changing any duit. Android UI. Locked rules for the three themes (Candy Bubble, Pure, Verde.) and the Verde. tokens and component specs from the approved mockup.
+description: Use when building or changing any duit. Android UI. Locked rules for the four themes (Candy Bubble, Pure, Verde., Mono.) and the Verde. tokens and component specs from the approved mockup.
 ---
 
 # duit. design system
@@ -8,7 +8,9 @@ description: Use when building or changing any duit. Android UI. Locked rules fo
 The approved "duit. — Verde." mockup is the visual source of truth for Verde. It overrides generic advice.
 
 ## Themes
-- `VisualTheme` enum (stored by name in DataStore): `CANDY_BUBBLE`, `LIQUID_GLASS` ("Pure"), `VERDE`.
+- `VisualTheme` enum (stored by name in DataStore): `CANDY_BUBBLE`, `LIQUID_GLASS` ("Pure"), `VERDE`, `MONO` (v12).
+- `VisualTheme.isMatte` = Verde or Mono: solid matte material, editorial type, bento layouts. Use it for structure; never `== VERDE`.
+- Matte accent colours come from `LocalMatteTokens` (`accent/onAccent/inkFill/onInkFill/track/softBar*`), never `VerdePalette` in components.
 - `VisualTheme.isClean` = Pure or Verde: no stickers, tilts or decor bubbles. Use it for layout and structure checks.
 - Optical glass (blur, backdrop, rims, refraction, Glass Intensity) is Pure-only. Check `== LIQUID_GLASS` for that.
 - Verde forces `LocalGlassIntensity = SUBTLE`, so shared Pure layouts render as solid flat surfaces.
@@ -27,6 +29,11 @@ The approved "duit. — Verde." mockup is the visual source of truth for Verde. 
 | Income / expense / warning | #3D6B0F / #B4472C / #8A6100 | lime / #FF9B85 / #F2C94C |
 
 Lime is never text on light surfaces. All text pairs meet WCAG AA 4.5:1 (see `VerdeThemeTest`).
+
+## Mono. tokens (`core/ui/theme/MonoTheme.kt`, v12)
+- Light: background #F4F4F4, card #FFFFFF, subtle #E8E8E8, ink #0A0A0A, muted #555555. Dark: #000000 / #151515 / ink #F7F7F7 / muted #A8A8A8.
+- Accent = ink (black on light, white on dark). Money status keeps deep desaturated green/red. System sans, Black-weight headings, 6-16dp radii, no shadows.
+- Contrast verified in `MonoThemeTest`.
 
 ## Typography
 - Family `VerdeFamily` = Plus Jakarta Sans (OFL 1.1, `res/font/plus_jakarta_sans.ttf`, variable 200-800).
