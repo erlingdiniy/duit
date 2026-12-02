@@ -36,7 +36,7 @@ fun HomeFinancialOverviewCard(onOpenHub: () -> Unit) {
     val privacy = LocalPrivacySettings.current
     val netWorth = NetWorthCalculator.compute(wallets, assets, debts, payLater).netWorthSen
     val liquid = wallets.filter { !it.isArchived && it.isIncludedInTotalBalance && !it.isExcludedFromSafeToSpend }.sumOf { it.balanceSen }
-    val monthlyDebt = debts.filter { !it.isArchived && it.direction == DebtDirection.I_OWE }.sumOf { it.scheduledRepaymentSen ?: 0L }
+    val monthlyDebt = monthlyRepaymentsSen(debts, payLater)
     val now = remember { System.currentTimeMillis() }
     val health = remember(txs, liquid, monthlyDebt) { FinancialIntelligence.healthScore(txs, liquid, monthlyDebt, now) }
 

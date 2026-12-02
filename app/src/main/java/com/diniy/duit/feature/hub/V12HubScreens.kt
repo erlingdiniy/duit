@@ -67,6 +67,12 @@ private fun Caption(text: String) =
 
 // ---------------- Financial Health ----------------
 
+/** Scheduled debt repayments plus one PayLater instalment per open plan. Shared by Home and the Health screen. */
+internal fun monthlyRepaymentsSen(debts: List<com.diniy.duit.domain.model.DebtRecord>, payLater: List<com.diniy.duit.domain.model.PayLaterPlan>): Long =
+    debts.filter { !it.isArchived && it.direction == DebtDirection.I_OWE }.sumOf { it.scheduledRepaymentSen ?: 0L } +
+        payLater.filter { !it.isArchived && it.instalmentCount > 0 && it.paidSen < it.purchaseAmountSen + it.feeOrInterestSen }
+            .sumOf { (it.purchaseAmountSen + it.feeOrInterestSen) / it.instalmentCount }
+
 internal fun LazyListScope.healthTool() = item(key = "health") {
     val c = container()
     val wallets by c.walletRepository.observeActiveWallets().collectAsState(initial = emptyList())
@@ -75,9 +81,7 @@ internal fun LazyListScope.healthTool() = item(key = "health") {
     val payLater by c.obligationRepository.observePayLaterPlans().collectAsState(initial = emptyList())
     val now = remember { System.currentTimeMillis() }
     val liquid = wallets.filter { it.isIncludedInTotalBalance && !it.isExcludedFromSafeToSpend }.sumOf { it.balanceSen }
-    val monthlyDebt = debts.filter { !it.isArchived && it.direction == DebtDirection.I_OWE }.sumOf { it.scheduledRepaymentSen ?: 0L } +
-        payLater.filter { !it.isArchived && it.instalmentCount > 0 && it.paidSen < it.purchaseAmountSen + it.feeOrInterestSen }
-            .sumOf { (it.purchaseAmountSen + it.feeOrInterestSen) / it.instalmentCount }
+    val monthlyDebt = monthlyRepaymentsSen(debts, payLater)
     val score = remember(txs, liquid, monthlyDebt) { FinancialIntelligence.healthScore(txs, liquid, monthlyDebt, now) }
     val forecast = remember(txs, liquid, monthlyDebt) { FinancialIntelligence.cashFlowForecast(txs, liquid, monthlyDebt, now) }
     val anomalies = remember(txs) { FinancialIntelligence.anomalies(txs, LocalDate.now()) }
