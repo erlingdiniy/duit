@@ -1455,6 +1455,11 @@ private val BaseLicenseNotices = listOf(
         "Leptonica: BSD 2-Clause. libjpeg-turbo: IJG and BSD-style licenses. libpng: PNG Reference Library License v2."
     ),
     LicenseNotice(
+        "ZXing core (QR codes for Shared Finance invites)",
+        "Copyright ZXing authors.",
+        "Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0"
+    ),
+    LicenseNotice(
         "PdfBox-Android (Apache PDFBox)",
         "Copyright The Apache Software Foundation; Android port copyright Tom Roush. Includes the Liberation Sans fallback font (SIL OFL 1.1).",
         "Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0"

@@ -51,6 +51,7 @@ enum class HubTool(val group: String, val title: String, val subtitle: String) {
     MONTHLY_REPLAY("Reports", "Replay & Reports", "Weekly, monthly and yearly review with PDF and Excel export"),
     DEBT_DASHBOARD("Debt", "Debt Dashboard", "All your debts and PayLater in one place, with a debt-free date"),
     LIFE("Life & Family", "Life & Family", "Wishlist, event budgets, group expenses, no-spend challenge, journal"),
+    SHARED_FINANCE("Life & Family", "Shared Finance (Beta)", "Shared expenses with family or housemates: in-person invites, no server"),
     LIFE_GOALS("Life & Family", "Raya, Wedding & Haji Planner", "How much to save each month for a big life event"),
     BILL_SPLIT("Life & Family", "Bill Split", "Split a bill with service charge and SST, equally or by share"),
     AUTOMATION("Automation", "Smart Automation", "Detect bank and e-wallet payments, review them in the Inbox"),
@@ -143,6 +144,7 @@ private fun HubToolScreen(tool: HubTool, onBack: () -> Unit) {
             HubTool.CARDS -> smartCardsTool()
             HubTool.AUTO_BACKUP -> autoBackupTool()
             HubTool.DEVICE_SYNC -> deviceSyncTool()
+            HubTool.SHARED_FINANCE -> sharedFinanceTool()
             HubTool.DEBT_DASHBOARD -> debtDashboardTool()
             HubTool.LIFE -> lifeTool()
             HubTool.ROAD_TAX -> roadTaxTool()

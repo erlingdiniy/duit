@@ -1,0 +1,271 @@
+package com.diniy.duit.feature.hub
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.diniy.duit.DuitApplication
+import com.diniy.duit.core.ui.components.PrismaticButton
+import com.diniy.duit.core.ui.components.PrismaticButtonVariant
+import com.diniy.duit.core.ui.components.PrismaticMoneyField
+import com.diniy.duit.core.ui.components.PrismaticTextField
+import com.diniy.duit.core.ui.theme.SpatialTheme
+import com.diniy.duit.sharedspace.Invite
+import com.diniy.duit.sharedspace.MemberStatus
+import com.diniy.duit.sharedspace.QrCodes
+import com.diniy.duit.sharedspace.SpaceState
+import com.diniy.duit.sharedspace.SpaceStore
+import java.io.File
+import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/**
+ * Shared Finance (Beta): shared expenses with people you trust, kept apart from your own ledger. Invites are
+ * authenticated in person (QR + matching safety code); there is no duit. server.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+internal fun LazyListScope.sharedFinanceTool() = item(key = "sharedfinance") {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var tick by remember { mutableStateOf(0) }
+    val spaces = remember(tick) { SpaceStore.list(context) }
+    var openId by rememberSaveable { mutableStateOf<String?>(null) }
+    var mode by rememberSaveable { mutableStateOf("list") } // list, create, join
+    var message by rememberSaveable { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var spaceName by rememberSaveable { mutableStateOf("") }
+    var myName by rememberSaveable { mutableStateOf("") }
+    var code by rememberSaveable { mutableStateOf("") }
+    var invite by remember { mutableStateOf<Invite?>(null) }
+    var cameraFile by remember { mutableStateOf<File?>(null) }
+
+    fun io(done: (Throwable?) -> Unit = {}, block: suspend () -> Unit) {
+        busy = true
+        scope.launch {
+            val err = runCatching { withContext(Dispatchers.IO) { block() } }.exceptionOrNull()
+            message = err?.message; busy = false; tick++; done(err)
+        }
+    }
+
+    val createFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) io({ if (it == null) mode = "list" }) { openId = SpaceStore.create(context, spaceName, myName, uri).id }
+    }
+    val joinFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        val inv = invite
+        if (uri != null && inv != null) io({ if (it == null) { mode = "list"; invite = null } }) { openId = SpaceStore.join(context, inv, myName, uri).id }
+    }
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val f = cameraFile ?: return@rememberLauncherForActivityResult
+        val text = if (ok) runCatching { QrCodes.decode(f) }.getOrNull() else null
+        f.delete() // the photo holds the space key: never keep it
+        if (text == null) { if (ok) message = "No duit. invite QR found. Hold the phone steady and fill the frame with the code." ; return@rememberLauncherForActivityResult }
+        runCatching { Invite.decode(text, System.currentTimeMillis()) }.onSuccess { invite = it; message = null }.onFailure { message = it.message }
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        val open = openId?.let { id -> spaces.firstOrNull { it.id == id } }
+        when {
+            open != null -> SpaceScreen(open.id, onBack = { openId = null; tick++ })
+            mode == "create" -> InputsCard {
+                Text("New shared space", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+                PrismaticTextField(spaceName, { spaceName = it.take(40) }, "Space name (e.g. Rumah, Trip Langkawi)")
+                PrismaticTextField(myName, { myName = it.take(40) }, "Your name in this space")
+                Caption("Next, choose a folder everyone can reach, such as a Google Drive folder you share with them. Only encrypted files are stored there.")
+                PrismaticButton(text = "Choose shared folder", enabled = spaceName.isNotBlank() && myName.isNotBlank() && !busy, modifier = Modifier.fillMaxWidth(), onClick = { createFolder.launch(null) })
+                PrismaticButton(text = "Cancel", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { mode = "list" })
+            }
+            mode == "join" -> InputsCard {
+                val inv = invite
+                if (inv == null) {
+                    Text("Join a shared space", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+                    Caption("Stand with the person who invited you. Scan the QR on their phone, or type the code they show you. Never accept an invite sent through chat.")
+                    PrismaticButton(text = "Scan QR with camera", enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
+                        runCatching { (context.applicationContext as DuitApplication).container.receiptFileStorage.createTempCameraTarget(context) }
+                            .onSuccess { cameraFile = it.first; camera.launch(it.second) }.onFailure { message = "Camera isn't available." }
+                    })
+                    PrismaticTextField(code, { code = it.take(600) }, "Or type the invite code")
+                    PrismaticButton(text = "Check code", enabled = code.isNotBlank(), variant = PrismaticButtonVariant.Secondary, modifier = Modifier.fillMaxWidth(), onClick = {
+                        runCatching { Invite.decode(code, System.currentTimeMillis()) }.onSuccess { invite = it; code = ""; message = null }.onFailure { message = it.message }
+                    })
+                } else {
+                    Text("Join \"${inv.spaceName}\"", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+                    PrismaticTextField(myName, { myName = it.take(40) }, "Your name in this space")
+                    Caption("Then choose the same shared folder the admin uses (for example the Google Drive folder they shared with you).")
+                    PrismaticButton(text = "Choose shared folder", enabled = myName.isNotBlank() && !busy, modifier = Modifier.fillMaxWidth(), onClick = { joinFolder.launch(null) })
+                }
+                PrismaticButton(text = "Cancel", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { mode = "list"; invite = null })
+            }
+            else -> {
+                InputsCard {
+                    Caption("Share expenses with family, housemates or a trip group. Kept apart from your own wallets. Beta: not real-time; each phone reads the shared folder when you open or refresh a space.")
+                    PrismaticButton(text = "Create a shared space", modifier = Modifier.fillMaxWidth(), onClick = { mode = "create" })
+                    PrismaticButton(text = "Join with an invite", variant = PrismaticButtonVariant.Secondary, modifier = Modifier.fillMaxWidth(), onClick = { mode = "join" })
+                }
+                spaces.forEach { s -> HubRow(s.name, if (s.isAdmin) "You manage this space" else "Member as ${s.myName}") { openId = s.id } }
+            }
+        }
+        message?.let { Text(it, style = SpatialTheme.typography.supportingInfo, color = SpatialTheme.colors.primaryText) }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@androidx.compose.runtime.Composable
+private fun SpaceScreen(id: String, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val space = remember(id) { SpaceStore.get(context, id) }
+    var state by remember { mutableStateOf<SpaceState?>(null) }
+    var tick by remember { mutableStateOf(0) }
+    var message by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var showInvite by remember { mutableStateOf<Invite?>(null) }
+    var confirmRevoke by remember { mutableStateOf<String?>(null) }
+    var title by rememberSaveable { mutableStateOf("") }
+    var amount by rememberSaveable { mutableStateOf("") }
+    var split by remember { mutableStateOf<Set<String>?>(null) }
+
+    LaunchedEffect(id, tick) {
+        busy = true
+        runCatching { withContext(Dispatchers.IO) { SpaceStore.refresh(context, id) } }.onSuccess { state = it }.onFailure { message = it.message }
+        busy = false
+    }
+    fun act(done: String, block: () -> Unit) {
+        busy = true
+        scope.launch { runCatching { withContext(Dispatchers.IO) { block() } }.onSuccess { message = done }.onFailure { message = it.message }; busy = false; tick++ }
+    }
+
+    val st = state
+    val meMember = st?.members?.firstOrNull { it.id == space.me }
+    InputsCard {
+        Text(space.name, style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PrismaticButton(text = "Refresh", enabled = !busy, modifier = Modifier.weight(1f), onClick = { tick++ })
+            PrismaticButton(text = "Back", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = onBack)
+        }
+        if (st == null) Caption(if (busy) "Reading the shared folder…" else "Couldn't read the shared folder.")
+        st?.warnings?.forEach { Caption(it) }
+        if (!space.isAdmin && meMember?.status != com.diniy.duit.sharedspace.MemberStatus.APPROVED) {
+            if (meMember?.status == MemberStatus.REVOKED || st?.lockedFiles?.let { it > 0 } == true) Caption("Your access to this space was removed by the admin. Entries you added before stay in the shared history.")
+            else {
+                Caption("Waiting for the admin to approve you. Show them this safety code; it must match the one on their phone:")
+                Text(com.diniy.duit.sharedspace.SpaceCrypto.safetyCode(space.id, space.myPublicKey), fontSize = 34.sp, fontWeight = FontWeight.Black,
+                    color = SpatialTheme.colors.primaryText, modifier = Modifier.semantics { contentDescription = "Your safety code" })
+            }
+        }
+    }
+    message?.let { Text(it, style = SpatialTheme.typography.supportingInfo, color = SpatialTheme.colors.primaryText) }
+    if (st == null) return
+
+    // Members
+    InputsCard {
+        Text("Members", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+        st.members.forEach { m ->
+            val label = m.name + (if (m.id == space.me) " (you)" else "") + (if (m.isAdmin) " · admin" else "")
+            Caption("$label · ${m.status.name.lowercase().replaceFirstChar { it.uppercase() }}")
+            if (space.isAdmin && m.status == MemberStatus.PENDING) {
+                Caption("Ask ${m.name} to show their safety code. Approve only if it is exactly:")
+                Text(m.safetyCode(space.id), fontSize = 28.sp, fontWeight = FontWeight.Black, color = SpatialTheme.colors.primaryText)
+                PrismaticButton(text = "Codes match: approve ${m.name}", enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
+                    act("${m.name} can now see and add shared expenses.") { SpaceStore.approve(context, id, m) }
+                })
+            }
+            if (space.isAdmin && m.status == MemberStatus.APPROVED && !m.isAdmin) {
+                if (confirmRevoke == m.id) {
+                    Caption("${m.name} keeps what they already saw, but can't read or add anything new. Also stop sharing the folder with them in your storage app.")
+                    PrismaticButton(text = "Remove ${m.name}'s access", enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
+                        act("${m.name}'s access was removed and the space key was changed.") {
+                            SpaceStore.revoke(context, id, m, SpaceStore.seenSeq(context, id, m.id), st.members)
+                        }
+                        confirmRevoke = null
+                    })
+                } else PrismaticButton(text = "Remove access…", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { confirmRevoke = m.id })
+            }
+        }
+        if (space.isAdmin) {
+            val inv = showInvite
+            if (inv == null) PrismaticButton(text = "Invite someone (in person)", enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
+                showInvite = runCatching { SpaceStore.invite(context, space) }.onFailure { message = it.message }.getOrNull()
+            }) else {
+                val qr = remember(inv) { QrCodes.encode(inv.encode(), 720).asImageBitmap() }
+                Caption("Let them scan this on the spot. It works for 24 hours. Don't screenshot or send it: anyone with it can ask to join.")
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                    Image(qr, contentDescription = "Invite QR code for ${space.name}", modifier = Modifier.size(260.dp))
+                }
+                Caption("Can't scan? They can type this code: ${inv.encode()}")
+                PrismaticButton(text = "Hide invite", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { showInvite = null })
+            }
+        }
+    }
+
+    val canWrite = meMember?.status == MemberStatus.APPROVED
+    val active = st.members.filter { it.status == MemberStatus.APPROVED }
+    if (canWrite) InputsCard {
+        Text("Add a shared expense you paid", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+        PrismaticTextField(title, { title = it.take(60) }, "What for (e.g. Groceries)")
+        PrismaticMoneyField(amount, { amount = it }, "Amount you paid")
+        val chosen = split ?: active.map { it.id }.toSet()
+        Caption("Split equally between:")
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            active.forEach { m ->
+                PrismaticButton(text = m.name, variant = if (m.id in chosen) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost,
+                    onClick = { split = if (m.id in chosen) chosen - m.id else chosen + m.id })
+            }
+        }
+        PrismaticButton(text = "Add", enabled = !busy && title.isNotBlank() && (sen(amount) ?: 0) > 0 && chosen.isNotEmpty(), modifier = Modifier.fillMaxWidth(), onClick = {
+            val sen = sen(amount) ?: return@PrismaticButton
+            act("Added.") { SpaceStore.addExpense(context, id, title, sen, chosen.toList(), LocalDate.now().toEpochDay()) }
+            title = ""; amount = ""
+        })
+    }
+
+    ResultCard("Who owes whom", st.members.filter { it.status != MemberStatus.PENDING }.map { m ->
+        val b = st.balances[m.id] ?: 0L
+        m.name to when { b > 0 -> "is owed ${rm(b)}"; b < 0 -> "owes ${rm(-b)}"; else -> "square" }
+    }, note = if (st.suggested.isEmpty()) "Everyone is square." else "Simplest way to settle: " + st.suggested.joinToString("; ") { "${st.name(it.from)} pays ${st.name(it.to)} ${rm(it.amountSen)}" } + ".")
+    if (canWrite) st.suggested.filter { it.from == space.me }.forEach { t ->
+        PrismaticButton(text = "I paid ${st.name(t.to)} ${rm(t.amountSen)}", variant = PrismaticButtonVariant.Secondary, enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
+            act("Payment recorded.") { SpaceStore.settle(context, id, t.to, t.amountSen, LocalDate.now().toEpochDay()) }
+        })
+    }
+
+    if (st.expenses.isNotEmpty() || st.settlements.isNotEmpty()) InputsCard {
+        Text("Shared history", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+        st.expenses.sortedByDescending { it.epochDay }.take(30).forEach { x ->
+            val mine = x.author == space.me && canWrite
+            HubRow("${x.title} · ${rm(x.amountSen)}", "${LocalDate.ofEpochDay(x.epochDay)} · paid by ${st.name(x.author)} · split ${x.split.size} ways" + if (mine) " · tap to delete" else "") {
+                if (mine) act("Deleted.") { SpaceStore.delete(context, id, x.key) }
+            }
+        }
+        st.settlements.sortedByDescending { it.epochDay }.take(30).forEach { s ->
+            Caption("${LocalDate.ofEpochDay(s.epochDay)} · ${st.name(s.from)} paid ${st.name(s.to)} ${rm(s.amountSen)}")
+        }
+    }
+    PrismaticButton(text = "Remove this space from my phone", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = {
+        SpaceStore.leave(context, id); onBack()
+    })
+}

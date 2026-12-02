@@ -518,6 +518,8 @@ dependencies {
     // On-device OCR (Apache-2.0) and PDF text extraction (Apache-2.0). Both run fully offline.
     implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+    // Shared Finance invites: QR encode/decode only (Apache-2.0, no camera library; photos come from the system camera).
+    implementation("com.google.zxing:core:3.5.3")
     implementation("androidx.exifinterface:exifinterface:1.3.7")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
