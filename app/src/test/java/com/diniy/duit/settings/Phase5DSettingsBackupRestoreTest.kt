@@ -291,7 +291,8 @@ class Phase5DSettingsBackupRestoreTest {
             DashboardSectionKey.WALLETS,
             DashboardSectionKey.QUICK_ACTIONS,
             DashboardSectionKey.SECONDARY_METRICS,
-            DashboardSectionKey.PENDING_COMMISSIONS
+            DashboardSectionKey.PENDING_COMMISSIONS,
+            DashboardSectionKey.FINANCIAL_OVERVIEW
         )
         val formula = CommissionFormulaConfig(
             formulaName = "Store Tier",

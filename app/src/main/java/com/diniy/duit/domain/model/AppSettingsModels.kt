@@ -60,6 +60,10 @@ enum class DashboardSectionKey(
     UPCOMING_COMMITMENTS(
         title = "Upcoming Commitments",
         description = "Bills due in the active horizon"
+    ),
+    FINANCIAL_OVERVIEW(
+        title = "Financial Overview",
+        description = "Net worth, health score and Automation Inbox, with a link to the Financial Hub"
     )
 }
 

@@ -187,6 +187,7 @@ fun HomeScreen(
     unreadNotificationCount: Int = 0,
     onOpenNotifications: () -> Unit = {},
     onOpenCalendar: (() -> Unit)? = null,
+    onOpenFinancialHub: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     var showThemeSheet by rememberSaveable { mutableStateOf(false) }
@@ -335,6 +336,7 @@ fun HomeScreen(
                 val orderedSections = if (isDefaultOrder) {
                     listOf(
                         DashboardSectionKey.SECONDARY_METRICS,
+                        DashboardSectionKey.FINANCIAL_OVERVIEW,
                         DashboardSectionKey.QUICK_ACTIONS,
                         DashboardSectionKey.PENDING_COMMISSIONS,
                         DashboardSectionKey.UPCOMING_COMMITMENTS,
@@ -369,6 +371,15 @@ fun HomeScreen(
                         // 4. Compact Pill Strip (Replaces oversized nested QuickActionsStrip card)
                         // Quick actions now live in the floating + sheet.
                         DashboardSectionKey.QUICK_ACTIONS -> Unit
+
+                        // duit. 12: Financial overview (hidden in sample preview so real and sample data never mix)
+                        DashboardSectionKey.FINANCIAL_OVERVIEW -> {
+                            if (onOpenFinancialHub != null && !uiState.isSamplePreview) {
+                                item(key = "financial_overview", contentType = "financial_overview") {
+                                    com.diniy.duit.feature.hub.HomeFinancialOverviewCard(onOpenHub = onOpenFinancialHub)
+                                }
+                            }
+                        }
 
                         // 5. Pending Commissions Notice
                         DashboardSectionKey.PENDING_COMMISSIONS -> {

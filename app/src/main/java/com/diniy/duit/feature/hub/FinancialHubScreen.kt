@@ -39,6 +39,9 @@ import com.diniy.duit.feature.settings.SettingsPageScaffold
 
 /** Every tool listed here is fully working; nothing is a placeholder. */
 enum class HubTool(val group: String, val title: String, val subtitle: String) {
+    HEALTH("Intelligence", "Financial Health", "Score, 30-day forecast, unusual spending and subscriptions"),
+    NET_WORTH("Wealth", "Net Worth & Assets", "EPF, ASB, Tabung Haji, investments, property and more"),
+    AUTOMATION("Automation", "Smart Automation", "Detect bank and e-wallet payments, review them in the Inbox"),
     SALARY("Malaysian Finance", "Salary Calculator", "Take-home pay after EPF, SOCSO, EIS and PCB"),
     INCOME_TAX("Malaysian Finance", "Income Tax Estimator", "Resident tax for YA 2025 with reliefs and rebate"),
     ZAKAT("Malaysian Finance", "Zakat Calculator", "2.5% once your amount reaches the gold nisab"),
@@ -91,7 +94,7 @@ fun FinancialHubScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun HubRow(title: String, subtitle: String, onClick: () -> Unit) {
+internal fun HubRow(title: String, subtitle: String, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -110,6 +113,9 @@ private fun HubRow(title: String, subtitle: String, onClick: () -> Unit) {
 private fun HubToolScreen(tool: HubTool, onBack: () -> Unit) {
     SettingsPageScaffold(title = tool.title, subtitle = tool.subtitle, onBack = onBack) {
         when (tool) {
+            HubTool.HEALTH -> healthTool()
+            HubTool.NET_WORTH -> netWorthTool()
+            HubTool.AUTOMATION -> automationTool()
             HubTool.SALARY -> salaryTool()
             HubTool.INCOME_TAX -> incomeTaxTool()
             HubTool.ZAKAT -> zakatTool()
@@ -120,7 +126,7 @@ private fun HubToolScreen(tool: HubTool, onBack: () -> Unit) {
             HubTool.EMERGENCY_FUND -> emergencyTool()
             HubTool.FINANCIAL_FREEDOM -> freedomTool()
         }
-        item(key = "tool_disclaimer") {
+        if (tool.group in setOf("Malaysian Finance", "Calculators", "Debt", "Planning")) item(key = "tool_disclaimer") {
             Text(
                 "Estimate only, not financial advice. Nothing here is saved or changes your records.",
                 style = SpatialTheme.typography.caption,
@@ -130,7 +136,7 @@ private fun HubToolScreen(tool: HubTool, onBack: () -> Unit) {
     }
 }
 
-private fun sen(raw: String): Long? = if (raw.isBlank()) null else MyrFormatter.parseToSen(raw)
+internal fun sen(raw: String): Long? = if (raw.isBlank()) null else MyrFormatter.parseToSen(raw)
 
 /** "4.25" (%) -> 425 bps, reusing the 2-decimal money parser. */
 private fun bps(raw: String): Int? = sen(raw)?.takeIf { it <= 100_00 }?.toInt()
@@ -160,14 +166,14 @@ private fun CountField(value: String, onChange: (String) -> Unit, label: String,
 }
 
 @Composable
-private fun InputsCard(content: @Composable () -> Unit) {
+internal fun InputsCard(content: @Composable () -> Unit) {
     SpatialGlassCard(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }
     }
 }
 
 @Composable
-private fun ResultCard(title: String, rows: List<Pair<String, String>>, note: String? = null) {
+internal fun ResultCard(title: String, rows: List<Pair<String, String>>, note: String? = null) {
     val colors = SpatialTheme.colors
     val type = SpatialTheme.typography
     SpatialGlassCard(modifier = Modifier.fillMaxWidth()) {
@@ -187,7 +193,7 @@ private fun ResultCard(title: String, rows: List<Pair<String, String>>, note: St
 }
 
 @Composable
-private fun NeedInput(text: String = "Fill in the fields above to see the result.") {
+internal fun NeedInput(text: String = "Fill in the fields above to see the result.") {
     Text(text, style = SpatialTheme.typography.supportingInfo, color = SpatialTheme.colors.secondaryText)
 }
 

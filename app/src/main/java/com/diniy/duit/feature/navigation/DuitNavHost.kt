@@ -154,6 +154,7 @@ fun DuitAppShell(
 
     val coroutineScope = rememberCoroutineScope()
     var showSettingsHub by rememberSaveable { mutableStateOf(false) }
+    var financialHubFromHome by rememberSaveable { mutableStateOf(false) }
     var settingsHubRoute by rememberSaveable { mutableStateOf(SettingsHubRoute.HUB) }
     var showDeveloperCenter by rememberSaveable { mutableStateOf(false) }
     var showSecuritySettings by rememberSaveable { mutableStateOf(false) }
@@ -466,7 +467,15 @@ fun DuitAppShell(
         SettingsHubContainerScreen(
             uiState = settingsState,
             route = settingsHubRoute,
-            onNavigateRoute = { settingsHubRoute = it },
+            onNavigateRoute = { next ->
+                // Opened from Home: leaving the Financial Hub goes straight back to Home, not to Settings.
+                if (financialHubFromHome && settingsHubRoute == SettingsHubRoute.FINANCIAL_HUB && next == SettingsHubRoute.HUB) {
+                    financialHubFromHome = false
+                    showSettingsHub = false
+                } else {
+                    settingsHubRoute = next
+                }
+            },
             onBackToApp = {
                 settingsHubRoute = SettingsHubRoute.HUB
                 showSettingsHub = false
@@ -960,7 +969,12 @@ fun DuitAppShell(
                                     unreadNotificationCount = notificationState.unreadCount,
                                     onOpenNotifications = { showNotificationCentre = true },
                                     // Smart Money Calendar: public edition only, like the other v1.1+ features.
-                                    onOpenCalendar = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) ({ showCalendar = true }) else null
+                                    onOpenCalendar = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) ({ showCalendar = true }) else null,
+                                    onOpenFinancialHub = {
+                                        settingsHubRoute = SettingsHubRoute.FINANCIAL_HUB
+                                        financialHubFromHome = true
+                                        showSettingsHub = true
+                                    }
                                 )
                             
                                                 }
