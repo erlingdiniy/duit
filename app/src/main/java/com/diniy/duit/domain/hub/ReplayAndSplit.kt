@@ -1,0 +1,86 @@
+package com.diniy.duit.domain.hub
+
+import com.diniy.duit.domain.model.FinanceTransaction
+import com.diniy.duit.domain.model.TransactionType
+import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneId
+
+object BillSplitter {
+    data class Result(val subtotalSen: Long, val serviceSen: Long, val taxSen: Long, val totalSen: Long, val sharesSen: List<Long>)
+
+    /**
+     * Malaysian restaurant bill: service charge on the subtotal, then SST on (subtotal + service).
+     * Split by weights (1 each = equal). Remainder sen go to the first people, so the shares always add up to the total.
+     */
+    fun split(subtotalSen: Long, serviceBps: Int, sstBps: Int, weights: List<Int>): Result {
+        require(subtotalSen >= 0 && serviceBps >= 0 && sstBps >= 0)
+        require(weights.isNotEmpty() && weights.all { it >= 0 } && weights.sum() > 0) { "Add at least one person" }
+        val service = percentOf(subtotalSen, serviceBps)
+        val tax = percentOf(subtotalSen + service, sstBps)
+        val total = subtotalSen + service + tax
+        val weightSum = weights.sum().toLong()
+        val base = weights.map { total * it / weightSum }
+        var remainder = total - base.sum()
+        val shares = base.mapIndexed { i, s -> if (remainder > 0 && weights[i] > 0) { remainder--; s + 1 } else s }
+        return Result(subtotalSen, service, tax, total, shares)
+    }
+}
+
+object MonthlyReplay {
+    data class Replay(
+        val month: YearMonth,
+        val incomeSen: Long,
+        val expenseSen: Long,
+        val topCategories: List<Pair<String, Long>>,
+        val biggestExpense: FinanceTransaction?,
+        val noSpendDays: Int,
+        val dailyExpenseSen: List<Long>,
+        val previousExpenseSen: Long,
+        val transactionCount: Int
+    ) {
+        val netSen: Long get() = incomeSen - expenseSen
+        /** Spending change vs last month in whole percent, null when last month had no spending. */
+        val expenseChangePct: Int? get() = if (previousExpenseSen <= 0) null else ((expenseSen - previousExpenseSen) * 100 / previousExpenseSen).toInt()
+        /** Savings rate in whole percent, null when there was no income. */
+        val savingsRatePct: Int? get() = if (incomeSen <= 0) null else (netSen * 100 / incomeSen).toInt()
+    }
+
+    /** Transfers are excluded. Days after [today] in the current month are not counted as no-spend days. */
+    fun build(txs: List<FinanceTransaction>, month: YearMonth, today: LocalDate, zone: ZoneId = ZoneId.systemDefault()): Replay {
+        fun date(t: FinanceTransaction) = Instant.ofEpochMilli(t.occurredAtEpochMs).atZone(zone).toLocalDate()
+        val real = txs.filter { it.type != TransactionType.TRANSFER }
+        val inMonth = real.filter { YearMonth.from(date(it)) == month }
+        val expenses = inMonth.filter { it.type == TransactionType.EXPENSE }
+        val daily = LongArray(month.lengthOfMonth())
+        expenses.forEach { daily[date(it).dayOfMonth - 1] += it.amountSen }
+        val lastDay = when {
+            month.isAfter(YearMonth.from(today)) -> 0
+            month == YearMonth.from(today) -> today.dayOfMonth
+            else -> month.lengthOfMonth()
+        }
+        val previous = month.minusMonths(1)
+        return Replay(
+            month = month,
+            incomeSen = inMonth.filter { it.type == TransactionType.INCOME }.sumOf { it.amountSen },
+            expenseSen = expenses.sumOf { it.amountSen },
+            topCategories = expenses.groupBy { it.category.ifBlank { "Other" } }.mapValues { (_, v) -> v.sumOf { it.amountSen } }
+                .entries.sortedByDescending { it.value }.take(3).map { it.key to it.value },
+            biggestExpense = expenses.maxByOrNull { it.amountSen },
+            noSpendDays = (0 until lastDay).count { daily[it] == 0L },
+            dailyExpenseSen = daily.toList(),
+            previousExpenseSen = real.filter { it.type == TransactionType.EXPENSE && YearMonth.from(date(it)) == previous }.sumOf { it.amountSen },
+            transactionCount = inMonth.size
+        )
+    }
+
+    /** Share text with percentages only, never amounts, so a shared summary leaks no balances. */
+    fun shareText(r: Replay): String = buildString {
+        append("My ${r.month.month.name.lowercase().replaceFirstChar { it.uppercase() }} ${r.month.year} money replay on duit.\n")
+        r.savingsRatePct?.let { append("• Saved $it% of my income\n") }
+        r.expenseChangePct?.let { append(if (it <= 0) "• Spent ${-it}% less than last month\n" else "• Spent $it% more than last month\n") }
+        append("• ${r.noSpendDays} no-spend days\n")
+        r.topCategories.firstOrNull()?.let { append("• Top category: ${it.first}\n") }
+    }
+}

@@ -41,6 +41,8 @@ import com.diniy.duit.feature.settings.SettingsPageScaffold
 enum class HubTool(val group: String, val title: String, val subtitle: String) {
     HEALTH("Intelligence", "Financial Health", "Score, 30-day forecast, unusual spending and subscriptions"),
     NET_WORTH("Wealth", "Net Worth & Assets", "EPF, ASB, Tabung Haji, investments, property and more"),
+    MONTHLY_REPLAY("Reports", "Monthly Replay", "Your month in review, spending heatmap and a private share card"),
+    BILL_SPLIT("Life & Family", "Bill Split", "Split a bill with service charge and SST, equally or by share"),
     AUTOMATION("Automation", "Smart Automation", "Detect bank and e-wallet payments, review them in the Inbox"),
     SALARY("Malaysian Finance", "Salary Calculator", "Take-home pay after EPF, SOCSO, EIS and PCB"),
     INCOME_TAX("Malaysian Finance", "Income Tax Estimator", "Resident tax for YA 2025 with reliefs and rebate"),
@@ -116,6 +118,8 @@ private fun HubToolScreen(tool: HubTool, onBack: () -> Unit) {
             HubTool.HEALTH -> healthTool()
             HubTool.NET_WORTH -> netWorthTool()
             HubTool.AUTOMATION -> automationTool()
+            HubTool.MONTHLY_REPLAY -> replayTool()
+            HubTool.BILL_SPLIT -> billSplitTool()
             HubTool.SALARY -> salaryTool()
             HubTool.INCOME_TAX -> incomeTaxTool()
             HubTool.ZAKAT -> zakatTool()
@@ -126,7 +130,7 @@ private fun HubToolScreen(tool: HubTool, onBack: () -> Unit) {
             HubTool.EMERGENCY_FUND -> emergencyTool()
             HubTool.FINANCIAL_FREEDOM -> freedomTool()
         }
-        if (tool.group in setOf("Malaysian Finance", "Calculators", "Debt", "Planning")) item(key = "tool_disclaimer") {
+        if (tool.group in setOf("Malaysian Finance", "Calculators", "Debt", "Planning", "Life & Family")) item(key = "tool_disclaimer") {
             Text(
                 "Estimate only, not financial advice. Nothing here is saved or changes your records.",
                 style = SpatialTheme.typography.caption,

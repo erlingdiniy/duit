@@ -10,6 +10,10 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -323,6 +327,112 @@ internal fun LazyListScope.automationTool() = item(key = "automation") {
                     }
                 }
             }
+        }
+    }
+}
+
+// ---------------- Monthly Replay ----------------
+
+internal fun LazyListScope.replayTool() = item(key = "replay") {
+    val c = container()
+    val context = LocalContext.current
+    val txs by c.transactionRepository.observeTransactions().collectAsState(initial = emptyList())
+    var monthOffset by rememberSaveable { mutableStateOf(0) }
+    val today = remember { LocalDate.now() }
+    val month = java.time.YearMonth.from(today).minusMonths(monthOffset.toLong())
+    val r = remember(txs, month) { com.diniy.duit.domain.hub.MonthlyReplay.build(txs, month, today) }
+    val colors = SpatialTheme.colors
+    val monthLabel = "${month.month.name.lowercase().replaceFirstChar { it.uppercase() }} ${month.year}"
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PrismaticButton(text = "Previous", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), enabled = monthOffset < 24, onClick = { monthOffset++ })
+            PrismaticButton(text = "Next", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), enabled = monthOffset > 0, onClick = { monthOffset-- })
+        }
+        ResultCard(
+            monthLabel,
+            listOf(
+                "Income" to money(r.incomeSen),
+                "Spending" to money(r.expenseSen),
+                "Net" to money(r.netSen),
+                "Saved" to (r.savingsRatePct?.let { "$it%" } ?: "—"),
+                "vs last month" to (r.expenseChangePct?.let { if (it <= 0) "${-it}% less" else "$it% more" } ?: "—"),
+                "No-spend days" to r.noSpendDays.toString(),
+                "Transactions" to r.transactionCount.toString()
+            ),
+            note = if (r.transactionCount == 0) "No records this month yet." else null
+        )
+        if (r.topCategories.isNotEmpty()) {
+            ResultCard("Top categories", r.topCategories.map { it.first to money(it.second) },
+                note = r.biggestExpense?.let { "Biggest expense: ${it.title.ifBlank { it.category }}, ${money(it.amountSen)}" })
+        }
+        SpatialGlassCard(modifier = Modifier.fillMaxWidth()) {
+            Text("Spending heatmap", style = SpatialTheme.typography.cardTitle, color = colors.primaryText)
+            val max = (r.dailyExpenseSen.maxOrNull() ?: 0L).coerceAtLeast(1L)
+            val firstDow = month.atDay(1).dayOfWeek.value - 1 // Monday = 0
+            val cells = List(firstDow) { -1L } + r.dailyExpenseSen
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 10.dp)) {
+                cells.chunked(7).forEach { week ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        (0 until 7).forEach { i ->
+                            val v = week.getOrNull(i) ?: -1L
+                            val alpha = if (v <= 0) 0.08f else 0.25f + 0.75f * (v.toFloat() / max)
+                            androidx.compose.foundation.layout.Box(
+                                Modifier.weight(1f).height(26.dp)
+                                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(6.dp))
+                                    .background(if (v < 0) androidx.compose.ui.graphics.Color.Transparent else colors.primaryAction.copy(alpha = alpha))
+                            )
+                        }
+                    }
+                }
+            }
+            Caption("Darker = more spending that day. Empty squares are no-spend days.")
+        }
+        PrismaticButton(text = "Share summary (no amounts)", variant = PrismaticButtonVariant.Secondary, modifier = Modifier.fillMaxWidth(),
+            enabled = r.transactionCount > 0, onClick = {
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, com.diniy.duit.domain.hub.MonthlyReplay.shareText(r))
+                context.startActivity(Intent.createChooser(send, "Share replay").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            })
+    }
+}
+
+// ---------------- Bill Split ----------------
+
+internal fun LazyListScope.billSplitTool() = item(key = "split") {
+    var subtotal by rememberSaveable { mutableStateOf("") }
+    var service by rememberSaveable { mutableStateOf("10") }
+    var sst by rememberSaveable { mutableStateOf("6") }
+    var people by rememberSaveable { mutableStateOf("2") }
+    // shortcut: only the first 6 people get an editable share; others count as 1. Upgrade to a per-person list if needed.
+    val shares = remember { androidx.compose.runtime.mutableStateListOf(*Array(20) { "1" }) }
+    val n = people.toIntOrNull()?.coerceIn(1, 20) ?: 0
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        InputsCard {
+            PrismaticMoneyField(subtotal, { subtotal = it }, "Bill before charges")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.weight(1f)) { PrismaticTextField(service, { v -> if (Regex("""\d{0,2}(\.\d{0,2})?""").matches(v)) service = v }, "Service %") }
+                Column(Modifier.weight(1f)) { PrismaticTextField(sst, { v -> if (Regex("""\d{0,2}(\.\d{0,2})?""").matches(v)) sst = v }, "SST %") }
+            }
+            PrismaticTextField(people, { v -> if (v.length <= 2 && v.all { it.isDigit() }) people = v }, "People (1-20)")
+            Caption("Shares: 1 each splits equally. Give someone 2 if they had double.")
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                (0 until minOf(n, 6)).forEach { i ->
+                    Column(Modifier.weight(1f)) {
+                        PrismaticTextField(shares[i], { v -> if (v.length <= 1 && v.all { it.isDigit() }) shares[i] = v }, "P${i + 1}")
+                    }
+                }
+            }
+        }
+        val s = sen(subtotal)
+        val weights = (0 until n).map { shares.getOrNull(it)?.toIntOrNull() ?: 0 }
+        if (s == null || n == 0 || weights.sum() == 0) NeedInput() else {
+            val r = com.diniy.duit.domain.hub.BillSplitter.split(s, sen(service)?.toInt() ?: 0, sen(sst)?.toInt() ?: 0, weights)
+            ResultCard(
+                "Total ${MyrFormatter.format(r.totalSen)}",
+                listOf("Service charge" to MyrFormatter.format(r.serviceSen), "SST" to MyrFormatter.format(r.taxSen)) +
+                    r.sharesSen.mapIndexed { i, v -> "Person ${i + 1}" to MyrFormatter.format(v) },
+                note = "SST is charged on the bill plus service charge. Shares add up to the exact total."
+            )
         }
     }
 }

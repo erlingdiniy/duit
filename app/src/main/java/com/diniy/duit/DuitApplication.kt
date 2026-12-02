@@ -336,6 +336,7 @@ class DuitApplication : Application() {
         super.onCreate()
         container = DuitContainer(this)
         container.initializeNotificationsAndObservers()
+        com.diniy.duit.widgets.QuickEntryShortcuts.publish(this)
         com.diniy.duit.config.RemoteAppConfig.initialize(this)
         ProcessLifecycleOwner.get().lifecycle.addObserver(
             object : DefaultLifecycleObserver {
