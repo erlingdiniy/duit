@@ -17,13 +17,15 @@ fun candySwitchColors(personal: SwitchColors = SwitchDefaults.colors()): SwitchC
     val colors = SpatialTheme.colors
     val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
     if (isLiquidGlass) {
+        // Matte themes (Verde., Mono.) can have a light primary action in dark mode, so the thumb uses its "on" colour.
+        val matte = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isMatte
         return SwitchDefaults.colors(
-            checkedThumbColor = Color.White,
+            checkedThumbColor = if (matte) colors.onPrimaryAction else Color.White,
             checkedTrackColor = colors.primaryAction,
             checkedBorderColor = Color.Transparent,
             checkedIconColor = colors.primaryAction,
             uncheckedThumbColor = Color.White,
-            uncheckedTrackColor = if (colors.isDark) Color(0xFF2C3140) else Color(0xFFD0D5DD),
+            uncheckedTrackColor = if (matte) colors.secondaryText.copy(alpha = 0.35f) else if (colors.isDark) Color(0xFF2C3140) else Color(0xFFD0D5DD),
             uncheckedBorderColor = Color.Transparent,
             uncheckedIconColor = colors.secondaryText
         )
