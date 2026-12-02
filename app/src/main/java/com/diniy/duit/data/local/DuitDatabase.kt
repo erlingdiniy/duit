@@ -94,9 +94,11 @@ import com.diniy.duit.data.local.entity.WalletEntity
         com.diniy.duit.data.local.entity.BizLineEntity::class,
         com.diniy.duit.data.local.entity.BizEntryEntity::class,
         com.diniy.duit.data.local.entity.LifeItemEntity::class,
-        com.diniy.duit.data.local.entity.LifeEntryEntity::class
+        com.diniy.duit.data.local.entity.LifeEntryEntity::class,
+        com.diniy.duit.data.local.entity.CardEntity::class,
+        com.diniy.duit.data.local.entity.CardEntryEntity::class
     ],
-    version = 16,
+    version = 17,
     exportSchema = true
 )
 @TypeConverters(DuitTypeConverters::class)
@@ -129,6 +131,7 @@ abstract class DuitDatabase : RoomDatabase() {
     abstract fun automationDao(): com.diniy.duit.data.local.dao.AutomationDao
     abstract fun bizDao(): com.diniy.duit.data.local.dao.BizDao
     abstract fun lifeDao(): com.diniy.duit.data.local.dao.LifeDao
+    abstract fun cardDao(): com.diniy.duit.data.local.dao.CardDao
 
     companion object {
         private const val DATABASE_NAME = "duit_ledger.db"
@@ -660,6 +663,20 @@ abstract class DuitDatabase : RoomDatabase() {
             }
         }
 
+        /** duit. 12: Smart Cards (cards, card_entries) and the Automation Inbox matched card. Additive only. */
+        val MIGRATION_16_17 = object : Migration(16, 17) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `automation_inbox` ADD COLUMN `cardId` INTEGER DEFAULT NULL")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `cards` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `kind` TEXT NOT NULL, `bank` TEXT NOT NULL, `network` TEXT NOT NULL, `last4` TEXT NOT NULL, `expiryMonth` INTEGER, `expiryYear` INTEGER, `colorArgb` INTEGER NOT NULL, `walletId` INTEGER, `linkedDebtId` INTEGER, `creditLimitSen` INTEGER, `statementDay` INTEGER, `dueDays` INTEGER, `minPaymentBps` INTEGER NOT NULL, `minPaymentFloorSen` INTEGER NOT NULL, `monthlyLimitSen` INTEGER, `cashbackBps` INTEGER NOT NULL, `isArchived` INTEGER NOT NULL, `createdAtEpochMs` INTEGER NOT NULL, FOREIGN KEY(`walletId`) REFERENCES `wallets`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_cards_walletId` ON `cards` (`walletId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_cards_last4` ON `cards` (`last4`)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `card_entries` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `cardId` INTEGER NOT NULL, `kind` TEXT NOT NULL, `amount` INTEGER NOT NULL, `merchant` TEXT NOT NULL, `category` TEXT NOT NULL, `epochDay` INTEGER NOT NULL, `transactionId` INTEGER, `submissionId` TEXT, `createdAtEpochMs` INTEGER NOT NULL, FOREIGN KEY(`cardId`) REFERENCES `cards`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_card_entries_cardId_epochDay` ON `card_entries` (`cardId`, `epochDay`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_card_entries_transactionId` ON `card_entries` (`transactionId`)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_card_entries_submissionId` ON `card_entries` (`submissionId`)")
+            }
+        }
+
         @Volatile
         private var instance: DuitDatabase? = null
 
@@ -685,7 +702,8 @@ abstract class DuitDatabase : RoomDatabase() {
                         MIGRATION_12_13,
                         MIGRATION_13_14,
                         MIGRATION_14_15,
-                        MIGRATION_15_16
+                        MIGRATION_15_16,
+                        MIGRATION_16_17
                     )
                     .build()
                     .also { instance = it }

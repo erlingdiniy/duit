@@ -75,7 +75,10 @@ data class LedgerDatabaseSnapshot(
     val bizLines: List<com.diniy.duit.data.local.entity.BizLineEntity> = emptyList(),
     val bizEntries: List<com.diniy.duit.data.local.entity.BizEntryEntity> = emptyList(),
     val lifeItems: List<com.diniy.duit.data.local.entity.LifeItemEntity> = emptyList(),
-    val lifeEntries: List<com.diniy.duit.data.local.entity.LifeEntryEntity> = emptyList()
+    val lifeEntries: List<com.diniy.duit.data.local.entity.LifeEntryEntity> = emptyList(),
+    /** Schema v17+. */
+    val cards: List<com.diniy.duit.data.local.entity.CardEntity> = emptyList(),
+    val cardEntries: List<com.diniy.duit.data.local.entity.CardEntryEntity> = emptyList()
 )
 
 @Dao
@@ -264,6 +267,13 @@ interface BackupDao {
     @Query("DELETE FROM life_entries")
     suspend fun deleteAllLifeEntries()
 
+    @Query("SELECT * FROM cards ORDER BY id ASC") suspend fun getAllCards(): List<com.diniy.duit.data.local.entity.CardEntity>
+    @Query("SELECT * FROM card_entries ORDER BY id ASC") suspend fun getAllCardEntries(): List<com.diniy.duit.data.local.entity.CardEntryEntity>
+    @Insert(onConflict = OnConflictStrategy.ABORT) suspend fun insertCards(items: List<com.diniy.duit.data.local.entity.CardEntity>)
+    @Insert(onConflict = OnConflictStrategy.ABORT) suspend fun insertCardEntries(items: List<com.diniy.duit.data.local.entity.CardEntryEntity>)
+    @Query("DELETE FROM cards") suspend fun deleteAllCards()
+    @Query("DELETE FROM card_entries") suspend fun deleteAllCardEntries()
+
     @Transaction
     suspend fun exportFullSnapshot(): LedgerDatabaseSnapshot = LedgerDatabaseSnapshot(
         wallets = getAllWallets(),
@@ -302,7 +312,9 @@ interface BackupDao {
         bizLines = getAllBizLines(),
         bizEntries = getAllBizEntries(),
         lifeItems = getAllLifeItems(),
-        lifeEntries = getAllLifeEntries()
+        lifeEntries = getAllLifeEntries(),
+        cards = getAllCards(),
+        cardEntries = getAllCardEntries()
     )
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
@@ -459,6 +471,8 @@ interface BackupDao {
     suspend fun deleteAllLedgerDataAtomically() {
         // Delete child/FK-referencing tables first to honor ForeignKey constraints.
         deleteAllTaxReliefEntries()
+        deleteAllCardEntries()
+        deleteAllCards()
         deleteAllLifeEntries()
         deleteAllLifeItems()
         deleteAllBizEntries()
@@ -539,5 +553,7 @@ interface BackupDao {
         insertBizEntries(snapshot.bizEntries)
         insertLifeItems(snapshot.lifeItems)
         insertLifeEntries(snapshot.lifeEntries)
+        insertCards(snapshot.cards)
+        insertCardEntries(snapshot.cardEntries)
     }
 }

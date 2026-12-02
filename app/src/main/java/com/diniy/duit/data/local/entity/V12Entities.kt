@@ -65,7 +65,9 @@ data class AutomationInboxEntity(
     val createdAtEpochMs: Long,
     /** [com.diniy.duit.domain.automation.Kind] name (schema v16). */
     @androidx.room.ColumnInfo(defaultValue = "PAYMENT")
-    val kind: String = "PAYMENT"
+    val kind: String = "PAYMENT",
+    /** Card matched from "card ending 1234" in the notification (schema v17); only when exactly one card matches. */
+    val cardId: Long? = null
 )
 
 /** "If the merchant contains [matchText], use this category / wallet." USER rules win over LEARNED ones. */

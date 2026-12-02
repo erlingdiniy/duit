@@ -97,6 +97,9 @@ class DuitContainer(private val application: Application) {
     val businessRepository: com.diniy.duit.data.repository.BusinessRepository by lazy {
         com.diniy.duit.data.repository.BusinessRepository(database)
     }
+    val cardRepository: com.diniy.duit.data.repository.CardRepository by lazy {
+        com.diniy.duit.data.repository.CardRepository(database, financeRepository)
+    }
     val lifeRepository: com.diniy.duit.data.repository.LifeRepository by lazy {
         com.diniy.duit.data.repository.LifeRepository(database)
     }

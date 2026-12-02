@@ -61,6 +61,7 @@ class AutomationRepository(
     private val clock: () -> Long = System::currentTimeMillis
 ) {
     private val dao = database.automationDao()
+    private val cards by lazy { CardRepository(database, transactions, clock) }
     private val prefs = context.getSharedPreferences("duit_automation", Context.MODE_PRIVATE)
     private val _mode = MutableStateFlow(AutomationMode.entries.firstOrNull { it.name == prefs.getString(KEY_MODE, null) } ?: AutomationMode.OFF)
     /** Device-only setting (notification access is per device), so it is not part of backups. */
@@ -85,12 +86,15 @@ class AutomationRepository(
             categories.observeCategories().first().firstOrNull { it.name == name && it.type == type && !it.isArchived }?.id
         }
         val fingerprint = NotificationParser.fingerprint(parsed, postedAtEpochMs)
+        // Card digits are read from the text here and never stored; only a single exact match is kept.
+        val card = com.diniy.duit.domain.cards.CardLedger.match(database.cardDao().activeCards(),
+            com.diniy.duit.domain.cards.CardLedger.last4In(listOfNotNull(title, text).joinToString(" ")))
         val id = dao.insertIfNew(
             AutomationInboxEntity(
                 providerKey = parsed.providerKey, direction = parsed.direction.name, amountSen = parsed.amountSen,
                 merchant = parsed.merchant, postedAtEpochMs = postedAtEpochMs, fingerprint = fingerprint, status = STATUS_PENDING,
                 suggestedCategoryId = categoryId, suggestedWalletId = rule?.walletId, transactionId = null,
-                confidence = parsed.confidence, createdAtEpochMs = clock(), kind = parsed.kind.name
+                confidence = parsed.confidence, createdAtEpochMs = clock(), kind = parsed.kind.name, cardId = card?.id
             )
         )
         if (id == -1L) return null
@@ -109,6 +113,16 @@ class AutomationRepository(
         val category = categoryId?.let { id -> categories.observeCategories().first().firstOrNull { it.id == id } }
         val provider = Providers.forKey(item.providerKey)?.displayName ?: item.providerKey
         val now = clock()
+        val card = item.cardId?.let { database.cardDao().getCard(it) }
+        if (card != null && card.kind == com.diniy.duit.domain.cards.CardKind.CREDIT && item.kind in setOf("PAYMENT", "REFUND")) {
+            // Credit-card purchase or refund: it changes the card's balance, not a wallet.
+            cards.record(card.id, if (item.kind == "REFUND") com.diniy.duit.domain.cards.EntryKind.REFUND else com.diniy.duit.domain.cards.EntryKind.PURCHASE,
+                item.amountSen, item.merchant, category?.name.orEmpty(),
+                java.time.Instant.ofEpochMilli(item.postedAtEpochMs).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toEpochDay(),
+                item.postedAtEpochMs, submissionId = "auto:${item.fingerprint}", categoryId = category?.id)
+            dao.setStatus(inboxId, STATUS_ACCEPTED, null)
+            return 0L
+        }
         val txId = transactions.recordTransaction(
             FinanceTransaction(
                 id = 0L, walletId = walletId, targetWalletId = null, type = type, amountSen = item.amountSen,

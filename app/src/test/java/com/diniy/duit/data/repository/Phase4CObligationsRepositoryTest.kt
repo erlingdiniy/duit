@@ -436,7 +436,7 @@ class Phase4CObligationsRepositoryTest {
                 DuitDatabase.MIGRATION_10_11,
                 DuitDatabase.MIGRATION_11_12,
                 DuitDatabase.MIGRATION_12_13,
-                DuitDatabase.MIGRATION_13_14, DuitDatabase.MIGRATION_14_15, DuitDatabase.MIGRATION_15_16
+                DuitDatabase.MIGRATION_13_14, DuitDatabase.MIGRATION_14_15, DuitDatabase.MIGRATION_15_16, DuitDatabase.MIGRATION_16_17
             )
             .allowMainThreadQueries()
             .build()
@@ -665,7 +665,7 @@ class Phase4CObligationsRepositoryTest {
                 DuitDatabase.MIGRATION_10_11,
                 DuitDatabase.MIGRATION_11_12,
                 DuitDatabase.MIGRATION_12_13,
-                DuitDatabase.MIGRATION_13_14, DuitDatabase.MIGRATION_14_15, DuitDatabase.MIGRATION_15_16
+                DuitDatabase.MIGRATION_13_14, DuitDatabase.MIGRATION_14_15, DuitDatabase.MIGRATION_15_16, DuitDatabase.MIGRATION_16_17
             )
             .allowMainThreadQueries()
             .build()
@@ -1023,7 +1023,7 @@ class Phase4CObligationsRepositoryTest {
                 DuitDatabase.MIGRATION_10_11,
                 DuitDatabase.MIGRATION_11_12,
                 DuitDatabase.MIGRATION_12_13,
-                DuitDatabase.MIGRATION_13_14, DuitDatabase.MIGRATION_14_15, DuitDatabase.MIGRATION_15_16
+                DuitDatabase.MIGRATION_13_14, DuitDatabase.MIGRATION_14_15, DuitDatabase.MIGRATION_15_16, DuitDatabase.MIGRATION_16_17
             )
             .allowMainThreadQueries()
             .build()

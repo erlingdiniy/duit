@@ -46,10 +46,14 @@ data class NetWorthSummary(
  * assets never hold wallet money, and liabilities come only from what is still unpaid.
  */
 object NetWorthCalculator {
-    fun compute(wallets: List<Wallet>, assets: List<AssetEntity>, debts: List<DebtRecord>, payLater: List<PayLaterPlan>): NetWorthSummary {
+    fun compute(
+        wallets: List<Wallet>, assets: List<AssetEntity>, debts: List<DebtRecord>, payLater: List<PayLaterPlan>,
+        creditCardOutstandingSen: Long = 0L, debtIdsReplacedByCards: Set<Long> = emptySet()
+    ): NetWorthSummary {
         val cash = wallets.filter { !it.isArchived && it.isIncludedInTotalBalance }.sumOf { it.balanceSen }
         val active = assets.filter { !it.isArchived }
-        val openDebts = debts.filter { !it.isArchived }
+        // A debt that a credit card now tracks is counted once, through the card.
+        val openDebts = debts.filter { !it.isArchived && it.id !in debtIdsReplacedByCards }
         val owe = openDebts.filter { it.direction == DebtDirection.I_OWE }.sumOf { (it.originalAmountSen - it.paidSen).coerceAtLeast(0) }
         val owed = openDebts.filter { it.direction == DebtDirection.OWED_TO_ME }.sumOf { (it.originalAmountSen - it.paidSen).coerceAtLeast(0) }
         val payLaterOwed = payLater.filter { !it.isArchived }
@@ -58,7 +62,7 @@ object NetWorthCalculator {
             cashSen = cash,
             assetsSen = active.sumOf { it.valueSen },
             receivablesSen = owed,
-            liabilitiesSen = owe + payLaterOwed,
+            liabilitiesSen = owe + payLaterOwed + creditCardOutstandingSen,
             byGroupSen = active.groupBy { AssetType.from(it.type).group }.mapValues { (_, v) -> v.sumOf { it.valueSen } },
             unrealisedGainSen = active.filter { it.investedSen != null }.sumOf { it.valueSen - it.investedSen!! }
         )

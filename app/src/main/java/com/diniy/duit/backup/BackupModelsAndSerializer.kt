@@ -252,6 +252,9 @@ object BackupSerializer {
             ledger.bizLines.any { it.documentId !in bizDocIds || (it.itemId != null && it.itemId !in bizItemIds) } ||
             ledger.bizEntries.any { it.spaceId !in bizSpaceIds || (it.documentId != null && it.documentId !in bizDocIds) }
         ) throw BackupFormatException("Backup business records have invalid references.")
+        val cardIds = ledger.cards.map { it.id }.toSet()
+        if (ledger.cards.any { it.walletId != null && it.walletId !in walletIds } || ledger.cardEntries.any { it.cardId !in cardIds })
+            throw BackupFormatException("Backup cards have invalid references.")
         val lifeIds = ledger.lifeItems.map { it.id }.toSet()
         if (ledger.lifeEntries.any { it.itemId !in lifeIds }) throw BackupFormatException("Backup life entries have invalid references.")
         val assetIds = ledger.assets.map { it.id }.toSet()
@@ -685,7 +688,7 @@ object BackupSerializer {
                     put("merchant", i.merchant); put("postedAtEpochMs", i.postedAtEpochMs); put("fingerprint", i.fingerprint)
                     put("status", i.status); putNullable("suggestedCategoryId", i.suggestedCategoryId)
                     putNullable("suggestedWalletId", i.suggestedWalletId); putNullable("transactionId", i.transactionId)
-                    put("confidence", i.confidence); put("createdAtEpochMs", i.createdAtEpochMs); put("kind", i.kind)
+                    put("confidence", i.confidence); put("createdAtEpochMs", i.createdAtEpochMs); put("kind", i.kind); putNullable("cardId", i.cardId)
                 })
             }
         })
@@ -697,6 +700,8 @@ object BackupSerializer {
         put("bizEntries", JSONArray().apply { s.bizEntries.forEach { x -> put(JSONObject().apply { put("id", x.id); put("spaceId", x.spaceId); put("kind", x.kind); putNullable("documentId", x.documentId); put("category", x.category); put("amountSen", x.amountSen); put("costSen", x.costSen); put("epochDay", x.epochDay); put("note", x.note); put("createdAtEpochMs", x.createdAtEpochMs) }) } })
         put("lifeItems", JSONArray().apply { s.lifeItems.forEach { x -> put(JSONObject().apply { put("id", x.id); put("kind", x.kind); put("title", x.title); putNullable("amountSen", x.amountSen); putNullable("startEpochDay", x.startEpochDay); putNullable("endEpochDay", x.endEpochDay); put("members", x.members); put("status", x.status); put("note", x.note); put("createdAtEpochMs", x.createdAtEpochMs) }) } })
         put("lifeEntries", JSONArray().apply { s.lifeEntries.forEach { x -> put(JSONObject().apply { put("id", x.id); put("itemId", x.itemId); put("amountSen", x.amountSen); put("person", x.person); put("note", x.note); put("epochDay", x.epochDay) }) } })
+        put("cards", JSONArray().apply { s.cards.forEach { x -> put(JSONObject().apply { put("id", x.id); put("name", x.name); put("kind", x.kind); put("bank", x.bank); put("network", x.network); put("last4", x.last4); putNullable("expiryMonth", x.expiryMonth); putNullable("expiryYear", x.expiryYear); put("colorArgb", x.colorArgb); putNullable("walletId", x.walletId); putNullable("linkedDebtId", x.linkedDebtId); putNullable("creditLimitSen", x.creditLimitSen); putNullable("statementDay", x.statementDay); putNullable("dueDays", x.dueDays); put("minPaymentBps", x.minPaymentBps); put("minPaymentFloorSen", x.minPaymentFloorSen); putNullable("monthlyLimitSen", x.monthlyLimitSen); put("cashbackBps", x.cashbackBps); put("isArchived", x.isArchived); put("createdAtEpochMs", x.createdAtEpochMs) }) } })
+        put("cardEntries", JSONArray().apply { s.cardEntries.forEach { x -> put(JSONObject().apply { put("id", x.id); put("cardId", x.cardId); put("kind", x.kind); put("amount", x.amount); put("merchant", x.merchant); put("category", x.category); put("epochDay", x.epochDay); putNullable("transactionId", x.transactionId); putNullable("submissionId", x.submissionId); put("createdAtEpochMs", x.createdAtEpochMs) }) } })
         put("automationRules", JSONArray().apply {
             s.automationRules.forEach { r ->
                 put(JSONObject().apply {
@@ -1088,7 +1093,7 @@ object BackupSerializer {
                 fingerprint = o.getString("fingerprint"), status = o.optString("status", "PENDING"),
                 suggestedCategoryId = o.optNullableLong("suggestedCategoryId"), suggestedWalletId = o.optNullableLong("suggestedWalletId"),
                 transactionId = o.optNullableLong("transactionId"), confidence = o.optInt("confidence", 0),
-                createdAtEpochMs = o.optLong("createdAtEpochMs", 0L), kind = o.optString("kind", "PAYMENT")
+                createdAtEpochMs = o.optLong("createdAtEpochMs", 0L), kind = o.optString("kind", "PAYMENT"), cardId = o.optNullableLong("cardId")
             )
         },
         // Absent before schema v16: restores as empty.
@@ -1100,6 +1105,9 @@ object BackupSerializer {
         bizEntries = json.optArrayObjects("bizEntries").map { o -> com.diniy.duit.data.local.entity.BizEntryEntity(id = o.getLong("id"), spaceId = o.getLong("spaceId"), kind = o.optString("kind", ""), documentId = o.optNullableLong("documentId"), category = o.optString("category", ""), amountSen = o.getLong("amountSen"), costSen = o.getLong("costSen"), epochDay = o.getLong("epochDay"), note = o.optString("note", ""), createdAtEpochMs = o.getLong("createdAtEpochMs")) },
         lifeItems = json.optArrayObjects("lifeItems").map { o -> com.diniy.duit.data.local.entity.LifeItemEntity(id = o.getLong("id"), kind = o.optString("kind", ""), title = o.optString("title", ""), amountSen = o.optNullableLong("amountSen"), startEpochDay = o.optNullableLong("startEpochDay"), endEpochDay = o.optNullableLong("endEpochDay"), members = o.optString("members", ""), status = o.optString("status", ""), note = o.optString("note", ""), createdAtEpochMs = o.getLong("createdAtEpochMs")) },
         lifeEntries = json.optArrayObjects("lifeEntries").map { o -> com.diniy.duit.data.local.entity.LifeEntryEntity(id = o.getLong("id"), itemId = o.getLong("itemId"), amountSen = o.getLong("amountSen"), person = o.optString("person", ""), note = o.optString("note", ""), epochDay = o.getLong("epochDay")) },
+        // Absent before schema v17: restores as no cards.
+        cards = json.optArrayObjects("cards").map { o -> com.diniy.duit.data.local.entity.CardEntity(id = o.getLong("id"), name = o.optString("name", ""), kind = o.optString("kind", ""), bank = o.optString("bank", ""), network = o.optString("network", ""), last4 = o.optString("last4", ""), expiryMonth = o.optNullableLong("expiryMonth")?.toInt(), expiryYear = o.optNullableLong("expiryYear")?.toInt(), colorArgb = o.getLong("colorArgb"), walletId = o.optNullableLong("walletId"), linkedDebtId = o.optNullableLong("linkedDebtId"), creditLimitSen = o.optNullableLong("creditLimitSen"), statementDay = o.optNullableLong("statementDay")?.toInt(), dueDays = o.optNullableLong("dueDays")?.toInt(), minPaymentBps = o.optInt("minPaymentBps", 0), minPaymentFloorSen = o.getLong("minPaymentFloorSen"), monthlyLimitSen = o.optNullableLong("monthlyLimitSen"), cashbackBps = o.optInt("cashbackBps", 0), isArchived = o.optBoolean("isArchived", false), createdAtEpochMs = o.getLong("createdAtEpochMs")) },
+        cardEntries = json.optArrayObjects("cardEntries").map { o -> com.diniy.duit.data.local.entity.CardEntryEntity(id = o.getLong("id"), cardId = o.getLong("cardId"), kind = o.optString("kind", ""), amount = o.getLong("amount"), merchant = o.optString("merchant", ""), category = o.optString("category", ""), epochDay = o.getLong("epochDay"), transactionId = o.optNullableLong("transactionId"), submissionId = if (o.isNull("submissionId")) null else o.optString("submissionId"), createdAtEpochMs = o.getLong("createdAtEpochMs")) },
         automationRules = json.optArrayObjects("automationRules").map { o ->
             com.diniy.duit.data.local.entity.AutomationRuleEntity(
                 id = o.getLong("id"), matchText = o.getString("matchText"), categoryId = o.optNullableLong("categoryId"),
