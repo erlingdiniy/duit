@@ -932,6 +932,25 @@ class Phase5DSettingsBackupRestoreTest {
             val restoredSnapshot = db2.backupDao().exportFullSnapshot()
             assertEquals(originalSnapshot, restoredSnapshot)
 
+            // v12 device sync: a restored device must fingerprint identically (no false conflicts),
+            // and the sync file must round-trip its authenticated metadata.
+            assertEquals(coordinator1.currentLedgerFingerprint(), coordinator2.currentLedgerFingerprint())
+            val meta = com.diniy.duit.backup.SyncMeta(3, "dev-a", "Phone A", 1_700_000_000_000, coordinator1.currentLedgerFingerprint())
+            val syncBytes = coordinator1.createSyncFile(pw, meta)
+            val (openedMeta, syncBundle) = coordinator2.openSyncFile(syncBytes, pw)
+            assertEquals(meta, openedMeta)
+            assertEquals(decryptedBundle.preview.transactionCount, syncBundle.preview.transactionCount)
+            assertEquals(originalSnapshot, syncBundle.ledger)
+            try {
+                coordinator2.openSyncFile(syncBytes, "wrong-password".toCharArray())
+                org.junit.Assert.fail("wrong password must be rejected")
+            } catch (expected: BackupAuthOrIntegrityException) { }
+            // A normal backup is not a sync file.
+            try {
+                coordinator2.openSyncFile(backupBytes, pw)
+                org.junit.Assert.fail("plain backup must not open as a sync file")
+            } catch (expected: BackupFormatException) { }
+
             val restoredAppSettings = userPrefsRepo2.observeAppSettings().first()
             assertEquals(ThemeMode.DARK, restoredAppSettings.themeMode)
             assertEquals(GlassIntensity.SUBTLE, restoredAppSettings.glassIntensity)

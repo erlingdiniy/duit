@@ -139,6 +139,13 @@ object BackupSerializer {
         }.toString()
     }
 
+    /** SHA-256 of the ledger JSON, without notification history (device-local, changes without user edits). */
+    fun ledgerFingerprint(ledger: LedgerDatabaseSnapshot): String {
+        val json = encodeLedger(ledger.copy(notificationHistory = emptyList())).toString()
+        return java.security.MessageDigest.getInstance("SHA-256").digest(json.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
+    }
+
     fun decodePayload(
         header: BackupEnvelopeHeader,
         plaintextJson: String

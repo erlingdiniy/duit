@@ -50,6 +50,15 @@ class BackupRestoreCoordinator(
     suspend fun createEncryptedBackup(password: CharArray): ByteArray = withContext(ioDispatcher) {
         val passwordCopy = password.copyOf()
         try {
+            val nowMs = System.currentTimeMillis()
+            encryptWithinLimit(buildPayloadJson(nowMs), passwordCopy, nowMs)
+        } finally {
+            passwordCopy.fill('\u0000')
+        }
+    }
+
+    /** Plain backup payload JSON (ledger, portable preferences, receipt files). Caller encrypts it. */
+    private suspend fun buildPayloadJson(nowMs: Long): String {
             val ledger = backupDao.exportFullSnapshot()
             val receiptFiles = buildMap<String, ByteArray> {
                 val storage = receiptFileStorage ?: return@buildMap
@@ -82,16 +91,18 @@ class BackupRestoreCoordinator(
                     alwaysMaskWidgetAmounts = sec.alwaysMaskWidgetAmounts
                 )
             )
-            val nowMs = System.currentTimeMillis()
-            val payloadJson = BackupSerializer.encodePayload(
+            return BackupSerializer.encodePayload(
                 ledger = ledger,
                 preferences = portablePrefs,
                 createdAtEpochMs = nowMs,
                 receiptFiles = receiptFiles
             )
+    }
+
+    private fun encryptWithinLimit(plaintextJson: String, password: CharArray, nowMs: Long): ByteArray {
             val encrypted = BackupCryptoEngine.encrypt(
-                plaintextJson = payloadJson,
-                password = passwordCopy,
+                plaintextJson = plaintextJson,
+                password = password,
                 createdAtEpochMs = nowMs
             )
             // Never hand out a backup this app would refuse to restore.
@@ -102,7 +113,33 @@ class BackupRestoreCoordinator(
                         "Remove some receipt files, then try again. Nothing was changed."
                 )
             }
-            encrypted
+            return encrypted
+    }
+
+    /** Ledger hash used by device sync to tell whether this device changed. Notification history is device-local noise. */
+    suspend fun currentLedgerFingerprint(): String = withContext(ioDispatcher) {
+        BackupSerializer.ledgerFingerprint(backupDao.exportFullSnapshot())
+    }
+
+    /** Encrypted sync file: the normal backup payload plus [SyncMeta], both inside the same AES-GCM envelope. */
+    suspend fun createSyncFile(password: CharArray, meta: SyncMeta): ByteArray = withContext(ioDispatcher) {
+        val passwordCopy = password.copyOf()
+        try {
+            val nowMs = System.currentTimeMillis()
+            encryptWithinLimit(SyncEnvelope.wrap(meta, buildPayloadJson(nowMs)), passwordCopy, nowMs)
+        } finally {
+            passwordCopy.fill('\u0000')
+        }
+    }
+
+    /** Decrypts and validates a sync file. Throws [BackupAuthOrIntegrityException] on a wrong password or tampering. */
+    suspend fun openSyncFile(rawBytes: ByteArray, password: CharArray): Pair<SyncMeta, DecryptedBackupBundle> = withContext(ioDispatcher) {
+        val passwordCopy = password.copyOf()
+        try {
+            BackupCryptoEngine.requireBackupSizeWithinLimit(rawBytes.size.toLong())
+            val header = BackupCryptoEngine.inspectEnvelope(rawBytes)
+            val (meta, payload) = SyncEnvelope.unwrap(BackupCryptoEngine.decrypt(rawBytes, passwordCopy))
+            meta to BackupSerializer.decodePayload(header, payload)
         } finally {
             passwordCopy.fill('\u0000')
         }

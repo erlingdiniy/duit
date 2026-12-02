@@ -1,5 +1,7 @@
 package com.diniy.duit.feature.onboarding
 
+import com.diniy.duit.R
+import androidx.compose.ui.res.stringResource
 import com.diniy.duit.core.ui.components.CandyStatusBadge
 import com.diniy.duit.core.ui.components.PrismaticButton
 import com.diniy.duit.core.ui.components.PrismaticButtonVariant
@@ -18,6 +20,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -92,7 +96,8 @@ fun FirstTimeSetupScreen(
         walletType: WalletType,
         openingBalanceSen: Long,
         enableNotifications: Boolean,
-        accentToken: PrismaticAccentToken
+        accentToken: PrismaticAccentToken,
+        modules: OnboardingModuleChoice
     ) -> Unit,
     modifier: Modifier = Modifier,
     /** Lets a new user who wants to restore a backup skip wallet creation. */
@@ -111,6 +116,8 @@ fun FirstTimeSetupScreen(
     var openingBalanceInput by rememberSaveable { mutableStateOf("") }
     var validationError by rememberSaveable { mutableStateOf<String?>(null) }
     var notificationsEnabled by rememberSaveable { mutableStateOf(false) }
+    var showFinancialOverview by rememberSaveable { mutableStateOf(true) }
+    var trackCommission by rememberSaveable { mutableStateOf(false) }
 
     val permissionRequester = rememberNotificationPermissionRequester(
         hasOsPermission = hasOsNotificationPermission,
@@ -148,7 +155,7 @@ fun FirstTimeSetupScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "Add Your First Wallet",
+                        text = stringResource(R.string.setup_title),
                         style = typography.screenHeading.copy(
                             fontFamily = SpatialTheme.typography.screenHeading.fontFamily, // theme display font (Fredoka in Candy/Pure, Plus Jakarta in Verde.)
                             fontSize = 24.sp,
@@ -160,7 +167,7 @@ fun FirstTimeSetupScreen(
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "Start tracking your spending by adding where you keep your money.",
+                        text = stringResource(R.string.setup_subtitle),
                         style = typography.supportingInfo.copy(fontSize = 14.sp),
                         color = colors.secondaryText,
                         textAlign = TextAlign.Center
@@ -176,7 +183,7 @@ fun FirstTimeSetupScreen(
                         .padding(horizontal = 14.dp, vertical = 6.dp)
                 ) {
                     Text(
-                        text = "Currency: Malaysian Ringgit (MYR / RM)",
+                        text = stringResource(R.string.setup_currency),
                         style = typography.caption.copy(fontWeight = FontWeight.Bold),
                         color = colors.primaryText
                     )
@@ -192,7 +199,7 @@ fun FirstTimeSetupScreen(
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         Text(
-                            text = "Account Details",
+                            text = stringResource(R.string.setup_account_details),
                             style = typography.cardTitle.copy(fontSize = 16.sp),
                             color = colors.primaryText
                         )
@@ -204,8 +211,8 @@ fun FirstTimeSetupScreen(
                                 walletName = it
                                 validationError = null
                             },
-                            label = "Wallet Name",
-                            placeholder = "e.g. Cash, Maybank, Touch 'n Go",
+                            label = stringResource(R.string.setup_wallet_name),
+                            placeholder = stringResource(R.string.setup_wallet_name_hint),
                             errorText = validationError,
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
@@ -213,7 +220,7 @@ fun FirstTimeSetupScreen(
 
                         // Account Type Selector
                         Text(
-                            text = "Account Type",
+                            text = stringResource(R.string.setup_account_type),
                             style = typography.caption.copy(fontWeight = FontWeight.Bold),
                             color = colors.secondaryText
                         )
@@ -226,10 +233,10 @@ fun FirstTimeSetupScreen(
                                 val isSelected = selectedWalletType == type
                                 val pillShape = RoundedCornerShape(16.dp)
                                 val (icon, label) = when (type) {
-                                    WalletType.CASH -> Icons.Rounded.Payments to "Cash"
-                                    WalletType.BANK -> Icons.Rounded.AccountBalance to "Bank"
-                                    WalletType.EWALLET -> Icons.Rounded.AccountBalanceWallet to "e-Wallet"
-                                    WalletType.SAVINGS -> Icons.Rounded.Savings to "Vault"
+                                    WalletType.CASH -> Icons.Rounded.Payments to stringResource(R.string.wallet_type_cash)
+                                    WalletType.BANK -> Icons.Rounded.AccountBalance to stringResource(R.string.wallet_type_bank)
+                                    WalletType.EWALLET -> Icons.Rounded.AccountBalanceWallet to stringResource(R.string.wallet_type_ewallet)
+                                    WalletType.SAVINGS -> Icons.Rounded.Savings to stringResource(R.string.wallet_type_vault)
                                 }
 
                                 Box(
@@ -285,7 +292,7 @@ fun FirstTimeSetupScreen(
                                 openingBalanceInput = it
                                 validationError = null
                             },
-                            label = "Opening Balance (Optional)",
+                            label = stringResource(R.string.setup_opening_balance),
                             placeholder = "0.00",
                             prefixText = "RM ",
                             singleLine = true,
@@ -293,6 +300,46 @@ fun FirstTimeSetupScreen(
                                 keyboardType = KeyboardType.Decimal,
                                 imeAction = ImeAction.Done
                             )
+                        )
+                    }
+                }
+
+                // Onboarding 3.0: pick the modules this user wants; maps onto existing settings only.
+                CandyBubbleCard(
+                    tone = CandyTone.Neutral,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.setup_modules_title),
+                            style = typography.cardTitle.copy(fontSize = 16.sp),
+                            color = colors.primaryText,
+                            modifier = Modifier.semantics { heading() }
+                        )
+                        Text(
+                            text = stringResource(R.string.setup_modules_body),
+                            style = typography.caption,
+                            color = colors.secondaryText
+                        )
+                        ModuleToggleRow(
+                            title = stringResource(R.string.setup_module_overview),
+                            body = stringResource(R.string.setup_module_overview_body),
+                            checked = showFinancialOverview,
+                            onCheckedChange = { showFinancialOverview = it }
+                        )
+                        ModuleToggleRow(
+                            title = stringResource(R.string.setup_module_commission),
+                            body = stringResource(R.string.setup_module_commission_body),
+                            checked = trackCommission,
+                            onCheckedChange = { trackCommission = it }
+                        )
+                        Text(
+                            text = stringResource(R.string.setup_modules_footer),
+                            style = typography.caption,
+                            color = colors.secondaryText
                         )
                     }
                 }
@@ -307,7 +354,7 @@ fun FirstTimeSetupScreen(
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         Text(
-                            text = "Preferences",
+                            text = stringResource(R.string.setup_preferences),
                             style = typography.cardTitle.copy(fontSize = 16.sp),
                             color = colors.primaryText
                         )
@@ -341,12 +388,12 @@ fun FirstTimeSetupScreen(
 
                                 Column {
                                     Text(
-                                        text = "Payment Reminders",
+                                        text = stringResource(R.string.setup_reminders),
                                         style = typography.cardTitle.copy(fontSize = 14.sp),
                                         color = colors.primaryText
                                     )
                                     Text(
-                                        text = "Get alerts before bills and commitments are due.",
+                                        text = stringResource(R.string.setup_reminders_body),
                                         style = typography.caption,
                                         color = colors.secondaryText
                                     )
@@ -355,7 +402,7 @@ fun FirstTimeSetupScreen(
 
                             // Shows the real Android permission state, never an assumed "on".
                             CandyStatusBadge(
-                                text = if (hasOsNotificationPermission) "Allowed" else "Not allowed",
+                                text = if (hasOsNotificationPermission) stringResource(R.string.common_allowed) else stringResource(R.string.common_not_allowed),
                                 tone = if (hasOsNotificationPermission) CandyTone.Mint else CandyTone.Neutral
                             )
                         }
@@ -363,7 +410,7 @@ fun FirstTimeSetupScreen(
                             // Asked once, only when the user chooses it; "Not Now" is respected.
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 PrismaticButton(
-                                    text = "Enable Notifications",
+                                    text = stringResource(R.string.setup_enable_notifications),
                                     onClick = {
                                         notificationsEnabled = true
                                         permissionRequester.requestOrOpenSettings()
@@ -371,7 +418,7 @@ fun FirstTimeSetupScreen(
                                     modifier = Modifier.weight(1f)
                                 )
                                 PrismaticButton(
-                                    text = "Not Now",
+                                    text = stringResource(R.string.common_not_now),
                                     onClick = { notificationsEnabled = false },
                                     variant = PrismaticButtonVariant.Ghost
                                 )
@@ -401,12 +448,12 @@ fun FirstTimeSetupScreen(
 
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Security & PIN Lock",
+                                    text = stringResource(R.string.setup_security),
                                     style = typography.cardTitle.copy(fontSize = 14.sp),
                                     color = colors.primaryText
                                 )
                                 Text(
-                                    text = "You can set up a 6-digit PIN anytime in Settings → Security.",
+                                    text = stringResource(R.string.setup_security_body),
                                     style = typography.caption,
                                     color = colors.secondaryText
                                 )
@@ -419,6 +466,9 @@ fun FirstTimeSetupScreen(
             }
 
             // Finish Setup Button
+            val finishLabel = stringResource(R.string.setup_finish)
+            val nameRequired = stringResource(R.string.setup_error_name)
+            val amountInvalid = stringResource(R.string.setup_error_amount)
             val primaryShape = RoundedCornerShape(24.dp)
             Box(
                 modifier = Modifier
@@ -436,14 +486,14 @@ fun FirstTimeSetupScreen(
                         onClick = {
                             val trimmedName = walletName.trim()
                             if (trimmedName.isEmpty()) {
-                                validationError = "Please enter a wallet name."
+                                validationError = nameRequired
                                 return@candyPressable
                             }
                             val balanceSen = if (openingBalanceInput.isBlank()) {
                                 0L
                             } else {
                                 MyrFormatter.parseToSen(openingBalanceInput) ?: run {
-                                    validationError = "Enter a valid amount (e.g. 100 or 50.50)."
+                                    validationError = amountInvalid
                                     return@candyPressable
                                 }
                             }
@@ -453,14 +503,18 @@ fun FirstTimeSetupScreen(
                                 selectedWalletType,
                                 balanceSen,
                                 notificationsEnabled,
-                                PrismaticAccentToken.AQUA
+                                PrismaticAccentToken.AQUA,
+                                OnboardingModuleChoice(
+                                    showFinancialOverview = showFinancialOverview,
+                                    trackCommission = trackCommission
+                                )
                             )
                         },
-                        onClickLabel = "Finish Setup & Start"
+                        onClickLabel = finishLabel
                     )
                     .semantics {
                         role = Role.Button
-                        contentDescription = "Finish Setup & Start"
+                        contentDescription = finishLabel
                     },
                 contentAlignment = Alignment.Center
             ) {
@@ -469,7 +523,7 @@ fun FirstTimeSetupScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "Finish Setup & Start",
+                        text = finishLabel,
                         style = typography.buttonLabel.copy(
                             fontFamily = SpatialTheme.typography.screenHeading.fontFamily, // theme display font (Fredoka in Candy/Pure, Plus Jakarta in Verde.)
                             fontSize = 18.sp,
@@ -495,9 +549,41 @@ fun FirstTimeSetupScreen(
             }
             if (onSkipSetup != null) {
                 androidx.compose.material3.TextButton(onClick = onSkipSetup, modifier = Modifier.fillMaxWidth()) {
-                    Text("Set up later (e.g. to restore a backup)", style = typography.caption, color = colors.secondaryText)
+                    Text(stringResource(R.string.setup_later), style = typography.caption, color = colors.secondaryText)
                 }
             }
         }
+    }
+}
+
+/** Modules a new user chose during setup. Applied once to existing settings; changeable later in Settings. */
+data class OnboardingModuleChoice(
+    val showFinancialOverview: Boolean,
+    val trackCommission: Boolean
+)
+
+@Composable
+private fun ModuleToggleRow(
+    title: String,
+    body: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    val colors = SpatialTheme.colors
+    val typography = SpatialTheme.typography
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = title, style = typography.cardTitle.copy(fontSize = 14.sp), color = colors.primaryText)
+            Text(text = body, style = typography.caption, color = colors.secondaryText)
+        }
+        // Row owns the toggle semantics; the switch is visual only.
+        Switch(checked = checked, onCheckedChange = null)
     }
 }

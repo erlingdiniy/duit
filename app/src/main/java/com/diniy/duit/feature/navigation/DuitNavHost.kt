@@ -301,7 +301,7 @@ fun DuitAppShell(
             FirstTimeSetupScreen(
                 hasOsNotificationPermission = notificationState.hasOsPermission,
                 onPermissionUpdated = notificationViewModel::refreshPermissionAndSync,
-                onCompleteSetup = { name, type, balanceSen, enableNotifications, accent ->
+                onCompleteSetup = { name, type, balanceSen, enableNotifications, accent, modules ->
                     if (!setupSaving) {
                         setupSaving = true
                         setupError = null
@@ -322,6 +322,12 @@ fun DuitAppShell(
                                         isArchived = false
                                     )
                                 )
+                                // Module choices are written before completion so a failed save retries them too.
+                                container.userPreferencesRepository.setDashboardSectionVisible(
+                                    com.diniy.duit.domain.model.DashboardSectionKey.FINANCIAL_OVERVIEW,
+                                    modules.showFinancialOverview
+                                )
+                                container.userPreferencesRepository.setCommissionTrackingEnabled(modules.trackCommission)
                                 container.userPreferencesRepository.setOnboardingCompleted(true)
                             }.onSuccess {
                                 if (enableNotifications) notificationViewModel.setMasterEnabled(true)
