@@ -1,44 +1,62 @@
 # duit. v12.0.0 — Feature Completion Matrix
 
-Status: **verified** = code + unit tests + checked on emulator · **partial** = works with stated limits · **blocked** = needs something outside the repo · **not started**.
-A screen existing is not "verified". Update this file at every checkpoint.
+Status: **verified** = code + unit tests + checked on emulator · **partial** = works with the stated limits · **blocked** = needs something outside the repo or an owner decision · **not started**.
+A screen existing is not "verified". Update this file at every checkpoint. Branch: `feat/v12-dev` (not merged, not published).
 
 ## Checkpoint log
-- **2026-12-02 · CP1** — Financial Hub + 9 calculators (Long sen, BigDecimal maths), Settings → Tools → Financial Hub. No DB change (still v14). 314 unit tests pass. Isolated QA APK `com.diniy.duit.bench` 12.0.0 (12000000) checked on `emulator-5554`.
+- **CP1 2026-12-02** `31d2460` Financial Hub + 9 calculators.
+- **CP2** `25ce701` Room v15 (assets, valuations, automation inbox, rules) + backup + engines.
+- **CP3** `d58920d` Net Worth, Smart Automation, Financial Health screens; Home "Financial overview".
+- **CP4** `09d3272` Mono. theme + `isMatte` / `LocalMatteTokens`.
+- **CP5** `c9e5717` Monthly Replay + heatmap, Bill Split, QS tile, launcher shortcuts.
+- **CP6** `643ded9` CSV statement import. **CP7** Life goal planner, docs.
 
-## Isolated QA build (never touches production)
+## QA build (isolated, never touches production)
 ```powershell
 .\gradlew.bat :app:assembleBenchmark -PduitPersonalVersionName=12.0.0 -PduitPersonalVersionCode=12000000
 ```
-App ID `com.diniy.duit.bench`, debug-signed, own data. Production `com.diniy.duit.beta` (v11.1.1, `11001001`) is untouched. Public v12.0.0 must use `duitBetaVersionCode=12000000`.
+`com.diniy.duit.bench`, debug-signed, its own data. Staged copy: `Documents\duit-release-staging\v12.0.0-qa\duit-12.0.0-qa-bench.apk` (outside Git). Production `com.diniy.duit.beta` v11.1.1 is untouched. A public v12.0.0 later uses `duitBetaVersionName=12.0.0`, `duitBetaVersionCode=12000000`.
+
+## Database
+- Schema **v15**, `MIGRATION_14_15` is additive only (4 new tables, no column changes). Tested: v14 file → v15 keeps wallets; all older chains (1→15) pass.
+- Encrypted backup `dbSchemaVersion` 15 carries the new tables; v14 and older backups restore them as empty. Automation mode is device-only (SharedPreferences), not backed up.
 
 ## Matrix
 | Phase | Feature | Status | Notes |
 |---|---|---|---|
-| 1 | DB foundation (spaces, assets, liabilities, automation tables) | not started | Next: Room v15 + migration test |
-| 2 | Financial Hub (search, groups) | verified | Entry in Settings → Tools; Home entry pending (header stays Calendar + Settings) |
-| 2 | Home Dashboard 3.0, onboarding 3.0, Settings regroup | not started | Existing dashboard reorder/hide kept |
-| 3 | Notification parsers, Automation Inbox, rules | not started | No provider marked supported until formats validated |
-| 4 | OCR, CSV/Excel/PDF import | not started | Receipt Vault (v11) exists |
-| 5 | Health score, forecast, anomalies, assistant | not started | Money Personality, Insights (v11) exist |
-| 5 | Emergency Fund Planner | verified | `PlanningCalculators.emergencyFund` |
-| 6 | Net worth, assets, portfolio | not started | Needs Phase 1 tables |
-| 6 | Financial Freedom / retirement projection | verified | Labelled as projection |
-| 7 | Salary, EPF, SOCSO, EIS, PCB | partial | Estimates: EPF band approximation, PERKESO RM100-band midpoint (ceiling RM6,000 from Oct 2024), PCB = yearly tax ÷ 12 (not LHDN MTD formula) |
-| 7 | Income Tax Estimator (YA 2025) | partial | Resident bands 0–30%, RM9,000 relief, EPF relief cap RM4,000, RM400 rebate ≤ RM35,000. Re-check against HASiL table before public release |
-| 7 | Zakat Calculator | verified | 2.5%, nisab = 85 g × user gold price |
-| 7 | Tax Relief Tracker | verified (v11) | Existing |
-| 7 | EPF/ASB/TH/SSPN/PTPTN trackers, Raya/Wedding/Haji planners | not started | |
-| 8 | Housing / personal loan, schedule | verified | Reducing balance |
-| 8 | Car loan (flat-rate HP) | verified | |
-| 8 | Affordability (DSR) | verified | |
-| 8 | Snowball vs Avalanche | verified | Manual entry (3 debts); not yet linked to saved debts |
-| 8 | Unified debt dashboard, credit card manager | not started | PayLater/debts (v11) exist |
-| 9 | Replay, Wrapped, PDF/Excel reports | not started | |
-| 10 | Business Spaces | not started | Needs Phase 1 spaces |
-| 11 | Shared finance, bill split, wishlist | not started | Savings Challenges (v11) exist |
-| 12 | Drive backup, sync, Wear, desktop, web | blocked | Needs owner decision on OAuth/infrastructure (RM0) |
-| 12 | QS tile, shortcuts, voice entry | not started | |
-| 13 | Mono. theme, Widget Studio entry | not started | Widget Studio screen exists, entry hidden |
-| 14 | Developer Center 4.0 | not started | Existing 3.0 untouched |
-| 15 | Perf, security, migration QA | partial | Unit suite green; no DB migration yet |
+| 1 | Schema v15, migration, backup | verified | Spaces (personal/business separation) not started |
+| 2 | Financial Hub (search, groups, 16 tools) | verified | Settings → Tools, and Home card |
+| 2 | Home 3.0 "Financial overview" module | verified | Reorder/hide via existing Home layout; hidden in sample preview |
+| 2 | Settings 3.0 regroup, personalised onboarding | not started | Mono. added to onboarding theme choice |
+| 3 | Notification parser, dedupe, OTP filter, Inbox, rules, learning, 3 modes | partial | Logic unit-tested; listener registers on device. **No provider format validated with real notifications; package IDs need confirmation** |
+| 3 | Recurring / subscription detection | verified | In Financial Health |
+| 4 | CSV import (preview, mapping, duplicates, idempotent) | verified | |
+| 4 | Excel / PDF import, receipt OCR | not started | Needs a library decision (size/licence) |
+| 5 | Health score, 30-day projection, anomalies | verified | Rule-based, explained per factor |
+| 5 | Assistant, personality v2, budget recommendations, simulator | not started | Money Personality (v11) exists |
+| 6 | Net worth, assets with gain, valuation history storage | verified | History chart UI not built yet |
+| 6 | Financial freedom projection | verified | |
+| 6 | Live prices, dividends, portfolio performance | not started | Manual values only |
+| 7 | Salary, EPF, SOCSO, EIS, PCB | partial | Estimates (EPF bands approximated, PERKESO band midpoint, PCB = yearly tax ÷ 12) |
+| 7 | Income tax YA2025, zakat, Raya/Wedding/Haji planner | verified | Re-check tax table with HASiL before public release |
+| 7 | EPF/ASB/TH/SSPN tracking | partial | As manual assets in Net Worth; no dedicated trackers |
+| 7 | PTPTN tracker, road tax planner | not started | |
+| 8 | Housing/personal/car loan, affordability, snowball vs avalanche | verified | Debt planner uses manual entry, not saved debts yet |
+| 8 | Unified debt dashboard, credit card manager | not started | |
+| 9 | Monthly Replay, heatmap, month-on-month, private share text | verified | Share text has percentages only |
+| 9 | Weekly replay, Yearly Wrapped, PDF/Excel reports | not started | CSV export (v11) exists |
+| 10 | Business Mode | not started | Needs Spaces first |
+| 11 | Bill split (service + SST) | verified | Offline, not saved |
+| 11 | Couple/family sync, shared wallets, wishlist, journal | not started / blocked | Real multi-user sync needs authenticated encrypted backend (owner decision) |
+| 12 | Quick Settings tile, launcher shortcuts | verified | |
+| 12 | Drive backup, multi-device sync, Wear OS, desktop, web | blocked | Needs OAuth client + owner approval of infrastructure (RM0 rule) |
+| 12 | Voice entry, interactive notifications, tablet layouts | not started | |
+| 13 | Mono. theme (light/dark) | verified | AA contrast test. Widgets still use the Pure/Candy skin under Mono |
+| 13 | Custom accents, app icons, Lite mode, BM localisation | not started | |
+| 14 | Developer Center 4.0 | not started | 3.0 untouched; Mono maps to Verde tokens there |
+| 15 | Full suite green, isolation check | verified | See below |
+
+## Last verification (CP6)
+- `:app:testDebugUnitTest` 331/331, `:app:testBetaUnitTest` 364/364, `:app:assembleDebug`, `:app:assembleBeta`, `:app:verifyBetaReleaseIsolation` all pass.
+- Emulator `emulator-5554` (API 35 x86_64), QA app: cold start 430 ms / 286 ms (first run after install 2.8 s incl. dexopt), PSS 38 MB, scroll 110 frames, 50th 17 ms, 90th 30 ms, 11.8% janky. No v11 baseline taken on the same run, so no comparison claimed.
+- Not tested yet: physical device, TalkBack, font scale 2.0, tablets, Pure/Candy on new screens.

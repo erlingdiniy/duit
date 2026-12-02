@@ -555,3 +555,41 @@ internal fun LazyListScope.csvImportTool() = item(key = "csv") {
         }
     }
 }
+
+// ---------------- Life goal planner ----------------
+
+internal fun LazyListScope.lifeGoalsTool() = item(key = "lifegoals") {
+    var preset by rememberSaveable { mutableStateOf("Hari Raya") }
+    var target by rememberSaveable { mutableStateOf("") }
+    var saved by rememberSaveable { mutableStateOf("") }
+    var months by rememberSaveable { mutableStateOf("12") }
+    val notes = mapOf(
+        "Hari Raya" to "Think duit raya, baju raya, travel back home, open house and kuih.",
+        "Wedding" to "Think hantaran, mas kahwin, venue, catering, photographer and outfits.",
+        "Haji & Umrah" to "Check Tabung Haji and licensed agents for current package prices; add personal spending money."
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        InputsCard {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                notes.keys.forEach { k ->
+                    PrismaticButton(text = k, onClick = { preset = k }, modifier = Modifier.weight(1f),
+                        variant = if (preset == k) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost)
+                }
+            }
+            Caption(notes[preset].orEmpty())
+            PrismaticMoneyField(target, { target = it }, "Total you'll need")
+            PrismaticMoneyField(saved, { saved = it }, "Already saved")
+            PrismaticTextField(months, { v -> if (v.length <= 3 && v.all { it.isDigit() }) months = v }, "Months until then")
+        }
+        val t = sen(target)
+        val m = months.toIntOrNull()?.takeIf { it in 1..240 }
+        if (t == null || m == null) NeedInput() else {
+            val monthly = com.diniy.duit.domain.hub.PlanningCalculators.monthlyToReach(t, sen(saved) ?: 0, m)
+            ResultCard(
+                "Save ${MyrFormatter.format(monthly)} a month",
+                listOf("Goal" to MyrFormatter.format(t), "Still needed" to MyrFormatter.format((t - (sen(saved) ?: 0)).coerceAtLeast(0)), "Months" to m.toString()),
+                note = "Tip: create a Savings Goal in Planning to set this money aside so Safe to Spend leaves it alone."
+            )
+        }
+    }
+}

@@ -43,6 +43,7 @@ enum class HubTool(val group: String, val title: String, val subtitle: String) {
     NET_WORTH("Wealth", "Net Worth & Assets", "EPF, ASB, Tabung Haji, investments, property and more"),
     IMPORT_CSV("Manage", "Import Bank Statement (CSV)", "Preview, map columns, skip duplicates, then import"),
     MONTHLY_REPLAY("Reports", "Monthly Replay", "Your month in review, spending heatmap and a private share card"),
+    LIFE_GOALS("Life & Family", "Raya, Wedding & Haji Planner", "How much to save each month for a big life event"),
     BILL_SPLIT("Life & Family", "Bill Split", "Split a bill with service charge and SST, equally or by share"),
     AUTOMATION("Automation", "Smart Automation", "Detect bank and e-wallet payments, review them in the Inbox"),
     SALARY("Malaysian Finance", "Salary Calculator", "Take-home pay after EPF, SOCSO, EIS and PCB"),
@@ -122,6 +123,7 @@ private fun HubToolScreen(tool: HubTool, onBack: () -> Unit) {
             HubTool.MONTHLY_REPLAY -> replayTool()
             HubTool.BILL_SPLIT -> billSplitTool()
             HubTool.IMPORT_CSV -> csvImportTool()
+            HubTool.LIFE_GOALS -> lifeGoalsTool()
             HubTool.SALARY -> salaryTool()
             HubTool.INCOME_TAX -> incomeTaxTool()
             HubTool.ZAKAT -> zakatTool()

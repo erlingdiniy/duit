@@ -106,4 +106,9 @@ class HubCalculatorsTest {
         assertEquals(120_000_000L, fi.targetSen)
         assertEquals(240, fi.monthsToTarget)
     }
+
+    @Test fun monthlyToReachRoundsUp() {
+        assertEquals(83_334L, PlanningCalculators.monthlyToReach(1_000_000, 0, 12))
+        assertEquals(0L, PlanningCalculators.monthlyToReach(1_000, 5_000, 3))
+    }
 }

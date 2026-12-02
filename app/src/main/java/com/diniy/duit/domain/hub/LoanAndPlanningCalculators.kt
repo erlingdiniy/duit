@@ -158,6 +158,13 @@ object PlanningCalculators {
         return FreedomResult(target, if (balance >= target) month else null, balance)
     }
 
+    /** Monthly saving needed to reach [targetSen] in [months], rounded up to the sen. */
+    fun monthlyToReach(targetSen: Long, currentSen: Long, months: Int): Long {
+        require(months > 0)
+        val gap = (targetSen - currentSen).coerceAtLeast(0)
+        return (gap + months - 1) / months
+    }
+
     /** Future value of a monthly contribution plan after [months]. */
     fun futureValue(currentSen: Long, monthlyContributionSen: Long, annualReturnBps: Int, months: Int): Long {
         var balance = currentSen
