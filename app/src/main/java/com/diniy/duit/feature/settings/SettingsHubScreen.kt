@@ -1356,6 +1356,21 @@ private val BaseLicenseNotices = listOf(
         "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL"
     ),
     LicenseNotice(
+        "Tesseract OCR, Tesseract4Android & tessdata_fast (eng, msa)",
+        "Copyright Google Inc. and Tesseract contributors; Tesseract4Android copyright Robert Pösel and contributors (adaptech-cz).",
+        "Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0"
+    ),
+    LicenseNotice(
+        "Leptonica, libjpeg-turbo, libpng (via Tesseract4Android)",
+        "Copyright Dan Bloomberg and Leptonica contributors; the libjpeg-turbo Project and the Independent JPEG Group; the PNG Reference Library Authors.",
+        "Leptonica: BSD 2-Clause. libjpeg-turbo: IJG and BSD-style licenses. libpng: PNG Reference Library License v2."
+    ),
+    LicenseNotice(
+        "PdfBox-Android (Apache PDFBox)",
+        "Copyright The Apache Software Foundation; Android port copyright Tom Roush. Includes the Liberation Sans fallback font (SIL OFL 1.1).",
+        "Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0"
+    ),
+    LicenseNotice(
         "AndroidX & Jetpack Compose",
         "Copyright The Android Open Source Project. Includes Compose UI, Material 3, Material Icons, Activity, Lifecycle, Navigation, Room, DataStore, WorkManager, Glance, Biometric, Fragment and Core.",
         "Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0"

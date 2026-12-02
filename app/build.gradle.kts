@@ -126,6 +126,8 @@ android {
         versionName = personalVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Phones (arm64 / older arm) plus x86_64 emulators; 32-bit x86 devices are not supported.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         // Align Personal Edition (debug/fluid/release) with the exact public v1.2.0 feature set and UX;
         // DEVELOPER_CENTER_ENABLED, Firebase, updater, and feedback URL remain strictly variant-isolated.
         buildConfigField("boolean", "OPTIONAL_COMMISSION", "true")
@@ -308,6 +310,16 @@ android {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
+        // Compressed native libraries keep the sideloaded APK small (OCR adds ~7 MB of .so per ABI).
+        jniLibs { useLegacyPackaging = true }
+    }
+
+    androidResources {
+        // PdfBox extras we never use: CJK CMaps (statements are English/Malay). Its fallback font must stay: FontMapper loads it at start.
+        ignoreAssetsPatterns += listOf(
+            "UniCNS-*", "UniGB-*", "UniJIS-*", "UniKS-*",
+            "Adobe-CNS1-*", "Adobe-GB1-*", "Adobe-Japan1-*", "Adobe-Korea1-*", "ETen-*", "GBK-*", "GBpc-*", "B5pc-*", "90ms-*", "KSC-*"
+        )
     }
 }
 
@@ -502,6 +514,10 @@ ksp {
 }
 
 dependencies {
+    // On-device OCR (Apache-2.0) and PDF text extraction (Apache-2.0). Both run fully offline.
+    implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+    implementation("androidx.exifinterface:exifinterface:1.3.7")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)

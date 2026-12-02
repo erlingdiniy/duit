@@ -68,7 +68,8 @@ object ReceiptTextParser {
     private val amount = Regex("""(?:RM|MYR)?\s?(\d{1,3}(?:,\d{3})*\.\d{2}|\d+\.\d{2})""", RegexOption.IGNORE_CASE)
     private val totalLine = Regex("""(?i)\b(grand total|total due|amount due|net total|total|jumlah besar|jumlah|amaun)\b""")
     private val notTotal = Regex("""(?i)\b(sub ?total|subtotal|total qty|total items|item count|rounding|change|baki|cash|tunai|tendered|discount)\b""")
-    private val skipMerchant = Regex("""(?i)(receipt|resit|tax invoice|invoice|tel|fax|gst|sst|reg|no\.|www|http|@|^\d|address|jalan|lot )""")
+    // Header noise and address-like lines (comma or a 5-digit postcode); shop names may start with digits ("99 Speedmart").
+    private val skipMerchant = Regex("""(?i)(receipt|resit|tax invoice|invoice|\btel\b|\bfax\b|gst|\bsst\b|reg\b|reg\.|no\.|www|http|@|date|tarikh|time|masa|,|\b\d{5}\b)""")
     private val dateRx = Regex("""\b(\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\s+[A-Za-z]{3}\s+\d{2,4})\b""")
 
     fun parse(text: String): Result {
@@ -84,5 +85,50 @@ object ReceiptTextParser {
         if (total != null) conf += 40
         if (date != null) conf += 20
         return Result(merchant, total, date, conf)
+    }
+}
+
+/**
+ * Turns statement text (from a PDF) into Date / Description / Amount rows for the import preview.
+ * A transaction line starts with a date and ends with amounts. Direction comes from the running balance when the
+ * line has one (balance change must equal the amount), else from DR/CR or a minus sign; otherwise the amount is
+ * left blank so the preview marks the row as unclear. No bank-specific format is assumed.
+ */
+object StatementTextParser {
+    private val lineDate = Regex("""^\s*(\d{1,2}[/.-]\d{1,2}(?:[/.-]\d{2,4})?|\d{1,2}\s+[A-Za-z]{3}(?:\s+\d{2,4})?|\d{4}-\d{2}-\d{2})\b""")
+    private val money = Regex("""(-?\(?(?:RM\s?)?\d{1,3}(?:,\d{3})*\.\d{2}\)?(?:\s?(?:DR|CR|Dr|Cr|-|\+))?)""")
+
+    fun rows(text: String, yearHint: Int): List<List<String>> {
+        val out = mutableListOf(listOf("Date", "Description", "Amount"))
+        var prevBalance: Long? = null
+        text.lines().forEach { raw ->
+            val line = raw.trim()
+            val d = lineDate.find(line) ?: run {
+                // Opening/brought-forward balance lines set the starting balance.
+                if (Regex("""(?i)(balance b/f|brought forward|opening balance|baki awal|baki dibawa)""").containsMatchIn(line)) {
+                    money.findAll(line).lastOrNull()?.let { prevBalance = CsvImport.parseAmount(it.value) }
+                }
+                return@forEach
+            }
+            val amounts = money.findAll(line.substring(d.range.last + 1)).toList()
+            if (amounts.isEmpty()) return@forEach
+            var dateStr = d.value.trim()
+            if (CsvImport.parseDate(dateStr) == null) dateStr = "$dateStr/$yearHint".replace(" /", " ")
+            if (CsvImport.parseDate(dateStr) == null) dateStr = "${d.value.trim()} $yearHint"
+            val desc = line.substring(d.range.last + 1, line.indexOf(amounts.first().value, d.range.last + 1).coerceAtLeast(d.range.last + 1)).trim().take(80)
+            val values = amounts.map { CsvImport.parseAmount(it.value) }
+            val txRaw = values.getOrNull(if (amounts.size >= 2) amounts.size - 2 else 0)
+            val balance = if (amounts.size >= 2) values.last() else null
+            val signed: Long? = when {
+                txRaw == null -> null
+                balance != null && prevBalance != null && kotlin.math.abs(balance - prevBalance!!) == kotlin.math.abs(txRaw) -> if (balance < prevBalance!!) -kotlin.math.abs(txRaw) else kotlin.math.abs(txRaw)
+                amounts[if (amounts.size >= 2) amounts.size - 2 else 0].value.let { Regex("""(?i)(DR|-$|^-|\()""").containsMatchIn(it.trim()) } -> -kotlin.math.abs(txRaw)
+                amounts[if (amounts.size >= 2) amounts.size - 2 else 0].value.let { Regex("""(?i)(CR|\+$)""").containsMatchIn(it.trim()) } -> kotlin.math.abs(txRaw)
+                else -> null
+            }
+            if (balance != null) prevBalance = balance
+            out += listOf(dateStr, desc, signed?.let { (if (it < 0) "-" else "") + com.diniy.duit.core.currency.MyrFormatter.formatInputValue(kotlin.math.abs(it)) } ?: "")
+        }
+        return out
     }
 }

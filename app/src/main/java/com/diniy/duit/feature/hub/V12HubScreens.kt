@@ -378,7 +378,7 @@ internal fun LazyListScope.billSplitTool() = item(key = "split") {
 
 // ---------------- CSV import ----------------
 
-private const val MAX_CSV_BYTES = 5 * 1024 * 1024
+private const val MAX_CSV_BYTES = 10 * 1024 * 1024
 
 internal fun LazyListScope.csvImportTool() = item(key = "csv") {
     val c = container()
@@ -392,6 +392,7 @@ internal fun LazyListScope.csvImportTool() = item(key = "csv") {
     var walletIndex by rememberSaveable { mutableStateOf(0) }
     var message by rememberSaveable { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
+    var pdfNote by remember { mutableStateOf<String?>(null) }
     val zone = remember { java.time.ZoneId.systemDefault() }
 
     val picker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
@@ -405,27 +406,51 @@ internal fun LazyListScope.csvImportTool() = item(key = "csv") {
                     val n = input.read(buf)
                     if (n < 0) break
                     out.write(buf, 0, n)
-                    require(out.size() <= MAX_CSV_BYTES) { "File is larger than 5 MB." }
+                    require(out.size() <= MAX_CSV_BYTES) { "File is larger than 10 MB." }
                 }
-                val bytes = out.toByteArray()
-                if (com.diniy.duit.domain.importer.XlsxReader.isXlsx(bytes)) com.diniy.duit.domain.importer.XlsxReader.read(bytes)
-                else com.diniy.duit.domain.importer.CsvImport.parse(String(bytes, Charsets.UTF_8))
+                out.toByteArray()
             }
-        }.onSuccess { parsed ->
-            rows = parsed
-            mapping = parsed.firstOrNull()?.let { com.diniy.duit.domain.importer.CsvImport.guessMapping(it) }
-            if (parsed.size < 2) message = "No rows found in this file."
+        }.onSuccess { bytes ->
+            busy = true
+            scope.launch {
+                runCatching {
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        when {
+                            bytes.size > 4 && String(bytes, 0, 4, Charsets.ISO_8859_1) == "%PDF" -> {
+                                val f = java.io.File(context.cacheDir, "statement-import.pdf").apply { writeBytes(bytes) }
+                                try {
+                                    val r = com.diniy.duit.core.ocr.StatementPdf.extract(context, f)
+                                    pdfNote = "Read ${r.pages} page(s)" + if (r.ocrPages > 0) ", ${r.ocrPages} scanned page(s) with on-device OCR. Check every row." else "."
+                                    com.diniy.duit.domain.importer.StatementTextParser.rows(r.text, java.time.LocalDate.now().year)
+                                } finally { f.delete() }
+                            }
+                            com.diniy.duit.domain.importer.XlsxReader.isXlsx(bytes) -> { pdfNote = null; com.diniy.duit.domain.importer.XlsxReader.read(bytes) }
+                            else -> { pdfNote = null; com.diniy.duit.domain.importer.CsvImport.parse(String(bytes, Charsets.UTF_8)) }
+                        }
+                    }
+                }.onSuccess { parsed ->
+                    rows = parsed
+                    mapping = parsed.firstOrNull()?.let { com.diniy.duit.domain.importer.CsvImport.guessMapping(it) }
+                    if (parsed.size < 2) message = "No transactions found in this file."
+                }.onFailure {
+                    android.util.Log.w("DuitImport", "Statement import failed", it)
+                    message = it.message?.takeIf { m -> m.isNotBlank() } ?: "Couldn't read this file (${it.javaClass.simpleName})."
+                }
+                busy = false
+            }
         }.onFailure { message = it.message ?: "Couldn't read this file." }
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         InputsCard {
-            Caption("Export a CSV or Excel (.xlsx) statement from your bank's website or app, then pick it here. The file is read on this phone and nothing is saved until you tap Import.")
-            PrismaticButton(text = if (rows.isEmpty()) "Choose CSV or Excel file" else "Choose another file", modifier = Modifier.fillMaxWidth(),
-                onClick = { picker.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")) })
+            Caption("Pick a CSV, Excel (.xlsx) or PDF statement from your bank. PDFs are read on this phone (scanned pages use on-device OCR); bank-specific layouts are not yet validated, so check every row. The file is read on this phone and nothing is saved until you tap Import.")
+            PrismaticButton(text = if (rows.isEmpty()) "Choose statement file" else "Choose another file", modifier = Modifier.fillMaxWidth(),
+                onClick = { picker.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/pdf")) })
             val wallet = wallets.getOrNull(walletIndex)
             PrismaticButton(text = "Into wallet: ${wallet?.name ?: "Add a wallet first"}", variant = PrismaticButtonVariant.Ghost, enabled = wallets.size > 1,
                 modifier = Modifier.fillMaxWidth(), onClick = { walletIndex = (walletIndex + 1) % wallets.size })
+            if (busy && rows.isEmpty()) Caption("Reading the file on this phone…")
+            pdfNote?.let { Caption(it) }
             message?.let { Text(it, style = SpatialTheme.typography.supportingInfo, color = SpatialTheme.colors.primaryText) }
         }
         val header = rows.firstOrNull()

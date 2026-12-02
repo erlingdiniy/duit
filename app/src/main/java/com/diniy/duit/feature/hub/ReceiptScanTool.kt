@@ -1,0 +1,161 @@
+package com.diniy.duit.feature.hub
+
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.Text
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import com.diniy.duit.DuitApplication
+import com.diniy.duit.core.currency.MyrFormatter
+import com.diniy.duit.core.ocr.LocalOcr
+import com.diniy.duit.core.ui.components.PrismaticButton
+import com.diniy.duit.core.ui.components.PrismaticButtonVariant
+import com.diniy.duit.core.ui.components.PrismaticMoneyField
+import com.diniy.duit.core.ui.components.PrismaticTextField
+import com.diniy.duit.core.ui.theme.SpatialTheme
+import com.diniy.duit.domain.automation.MerchantCategorizer
+import com.diniy.duit.domain.importer.CsvImport
+import com.diniy.duit.domain.importer.ReceiptTextParser
+import com.diniy.duit.domain.model.FinanceTransaction
+import com.diniy.duit.domain.model.TransactionType
+import com.diniy.duit.domain.receipt.ReceiptRecord
+import java.io.File
+import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/**
+ * Receipt scan: photo or image -> on-device Tesseract OCR -> editable form. Nothing is saved until the user taps
+ * Save, and low-confidence reads are flagged. The original image is kept in Receipt Vault.
+ */
+internal fun LazyListScope.receiptScanTool() = item(key = "scan") {
+    val context = LocalContext.current
+    val c = (context.applicationContext as DuitApplication).container
+    val scope = rememberCoroutineScope()
+    val wallets by c.walletRepository.observeActiveWallets().collectAsState(initial = emptyList())
+    val categories by c.categoryRepository.observeCategories().collectAsState(initial = emptyList())
+    var busy by remember { mutableStateOf(false) }
+    var source by remember { mutableStateOf<Pair<File?, Uri?>?>(null) } // camera file or gallery uri
+    var merchant by rememberSaveable { mutableStateOf("") }
+    var amount by rememberSaveable { mutableStateOf("") }
+    var date by rememberSaveable { mutableStateOf("") }
+    var categoryName by rememberSaveable { mutableStateOf<String?>(null) }
+    var walletIndex by rememberSaveable { mutableStateOf(0) }
+    var ocrInfo by rememberSaveable { mutableStateOf<String?>(null) }
+    var ocrText by rememberSaveable { mutableStateOf("") }
+    var lowConfidence by rememberSaveable { mutableStateOf(false) }
+    var message by rememberSaveable { mutableStateOf<String?>(null) }
+    var cameraTarget by remember { mutableStateOf<Pair<File, Uri>?>(null) }
+
+    fun runOcr(file: File, keep: Pair<File?, Uri?>) {
+        busy = true; message = null
+        scope.launch {
+            runCatching {
+                withContext(Dispatchers.Default) {
+                    val bmp = LocalOcr.decodeImage(file)
+                    try { LocalOcr.recognize(context, bmp) } finally { bmp.recycle() }
+                }
+            }.onSuccess { out ->
+                val r = ReceiptTextParser.parse(out.text)
+                merchant = r.merchant
+                amount = r.totalSen?.let { MyrFormatter.formatInputValue(it) }.orEmpty()
+                date = (r.date ?: LocalDate.now()).toString()
+                categoryName = MerchantCategorizer.keywordCategory(r.merchant + " " + out.text.take(400))
+                ocrText = out.text.take(1_500)
+                lowConfidence = out.meanConfidence < 60 || r.confidence < 80
+                ocrInfo = "Read on this phone in ${out.millis} ms · OCR confidence ${out.meanConfidence}% · fields found ${r.confidence}%"
+                source = keep
+            }.onFailure { message = it.message ?: "Couldn't read the receipt." }
+            busy = false
+        }
+    }
+
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val t = cameraTarget ?: return@rememberLauncherForActivityResult
+        if (ok) runOcr(t.first, t.first to null) else t.first.delete()
+    }
+    val gallery = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val tmp = File(context.cacheDir, "ocr-input.jpg")
+        runCatching { context.contentResolver.openInputStream(uri)!!.use { i -> tmp.outputStream().use { i.copyTo(it) } } }
+            .onSuccess { runOcr(tmp, null to uri) }.onFailure { message = "Couldn't open that image." }
+    }
+
+    fun reset() { source = null; merchant = ""; amount = ""; date = ""; ocrInfo = null; ocrText = ""; categoryName = null }
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        InputsCard {
+            Caption("Text is read on this phone with Tesseract (English and Malay). Nothing is uploaded, and nothing is saved until you check the details and tap Save.")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PrismaticButton(text = "Take photo", enabled = !busy, modifier = Modifier.weight(1f), onClick = {
+                    runCatching { c.receiptFileStorage.createTempCameraTarget(context) }.onSuccess { cameraTarget = it; camera.launch(it.second) }
+                        .onFailure { message = "Camera isn't available." }
+                })
+                PrismaticButton(text = "Choose image", enabled = !busy, variant = PrismaticButtonVariant.Secondary, modifier = Modifier.weight(1f), onClick = { gallery.launch("image/*") })
+            }
+            if (busy) Caption("Reading the receipt…")
+            message?.let { Text(it, color = SpatialTheme.colors.expense, style = SpatialTheme.typography.supportingInfo) }
+        }
+        if (source != null) {
+            InputsCard {
+                ocrInfo?.let { Caption(it) }
+                if (lowConfidence) Text("Some details may be wrong. Please check them before saving.", color = SpatialTheme.colors.warning, style = SpatialTheme.typography.supportingInfo)
+                PrismaticTextField(merchant, { merchant = it.take(60) }, "Merchant")
+                PrismaticMoneyField(amount, { amount = it }, "Total")
+                PrismaticTextField(date, { date = it.take(10) }, "Date (YYYY-MM-DD)", errorText = if (date.isNotBlank() && runCatching { LocalDate.parse(date) }.isFailure) "Use YYYY-MM-DD" else null)
+                val expenseCats = categories.filter { it.type == TransactionType.EXPENSE && !it.isArchived }
+                PrismaticButton(text = "Category: ${categoryName ?: "Other Expense"}", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = expenseCats.isNotEmpty(), onClick = {
+                    val i = expenseCats.indexOfFirst { it.name == categoryName }
+                    categoryName = expenseCats.getOrNull((i + 1) % expenseCats.size)?.name
+                })
+                PrismaticButton(text = "Wallet: ${wallets.getOrNull(walletIndex)?.name ?: "Add a wallet first"}", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = wallets.size > 1, onClick = { walletIndex = (walletIndex + 1) % wallets.size })
+                val total = MyrFormatter.parseToSen(amount)
+                val day = runCatching { LocalDate.parse(date) }.getOrNull()
+                fun save(record: Boolean) {
+                    if (day == null || merchant.isBlank()) { message = "Add a merchant and a valid date."; return }
+                    busy = true
+                    scope.launch {
+                        runCatching {
+                            withContext(Dispatchers.IO) {
+                                val att = source?.first?.takeIf { it.exists() }?.let { c.receiptFileStorage.importCameraFile(it) }
+                                    ?: source?.second?.let { c.receiptFileStorage.importFromUri(context, it) }
+                                val cat = categories.firstOrNull { it.name == categoryName && it.type == TransactionType.EXPENSE }
+                                val txId = if (record) {
+                                    val w = requireNotNull(wallets.getOrNull(walletIndex)) { "Add a wallet first" }
+                                    require(total != null && total > 0) { "Enter the total" }
+                                    val at = CsvImport.occurredAt(day, java.time.ZoneId.systemDefault())
+                                    c.transactionRepository.recordTransaction(FinanceTransaction(0, w.id, null, TransactionType.EXPENSE, total, cat?.name ?: "Other Expense",
+                                        merchant, "From scanned receipt", null, at, System.currentTimeMillis(), cat?.id, "scan:${att?.relativePath ?: System.nanoTime()}"))
+                                } else null
+                                c.receiptRepository.saveReceipt(ReceiptRecord(transactionId = txId, merchant = merchant.trim(), dateEpochDay = day.toEpochDay(), amountSen = total,
+                                    category = cat?.name.orEmpty(), note = "Scanned", fileRelativePath = att?.relativePath.orEmpty(), mimeType = att?.mimeType.orEmpty(),
+                                    originalFileName = att?.originalFileName.orEmpty(), fileSizeBytes = att?.fileSizeBytes ?: 0L, createdAtEpochMs = System.currentTimeMillis(), updatedAtEpochMs = System.currentTimeMillis()))
+                            }
+                        }.onSuccess { message = if (record) "Expense recorded and receipt saved to Receipt Vault." else "Receipt saved to Receipt Vault."; reset() }
+                            .onFailure { message = it.message ?: "Couldn't save." }
+                        busy = false
+                    }
+                }
+                PrismaticButton(text = "Record expense + save receipt", enabled = !busy && total != null && total > 0, modifier = Modifier.fillMaxWidth(), onClick = { save(true) })
+                PrismaticButton(text = "Save receipt only", enabled = !busy, variant = PrismaticButtonVariant.Secondary, modifier = Modifier.fillMaxWidth(), onClick = { save(false) })
+                PrismaticButton(text = "Discard", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { source?.first?.delete(); reset() })
+            }
+            if (ocrText.isNotBlank()) ResultCard("Recognised text", emptyList(), note = ocrText)
+        }
+    }
+}

@@ -1,0 +1,62 @@
+[
+ {
+  "file": "r00.jpg",
+  "merchant": "KEDAI RUNCIT ALI SDN BHD",
+  "total": 10191,
+  "date": "2026-09-02"
+ },
+ {
+  "file": "r01.jpg",
+  "merchant": "RESTORAN NASI KANDAR PELITA",
+  "total": 4689,
+  "date": "2026-09-03"
+ },
+ {
+  "file": "r02.jpg",
+  "merchant": "PETRONAS JALAN IPOH",
+  "total": 7317,
+  "date": "2026-10-19"
+ },
+ {
+  "file": "r03.jpg",
+  "merchant": "FAMILYMART KEPONG",
+  "total": 5675,
+  "date": "2026-02-18"
+ },
+ {
+  "file": "r04.jpg",
+  "merchant": "FARMASI CARING SDN BHD",
+  "total": 7963,
+  "date": "2026-09-04"
+ },
+ {
+  "file": "r05.jpg",
+  "merchant": "MR DIY BANGSAR",
+  "total": 6723,
+  "date": "2026-06-25"
+ },
+ {
+  "file": "r06.jpg",
+  "merchant": "ZUS COFFEE KLCC",
+  "total": 17758,
+  "date": "2026-12-11"
+ },
+ {
+  "file": "r07.jpg",
+  "merchant": "99 SPEEDMART SETAPAK",
+  "total": 4974,
+  "date": "2026-06-25"
+ },
+ {
+  "file": "r08.jpg",
+  "merchant": "TEALIVE MID VALLEY",
+  "total": 16098,
+  "date": "2026-10-16"
+ },
+ {
+  "file": "r09.jpg",
+  "merchant": "WATSONS SUNWAY",
+  "total": 5246,
+  "date": "2026-02-22"
+ }
+]

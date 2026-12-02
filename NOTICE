@@ -53,3 +53,9 @@ Test-Only Dependencies (Used in Automated Unit Tests; Not Shipped in APK)
 - JUnit 4 (Eclipse Public License 1.0)
 - Robolectric (MIT License)
 - AndroidX Test & Espresso (Apache License, Version 2.0)
+
+Bundled since duit. 12 (on-device OCR and PDF reading, no network use):
+- Tesseract OCR and tessdata_fast models eng/msa (Apache License, Version 2.0)
+- Tesseract4Android (Apache License, Version 2.0)
+- Leptonica (BSD 2-Clause), libjpeg-turbo (IJG/BSD-style), libpng (PNG Reference Library License v2)
+- PdfBox-Android / Apache PDFBox (Apache License, Version 2.0), Liberation Sans font (SIL OFL 1.1)
