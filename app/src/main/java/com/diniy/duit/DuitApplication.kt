@@ -91,6 +91,12 @@ class DuitContainer(private val application: Application) {
     val taxReliefRepository: com.diniy.duit.data.repository.TaxReliefRepository by lazy {
         com.diniy.duit.data.repository.OfflineFirstTaxReliefRepository(database.taxReliefDao())
     }
+    val wealthRepository: com.diniy.duit.data.repository.WealthRepository by lazy {
+        com.diniy.duit.data.repository.WealthRepository(database)
+    }
+    val automationRepository: com.diniy.duit.data.repository.AutomationRepository by lazy {
+        com.diniy.duit.data.repository.AutomationRepository(application, database, financeRepository, financeRepository)
+    }
     val userPreferencesRepository: UserPreferencesRepository by lazy {
         OfflineUserPreferencesRepository(preferencesDataStore)
     }

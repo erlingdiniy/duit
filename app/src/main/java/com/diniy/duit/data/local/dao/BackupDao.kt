@@ -61,7 +61,12 @@ data class LedgerDatabaseSnapshot(
     /** Schema v13+. Older backups have none, so it defaults to empty on restore. */
     val earnedMilestones: List<EarnedMilestoneEntity> = emptyList(),
     /** Schema v14+. Older backups have none, so it defaults to empty on restore. */
-    val taxReliefEntries: List<TaxReliefEntryEntity> = emptyList()
+    val taxReliefEntries: List<TaxReliefEntryEntity> = emptyList(),
+    /** Schema v15+. Older backups have none, so these default to empty on restore. */
+    val assets: List<com.diniy.duit.data.local.entity.AssetEntity> = emptyList(),
+    val assetValuations: List<com.diniy.duit.data.local.entity.AssetValuationEntity> = emptyList(),
+    val automationInbox: List<com.diniy.duit.data.local.entity.AutomationInboxEntity> = emptyList(),
+    val automationRules: List<com.diniy.duit.data.local.entity.AutomationRuleEntity> = emptyList()
 )
 
 @Dao
@@ -142,6 +147,42 @@ interface BackupDao {
     @Query("SELECT * FROM tax_relief_entries ORDER BY id ASC")
     suspend fun getAllTaxReliefEntries(): List<TaxReliefEntryEntity>
 
+    @Query("SELECT * FROM assets ORDER BY id ASC")
+    suspend fun getAllAssets(): List<com.diniy.duit.data.local.entity.AssetEntity>
+
+    @Query("SELECT * FROM asset_valuations ORDER BY id ASC")
+    suspend fun getAllAssetValuations(): List<com.diniy.duit.data.local.entity.AssetValuationEntity>
+
+    @Query("SELECT * FROM automation_inbox ORDER BY id ASC")
+    suspend fun getAllAutomationInbox(): List<com.diniy.duit.data.local.entity.AutomationInboxEntity>
+
+    @Query("SELECT * FROM automation_rules ORDER BY id ASC")
+    suspend fun getAllAutomationRules(): List<com.diniy.duit.data.local.entity.AutomationRuleEntity>
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertAssets(items: List<com.diniy.duit.data.local.entity.AssetEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertAssetValuations(items: List<com.diniy.duit.data.local.entity.AssetValuationEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertAutomationInbox(items: List<com.diniy.duit.data.local.entity.AutomationInboxEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertAutomationRules(items: List<com.diniy.duit.data.local.entity.AutomationRuleEntity>)
+
+    @Query("DELETE FROM asset_valuations")
+    suspend fun deleteAllAssetValuations()
+
+    @Query("DELETE FROM assets")
+    suspend fun deleteAllAssets()
+
+    @Query("DELETE FROM automation_inbox")
+    suspend fun deleteAllAutomationInbox()
+
+    @Query("DELETE FROM automation_rules")
+    suspend fun deleteAllAutomationRules()
+
     @Transaction
     suspend fun exportFullSnapshot(): LedgerDatabaseSnapshot = LedgerDatabaseSnapshot(
         wallets = getAllWallets(),
@@ -168,7 +209,11 @@ interface BackupDao {
         challengeStickers = getAllChallengeStickers(),
         receipts = getAllReceipts(),
         earnedMilestones = getAllEarnedMilestones(),
-        taxReliefEntries = getAllTaxReliefEntries()
+        taxReliefEntries = getAllTaxReliefEntries(),
+        assets = getAllAssets(),
+        assetValuations = getAllAssetValuations(),
+        automationInbox = getAllAutomationInbox(),
+        automationRules = getAllAutomationRules()
     )
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
@@ -325,6 +370,10 @@ interface BackupDao {
     suspend fun deleteAllLedgerDataAtomically() {
         // Delete child/FK-referencing tables first to honor ForeignKey constraints.
         deleteAllTaxReliefEntries()
+        deleteAllAssetValuations()
+        deleteAllAssets()
+        deleteAllAutomationInbox()
+        deleteAllAutomationRules()
         deleteAllReceipts()
         deleteAllTransactions()
         deleteAllSavingsAllocations()
@@ -381,5 +430,9 @@ interface BackupDao {
         insertReceipts(snapshot.receipts)
         insertEarnedMilestones(snapshot.earnedMilestones)
         insertTaxReliefEntries(snapshot.taxReliefEntries)
+        insertAssets(snapshot.assets)
+        insertAssetValuations(snapshot.assetValuations)
+        insertAutomationInbox(snapshot.automationInbox)
+        insertAutomationRules(snapshot.automationRules)
     }
 }

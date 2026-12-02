@@ -82,9 +82,13 @@ import com.diniy.duit.data.local.entity.WalletEntity
         ChallengeStickerEntity::class,
         com.diniy.duit.data.local.entity.ReceiptEntity::class,
         com.diniy.duit.data.local.entity.EarnedMilestoneEntity::class,
-        com.diniy.duit.data.local.entity.TaxReliefEntryEntity::class
+        com.diniy.duit.data.local.entity.TaxReliefEntryEntity::class,
+        com.diniy.duit.data.local.entity.AssetEntity::class,
+        com.diniy.duit.data.local.entity.AssetValuationEntity::class,
+        com.diniy.duit.data.local.entity.AutomationInboxEntity::class,
+        com.diniy.duit.data.local.entity.AutomationRuleEntity::class
     ],
-    version = 14,
+    version = 15,
     exportSchema = true
 )
 @TypeConverters(DuitTypeConverters::class)
@@ -113,6 +117,8 @@ abstract class DuitDatabase : RoomDatabase() {
     abstract fun receiptDao(): com.diniy.duit.data.local.dao.ReceiptDao
     abstract fun milestoneDao(): com.diniy.duit.data.local.dao.MilestoneDao
     abstract fun taxReliefDao(): com.diniy.duit.data.local.dao.TaxReliefDao
+    abstract fun assetDao(): com.diniy.duit.data.local.dao.AssetDao
+    abstract fun automationDao(): com.diniy.duit.data.local.dao.AutomationDao
 
     companion object {
         private const val DATABASE_NAME = "duit_ledger.db"
@@ -603,6 +609,21 @@ abstract class DuitDatabase : RoomDatabase() {
             }
         }
 
+        /** duit. 12: assets + valuations (net worth) and the Automation Inbox + rules. Additive only. */
+        val MIGRATION_14_15 = object : Migration(14, 15) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `assets` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `type` TEXT NOT NULL, `valueSen` INTEGER NOT NULL, `investedSen` INTEGER, `note` TEXT NOT NULL, `isArchived` INTEGER NOT NULL, `createdAtEpochMs` INTEGER NOT NULL, `updatedAtEpochMs` INTEGER NOT NULL)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_assets_isArchived_type` ON `assets` (`isArchived`, `type`)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `asset_valuations` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `assetId` INTEGER NOT NULL, `epochDay` INTEGER NOT NULL, `valueSen` INTEGER NOT NULL, FOREIGN KEY(`assetId`) REFERENCES `assets`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_asset_valuations_assetId_epochDay` ON `asset_valuations` (`assetId`, `epochDay`)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `automation_inbox` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `providerKey` TEXT NOT NULL, `direction` TEXT NOT NULL, `amountSen` INTEGER NOT NULL, `merchant` TEXT NOT NULL, `postedAtEpochMs` INTEGER NOT NULL, `fingerprint` TEXT NOT NULL, `status` TEXT NOT NULL, `suggestedCategoryId` INTEGER, `suggestedWalletId` INTEGER, `transactionId` INTEGER, `confidence` INTEGER NOT NULL, `createdAtEpochMs` INTEGER NOT NULL)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_automation_inbox_fingerprint` ON `automation_inbox` (`fingerprint`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_automation_inbox_status_postedAtEpochMs` ON `automation_inbox` (`status`, `postedAtEpochMs`)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `automation_rules` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `matchText` TEXT NOT NULL, `categoryId` INTEGER, `walletId` INTEGER, `source` TEXT NOT NULL, `isEnabled` INTEGER NOT NULL, `createdAtEpochMs` INTEGER NOT NULL)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_automation_rules_matchText` ON `automation_rules` (`matchText`)")
+            }
+        }
+
         @Volatile
         private var instance: DuitDatabase? = null
 
@@ -626,7 +647,8 @@ abstract class DuitDatabase : RoomDatabase() {
                         MIGRATION_10_11,
                         MIGRATION_11_12,
                         MIGRATION_12_13,
-                        MIGRATION_13_14
+                        MIGRATION_13_14,
+                        MIGRATION_14_15
                     )
                     .build()
                     .also { instance = it }

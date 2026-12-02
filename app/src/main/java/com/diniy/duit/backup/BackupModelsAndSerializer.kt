@@ -243,6 +243,10 @@ object BackupSerializer {
                 throw BackupFormatException("Backup tax entry ${taxEntry.id} references missing receipt ${taxEntry.receiptId}.")
             }
         }
+        val assetIds = ledger.assets.map { it.id }.toSet()
+        for (v in ledger.assetValuations) {
+            if (v.assetId !in assetIds) throw BackupFormatException("Backup asset valuation ${v.id} references missing asset ${v.assetId}.")
+        }
     }
 
     private fun encodeLedger(s: LedgerDatabaseSnapshot): JSONObject = JSONObject().apply {
@@ -649,6 +653,40 @@ object BackupSerializer {
                 })
             }
         })
+        put("assets", JSONArray().apply {
+            s.assets.forEach { a ->
+                put(JSONObject().apply {
+                    put("id", a.id); put("name", a.name); put("type", a.type); put("valueSen", a.valueSen)
+                    putNullable("investedSen", a.investedSen); put("note", a.note); put("isArchived", a.isArchived)
+                    put("createdAtEpochMs", a.createdAtEpochMs); put("updatedAtEpochMs", a.updatedAtEpochMs)
+                })
+            }
+        })
+        put("assetValuations", JSONArray().apply {
+            s.assetValuations.forEach { v ->
+                put(JSONObject().apply { put("id", v.id); put("assetId", v.assetId); put("epochDay", v.epochDay); put("valueSen", v.valueSen) })
+            }
+        })
+        put("automationInbox", JSONArray().apply {
+            s.automationInbox.forEach { i ->
+                put(JSONObject().apply {
+                    put("id", i.id); put("providerKey", i.providerKey); put("direction", i.direction); put("amountSen", i.amountSen)
+                    put("merchant", i.merchant); put("postedAtEpochMs", i.postedAtEpochMs); put("fingerprint", i.fingerprint)
+                    put("status", i.status); putNullable("suggestedCategoryId", i.suggestedCategoryId)
+                    putNullable("suggestedWalletId", i.suggestedWalletId); putNullable("transactionId", i.transactionId)
+                    put("confidence", i.confidence); put("createdAtEpochMs", i.createdAtEpochMs)
+                })
+            }
+        })
+        put("automationRules", JSONArray().apply {
+            s.automationRules.forEach { r ->
+                put(JSONObject().apply {
+                    put("id", r.id); put("matchText", r.matchText); putNullable("categoryId", r.categoryId)
+                    putNullable("walletId", r.walletId); put("source", r.source); put("isEnabled", r.isEnabled)
+                    put("createdAtEpochMs", r.createdAtEpochMs)
+                })
+            }
+        })
     }
 
     private fun decodeLedger(json: JSONObject): LedgerDatabaseSnapshot = LedgerDatabaseSnapshot(
@@ -1008,6 +1046,37 @@ object BackupSerializer {
                 note = o.optString("note", ""),
                 createdAtEpochMs = o.optLong("createdAtEpochMs", 0L),
                 updatedAtEpochMs = o.optLong("updatedAtEpochMs", 0L)
+            )
+        },
+        // Absent in backups made before schema v15: restores as empty.
+        assets = json.optArrayObjects("assets").map { o ->
+            com.diniy.duit.data.local.entity.AssetEntity(
+                id = o.getLong("id"), name = o.getString("name"), type = o.optString("type", "OTHER"),
+                valueSen = o.getLong("valueSen"), investedSen = o.optNullableLong("investedSen"), note = o.optString("note", ""),
+                isArchived = o.optBoolean("isArchived", false), createdAtEpochMs = o.optLong("createdAtEpochMs", 0L),
+                updatedAtEpochMs = o.optLong("updatedAtEpochMs", 0L)
+            )
+        },
+        assetValuations = json.optArrayObjects("assetValuations").map { o ->
+            com.diniy.duit.data.local.entity.AssetValuationEntity(
+                id = o.getLong("id"), assetId = o.getLong("assetId"), epochDay = o.getLong("epochDay"), valueSen = o.getLong("valueSen")
+            )
+        },
+        automationInbox = json.optArrayObjects("automationInbox").map { o ->
+            com.diniy.duit.data.local.entity.AutomationInboxEntity(
+                id = o.getLong("id"), providerKey = o.getString("providerKey"), direction = o.getString("direction"),
+                amountSen = o.getLong("amountSen"), merchant = o.optString("merchant", ""), postedAtEpochMs = o.getLong("postedAtEpochMs"),
+                fingerprint = o.getString("fingerprint"), status = o.optString("status", "PENDING"),
+                suggestedCategoryId = o.optNullableLong("suggestedCategoryId"), suggestedWalletId = o.optNullableLong("suggestedWalletId"),
+                transactionId = o.optNullableLong("transactionId"), confidence = o.optInt("confidence", 0),
+                createdAtEpochMs = o.optLong("createdAtEpochMs", 0L)
+            )
+        },
+        automationRules = json.optArrayObjects("automationRules").map { o ->
+            com.diniy.duit.data.local.entity.AutomationRuleEntity(
+                id = o.getLong("id"), matchText = o.getString("matchText"), categoryId = o.optNullableLong("categoryId"),
+                walletId = o.optNullableLong("walletId"), source = o.optString("source", "USER"),
+                isEnabled = o.optBoolean("isEnabled", true), createdAtEpochMs = o.optLong("createdAtEpochMs", 0L)
             )
         }
     )
