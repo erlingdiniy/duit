@@ -1,0 +1,122 @@
+package com.diniy.duit.feature.hub
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import com.diniy.duit.DuitApplication
+import com.diniy.duit.backup.AutoBackup
+import com.diniy.duit.core.ui.components.PrismaticButton
+import com.diniy.duit.core.ui.components.PrismaticButtonVariant
+import com.diniy.duit.core.ui.components.PrismaticTextField
+import com.diniy.duit.core.ui.theme.SpatialTheme
+import java.time.Instant
+import java.time.ZoneId
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+internal fun LazyListScope.autoBackupTool() = item(key = "autobackup") {
+    val context = LocalContext.current
+    val c = (context.applicationContext as DuitApplication).container
+    val scope = rememberCoroutineScope()
+    var tick by remember { mutableStateOf(0) }
+    val s = remember(tick) { AutoBackup.settings(context) }
+    val files = remember(tick) { runCatching { AutoBackup.list(context) }.getOrDefault(emptyList()) }
+    var pw by remember { mutableStateOf("") }
+    var pw2 by remember { mutableStateOf("") }
+    var every by rememberSaveable { mutableStateOf(s.everyDays) }
+    var keep by rememberSaveable { mutableStateOf(s.keep.toString()) }
+    var message by rememberSaveable { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var restoreTarget by remember { mutableStateOf<AutoBackup.BackupFile?>(null) }
+    var restorePw by remember { mutableStateOf("") }
+    var confirmText by rememberSaveable { mutableStateOf<String?>(null) }
+    var pending by remember { mutableStateOf<com.diniy.duit.backup.DecryptedBackupBundle?>(null) }
+    val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) runCatching { AutoBackup.setFolder(context, uri) }.onSuccess { tick++ }.onFailure { message = "That folder can't be used." }
+    }
+    fun when_(ms: Long) = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).toLocalDateTime().toString().replace('T', ' ').take(16)
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        InputsCard {
+            Caption("Backups are encrypted on this phone (AES-256) before they are written. Pick any folder, including Google Drive from the folder picker: duit. never sees your Google account and uses no server.")
+            PrismaticButton(text = if (s.folderUri == null) "Choose backup folder" else "Change folder", variant = PrismaticButtonVariant.Secondary, modifier = Modifier.fillMaxWidth(), onClick = { folderPicker.launch(null) })
+            s.folderUri?.let { Caption("Folder: ${it.lastPathSegment?.substringAfterLast(':') ?: it}") }
+            if (!s.enabled) {
+                PrismaticTextField(pw, { pw = it.take(64) }, "Backup password (8+ characters)", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
+                PrismaticTextField(pw2, { pw2 = it.take(64) }, "Repeat password", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    errorText = if (pw2.isNotEmpty() && pw2 != pw) "Passwords don't match" else null)
+                Caption("Keep this password safe. duit. can't recover it, and you need it to restore on a new phone.")
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(1 to "Daily", 7 to "Weekly").forEach { (d, l) ->
+                    PrismaticButton(text = l, modifier = Modifier.weight(1f), onClick = { every = d }, variant = if (every == d) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost)
+                }
+            }
+            CountField(keep, { keep = it }, "Keep the latest", "backups")
+            if (!s.enabled) {
+                PrismaticButton(text = "Turn on automatic backup", enabled = s.folderUri != null && pw.length >= 8 && pw == pw2, modifier = Modifier.fillMaxWidth(), onClick = {
+                    runCatching { AutoBackup.enable(context, pw.toCharArray(), every, keep.toIntOrNull() ?: 10) }.onSuccess { pw = ""; pw2 = ""; message = "Automatic backup is on."; tick++ }.onFailure { message = it.message }
+                })
+            } else {
+                PrismaticButton(text = "Back up now", enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
+                    busy = true
+                    scope.launch { runCatching { AutoBackup.runNow(context) }.onSuccess { message = "Saved $it" }.onFailure { message = it.message }; busy = false; tick++ }
+                })
+                PrismaticButton(text = "Turn off", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { AutoBackup.disable(context); tick++; message = "Automatic backup is off. Existing files are kept." })
+            }
+            ResultCard("Status", listOf(
+                "Automatic backup" to if (s.enabled) "On, every ${if (s.everyDays == 1) "day" else "${s.everyDays} days"}" else "Off",
+                "Last successful backup" to if (s.lastSuccessMs > 0) when_(s.lastSuccessMs) else "Never"
+            ), note = s.lastError?.let { "Last attempt failed: $it. It will retry when the phone is online and charged enough." })
+            message?.let { Text(it, style = SpatialTheme.typography.supportingInfo, color = SpatialTheme.colors.primaryText) }
+        }
+        if (files.isNotEmpty()) {
+            ResultCard("Backup history", files.take(10).map { it.name.removePrefix("duit-auto-").removeSuffix(".duitbackup") to "${it.sizeBytes / 1024} KB" },
+                note = "Tap Restore under a backup to bring it back. Your current data is replaced only after you confirm.")
+            files.take(10).forEach { f -> HubRow("Restore ${f.name.removePrefix("duit-auto-").removeSuffix(".duitbackup")}", "Needs the backup password") { restoreTarget = f; restorePw = ""; confirmText = null; pending = null } }
+        }
+        restoreTarget?.let { f ->
+            InputsCard {
+                Text("Restore ${f.name}", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+                if (pending == null) {
+                    PrismaticTextField(restorePw, { restorePw = it.take(64) }, "Backup password", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
+                    PrismaticButton(text = "Check backup", enabled = restorePw.isNotEmpty() && !busy, modifier = Modifier.fillMaxWidth(), onClick = {
+                        busy = true
+                        scope.launch {
+                            runCatching { withContext(Dispatchers.IO) { c.backupRestoreCoordinator.decryptAndPreviewBackup(AutoBackup.read(context, f), restorePw.toCharArray()) } }
+                                .onSuccess { b -> pending = b; confirmText = "Backup from ${when_(b.preview.createdAtEpochMs)}. Restoring replaces everything on this phone with it." }
+                                .onFailure { message = "Couldn't open this backup. Check the password." }
+                            busy = false
+                        }
+                    })
+                } else {
+                    confirmText?.let { Caption(it) }
+                    PrismaticButton(text = "Replace my data with this backup", enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
+                        val b = pending ?: return@PrismaticButton
+                        busy = true
+                        scope.launch { runCatching { c.backupRestoreCoordinator.restoreBackupAtomically(b) }.onSuccess { message = "Restored."; restoreTarget = null; pending = null }.onFailure { message = it.message ?: "Restore failed; your data was not changed." }; busy = false }
+                    })
+                }
+                PrismaticButton(text = "Cancel", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { restoreTarget = null; pending = null })
+            }
+        }
+    }
+}

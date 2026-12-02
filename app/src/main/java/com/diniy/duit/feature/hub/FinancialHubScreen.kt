@@ -42,6 +42,7 @@ enum class HubTool(val group: String, val title: String, val subtitle: String) {
     HEALTH("Intelligence", "Financial Health", "Score, 30-day forecast, unusual spending and subscriptions"),
     NET_WORTH("Wealth", "Net Worth & Assets", "EPF, ASB, Tabung Haji, investments, property and more"),
     BUSINESS("Business", "Business Mode", "Separate business spaces: invoices, quotations, stock, P&L and cash flow"),
+    AUTO_BACKUP("Manage", "Automatic Backup", "Encrypted backups to a folder you choose, including Google Drive"),
     CARDS("Manage", "Wallets & Cards", "Debit, credit and prepaid cards: statements, limits, cashback and points"),
     SCAN_RECEIPT("Manage", "Scan Receipt", "Read a receipt on this phone, check it, then save or record it"),
     IMPORT_CSV("Manage", "Import Bank Statement", "CSV or Excel: preview, map columns, skip duplicates, then import"),
@@ -139,6 +140,7 @@ private fun HubToolScreen(tool: HubTool, onBack: () -> Unit) {
             HubTool.ASSISTANT -> assistantTool()
             HubTool.SCAN_RECEIPT -> receiptScanTool()
             HubTool.CARDS -> smartCardsTool()
+            HubTool.AUTO_BACKUP -> autoBackupTool()
             HubTool.DEBT_DASHBOARD -> debtDashboardTool()
             HubTool.LIFE -> lifeTool()
             HubTool.ROAD_TAX -> roadTaxTool()
