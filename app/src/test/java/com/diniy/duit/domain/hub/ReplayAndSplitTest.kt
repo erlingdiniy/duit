@@ -52,4 +52,22 @@ class ReplayAndSplitTest {
         val current = MonthlyReplay.build(txs, YearMonth.of(2026, 12), LocalDate.of(2026, 12, 2), ZoneOffset.UTC)
         assertEquals(2, current.noSpendDays)
     }
+
+    @Test fun rangeReplayMatchesMonthlyAndCoversWeekAndYear() {
+        val txs = listOf(
+            tx(LocalDate.of(2026, 11, 3), TransactionType.EXPENSE, 20_000),
+            tx(LocalDate.of(2026, 11, 10), TransactionType.EXPENSE, 80_000, "Bills"),
+            tx(LocalDate.of(2026, 1, 10), TransactionType.EXPENSE, 5_000)
+        )
+        val today = LocalDate.of(2026, 12, 2)
+        val m = MonthlyReplay.range(MonthlyReplay.Span.MONTH, 1, today)
+        assertEquals(MonthlyReplay.build(txs, YearMonth.of(2026, 11), today, ZoneOffset.UTC), MonthlyReplay.buildRange(txs, m, today, ZoneOffset.UTC))
+        val w = MonthlyReplay.range(MonthlyReplay.Span.WEEK, 0, LocalDate.of(2026, 11, 12))
+        assertEquals(LocalDate.of(2026, 11, 9), w.start)
+        assertEquals(80_000L, MonthlyReplay.buildRange(txs, w, LocalDate.of(2026, 11, 12), ZoneOffset.UTC).expenseSen)
+        val y = MonthlyReplay.buildRange(txs, MonthlyReplay.range(MonthlyReplay.Span.YEAR, 0, today), today, ZoneOffset.UTC)
+        assertEquals(105_000L, y.expenseSen)
+        assertEquals(365, y.dailyExpenseSen.size)
+        assertEquals(listOf(5_000L, 0, 0, 0, 0, 0, 0, 0, 0, 0, 100_000L, 0), MonthlyReplay.monthlyTotals(txs, 2026, ZoneOffset.UTC))
+    }
 }

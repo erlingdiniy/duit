@@ -43,7 +43,10 @@ enum class HubTool(val group: String, val title: String, val subtitle: String) {
     NET_WORTH("Wealth", "Net Worth & Assets", "EPF, ASB, Tabung Haji, investments, property and more"),
     BUSINESS("Business", "Business Mode", "Separate business spaces: invoices, quotations, stock, P&L and cash flow"),
     IMPORT_CSV("Manage", "Import Bank Statement (CSV)", "Preview, map columns, skip duplicates, then import"),
-    MONTHLY_REPLAY("Reports", "Monthly Replay", "Your month in review, spending heatmap and a private share card"),
+    ASSISTANT("Intelligence", "Financial Assistant", "Ask about your spending, income, net worth and more"),
+    MONTHLY_REPLAY("Reports", "Replay & Reports", "Weekly, monthly and yearly review with PDF and Excel export"),
+    DEBT_DASHBOARD("Debt", "Debt Dashboard", "All your debts and PayLater in one place, with a debt-free date"),
+    LIFE("Life & Family", "Life & Family", "Wishlist, event budgets, group expenses, no-spend challenge, journal"),
     LIFE_GOALS("Life & Family", "Raya, Wedding & Haji Planner", "How much to save each month for a big life event"),
     BILL_SPLIT("Life & Family", "Bill Split", "Split a bill with service charge and SST, equally or by share"),
     AUTOMATION("Automation", "Smart Automation", "Detect bank and e-wallet payments, review them in the Inbox"),
@@ -130,6 +133,9 @@ private fun HubToolScreen(tool: HubTool, onBack: () -> Unit) {
             HubTool.LIFE_GOALS -> lifeGoalsTool()
             HubTool.MTD -> mtdTool()
             HubTool.BUSINESS -> businessTool()
+            HubTool.ASSISTANT -> assistantTool()
+            HubTool.DEBT_DASHBOARD -> debtDashboardTool()
+            HubTool.LIFE -> lifeTool()
             HubTool.ROAD_TAX -> roadTaxTool()
             HubTool.PTPTN -> ptptnTool()
             HubTool.SALARY -> salaryTool()
@@ -142,7 +148,7 @@ private fun HubToolScreen(tool: HubTool, onBack: () -> Unit) {
             HubTool.EMERGENCY_FUND -> emergencyTool()
             HubTool.FINANCIAL_FREEDOM -> freedomTool()
         }
-        if (tool.group in setOf("Malaysian Finance", "Calculators", "Debt", "Planning", "Life & Family")) item(key = "tool_disclaimer") {
+        if (tool.group in setOf("Malaysian Finance", "Calculators", "Debt", "Planning", "Life & Family") && tool != HubTool.LIFE) item(key = "tool_disclaimer") {
             Text(
                 "Estimate only, not financial advice. Nothing here is saved or changes your records.",
                 style = SpatialTheme.typography.caption,

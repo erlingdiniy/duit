@@ -47,6 +47,59 @@ object MonthlyReplay {
         val savingsRatePct: Int? get() = if (incomeSen <= 0) null else (netSen * 100 / incomeSen).toInt()
     }
 
+    enum class Span { WEEK, MONTH, YEAR }
+
+    data class Range(val span: Span, val start: LocalDate, val end: LocalDate, val label: String)
+
+    /** The [offset]-th previous week (Mon-Sun), month or year, counting back from [today]. */
+    fun range(span: Span, offset: Int, today: LocalDate): Range = when (span) {
+        Span.WEEK -> today.with(java.time.DayOfWeek.MONDAY).minusWeeks(offset.toLong()).let { Range(span, it, it.plusDays(6), "Week of $it") }
+        Span.MONTH -> YearMonth.from(today).minusMonths(offset.toLong()).let { Range(span, it.atDay(1), it.atEndOfMonth(), "${it.month.name.lowercase().replaceFirstChar { c -> c.uppercase() }} ${it.year}") }
+        Span.YEAR -> today.minusYears(offset.toLong()).let { Range(span, it.withDayOfYear(1), it.withDayOfYear(it.lengthOfYear()), "${it.year} Wrapped") }
+    }
+
+    private fun previous(r: Range): Range = when (r.span) {
+        Span.WEEK -> Range(r.span, r.start.minusWeeks(1), r.end.minusWeeks(1), "")
+        Span.MONTH -> YearMonth.from(r.start).minusMonths(1).let { Range(r.span, it.atDay(1), it.atEndOfMonth(), "") }
+        Span.YEAR -> Range(r.span, r.start.minusYears(1), r.start.minusDays(1), "")
+    }
+
+    /** Same as [build] for any week, month or year. dailyExpenseSen has one entry per day of the range. */
+    fun buildRange(txs: List<FinanceTransaction>, r: Range, today: LocalDate, zone: ZoneId = ZoneId.systemDefault()): Replay {
+        fun date(t: FinanceTransaction) = Instant.ofEpochMilli(t.occurredAtEpochMs).atZone(zone).toLocalDate()
+        val real = txs.filter { it.type != TransactionType.TRANSFER }
+        fun inRange(t: FinanceTransaction, a: LocalDate, b: LocalDate) = date(t).let { !it.isBefore(a) && !it.isAfter(b) }
+        val inR = real.filter { inRange(it, r.start, r.end) }
+        val expenses = inR.filter { it.type == TransactionType.EXPENSE }
+        val days = (r.end.toEpochDay() - r.start.toEpochDay() + 1).toInt()
+        val daily = LongArray(days)
+        expenses.forEach { daily[(date(it).toEpochDay() - r.start.toEpochDay()).toInt()] += it.amountSen }
+        val lastIdx = when { today.isBefore(r.start) -> 0; today.isAfter(r.end) -> days; else -> (today.toEpochDay() - r.start.toEpochDay() + 1).toInt() }
+        val prev = previous(r)
+        return Replay(
+            month = YearMonth.from(r.start),
+            incomeSen = inR.filter { it.type == TransactionType.INCOME }.sumOf { it.amountSen },
+            expenseSen = expenses.sumOf { it.amountSen },
+            topCategories = expenses.groupBy { it.category.ifBlank { "Other" } }.mapValues { (_, v) -> v.sumOf { it.amountSen } }
+                .entries.sortedByDescending { it.value }.take(3).map { it.key to it.value },
+            biggestExpense = expenses.maxByOrNull { it.amountSen },
+            noSpendDays = (0 until lastIdx).count { daily[it] == 0L },
+            dailyExpenseSen = daily.toList(),
+            previousExpenseSen = real.filter { it.type == TransactionType.EXPENSE && inRange(it, prev.start, prev.end) }.sumOf { it.amountSen },
+            transactionCount = inR.size
+        )
+    }
+
+    /** Monthly spending totals for a year (12 entries), used by Yearly Wrapped. */
+    fun monthlyTotals(txs: List<FinanceTransaction>, year: Int, zone: ZoneId = ZoneId.systemDefault()): List<Long> {
+        val out = LongArray(12)
+        txs.filter { it.type == TransactionType.EXPENSE }.forEach { t ->
+            val d = Instant.ofEpochMilli(t.occurredAtEpochMs).atZone(zone).toLocalDate()
+            if (d.year == year) out[d.monthValue - 1] += t.amountSen
+        }
+        return out.toList()
+    }
+
     /** Transfers are excluded. Days after [today] in the current month are not counted as no-spend days. */
     fun build(txs: List<FinanceTransaction>, month: YearMonth, today: LocalDate, zone: ZoneId = ZoneId.systemDefault()): Replay {
         fun date(t: FinanceTransaction) = Instant.ofEpochMilli(t.occurredAtEpochMs).atZone(zone).toLocalDate()

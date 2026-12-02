@@ -1,0 +1,331 @@
+package com.diniy.duit.feature.hub
+
+import android.content.Intent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.diniy.duit.DuitApplication
+import com.diniy.duit.core.currency.MyrFormatter
+import com.diniy.duit.core.export.ReportDoc
+import com.diniy.duit.core.export.ReportFiles
+import com.diniy.duit.core.ui.components.PrismaticButton
+import com.diniy.duit.core.ui.components.PrismaticButtonVariant
+import com.diniy.duit.core.ui.components.PrismaticMoneyField
+import com.diniy.duit.core.ui.components.PrismaticTextField
+import com.diniy.duit.core.ui.components.SpatialGlassCard
+import com.diniy.duit.core.ui.components.SpatialGlassSection
+import com.diniy.duit.core.ui.state.LocalPrivacySettings
+import com.diniy.duit.core.ui.state.PrivacyMask
+import com.diniy.duit.core.ui.theme.SpatialTheme
+import com.diniy.duit.data.local.entity.LifeItemEntity
+import com.diniy.duit.domain.assistant.FinancialAssistant
+import com.diniy.duit.domain.hub.DebtPayoffPlanner
+import com.diniy.duit.domain.hub.MonthlyReplay
+import com.diniy.duit.domain.life.LifeCalculators
+import com.diniy.duit.domain.model.DebtDirection
+import com.diniy.duit.domain.wealth.NetWorthCalculator
+import java.time.LocalDate
+import kotlinx.coroutines.launch
+
+@Composable
+private fun money(sen: Long) = PrivacyMask.formatBalance(sen, LocalPrivacySettings.current)
+
+// ---------------- Replay (week / month / year) ----------------
+
+internal fun LazyListScope.replayTool() = item(key = "replay") {
+    val c = (LocalContext.current.applicationContext as DuitApplication).container
+    val context = LocalContext.current
+    val txs by c.transactionRepository.observeTransactions().collectAsState(initial = emptyList())
+    var span by rememberSaveable { mutableStateOf(MonthlyReplay.Span.MONTH.name) }
+    var offset by rememberSaveable { mutableStateOf(0) }
+    val today = remember { LocalDate.now() }
+    val range = MonthlyReplay.range(MonthlyReplay.Span.valueOf(span), offset, today)
+    val r = remember(txs, range) { MonthlyReplay.buildRange(txs, range, today) }
+    val colors = SpatialTheme.colors
+    val prevLabel = when (range.span) { MonthlyReplay.Span.WEEK -> "last week"; MonthlyReplay.Span.MONTH -> "last month"; MonthlyReplay.Span.YEAR -> "last year" }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("WEEK" to "Weekly", "MONTH" to "Monthly", "YEAR" to "Yearly").forEach { (k, l) ->
+                PrismaticButton(text = l, modifier = Modifier.weight(1f), onClick = { span = k; offset = 0 }, variant = if (span == k) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost)
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PrismaticButton(text = "Previous", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), enabled = offset < 60, onClick = { offset++ })
+            PrismaticButton(text = "Next", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), enabled = offset > 0, onClick = { offset-- })
+        }
+        val summary = listOf(
+            "Income" to money(r.incomeSen), "Spending" to money(r.expenseSen), "Net" to money(r.netSen),
+            "Saved" to (r.savingsRatePct?.let { "$it%" } ?: "—"),
+            "vs $prevLabel" to (r.expenseChangePct?.let { if (it <= 0) "${-it}% less" else "$it% more" } ?: "—"),
+            "No-spend days" to r.noSpendDays.toString(), "Transactions" to r.transactionCount.toString()
+        )
+        ResultCard(range.label, summary, note = if (r.transactionCount == 0) "No records in this period yet." else null)
+        if (r.topCategories.isNotEmpty()) ResultCard("Top categories", r.topCategories.map { it.first to money(it.second) },
+            note = r.biggestExpense?.let { "Biggest expense: ${it.title.ifBlank { it.category }}, ${money(it.amountSen)}" })
+        if (range.span == MonthlyReplay.Span.YEAR) {
+            val months = MonthlyReplay.monthlyTotals(txs, range.start.year)
+            val max = (months.maxOrNull() ?: 0L).coerceAtLeast(1L)
+            SpatialGlassCard(modifier = Modifier.fillMaxWidth()) {
+                Text("Spending by month", style = SpatialTheme.typography.cardTitle, color = colors.primaryText)
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 10.dp)) {
+                    months.forEachIndexed { i, v ->
+                        Column(Modifier.weight(1f).semantics { contentDescription = "Month ${i + 1}: ${MyrFormatter.format(v)}" }) {
+                            Box(Modifier.fillMaxWidth().height(80.dp)) {
+                                Box(Modifier.fillMaxWidth().height((80f * v / max).dp.coerceAtLeast(2.dp)).align(androidx.compose.ui.Alignment.BottomCenter)
+                                    .clip(RoundedCornerShape(4.dp)).background(colors.primaryAction.copy(alpha = if (v == 0L) 0.12f else 0.85f)))
+                            }
+                            Text("JFMAMJJASOND"[i].toString(), style = SpatialTheme.typography.caption, color = colors.secondaryText)
+                        }
+                    }
+                }
+            }
+        } else {
+            SpatialGlassCard(modifier = Modifier.fillMaxWidth()) {
+                Text("Spending heatmap", style = SpatialTheme.typography.cardTitle, color = colors.primaryText)
+                val max = (r.dailyExpenseSen.maxOrNull() ?: 0L).coerceAtLeast(1L)
+                val firstDow = range.start.dayOfWeek.value - 1
+                val cells = List(firstDow) { -1L } + r.dailyExpenseSen
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 10.dp)) {
+                    cells.chunked(7).forEach { week ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            (0 until 7).forEach { i ->
+                                val v = week.getOrNull(i) ?: -1L
+                                Box(Modifier.weight(1f).height(26.dp).clip(RoundedCornerShape(6.dp))
+                                    .background(if (v < 0) Color.Transparent else colors.primaryAction.copy(alpha = if (v <= 0) 0.08f else 0.25f + 0.75f * (v.toFloat() / max))))
+                            }
+                        }
+                    }
+                }
+                Caption("Darker = more spending that day. Empty squares are no-spend days.")
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val doc = ReportDoc("duit. ${range.label}", listOf("${range.start} to ${range.end}", "Transfers between your own wallets are excluded."),
+                listOf("Summary" to summary.map { (a, b) -> a to b }, "Top categories" to r.topCategories.map { it.first to MyrFormatter.format(it.second) }))
+            PrismaticButton(text = "PDF report", variant = PrismaticButtonVariant.Secondary, modifier = Modifier.weight(1f), enabled = r.transactionCount > 0,
+                onClick = { ReportFiles.exportAndShare(context, doc, "duit-${range.span.name.lowercase()}-${range.start}", pdf = true) })
+            PrismaticButton(text = "Excel", variant = PrismaticButtonVariant.Secondary, modifier = Modifier.weight(1f), enabled = r.transactionCount > 0,
+                onClick = { ReportFiles.exportAndShare(context, doc, "duit-${range.span.name.lowercase()}-${range.start}", pdf = false) })
+        }
+        PrismaticButton(text = "Share summary (no amounts)", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = r.transactionCount > 0, onClick = {
+            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, MonthlyReplay.shareText(r).replaceFirst(Regex("""^My .*? money replay"""), "My ${range.label} money replay"))
+            context.startActivity(Intent.createChooser(send, "Share replay").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        })
+        if (LocalPrivacySettings.current.isAnyMaskActive) Caption("Amounts are hidden on screen. PDF and Excel reports contain amounts, so share them carefully.")
+    }
+}
+
+// ---------------- Financial Assistant ----------------
+
+internal fun LazyListScope.assistantTool() = item(key = "assistant") {
+    val c = (LocalContext.current.applicationContext as DuitApplication).container
+    val txs by c.transactionRepository.observeTransactions().collectAsState(initial = emptyList())
+    val wallets by c.walletRepository.observeWallets().collectAsState(initial = emptyList())
+    val assets by c.wealthRepository.observeAssets().collectAsState(initial = emptyList())
+    val debts by c.obligationRepository.observeDebts().collectAsState(initial = emptyList())
+    val payLater by c.obligationRepository.observePayLaterPlans().collectAsState(initial = emptyList())
+    val categories by c.categoryRepository.observeCategories().collectAsState(initial = emptyList())
+    var question by rememberSaveable { mutableStateOf("") }
+    val history = remember { mutableStateListOf<Pair<String, String>>() }
+    val privacy = LocalPrivacySettings.current
+    fun ask(q: String) {
+        if (q.isBlank()) return
+        val ctx = FinancialAssistant.Context(
+            txs, wallets.filter { !it.isArchived && it.isIncludedInTotalBalance }.sumOf { it.balanceSen },
+            NetWorthCalculator.compute(wallets, assets, debts, payLater), categories.map { it.name }.distinct(), LocalDate.now()
+        )
+        val a = FinancialAssistant.answer(q, ctx).text
+        history.add(0, q to if (privacy.isAnyMaskActive) a.replace(Regex("""-?RM [\d,]+\.\d{2}"""), PrivacyMask.MASKED_MYR) else a)
+        question = ""
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        InputsCard {
+            PrismaticTextField(question, { question = it.take(160) }, "Ask about your money")
+            PrismaticButton(text = "Ask", enabled = question.isNotBlank(), modifier = Modifier.fillMaxWidth(), onClick = { ask(question) })
+            Caption("Answers come only from records on this phone, using fixed rules. It is not an AI model and does not give financial advice.")
+        }
+        if (history.isEmpty()) {
+            FinancialAssistant.SUPPORTED.take(5).forEach { s -> HubRow(s.substringBefore(" / "), "Tap to ask") { ask(s.substringBefore(" / ")) } }
+        }
+        history.forEach { (q, a) ->
+            SpatialGlassCard(modifier = Modifier.fillMaxWidth()) {
+                Text(q, style = SpatialTheme.typography.caption, color = SpatialTheme.colors.secondaryText)
+                Text(a, style = SpatialTheme.typography.supportingInfo, color = SpatialTheme.colors.primaryText, modifier = Modifier.padding(top = 6.dp))
+            }
+        }
+    }
+}
+
+// ---------------- Debt dashboard (from saved debts and PayLater) ----------------
+
+internal fun LazyListScope.debtDashboardTool() = item(key = "debtdash") {
+    val c = (LocalContext.current.applicationContext as DuitApplication).container
+    val debts by c.obligationRepository.observeDebts().collectAsState(initial = emptyList())
+    val payLater by c.obligationRepository.observePayLaterPlans().collectAsState(initial = emptyList())
+    val rates = remember { mutableStateMapOf() }
+    var extra by rememberSaveable { mutableStateOf("") }
+    val owe = debts.filter { !it.isArchived && it.direction == DebtDirection.I_OWE && it.originalAmountSen > it.paidSen }
+    val pl = payLater.filter { !it.isArchived && it.purchaseAmountSen + it.feeOrInterestSen > it.paidSen }
+    val rows = owe.map { Triple("debt-${it.id}", "${it.title.ifBlank { it.counterpartyName }} (debt)", it.originalAmountSen - it.paidSen) to (it.scheduledRepaymentSen ?: 0L) } +
+        pl.map { Triple("pl-${it.id}", "${it.title} · ${it.providerName}", it.purchaseAmountSen + it.feeOrInterestSen - it.paidSen) to (it.purchaseAmountSen + it.feeOrInterestSen) / it.instalmentCount.coerceAtLeast(1) }
+    val total = rows.sumOf { it.first.third }
+    val minimums = rows.sumOf { it.second }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        ResultCard(
+            "You owe ${money(total)}",
+            listOf("Debts" to money(owe.sumOf { it.originalAmountSen - it.paidSen }), "PayLater" to money(pl.sumOf { it.purchaseAmountSen + it.feeOrInterestSen - it.paidSen }), "Monthly repayments" to money(minimums), "Open accounts" to rows.size.toString()),
+            note = "From your Planning → Bills records. Add or edit debts there; nothing is duplicated here."
+        )
+        if (rows.isEmpty()) Caption("No unpaid debts or PayLater plans. Nice.") else {
+            InputsCard {
+                Caption("Optional: add each yearly rate (duit. doesn't store rates for debts). Leave 0 for interest-free.")
+                rows.forEach { (r, _) -> PercentField(rates[r.first] ?: "", { rates[r.first] = it }, r.second) }
+                PrismaticMoneyField(extra, { extra = it }, "Extra you can pay each month")
+            }
+            val budget = minimums + (sen(extra) ?: 0)
+            val plan = rows.map { (r, min) -> DebtPayoffPlanner.Debt(r.second, r.third, bps(rates[r.first] ?: "") ?: 0, min) }
+            if (budget <= 0) NeedInput("Set a monthly repayment on your debts, or enter an extra amount.") else DebtPayoffPlanner.Strategy.entries.forEach { s ->
+                val p = DebtPayoffPlanner.plan(plan, budget, s)
+                ResultCard(
+                    if (s == DebtPayoffPlanner.Strategy.SNOWBALL) "Snowball (smallest first)" else "Avalanche (highest rate first)",
+                    if (p.feasible) listOf("Debt-free in" to duration(p.months), "Debt-free by" to LocalDate.now().plusMonths(p.months.toLong()).let { "${it.month.name.lowercase().replaceFirstChar { c -> c.uppercase() }} ${it.year}" }, "Interest" to money(p.totalInterestSen))
+                    else listOf("Result" to "Not paid off in 50 years"),
+                    note = if (p.feasible) "Order: " + p.payoffOrder.joinToString(" → ") else "Repayments don't cover the interest. Increase the monthly amount."
+                )
+            }
+        }
+    }
+}
+
+private fun mutableStateMapOf() = androidx.compose.runtime.mutableStateMapOf<String, String>()
+
+// ---------------- Life & Family ----------------
+
+private enum class LifeTab(val kind: String, val label: String) { WISH("WISHLIST", "Wishlist"), EVENT("EVENT", "Event & travel"), GROUP("GROUP", "Group expenses"), NOSPEND("NO_SPEND", "No-spend"), JOURNAL("JOURNAL", "Journal") }
+
+@OptIn(ExperimentalLayoutApi::class)
+internal fun LazyListScope.lifeTool() = item(key = "life") {
+    val c = (LocalContext.current.applicationContext as DuitApplication).container
+    val repo = c.lifeRepository
+    val scope = rememberCoroutineScope()
+    var tab by rememberSaveable { mutableStateOf(LifeTab.WISH.name) }
+    val t = LifeTab.valueOf(tab)
+    val items by repo.dao.observeItems(t.kind).collectAsState(initial = emptyList())
+    val entries by repo.dao.observeEntries().collectAsState(initial = emptyList())
+    val txs by c.transactionRepository.observeTransactions().collectAsState(initial = emptyList())
+    var title by rememberSaveable { mutableStateOf("") }
+    var amount by rememberSaveable { mutableStateOf("") }
+    var members by rememberSaveable { mutableStateOf("") }
+    var days by rememberSaveable { mutableStateOf("7") }
+    var error by remember { mutableStateOf<String?>(null) }
+    val today = LocalDate.now()
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            LifeTab.entries.forEach { x -> PrismaticButton(text = x.label, onClick = { tab = x.name }, variant = if (tab == x.name) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost) }
+        }
+        InputsCard {
+            PrismaticTextField(title, { title = it.take(80) }, when (t) { LifeTab.WISH -> "What do you want?"; LifeTab.EVENT -> "Event or trip name"; LifeTab.GROUP -> "Group name (e.g. Langkawi trip)"; LifeTab.NOSPEND -> "Challenge name"; LifeTab.JOURNAL -> "How do you feel about money today?" })
+            if (t == LifeTab.WISH || t == LifeTab.EVENT) PrismaticMoneyField(amount, { amount = it }, if (t == LifeTab.WISH) "Price" else "Budget")
+            if (t == LifeTab.GROUP) PrismaticTextField(members, { members = it.take(200) }, "Members, separated by commas")
+            if (t == LifeTab.NOSPEND) CountField(days, { days = it }, "Length", "days")
+            error?.let { Text(it, color = SpatialTheme.colors.expense, style = SpatialTheme.typography.caption) }
+            PrismaticButton(text = "Add", enabled = title.isNotBlank(), modifier = Modifier.fillMaxWidth(), onClick = {
+                val names = members.split(",").map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+                if (t == LifeTab.GROUP && names.size < 2) { error = "Add at least two members."; return@PrismaticButton }
+                val len = int(days, 1..365) ?: 7
+                scope.launch {
+                    runCatching {
+                        repo.saveItem(LifeItemEntity(0, t.kind, title, sen(amount), if (t == LifeTab.NOSPEND) today.toEpochDay() else null,
+                            if (t == LifeTab.NOSPEND) today.plusDays(len - 1L).toEpochDay() else null, names.joinToString(","), if (t == LifeTab.WISH) "WANT" else "ACTIVE", "", 0))
+                    }.onSuccess { title = ""; amount = ""; members = ""; error = null }.onFailure { error = it.message }
+                }
+            })
+        }
+        items.forEach { item ->
+            val mine = entries.filter { it.itemId == item.id }
+            SpatialGlassCard(modifier = Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(item.title, style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+                    when (t) {
+                        LifeTab.WISH -> {
+                            val saved = mine.sumOf { it.amountSen }
+                            val price = item.amountSen ?: 0
+                            Caption("Saved ${money(saved)} of ${money(price)} · ${item.status.lowercase()}" + if (price > saved && item.status == "WANT") " · wait 30 days before buying to avoid impulse spending" else "")
+                            LifeEntryRow(item.id, "Add to savings", false)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                PrismaticButton(text = "Bought", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = { scope.launch { repo.saveItem(item.copy(status = "BOUGHT")) } })
+                                PrismaticButton(text = "Skip it", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = { scope.launch { repo.saveItem(item.copy(status = "SKIPPED")) } })
+                            }
+                        }
+                        LifeTab.EVENT -> {
+                            val spent = mine.sumOf { it.amountSen }
+                            val budget = item.amountSen ?: 0
+                            Caption("Spent ${money(spent)} of ${money(budget)} · " + if (spent > budget) "over by ${money(spent - budget)}" else "left ${money(budget - spent)}")
+                            mine.take(5).forEach { e -> Caption("• ${e.note.ifBlank { "Expense" }} ${money(e.amountSen)}") }
+                            LifeEntryRow(item.id, "Add expense", false)
+                        }
+                        LifeTab.GROUP -> {
+                            val names = item.members.split(",").filter { it.isNotBlank() }
+                            val settle = runCatching { LifeCalculators.settleUp(names, mine.map { it.person to it.amountSen }) }.getOrDefault(emptyList())
+                            Caption("Total ${money(mine.sumOf { it.amountSen })} · ${names.joinToString(", ")}")
+                            settle.forEach { s -> Caption("${s.from} pays ${s.to} ${money(s.amountSen)}") }
+                            if (settle.isEmpty() && mine.isNotEmpty()) Caption("All settled.")
+                            LifeEntryRow(item.id, "Add expense", true, names)
+                        }
+                        LifeTab.NOSPEND -> {
+                            val start = LocalDate.ofEpochDay(item.startEpochDay ?: today.toEpochDay())
+                            val end = LocalDate.ofEpochDay(item.endEpochDay ?: today.toEpochDay())
+                            val r = LifeCalculators.noSpend(txs, start, end, today)
+                            Caption("${r.noSpendDays} no-spend days of ${r.elapsedDays} so far (${r.totalDays}-day challenge, $start to $end). Based on your real expenses.")
+                        }
+                        LifeTab.JOURNAL -> Caption(LocalDate.ofEpochDay(item.createdAtEpochMs / 86_400_000L).toString())
+                    }
+                    PrismaticButton(text = "Delete", variant = PrismaticButtonVariant.Ghost, onClick = { scope.launch { repo.dao.deleteItem(item.id) } })
+                }
+            }
+        }
+        Caption("Life & Family records stay on this phone. Sharing with a partner or family across phones needs encrypted sync, which is not available yet.")
+    }
+}
+
+@Composable
+private fun LifeEntryRow(itemId: Long, label: String, withPayer: Boolean, members: List<String> = emptyList()) {
+    val repo = (LocalContext.current.applicationContext as DuitApplication).container.lifeRepository
+    val scope = rememberCoroutineScope()
+    var amount by rememberSaveable(itemId) { mutableStateOf("") }
+    var note by rememberSaveable(itemId) { mutableStateOf("") }
+    var payer by rememberSaveable(itemId) { mutableStateOf(0) }
+    PrismaticMoneyField(amount, { amount = it }, "Amount")
+    if (!withPayer) PrismaticTextField(note, { note = it.take(80) }, "Note (optional)")
+    if (withPayer && members.isNotEmpty()) PrismaticButton(text = "Paid by: ${members[payer % members.size]}", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { payer = (payer + 1) % members.size })
+    PrismaticButton(text = label, variant = PrismaticButtonVariant.Secondary, modifier = Modifier.fillMaxWidth(), onClick = {
+        val a = sen(amount) ?: return@PrismaticButton
+        scope.launch { repo.addEntry(itemId, a, if (withPayer) members.getOrElse(payer % members.size.coerceAtLeast(1)) { "" } else "", note, LocalDate.now().toEpochDay()); amount = ""; note = "" }
+    })
+}
