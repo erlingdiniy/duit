@@ -13,17 +13,18 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 - **CP8** `faccb83` LHDN MTD formula, road tax, PTPTN, Play-verified provider IDs, parser kinds, schema v16.
 - **CP9** `12c04b6`/`46402e2` Business accounting + Business Mode UI, PDF/XLSX writers, FileProvider in main.
 - **CP10** `59a29cb` Assistant, Replay week/month/year + reports, Debt Dashboard, Life & Family.
+- **CP13** `7995c46`..`7f83af3` Smart Cards (schema v17, engine, UI, automation matching), automatic encrypted backup to a chosen folder (Google Drive via system picker).
 - **CP12** `bab98a8`+ Tesseract OCR receipt scan, PDF statement import (text + OCR fallback), APK size work, Mono/Verde dark switch fix, asset value history chart.
 - **CP11** XLSX import + receipt text parser; Settings 3.0 "Money tools" (Financial Hub, Financial Spaces, Smart Automation, Intelligence); Widget Studio entry enabled; tablet width cap; test heap 1.5 GB.
 
 ## Next tasks (resume here)
 1. Onboarding 3.0 for new users only (theme + module choices -> Home modules); never re-run for existing users.
 2. Bahasa Melayu: app-language setting + string resources (v12 screens first, then legacy screens). Currently English only.
-3. Google Drive encrypted backup to the user's own Drive (Storage Access Framework export works today; direct Drive API needs an OAuth client: owner action). Then local-first encrypted sync design; shared finance invites; desktop/web/Wear companions.
-4. Developer Center 4.0 (private Worker repo `duit-developer-console`).
-5. Mono. widget skin; remaining Settings sections (Connected Devices, Data Management grouping).
-6. Wealth: dividends, investment performance (XIRR), EPF/ASB dividend projection.
-7. QA still open: TalkBack pass, Pure/Candy/Verde screenshots of every new screen, small-screen (<360dp), LHDN e-PCB cross-check, real thermal-receipt OCR samples, real bank PDF layouts.
+3. Wealth: dividends (needs schema v18 table) and investment performance (XIRR); EPF/ASB dividend projection.
+4. Encrypted sync: file-based first (export/merge encrypted change sets through the same folder as automatic backup), conflict rules, then LAN; shared-finance invites; desktop/web/Wear companions.
+5. Developer Center 4.0 (private Worker repo `duit-developer-console`).
+6. Mono. widget skin; remaining Settings sections (Connected Devices, Data Management grouping).
+7. QA still open: TalkBack pass, Pure/Candy/Verde screenshots of new screens, small-screen (<360dp), LHDN e-PCB cross-check, real thermal-receipt OCR, real bank PDF layouts, real card notification formats.
 
 ## QA build (isolated, never touches production)
 ```powershell
@@ -32,7 +33,7 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 `com.diniy.duit.bench`, debug-signed, its own data. Staged copy: `Documents\duit-release-staging\v12.0.0-qa\duit-12.0.0-qa-bench.apk` (outside Git). Production `com.diniy.duit.beta` v11.1.1 is untouched. A public v12.0.0 later uses `duitBetaVersionName=12.0.0`, `duitBetaVersionCode=12000000`.
 
 ## Database
-- Schema **v16**: `MIGRATION_14_15` (assets, valuations, automation inbox/rules) and `MIGRATION_15_16` (8 business/life tables + `automation_inbox.kind` default PAYMENT) are additive. Tested 14→15, 15→16 and all older chains.
+- Schema **v17** (`MIGRATION_16_17`: cards, card_entries, automation_inbox.cardId; additive; tested). Schema v16: `MIGRATION_14_15` (assets, valuations, automation inbox/rules) and `MIGRATION_15_16` (8 business/life tables + `automation_inbox.kind` default PAYMENT) are additive. Tested 14→15, 15→16 and all older chains.
 - Encrypted backup `dbSchemaVersion` 16 carries all new tables with FK validation; older backups restore them as empty. Automation mode is device-only (SharedPreferences), not backed up.
 
 ## Matrix
@@ -81,10 +82,16 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 | 9 | Weekly / Yearly replay, PDF + Excel reports | Verified | Business reports too |
 | 8 | Debt Dashboard from saved debts + PayLater, debt-free date | Verified | Rates entered per session (not stored) |
 | 11 | Wishlist, event/travel budgets, group expenses + settle-up, no-spend challenge, journal | Implemented (unverified) | Settle-up and no-spend unit-tested; UI not yet exercised on emulator |
+| 14 | Smart Cards: debit/credit/prepaid, last 4 only, bank/network, colours, digital card face, linked wallet, card history | Verified | Emulator: card created, purchase + repayment; unit tests for maths, isolation, dedupe |
+| 14 | Credit: limit, available credit, statement cycle/balance, minimum due (bps + RM50 floor), due date, repayments, fees/interest, refunds, cashback, points, expiry reminders | Verified | Minimum-payment default 5% / RM50 is configurable per card; not bank-verified |
+| 14 | Card liabilities in net worth (no double count with linked debt record) | Verified | |
+| 14 | Card matching from notifications ("card ending 1234", single exact match only) | Verified | Synthetic text; real bank formats unvalidated |
+| 14 | Tracking monthly limit per card, card spending comparison | Verified | Tracking only, not bank-enforced |
+| 12 | Automatic encrypted backup to chosen folder incl. Google Drive (system picker), schedule, history, restore | Verified | Emulator: local folder; Google Drive provider not tested on emulator (needs a signed-in Drive app) |
 | 15 | Full suite green, isolation check | Verified | See below |
 
-## Last verification (CP12)
-- `:app:testDebugUnitTest` 350/350, `:app:testBetaUnitTest` 383/383, `connectedDebugAndroidTest` OcrAccuracyTest on emulator-5554, `:app:assembleDebug`, `:app:assembleBeta`, `:app:verifyBetaReleaseIsolation`, `:app:assembleBenchmark` all pass.
+## Last verification (CP13)
+- `:app:testDebugUnitTest` 355/355, `:app:testBetaUnitTest` 388/388, `connectedDebugAndroidTest` OcrAccuracyTest on emulator-5554, `:app:assembleDebug`, `:app:assembleBeta`, `:app:verifyBetaReleaseIsolation`, `:app:assembleBenchmark` all pass.
 - APK size: QA (benchmark) 27.3 MB, beta unsigned 29.5 MB (was ~8 MB before OCR/PDF; 48 MB before size work). Cold start 429-755 ms (3.4 s first run after install), PSS 48 MB.
 - Emulator: font scale 2.0 reflows Hub tools without clipping; 1600x2560 @320dpi renders Settings and Hub correctly.
 - Emulator `emulator-5554` (API 35 x86_64), QA app: cold start 430 ms / 286 ms (first run after install 2.8 s incl. dexopt), PSS 38 MB, scroll 110 frames, 50th 17 ms, 90th 30 ms, 11.8% janky. No v11 baseline taken on the same run, so no comparison claimed.
