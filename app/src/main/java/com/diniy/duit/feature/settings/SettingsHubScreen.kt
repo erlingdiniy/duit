@@ -51,6 +51,7 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.DashboardCustomize
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Calculate
+import androidx.compose.material.icons.rounded.CreditCard
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.AutoMode
 import androidx.compose.material.icons.rounded.Storefront
@@ -121,7 +122,8 @@ enum class SettingsHubRoute {
     FINANCIAL_HUB,
     SPACES,
     AUTOMATION,
-    INTELLIGENCE
+    INTELLIGENCE,
+    CARDS
 }
 
 @Composable
@@ -259,6 +261,7 @@ fun SettingsHubContainerScreen(
         SettingsHubRoute.SPACES -> com.diniy.duit.feature.hub.FinancialHubScreen(onBack = { onNavigateRoute(SettingsHubRoute.HUB) }, initialTool = com.diniy.duit.feature.hub.HubTool.BUSINESS)
         SettingsHubRoute.AUTOMATION -> com.diniy.duit.feature.hub.FinancialHubScreen(onBack = { onNavigateRoute(SettingsHubRoute.HUB) }, initialTool = com.diniy.duit.feature.hub.HubTool.AUTOMATION)
         SettingsHubRoute.INTELLIGENCE -> com.diniy.duit.feature.hub.FinancialHubScreen(onBack = { onNavigateRoute(SettingsHubRoute.HUB) }, initialTool = com.diniy.duit.feature.hub.HubTool.HEALTH)
+        SettingsHubRoute.CARDS -> com.diniy.duit.feature.hub.FinancialHubScreen(onBack = { onNavigateRoute(SettingsHubRoute.HUB) }, initialTool = com.diniy.duit.feature.hub.HubTool.CARDS)
         SettingsHubRoute.APP_PERMISSIONS -> AppPermissionsScreen(
             hasOsNotificationPermission = hasOsNotificationPermission,
             biometricAvailability = uiState.securityState.biometricAvailability,
@@ -324,6 +327,13 @@ private fun SettingsHubOverviewScreen(
                         title = "Financial Hub",
                         subtitle = "Calculators, reports, assistant & Malaysian tools",
                         onClick = { onSelectRoute(SettingsHubRoute.FINANCIAL_HUB) }
+                    )
+                    SettingsGroupedRowItem(
+                        icon = Icons.Rounded.CreditCard,
+                        accent = colors.coral,
+                        title = "Wallets & Cards",
+                        subtitle = "Debit, credit & prepaid cards, statements and limits",
+                        onClick = { onSelectRoute(SettingsHubRoute.CARDS) }
                     )
                     SettingsGroupedRowItem(
                         icon = Icons.Rounded.Storefront,

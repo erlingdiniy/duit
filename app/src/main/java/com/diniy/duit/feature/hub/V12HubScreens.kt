@@ -142,7 +142,10 @@ internal fun LazyListScope.netWorthTool() = item(key = "networth") {
     val assets by c.wealthRepository.observeAssets().collectAsState(initial = emptyList())
     val debts by c.obligationRepository.observeDebts().collectAsState(initial = emptyList())
     val payLater by c.obligationRepository.observePayLaterPlans().collectAsState(initial = emptyList())
-    val nw = NetWorthCalculator.compute(wallets, assets, debts, payLater)
+    val cardRows by c.cardRepository.dao.observeCards().collectAsState(initial = emptyList())
+    val cardEntryRows by c.cardRepository.dao.observeEntries().collectAsState(initial = emptyList())
+    val (cardOwed, cardDebtIds) = cardLiabilities(cardRows, cardEntryRows)
+    val nw = NetWorthCalculator.compute(wallets, assets, debts, payLater, cardOwed, cardDebtIds)
 
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var showForm by rememberSaveable { mutableStateOf(false) }

@@ -151,6 +151,9 @@ internal fun LazyListScope.assistantTool() = item(key = "assistant") {
     val debts by c.obligationRepository.observeDebts().collectAsState(initial = emptyList())
     val payLater by c.obligationRepository.observePayLaterPlans().collectAsState(initial = emptyList())
     val categories by c.categoryRepository.observeCategories().collectAsState(initial = emptyList())
+    val cardRows by c.cardRepository.dao.observeCards().collectAsState(initial = emptyList())
+    val cardEntryRows by c.cardRepository.dao.observeEntries().collectAsState(initial = emptyList())
+    val (cardOwed, cardDebtIds) = cardLiabilities(cardRows, cardEntryRows)
     var question by rememberSaveable { mutableStateOf("") }
     val history = remember { mutableStateListOf<Pair<String, String>>() }
     val privacy = LocalPrivacySettings.current
@@ -158,7 +161,7 @@ internal fun LazyListScope.assistantTool() = item(key = "assistant") {
         if (q.isBlank()) return
         val ctx = FinancialAssistant.Context(
             txs, wallets.filter { !it.isArchived && it.isIncludedInTotalBalance }.sumOf { it.balanceSen },
-            NetWorthCalculator.compute(wallets, assets, debts, payLater), categories.map { it.name }.distinct(), LocalDate.now()
+            NetWorthCalculator.compute(wallets, assets, debts, payLater, cardOwed, cardDebtIds), categories.map { it.name }.distinct(), LocalDate.now()
         )
         val a = FinancialAssistant.answer(q, ctx).text
         history.add(0, q to if (privacy.isAnyMaskActive) a.replace(Regex("""-?RM [\d,]+\.\d{2}"""), PrivacyMask.MASKED_MYR) else a)

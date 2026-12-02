@@ -230,7 +230,7 @@ class Phase6BScreenRedesignTest {
         assertEquals(listOf("home", "activity", "planning", "insights"), listOf(
             DuitRoute.HOME, DuitRoute.ACTIVITY, DuitRoute.PLANNING, DuitRoute.INSIGHTS
         ))
-        assertEquals(17, SettingsHubRoute.entries.size) // v11.1.0 adds WIDGETS; v12 adds FINANCIAL_HUB, SPACES, AUTOMATION, INTELLIGENCE
+        assertEquals(18, SettingsHubRoute.entries.size) // v11.1.0 adds WIDGETS; v12 adds FINANCIAL_HUB, SPACES, AUTOMATION, INTELLIGENCE
 
         // Obligations overview keeps Recurring Commitments, PayLater instalments, and Debts distinct
         val today = LocalDate.of(2026, 11, 16)

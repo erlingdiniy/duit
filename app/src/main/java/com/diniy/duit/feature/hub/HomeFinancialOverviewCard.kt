@@ -34,7 +34,10 @@ fun HomeFinancialOverviewCard(onOpenHub: () -> Unit) {
     val txs by c.transactionRepository.observeTransactions().collectAsState(initial = emptyList())
     val pending by c.automationRepository.observePending().collectAsState(initial = emptyList())
     val privacy = LocalPrivacySettings.current
-    val netWorth = NetWorthCalculator.compute(wallets, assets, debts, payLater).netWorthSen
+    val cardRows by c.cardRepository.dao.observeCards().collectAsState(initial = emptyList())
+    val cardEntryRows by c.cardRepository.dao.observeEntries().collectAsState(initial = emptyList())
+    val (cardOwed, cardDebtIds) = cardLiabilities(cardRows, cardEntryRows)
+    val netWorth = NetWorthCalculator.compute(wallets, assets, debts, payLater, cardOwed, cardDebtIds).netWorthSen
     val liquid = wallets.filter { !it.isArchived && it.isIncludedInTotalBalance && !it.isExcludedFromSafeToSpend }.sumOf { it.balanceSen }
     val monthlyDebt = monthlyRepaymentsSen(debts, payLater)
     val now = remember { System.currentTimeMillis() }
