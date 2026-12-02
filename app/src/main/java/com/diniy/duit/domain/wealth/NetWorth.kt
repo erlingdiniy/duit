@@ -64,3 +64,14 @@ object NetWorthCalculator {
         )
     }
 }
+
+/** Asset value over time from manual valuations: for each valuation day, the latest known value of every asset. */
+object AssetHistory {
+    fun series(valuations: List<com.diniy.duit.data.local.entity.AssetValuationEntity>, activeAssetIds: Set<Long>): List<Pair<Long, Long>> {
+        val latest = mutableMapOf<Long, Long>()
+        return valuations.filter { it.assetId in activeAssetIds }.sortedBy { it.epochDay }.groupBy { it.epochDay }.map { (day, vs) ->
+            vs.forEach { latest[it.assetId] = it.valueSen }
+            day to latest.values.sum()
+        }
+    }
+}

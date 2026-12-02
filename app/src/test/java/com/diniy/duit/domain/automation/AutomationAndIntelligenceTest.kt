@@ -85,4 +85,10 @@ class AutomationAndIntelligenceTest {
         val a = FinancialIntelligence.anomalies(history, LocalDate.of(2026, 12, 2), ZoneOffset.UTC).single()
         assertEquals("Shopping", a.category)
     }
+
+    @Test fun assetHistoryCarriesLatestValues() {
+        fun v(a: Long, d: Long, sen: Long) = com.diniy.duit.data.local.entity.AssetValuationEntity(0, a, d, sen)
+        val s = com.diniy.duit.domain.wealth.AssetHistory.series(listOf(v(1, 10, 100), v(2, 12, 50), v(1, 15, 130), v(3, 16, 999)), setOf(1L, 2L))
+        assertEquals(listOf(10L to 100L, 12L to 150L, 15L to 180L), s)
+    }
 }

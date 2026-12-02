@@ -29,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.diniy.duit.DuitApplication
@@ -60,6 +62,8 @@ private fun container() = (LocalContext.current.applicationContext as DuitApplic
 
 @Composable
 private fun money(sen: Long): String = PrivacyMask.formatBalance(sen, LocalPrivacySettings.current)
+
+private fun Modifier.androidxSemantics(label: String): Modifier = this.then(Modifier.semantics { contentDescription = label })
 
 @Composable
 internal fun Caption(text: String) =
@@ -167,6 +171,24 @@ internal fun LazyListScope.netWorthTool() = item(key = "networth") {
             ),
             note = "Assets are values you enter. Wallets and debts come from your records, each counted once."
         )
+        val valuations by c.wealthRepository.observeValuations().collectAsState(initial = emptyList())
+        val history = remember(valuations, assets) { com.diniy.duit.domain.wealth.AssetHistory.series(valuations, assets.map { it.id }.toSet()) }
+        if (history.size >= 2) {
+            val colors = SpatialTheme.colors
+            SpatialGlassCard(modifier = Modifier.fillMaxWidth()) {
+                Text("Assets over time", style = SpatialTheme.typography.cardTitle, color = colors.primaryText)
+                val max = history.maxOf { it.second }.coerceAtLeast(1L)
+                val min = history.minOf { it.second }
+                androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(120.dp).padding(top = 10.dp)
+                    .androidxSemantics("Asset value from ${money(history.first().second)} to ${money(history.last().second)}")) {
+                    val span = (max - min).coerceAtLeast(1L).toFloat()
+                    val pts = history.mapIndexed { i, (_, v) -> androidx.compose.ui.geometry.Offset(size.width * i / (history.size - 1), size.height - size.height * ((v - min) / span) * 0.9f - size.height * 0.05f) }
+                    pts.zipWithNext { a2, b2 -> drawLine(colors.primaryAction, a2, b2, strokeWidth = 4f, cap = androidx.compose.ui.graphics.StrokeCap.Round) }
+                    pts.forEach { drawCircle(colors.primaryAction, 5f, it) }
+                }
+                Caption("${java.time.LocalDate.ofEpochDay(history.first().first)} → ${java.time.LocalDate.ofEpochDay(history.last().first)} · from the values you entered (wallets aren't tracked historically)")
+            }
+        }
         nw.byGroupSen.forEach { (group, total) ->
             SpatialGlassSection(title = "$group · ${money(total)}") {
                 SpatialGlassCard(modifier = Modifier.fillMaxWidth()) {

@@ -13,17 +13,17 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 - **CP8** `faccb83` LHDN MTD formula, road tax, PTPTN, Play-verified provider IDs, parser kinds, schema v16.
 - **CP9** `12c04b6`/`46402e2` Business accounting + Business Mode UI, PDF/XLSX writers, FileProvider in main.
 - **CP10** `59a29cb` Assistant, Replay week/month/year + reports, Debt Dashboard, Life & Family.
+- **CP12** `bab98a8`+ Tesseract OCR receipt scan, PDF statement import (text + OCR fallback), APK size work, Mono/Verde dark switch fix, asset value history chart.
 - **CP11** XLSX import + receipt text parser; Settings 3.0 "Money tools" (Financial Hub, Financial Spaces, Smart Automation, Intelligence); Widget Studio entry enabled; tablet width cap; test heap 1.5 GB.
 
 ## Next tasks (resume here)
-1. **Owner decision needed:** OCR engine for receipts and PDF statements (Google ML Kit bundled = small and accurate but a Google SDK that may send usage metrics; Tesseract = fully open source but ~15-25 MB). ReceiptTextParser and the import preview are ready either way.
-2. Onboarding 3.0 for new users only (theme + module choices -> Home modules); never re-run for existing users.
-3. Bahasa Melayu: app-language setting + string resources (v12 screens first, then legacy screens). Currently English only.
-4. Settings 3.0 remaining: Connected Devices, Data Management grouping, Owner Developer Center section order.
-5. Mono. widget skin; Mono switch contrast in dark mode (thumb and track both light).
-6. Wealth: valuation history chart, dividends, investment performance; EPF/ASB dividend projection.
-7. Developer Center 4.0 (needs private Worker repo). Drive backup/sync/Wear/desktop/web stay Blocked on owner OAuth/infrastructure decisions.
-8. QA still open: TalkBack pass, Pure/Candy/Verde screenshots of every new screen, small-screen (<360dp), perf vs v11 baseline, LHDN e-PCB cross-check.
+1. Onboarding 3.0 for new users only (theme + module choices -> Home modules); never re-run for existing users.
+2. Bahasa Melayu: app-language setting + string resources (v12 screens first, then legacy screens). Currently English only.
+3. Google Drive encrypted backup to the user's own Drive (Storage Access Framework export works today; direct Drive API needs an OAuth client: owner action). Then local-first encrypted sync design; shared finance invites; desktop/web/Wear companions.
+4. Developer Center 4.0 (private Worker repo `duit-developer-console`).
+5. Mono. widget skin; remaining Settings sections (Connected Devices, Data Management grouping).
+6. Wealth: dividends, investment performance (XIRR), EPF/ASB dividend projection.
+7. QA still open: TalkBack pass, Pure/Candy/Verde screenshots of every new screen, small-screen (<360dp), LHDN e-PCB cross-check, real thermal-receipt OCR samples, real bank PDF layouts.
 
 ## QA build (isolated, never touches production)
 ```powershell
@@ -47,10 +47,11 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 | 3 | Recurring / subscription detection | verified | In Financial Health |
 | 4 | CSV import (preview, mapping, duplicates, idempotent) | verified | |
 | 4 | Excel (.xlsx) import | Verified | Dependency-free reader, XXE-safe, same preview/duplicate checks |
-| 4 | Receipt OCR, PDF statement import | Blocked | Owner decision on OCR engine; ReceiptTextParser ready and tested |
+| 4 | Receipt OCR (Tesseract, eng+msa, on-device) + review form + Receipt Vault | Verified | Emulator, 10 synthetic receipt photos: totals 10/10, merchants 10/10, dates 10/10, ~0.96 s avg, native heap peak ~80-92 MB. Real thermal receipts will score lower; never auto-saved |
+| 4 | PDF statement import (embedded text; OCR for scanned pages) | Partial | Text and scanned synthetic PDFs import with duplicate detection on emulator; no Malaysian bank layout validated yet, every row reviewed |
 | 5 | Health score, 30-day projection, anomalies | verified | Rule-based, explained per factor |
 | 5 | Assistant, personality v2, budget recommendations, simulator | not started | Money Personality (v11) exists |
-| 6 | Net worth, assets with gain, valuation history storage | verified | History chart UI not built yet |
+| 6 | Net worth, assets with gain, asset value history chart | Verified | Chart uses manual valuations; wallets have no history |
 | 6 | Financial freedom projection | verified | |
 | 6 | Live prices, dividends, portfolio performance | not started | Manual values only |
 | 7 | Salary, EPF, SOCSO, EIS, PCB | partial | Estimates (EPF bands approximated, PERKESO band midpoint, PCB = yearly tax ÷ 12) |
@@ -67,7 +68,7 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 | 12 | Quick Settings tile, launcher shortcuts | verified | |
 | 12 | Drive backup, multi-device sync, Wear OS, desktop, web | blocked | Needs OAuth client + owner approval of infrastructure (RM0 rule) |
 | 12 | Voice entry, interactive notifications, tablet layouts | not started | |
-| 13 | Mono. theme (light/dark) | verified | AA contrast test. Widgets still use the Pure/Candy skin under Mono |
+| 13 | Mono. theme (light/dark) | Verified | AA contrast test; dark switch fixed (CP12). Widgets still use the Pure/Candy skin under Mono |
 | 13 | Widget Studio entry | Implemented (unverified) | Entry enabled and opens; widget placement not re-tested |
 | 13 | Custom accents, app icons, Lite mode, BM localisation | Not started | |
 | 14 | Developer Center 4.0 | not started | 3.0 untouched; Mono maps to Verde tokens there |
@@ -82,8 +83,9 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 | 11 | Wishlist, event/travel budgets, group expenses + settle-up, no-spend challenge, journal | Implemented (unverified) | Settle-up and no-spend unit-tested; UI not yet exercised on emulator |
 | 15 | Full suite green, isolation check | Verified | See below |
 
-## Last verification (CP11)
-- `:app:testDebugUnitTest` 348/348, `:app:testBetaUnitTest` 381/381, `:app:assembleDebug`, `:app:assembleBeta`, `:app:verifyBetaReleaseIsolation`, `:app:assembleBenchmark` all pass.
+## Last verification (CP12)
+- `:app:testDebugUnitTest` 350/350, `:app:testBetaUnitTest` 383/383, `connectedDebugAndroidTest` OcrAccuracyTest on emulator-5554, `:app:assembleDebug`, `:app:assembleBeta`, `:app:verifyBetaReleaseIsolation`, `:app:assembleBenchmark` all pass.
+- APK size: QA (benchmark) 27.3 MB, beta unsigned 29.5 MB (was ~8 MB before OCR/PDF; 48 MB before size work). Cold start 429-755 ms (3.4 s first run after install), PSS 48 MB.
 - Emulator: font scale 2.0 reflows Hub tools without clipping; 1600x2560 @320dpi renders Settings and Hub correctly.
 - Emulator `emulator-5554` (API 35 x86_64), QA app: cold start 430 ms / 286 ms (first run after install 2.8 s incl. dexopt), PSS 38 MB, scroll 110 frames, 50th 17 ms, 90th 30 ms, 11.8% janky. No v11 baseline taken on the same run, so no comparison claimed.
 - Not tested yet: physical device, TalkBack, Pure/Candy/Verde screenshots of every new screen.
