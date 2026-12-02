@@ -60,6 +60,8 @@ import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material.icons.rounded.Sync
+import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -123,7 +125,9 @@ enum class SettingsHubRoute {
     SPACES,
     AUTOMATION,
     INTELLIGENCE,
-    CARDS
+    CARDS,
+    AUTO_BACKUP,
+    DEVICE_SYNC
 }
 
 @Composable
@@ -262,6 +266,8 @@ fun SettingsHubContainerScreen(
         SettingsHubRoute.AUTOMATION -> com.diniy.duit.feature.hub.FinancialHubScreen(onBack = { onNavigateRoute(SettingsHubRoute.HUB) }, initialTool = com.diniy.duit.feature.hub.HubTool.AUTOMATION)
         SettingsHubRoute.INTELLIGENCE -> com.diniy.duit.feature.hub.FinancialHubScreen(onBack = { onNavigateRoute(SettingsHubRoute.HUB) }, initialTool = com.diniy.duit.feature.hub.HubTool.HEALTH)
         SettingsHubRoute.CARDS -> com.diniy.duit.feature.hub.FinancialHubScreen(onBack = { onNavigateRoute(SettingsHubRoute.HUB) }, initialTool = com.diniy.duit.feature.hub.HubTool.CARDS)
+        SettingsHubRoute.AUTO_BACKUP -> com.diniy.duit.feature.hub.FinancialHubScreen(onBack = { onNavigateRoute(SettingsHubRoute.HUB) }, initialTool = com.diniy.duit.feature.hub.HubTool.AUTO_BACKUP)
+        SettingsHubRoute.DEVICE_SYNC -> com.diniy.duit.feature.hub.FinancialHubScreen(onBack = { onNavigateRoute(SettingsHubRoute.HUB) }, initialTool = com.diniy.duit.feature.hub.HubTool.DEVICE_SYNC)
         SettingsHubRoute.APP_PERMISSIONS -> AppPermissionsScreen(
             hasOsNotificationPermission = hasOsNotificationPermission,
             biometricAvailability = uiState.securityState.biometricAvailability,
@@ -522,6 +528,31 @@ private fun SettingsHubOverviewScreen(
                             title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_data_management),
                             subtitle = recordCountLabel(uiState.storageSummary.totalFinancialRecords) + " on this device · Export and tools",
                             onClick = { onSelectRoute(SettingsHubRoute.DATA_MANAGEMENT) }
+                        )
+                    }
+                }
+            }
+            item(key = "group_connected") {
+                com.diniy.duit.core.ui.components.SpatialGlassSection(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_connected_devices)) {
+                    com.diniy.duit.core.ui.components.SpatialGlassCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        tier = com.diniy.duit.core.ui.components.SpatialGlassTier.Standard,
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+                        contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp)
+                    ) {
+                        SettingsGroupedRowItem(
+                            icon = Icons.Rounded.Sync,
+                            accent = colors.aqua,
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_device_sync),
+                            subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_device_sync_body),
+                            onClick = { onSelectRoute(SettingsHubRoute.DEVICE_SYNC) }
+                        )
+                        SettingsGroupedRowItem(
+                            icon = Icons.Rounded.CloudUpload,
+                            accent = colors.skyBlue,
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_auto_backup),
+                            subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_auto_backup_body),
+                            onClick = { onSelectRoute(SettingsHubRoute.AUTO_BACKUP) }
                         )
                     }
                 }

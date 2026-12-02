@@ -51,7 +51,7 @@ class DuitBalanceWidget : DuitGlanceWidgetBase() {
             ThemeMode.LIGHT -> R.drawable.bg_sts_light to R.drawable.bg_sts_bar_track_light
             ThemeMode.DARK -> R.drawable.bg_sts_dark to R.drawable.bg_sts_bar_track_dark
             ThemeMode.SYSTEM -> R.drawable.bg_sts_auto to R.drawable.bg_sts_bar_track_auto
-        }.let { if (snapshot.isVerde) verdeSurface(snapshot.themeMode) to it.second else it }
+        }.let { if (snapshot.isMatte) matteSurface(snapshot) to it.second else it }
 
         val safeText = snapshot.formatMoney(balance.safeToSpendSen)
         val fraction = if (balance.totalBalanceSen > 0L) {
@@ -66,7 +66,7 @@ class DuitBalanceWidget : DuitGlanceWidgetBase() {
 
         // Illustration takes a real share of the card but never squeezes the amount.
         val artSize = when {
-            snapshot.isVerde -> 0f
+            snapshot.isMatte -> 0f
             compact && w < 250f -> 0f
             compact -> (h - 8f).coerceIn(56f, 80f)
             narrow -> minOf(w * 0.66f, (h - pad.value * 2 - 118f) / 0.86f).let { if (it < 50f) 0f else it }

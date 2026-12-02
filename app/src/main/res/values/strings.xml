@@ -107,4 +107,9 @@
     <string name="st_support_duit">Support duit. ☕</string>
     <string name="st_donations_temporarily_unavailable_100_op">Donations temporarily unavailable · 100% optional</string>
     <string name="st_getting_started_feature_guide">Getting Started &amp; Feature Guide</string>
+    <string name="st_connected_devices">Connected devices</string>
+    <string name="st_device_sync">Device Sync (Beta)</string>
+    <string name="st_device_sync_body">Your own phones, through an encrypted file</string>
+    <string name="st_auto_backup">Automatic Backup</string>
+    <string name="st_auto_backup_body">Encrypted backups to a folder or Google Drive</string>
 </resources>

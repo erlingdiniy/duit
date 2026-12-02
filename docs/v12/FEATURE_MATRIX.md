@@ -13,17 +13,18 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 - **CP8** `faccb83` LHDN MTD formula, road tax, PTPTN, Play-verified provider IDs, parser kinds, schema v16.
 - **CP9** `12c04b6`/`46402e2` Business accounting + Business Mode UI, PDF/XLSX writers, FileProvider in main.
 - **CP10** `59a29cb` Assistant, Replay week/month/year + reports, Debt Dashboard, Life & Family.
+- **CP15** `eb35e18`+ Onboarding 3.0 module step, BM/EN app language, Device Sync (Beta), Mono. widget skin, Settings "Connected devices".
 - **CP14** `175d4b1` Dividends + XIRR (schema v18 asset_cashflows), masked backup passwords.
 - **CP13** `7995c46`..`7f83af3` Smart Cards (schema v17, engine, UI, automation matching), automatic encrypted backup to a chosen folder (Google Drive via system picker).
 - **CP12** `bab98a8`+ Tesseract OCR receipt scan, PDF statement import (text + OCR fallback), APK size work, Mono/Verde dark switch fix, asset value history chart.
 - **CP11** XLSX import + receipt text parser; Settings 3.0 "Money tools" (Financial Hub, Financial Spaces, Smart Automation, Intelligence); Widget Studio entry enabled; tablet width cap; test heap 1.5 GB.
 
 ## Next tasks (resume here)
-1. Onboarding 3.0 for new users only: add a module-choice step in `feature/onboarding/FirstTimeSetupScreen.kt` (Home FINANCIAL_OVERVIEW, commission, business) writing existing AppSettings; never shown to existing users.
-2. Bahasa Melayu: app-language setting (AppCompatDelegate per-app locale) + `values-ms/strings.xml`; move v12 Hub strings to resources first, then legacy screens. Currently English only.
-3. Encrypted sync, file-based first: reuse the AutoBackup folder for encrypted change sets with last-writer-wins per record id and a merge preview; then shared-finance invites (exported encrypted space file); desktop/web/Wear companions as separate Gradle modules reading the same encrypted format.
-4. Developer Center 4.0 (private Worker repo `duit-developer-console`).
-5. Mono. widget skin; remaining Settings sections (Connected Devices, Data Management grouping).
+1. BM localisation, rest of the app: move remaining hard-coded UI strings (~780 `Text("…")` sites: Hub tools, Home, Activity, Planning, Insights, sub-settings, dynamic subtitles) into `values/strings.xml` + `values-ms`; `StringsParityTest` keeps keys in sync. Infrastructure is done.
+2. **Owner decision needed** for record-level sync / Shared Finance: stable global ids (UUID column on every synced table, schema v19) are required before per-record merge or multi-user spaces. Device Sync today is whole-ledger handoff.
+3. Shared Finance (authenticated invites, revocable access) and Desktop/Web/Wear companions: blocked on item 2 and on an RM0-compatible design for invite authentication (no server).
+4. Developer Center 4.0: lives in the private `duit-developer-console` repo, not this repo.
+5. Remaining Settings 3.0: Data Management sub-grouping; Widget Studio placement re-test.
 6. QA still open: TalkBack pass, Pure/Candy/Verde screenshots of new screens, small-screen (<360dp), LHDN e-PCB cross-check, real thermal-receipt OCR, real bank PDF layouts, real card notification formats.
 
 ## QA build (isolated, never touches production)
@@ -43,7 +44,7 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 | 2 | Financial Hub (search, groups, 25 tools) | Verified | Settings → Tools, and Home card |
 | 2 | Home 3.0 "Financial overview" module | verified | Reorder/hide via existing Home layout; hidden in sample preview |
 | 2 | Settings 3.0 "Money tools" group with direct entries | Verified | Emulator checked; remaining sections listed in Next tasks |
-| 2 | Onboarding 3.0 | Not started | Mono. already offered in the theme step |
+| 2 | Onboarding 3.0 (module choice: Home financial overview, commission tracking) | Verified | New users only (setup stage); emulator: overview off → hidden on Home, commission on in Settings. Business tools stay in the Hub (no flag exists) |
 | 3 | Notification parser, dedupe, OTP filter, Inbox, rules, learning, 3 modes | partial | Logic unit-tested; listener registers on device. **No provider format validated with real notifications; package IDs need confirmation** |
 | 3 | Recurring / subscription detection | verified | In Financial Health |
 | 4 | CSV import (preview, mapping, duplicates, idempotent) | verified | |
@@ -54,7 +55,8 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 | 5 | Assistant, personality v2, budget recommendations, simulator | not started | Money Personality (v11) exists |
 | 6 | Net worth, assets with gain, asset value history chart | Verified | Chart uses manual valuations; wallets have no history |
 | 6 | Financial freedom projection | verified | |
-| 6 | Dividends, contributions/withdrawals, total return, XIRR, 12-month yield | Verified | Unit-tested (XIRR 10% case, yield, migration 17->18, backup); UI compiled, not yet exercised on emulator |
+| 6 | Dividends, contributions/withdrawals, total return, XIRR, 12-month yield | Verified | Unit-tested; emulator CP15: RM10,000 in (2025-12-02), RM500 dividend (2026-06-01), value RM11,000 → gain RM1,500, total 15.00%, XIRR 15.37%, yield 4.54% (hand-checked) |
+| 12 | Masked backup / sync passwords | Verified | Emulator CP15: typed text not exposed in the UI tree (bullets only) |
 | 6 | Live prices | Not started | Manual values only (no paid data feeds) |
 | 7 | Salary, EPF, SOCSO, EIS, PCB | partial | Estimates (EPF bands approximated, PERKESO band midpoint, PCB = yearly tax ÷ 12) |
 | 7 | Income tax YA2025, zakat, Raya/Wedding/Haji planner | verified | Re-check tax table with HASiL before public release |
@@ -68,11 +70,14 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 | 11 | Bill split (service + SST) | verified | Offline, not saved |
 | 11 | Couple/family sync, shared wallets, wishlist, journal | not started / blocked | Real multi-user sync needs authenticated encrypted backend (owner decision) |
 | 12 | Quick Settings tile, launcher shortcuts | verified | |
-| 12 | Drive backup, multi-device sync, Wear OS, desktop, web | blocked | Needs OAuth client + owner approval of infrastructure (RM0 rule) |
+| 12 | Device Sync (Beta): one AES-256-GCM sync file in a user-chosen folder (Drive via picker), generation-based optimistic concurrency, fast-forward / conflict choice / rollback refusal, safety backup before replacing local data, wrong-password detection | Verified | Unit tests (planner, envelope, round trip, restore fingerprint). Emulator, one device simulating two: push, up to date, wrong password, rollback refused, first-join conflict → pull with safety backup, no false conflict after pull. **Whole-ledger handoff, not record merge, not real-time, not multi-user.** Two real devices + Drive not tested |
+| 12 | Multi-user shared finance, Wear OS, desktop, web | blocked | Needs global record ids (owner decision) and an RM0 invite design |
 | 12 | Voice entry, interactive notifications, tablet layouts | not started | |
-| 13 | Mono. theme (light/dark) | Verified | AA contrast test; dark switch fixed (CP12). Widgets still use the Pure/Candy skin under Mono |
+| 13 | Mono. theme (light/dark) | Verified | AA contrast test; dark switch fixed (CP12) |
+| 13 | Mono. widget skin (flat white/black cards, ink bars, Widget Studio "Mono." style) | Implemented (unverified) | Unit-tested token/drawable selection; not yet placed on an emulator home screen |
 | 13 | Widget Studio entry | Implemented (unverified) | Entry enabled and opens; widget placement not re-tested |
-| 13 | Custom accents, app icons, Lite mode, BM localisation | Not started | |
+| 13 | BM localisation: app-language setting (Android 13+ per-app locale, older via attachBaseContext), `values-ms` | Partial | Verified on emulator: switch in Appearance, recreate in place. Translated: setup/onboarding module step, Settings main list, nav, widget names. Most other screens still English (see Next tasks) |
+| 13 | Custom accents, app icons, Lite mode | Not started | |
 | 14 | Developer Center 4.0 | not started | 3.0 untouched; Mono maps to Verde tokens there |
 | 7 | PCB/MTD (LHDN computerised formula, YTD, cat 1/2/3, children, 5-sen rounding, RM10 minimum) | Partial | Formula unit-tested against hand calculation; not yet cross-checked with LHDN e-PCB; bonus/BIK not covered |
 | 7 | Road tax (Peninsular private saloon), PTPTN payoff | Verified | Other regions/EV not covered (labelled) |
@@ -88,10 +93,16 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 | 14 | Card liabilities in net worth (no double count with linked debt record) | Verified | |
 | 14 | Card matching from notifications ("card ending 1234", single exact match only) | Verified | Synthetic text; real bank formats unvalidated |
 | 14 | Tracking monthly limit per card, card spending comparison | Verified | Tracking only, not bank-enforced |
+| 2 | Settings 3.0 "Connected devices" group (Device Sync, Automatic Backup) | Verified | Emulator, BM |
 | 12 | Automatic encrypted backup to chosen folder incl. Google Drive (system picker), schedule, history, restore | Verified | Emulator: local folder; Google Drive provider not tested on emulator (needs a signed-in Drive app) |
 | 15 | Full suite green, isolation check | Verified | See below |
 
-## Last verification (CP14)
+## Last verification (CP15)
+- `:app:testDebugUnitTest` 373/373 (after updating the Settings route-count guard to 20), `:app:testBetaUnitTest` 390/390, `:app:assembleDebug`, `:app:assembleBeta`, `:app:verifyBetaReleaseIsolation`, `:app:assembleBenchmark` pass (built one at a time: running all four in one long-lived daemon hit a D8/lint OutOfMemory).
+- Emulator `emulator-5554`, `com.diniy.duit.bench` only (bench data cleared for the new-user flow): onboarding module step, BM switch, Connected devices, Device Sync scenarios, XIRR/dividends, password masking. Upgrade install kept data.
+- QA APK: `Documents\duit-release-staging12.0.0-qa\duit-12.0.0-qa-bench.apk`, SHA-256 `7791fc7d9c01c6d7c8483a77b06db8df86eb26fcae25539f0a5da09765479b7a`.
+
+## Previous verification (CP14)
 - `:app:testDebugUnitTest` 357/357, `:app:testBetaUnitTest` 390/390, `connectedDebugAndroidTest` OcrAccuracyTest on emulator-5554, `:app:assembleDebug`, `:app:assembleBeta`, `:app:verifyBetaReleaseIsolation`, `:app:assembleBenchmark` all pass.
 - APK size: QA (benchmark) 27.3 MB, beta unsigned 29.5 MB (was ~8 MB before OCR/PDF; 48 MB before size work). Cold start 429-755 ms (3.4 s first run after install), PSS 48 MB.
 - Emulator: font scale 2.0 reflows Hub tools without clipping; 1600x2560 @320dpi renders Settings and Hub correctly.

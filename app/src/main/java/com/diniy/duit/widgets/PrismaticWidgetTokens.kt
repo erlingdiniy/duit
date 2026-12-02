@@ -95,6 +95,7 @@ data class ResolvedWidgetTheme(
             visual: com.diniy.duit.domain.model.VisualTheme = com.diniy.duit.domain.model.VisualTheme.CANDY_BUBBLE
         ): ResolvedWidgetTheme {
             if (visual == com.diniy.duit.domain.model.VisualTheme.VERDE) return verde(mode)
+            if (visual == com.diniy.duit.domain.model.VisualTheme.MONO) return mono(mode)
             val surfaceRes = when (mode) {
                 ThemeMode.LIGHT -> R.drawable.bg_widget_surface_light
                 ThemeMode.DARK -> R.drawable.bg_widget_surface_dark
@@ -146,6 +147,35 @@ private fun verde(mode: ThemeMode): ResolvedWidgetTheme {
         peachAccent = dual(0xFFB4472C, 0xFFFF9B85),
         slateAccent = dual(0xFF1B2414, 0xFFF8F9F5),
         progressTrack = dual(0xFFC5CFAB, 0xFF3A4630)
+    )
+}
+
+/** Mono. tokens (MonoTheme.kt): ink accent, desaturated money colours; text pairs as in MonoThemeTest. */
+private fun mono(mode: ThemeMode): ResolvedWidgetTheme {
+    fun dual(light: Long, dark: Long): ColorProvider = when (mode) {
+        ThemeMode.LIGHT -> ColorProvider(Color(light))
+        ThemeMode.DARK -> ColorProvider(Color(dark))
+        ThemeMode.SYSTEM -> DayNightColorProvider(day = Color(light), night = Color(dark))
+    }
+    return ResolvedWidgetTheme(
+        surfaceBgRes = when (mode) {
+            ThemeMode.LIGHT -> R.drawable.bg_widget_surface_mono_light
+            ThemeMode.DARK -> R.drawable.bg_widget_surface_mono_dark
+            ThemeMode.SYSTEM -> R.drawable.bg_widget_surface_mono_auto
+        },
+        tileBgRes = when (mode) {
+            ThemeMode.LIGHT -> R.drawable.bg_widget_tile_mono_light
+            ThemeMode.DARK -> R.drawable.bg_widget_tile_mono_dark
+            ThemeMode.SYSTEM -> R.drawable.bg_widget_tile_mono_auto
+        },
+        textPrimary = dual(0xFF0A0A0A, 0xFFF7F7F7),
+        textSecondary = dual(0xFF555555, 0xFFA8A8A8),
+        aquaAccent = dual(0xFF1E6B3A, 0xFF8FD6A6),
+        lavenderAccent = dual(0xFF0A0A0A, 0xFFF7F7F7),
+        skyAccent = dual(0xFF555555, 0xFFA8A8A8),
+        peachAccent = dual(0xFFB0261C, 0xFFFF9C92),
+        slateAccent = dual(0xFF0A0A0A, 0xFFF7F7F7),
+        progressTrack = dual(0xFFE8E8E8, 0xFF2A2A2A)
     )
 }
 

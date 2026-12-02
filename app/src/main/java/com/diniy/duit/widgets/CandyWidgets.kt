@@ -58,12 +58,19 @@ internal fun candyBackground(tone: CandyWidgetTone, mode: ThemeMode): Int = when
     CandyWidgetTone.TEAL -> R.drawable.bg_candy_teal
 }
 
-/** Verde. widgets: one flat olive card per mode, no bubbles or illustrations. */
-internal fun verdeSurface(mode: ThemeMode): Int =
-    byMode(mode, R.drawable.bg_widget_surface_verde_light, R.drawable.bg_widget_surface_verde_dark, R.drawable.bg_widget_surface_verde_auto)
+/** Matte widgets (Verde. olive, Mono. black/white): one flat card per mode, no bubbles or illustrations. */
+internal fun matteSurface(snapshot: DuitWidgetsSnapshot): Int = if (snapshot.visualTheme == com.diniy.duit.domain.model.VisualTheme.MONO)
+    byMode(snapshot.themeMode, R.drawable.bg_widget_surface_mono_light, R.drawable.bg_widget_surface_mono_dark, R.drawable.bg_widget_surface_mono_auto)
+else
+    byMode(snapshot.themeMode, R.drawable.bg_widget_surface_verde_light, R.drawable.bg_widget_surface_verde_dark, R.drawable.bg_widget_surface_verde_auto)
 
-internal val DuitWidgetsSnapshot.isVerde: Boolean
-    get() = visualTheme == com.diniy.duit.domain.model.VisualTheme.VERDE
+/** Single bar fill for matte widgets: lime in Verde., ink in Mono. */
+internal fun matteBar(snapshot: DuitWidgetsSnapshot): Int = if (snapshot.visualTheme == com.diniy.duit.domain.model.VisualTheme.MONO)
+    byMode(snapshot.themeMode, R.drawable.bg_mono_bar_light, R.drawable.bg_mono_bar_dark, R.drawable.bg_mono_bar_auto)
+else R.drawable.bg_verde_bar_lime
+
+internal val DuitWidgetsSnapshot.isMatte: Boolean
+    get() = visualTheme.isMatte
 
 private fun trackRes(mode: ThemeMode) =
     byMode(mode, R.drawable.bg_sts_bar_track_light, R.drawable.bg_sts_bar_track_dark, R.drawable.bg_sts_bar_track_auto)
@@ -117,7 +124,7 @@ internal fun CandyCard(
     val pad = if (compact || w < 200f) 12f else 16f
     // Illustration is part of the composition, but steps aside on cells too small to hold it.
     val artW = when {
-        art == null || snapshot.isVerde -> 0f
+        art == null || snapshot.isMatte -> 0f
         compact -> if (w >= 250f) ((h - 10f) / artAspect).coerceAtMost(w * 0.3f) else 0f
         artTop -> minOf(h * 0.42f / artAspect, w * artShare)
         w < 200f -> minOf(w * 0.62f, (h - pad * 2 - narrowReserve) / artAspect).let { if (it < 48f) 0f else it }
@@ -125,7 +132,7 @@ internal fun CandyCard(
     }
     var modifier = GlanceModifier
         .fillMaxSize()
-        .background(ImageProvider(if (snapshot.isVerde) verdeSurface(snapshot.themeMode) else candyBackground(tone, snapshot.themeMode)))
+        .background(ImageProvider(if (snapshot.isMatte) matteSurface(snapshot) else candyBackground(tone, snapshot.themeMode)))
         .semantics { contentDescription = a11y }
     if (deepLink != null) {
         modifier = modifier.clickable(actionStartActivity(WidgetDeepLink.createLaunchIntent(context, deepLink)))
@@ -433,7 +440,7 @@ class DuitPulseWidget : DuitGlanceWidgetBase() {
             val barW = ((d.innerW - gap * 6) / 7f).coerceIn(6f, 22f)
             val max = days.maxOrNull()?.takeIf { it > 0L } ?: 1L
             // Bars use real totals; under privacy they flatten so no spending pattern leaks.
-            val fills = if (snapshot.isVerde) listOf(R.drawable.bg_verde_bar_lime) else listOf(R.drawable.bg_candy_fill_yellow_v, R.drawable.bg_candy_fill_coral, R.drawable.bg_candy_fill_mint_v)
+            val fills = if (snapshot.isMatte) listOf(matteBar(snapshot)) else listOf(R.drawable.bg_candy_fill_yellow_v, R.drawable.bg_candy_fill_coral, R.drawable.bg_candy_fill_mint_v)
             Row(modifier = GlanceModifier.fillMaxWidth().height(chartH.dp), verticalAlignment = Alignment.Bottom, horizontalAlignment = Alignment.CenterHorizontally) {
                 days.forEachIndexed { i, v ->
                     val bh = if (snapshot.shouldMaskAmounts || v <= 0L) 6f else (chartH * v / max).coerceAtLeast(8f)

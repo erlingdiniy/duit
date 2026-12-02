@@ -104,6 +104,7 @@ object DeviceSync {
             // Two copies at the top generation with different data = two devices wrote at once.
             val rivals = remotes.filter { it.second.generation == newest?.second?.generation }.map { it.second.fingerprint }.toSet()
             if (newest != null && rivals.size > 1 && decision !is SyncDecision.Rollback) decision = SyncDecision.Conflict(newest.second, firstJoin = false)
+            prefs(c).edit().remove("lastError").apply()
             Check(decision, newest?.third, remotes.size - 1)
         } finally {
             pw.fill('\u0000')

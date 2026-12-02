@@ -81,6 +81,17 @@ class VerdeThemeTest {
     }
 
     @Test
+    fun monoWidgetSkinHasItsOwnMatteSurfaces() {
+        val app = com.diniy.duit.domain.model.AppSettingsSnapshot(widgetStyle = com.diniy.duit.domain.model.WidgetStyle.MONO)
+        assertEquals(VisualTheme.MONO, app.effectiveWidgetVisualTheme)
+        assertEquals(R.drawable.bg_widget_surface_mono_light, ResolvedWidgetTheme.forThemeMode(ThemeMode.LIGHT, VisualTheme.MONO).surfaceBgRes)
+        assertEquals(R.drawable.bg_widget_tile_mono_auto, ResolvedWidgetTheme.forThemeMode(ThemeMode.SYSTEM, VisualTheme.MONO).tileBgRes)
+        // Following the app in Mono. no longer falls back to the Candy skin.
+        assertEquals(R.drawable.bg_widget_surface_mono_dark,
+            ResolvedWidgetTheme.forThemeMode(ThemeMode.DARK, com.diniy.duit.domain.model.AppSettingsSnapshot(visualTheme = VisualTheme.MONO).effectiveWidgetVisualTheme).surfaceBgRes)
+    }
+
+    @Test
     fun themeMotionHasThreeCharactersAndReduceMotionSnaps() {
         val candy = com.diniy.duit.core.ui.theme.ThemeMotion.Candy
         val pure = com.diniy.duit.core.ui.theme.ThemeMotion.Pure

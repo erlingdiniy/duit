@@ -108,4 +108,9 @@
     <string name="st_support_duit">Sokong duit. ☕</string>
     <string name="st_donations_temporarily_unavailable_100_op">Derma tidak tersedia buat sementara · 100% pilihan</string>
     <string name="st_getting_started_feature_guide">Panduan Bermula &amp; Ciri</string>
+    <string name="st_connected_devices">Peranti bersambung</string>
+    <string name="st_device_sync">Penyegerakan Peranti (Beta)</string>
+    <string name="st_device_sync_body">Telefon anda sendiri, melalui fail tersulit</string>
+    <string name="st_auto_backup">Sandaran Automatik</string>
+    <string name="st_auto_backup_body">Sandaran tersulit ke folder atau Google Drive</string>
 </resources>

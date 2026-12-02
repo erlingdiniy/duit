@@ -17,7 +17,7 @@ enum class VisualTheme(
 }
 
 /** Widget Studio: widgets can follow the app or use their own design and colour mode. */
-enum class WidgetStyle(val label: String) { FOLLOW_APP("Follow app"), CANDY_BUBBLE("Candy"), VERDE("Verde.") }
+enum class WidgetStyle(val label: String) { FOLLOW_APP("Follow app"), CANDY_BUBBLE("Candy"), VERDE("Verde."), MONO("Mono.") }
 
 enum class WidgetAppearance(val label: String) { FOLLOW_APP("Follow app"), SYSTEM("System"), LIGHT("Light"), DARK("Dark") }
 
@@ -104,11 +104,12 @@ data class AppSettingsSnapshot(
             WidgetAppearance.DARK -> ThemeMode.DARK
         }
 
-    /** Design the widgets render in. Pure has no widget skin of its own, so it uses Candy as before. */
+    /** Design the widgets render in. Pure has no widget skin of its own, so it uses Candy as before; Verde. and Mono. have matte skins. */
     val effectiveWidgetVisualTheme: VisualTheme
         get() = when (widgetStyle) {
             WidgetStyle.FOLLOW_APP -> visualTheme
             WidgetStyle.CANDY_BUBBLE -> VisualTheme.CANDY_BUBBLE
             WidgetStyle.VERDE -> VisualTheme.VERDE
+            WidgetStyle.MONO -> VisualTheme.MONO
         }
 }
