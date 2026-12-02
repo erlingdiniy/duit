@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -49,6 +51,9 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.DashboardCustomize
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Calculate
+import androidx.compose.material.icons.rounded.Insights
+import androidx.compose.material.icons.rounded.AutoMode
+import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material.icons.rounded.Inbox
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
@@ -97,7 +102,7 @@ import com.diniy.duit.domain.model.ThemeMode
  * Widget Studio is built (route WIDGETS, WidgetStudioScreen) but its Settings entry is hidden until a
  * later update. Launcher widgets and their saved settings keep working. Flip to true to show it again.
  */
-internal const val WIDGET_STUDIO_ENTRY_ENABLED = false
+internal const val WIDGET_STUDIO_ENTRY_ENABLED = true
 
 enum class SettingsHubRoute {
     HUB,
@@ -113,7 +118,10 @@ enum class SettingsHubRoute {
     PRIVACY_DATA,
     HELP_CENTRE,
     WIDGETS,
-    FINANCIAL_HUB
+    FINANCIAL_HUB,
+    SPACES,
+    AUTOMATION,
+    INTELLIGENCE
 }
 
 @Composable
@@ -248,6 +256,9 @@ fun SettingsHubContainerScreen(
         SettingsHubRoute.FINANCIAL_HUB -> com.diniy.duit.feature.hub.FinancialHubScreen(
             onBack = { onNavigateRoute(SettingsHubRoute.HUB) }
         )
+        SettingsHubRoute.SPACES -> com.diniy.duit.feature.hub.FinancialHubScreen(onBack = { onNavigateRoute(SettingsHubRoute.HUB) }, initialTool = com.diniy.duit.feature.hub.HubTool.BUSINESS)
+        SettingsHubRoute.AUTOMATION -> com.diniy.duit.feature.hub.FinancialHubScreen(onBack = { onNavigateRoute(SettingsHubRoute.HUB) }, initialTool = com.diniy.duit.feature.hub.HubTool.AUTOMATION)
+        SettingsHubRoute.INTELLIGENCE -> com.diniy.duit.feature.hub.FinancialHubScreen(onBack = { onNavigateRoute(SettingsHubRoute.HUB) }, initialTool = com.diniy.duit.feature.hub.HubTool.HEALTH)
         SettingsHubRoute.APP_PERMISSIONS -> AppPermissionsScreen(
             hasOsNotificationPermission = hasOsNotificationPermission,
             biometricAvailability = uiState.securityState.biometricAvailability,
@@ -300,7 +311,7 @@ private fun SettingsHubOverviewScreen(
     ) {
         // Phase 9: organized into clear categories (Preferences, Security & Privacy, Backup & Data, Help & About).
         item(key = "group_financial_hub") {
-            com.diniy.duit.core.ui.components.SpatialGlassSection(title = "Tools") {
+            com.diniy.duit.core.ui.components.SpatialGlassSection(title = "Money tools") {
                 com.diniy.duit.core.ui.components.SpatialGlassCard(
                     modifier = Modifier.fillMaxWidth(),
                     tier = com.diniy.duit.core.ui.components.SpatialGlassTier.Standard,
@@ -311,8 +322,29 @@ private fun SettingsHubOverviewScreen(
                         icon = Icons.Rounded.Calculate,
                         accent = colors.aqua,
                         title = "Financial Hub",
-                        subtitle = "Salary, tax, zakat, loans, debt payoff & planning",
+                        subtitle = "Calculators, reports, assistant & Malaysian tools",
                         onClick = { onSelectRoute(SettingsHubRoute.FINANCIAL_HUB) }
+                    )
+                    SettingsGroupedRowItem(
+                        icon = Icons.Rounded.Storefront,
+                        accent = colors.sunny,
+                        title = "Financial Spaces",
+                        subtitle = "Business spaces kept separate from personal money",
+                        onClick = { onSelectRoute(SettingsHubRoute.SPACES) }
+                    )
+                    SettingsGroupedRowItem(
+                        icon = Icons.Rounded.AutoMode,
+                        accent = colors.coral,
+                        title = "Smart Automation",
+                        subtitle = "Payment detection, Automation Inbox & rules",
+                        onClick = { onSelectRoute(SettingsHubRoute.AUTOMATION) }
+                    )
+                    SettingsGroupedRowItem(
+                        icon = Icons.Rounded.Insights,
+                        accent = colors.aqua,
+                        title = "Intelligence",
+                        subtitle = "Health score, forecast & subscriptions",
+                        onClick = { onSelectRoute(SettingsHubRoute.INTELLIGENCE) }
                     )
                 }
             }
@@ -1403,7 +1435,8 @@ internal fun SettingsPageScaffold(
     PrismaticBackground {
         val screenPadding = com.diniy.duit.core.ui.components.rememberSpatialScreenPadding(hasFloatingBottomBar = false)
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            // Tablets and landscape: keep a readable column instead of stretching rows edge to edge.
+            modifier = Modifier.fillMaxSize().wrapContentWidth().widthIn(max = 840.dp),
             contentPadding = screenPadding,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {

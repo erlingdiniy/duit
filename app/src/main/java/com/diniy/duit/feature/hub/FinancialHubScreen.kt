@@ -65,12 +65,13 @@ enum class HubTool(val group: String, val title: String, val subtitle: String) {
 }
 
 @Composable
-fun FinancialHubScreen(onBack: () -> Unit) {
-    var tool by rememberSaveable { mutableStateOf<HubTool?>(null) }
+fun FinancialHubScreen(onBack: () -> Unit, initialTool: HubTool? = null) {
+    var tool by rememberSaveable { mutableStateOf(initialTool) }
     var query by rememberSaveable { mutableStateOf("") }
     val open = tool
     if (open != null) {
-        HubToolScreen(open, onBack = { tool = null })
+        // Opened straight into one tool (from Settings): Back leaves the Hub entirely.
+        HubToolScreen(open, onBack = { if (initialTool != null) onBack() else tool = null })
         return
     }
     SettingsPageScaffold(title = "Financial Hub", subtitle = "Calculators and Malaysian money tools, all on this phone", onBack = onBack) {

@@ -298,6 +298,9 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
+            // The backup size-cap tests build near-limit encrypted payloads; the default 512 MB heap is too tight
+            // when debug and beta suites run in one Gradle invocation.
+            all { it.maxHeapSize = "1536m" }
         }
     }
 
