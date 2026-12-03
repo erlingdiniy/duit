@@ -36,9 +36,10 @@ enum class AnimationIntensity(
     val durationScale: Float,
     val summary: String
 ) {
-    SUBTLE("Subtle", 0.6f, "Fast, minimal transitions"),
-    BALANCED("Balanced", 1.0f, "Standard responsive transitions"),
-    EXPRESSIVE("Expressive", 1.35f, "Bouncier, richer motion")
+    SUBTLE("Minimal", 0.65f, "Fast, quiet transitions"),
+    BALANCED("Balanced", 1.0f, "Smooth everyday spring physics"),
+    EXPRESSIVE("Expressive", 1.3f, "Livelier springs and depth"),
+    MAXIMUM("Maximum", 1.55f, "Full signature physics, richer springs and choreography")
 }
 
 enum class DashboardSectionKey(

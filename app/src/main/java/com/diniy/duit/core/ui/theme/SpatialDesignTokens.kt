@@ -454,20 +454,38 @@ object ThemeMotion {
         squashScaleY = 1f
     )
 
-    /** Verde.: precise and quick, critically damped (no overshoot), small press depth. */
+    /** Verde.: crisp, brisk, lightly damped. */
     val Verde = SpatialMotionTokens(
         durationFastMs = 120,
         durationStandardMs = 200,
         durationEmphasizedMs = 260,
-        pressDampingRatio = 1f,
-        pressStiffness = Spring.StiffnessMediumLow * 2f,
-        spatialDampingRatio = 0.95f,
+        pressDampingRatio = 0.94f,
+        pressStiffness = Spring.StiffnessMedium * 1.35f,
+        spatialDampingRatio = 0.92f,
         spatialStiffness = Spring.StiffnessMedium,
-        morphDampingRatio = 1f,
-        morphStiffness = Spring.StiffnessMediumLow,
+        morphDampingRatio = 0.96f,
+        morphStiffness = Spring.StiffnessMedium,
         pressedScaleCard = 0.98f,
         pressedScaleButton = 0.97f,
-        selectedScaleIcon = 1.04f,
+        selectedScaleIcon = 1.05f,
+        squashScaleX = 1f,
+        squashScaleY = 1f
+    )
+
+    /** Mono.: Swiss precision, critically damped (zero overshoot), razor-clean settle. */
+    val Mono = SpatialMotionTokens(
+        durationFastMs = 105,
+        durationStandardMs = 180,
+        durationEmphasizedMs = 240,
+        pressDampingRatio = Spring.DampingRatioNoBouncy,
+        pressStiffness = Spring.StiffnessHigh,
+        spatialDampingRatio = Spring.DampingRatioNoBouncy,
+        spatialStiffness = Spring.StiffnessMedium * 1.6f,
+        morphDampingRatio = Spring.DampingRatioNoBouncy,
+        morphStiffness = Spring.StiffnessMedium * 1.5f,
+        pressedScaleCard = 0.985f,
+        pressedScaleButton = 0.975f,
+        selectedScaleIcon = 1.03f,
         squashScaleX = 1f,
         squashScaleY = 1f
     )

@@ -180,8 +180,26 @@ class Phase6ASpatialDesignSystemTest {
         val subtleMs = motion.resolveDurationMs(220, reduceMotion = false, intensity = AnimationIntensity.SUBTLE)
         val balancedMs = motion.resolveDurationMs(220, reduceMotion = false, intensity = AnimationIntensity.BALANCED)
         val expressiveMs = motion.resolveDurationMs(220, reduceMotion = false, intensity = AnimationIntensity.EXPRESSIVE)
+        val maximumMs = motion.resolveDurationMs(220, reduceMotion = false, intensity = AnimationIntensity.MAXIMUM)
         assertTrue(subtleMs < balancedMs)
         assertTrue(expressiveMs > balancedMs)
+        assertTrue(maximumMs > expressiveMs)
+
+        // Centralized DuitMotion profiles distinguish all 4 visual identities & snap under reducedMotion
+        val candyProfile = com.diniy.duit.core.ui.motion.DuitMotion.profileFor(
+            com.diniy.duit.domain.model.VisualTheme.CANDY_BUBBLE, AnimationIntensity.MAXIMUM
+        )
+        val monoProfile = com.diniy.duit.core.ui.motion.DuitMotion.profileFor(
+            com.diniy.duit.domain.model.VisualTheme.MONO, AnimationIntensity.BALANCED
+        )
+        assertTrue(candyProfile.pressDamping < monoProfile.pressDamping)
+        assertTrue(
+            com.diniy.duit.core.ui.motion.DuitMotion.pressSpring<Float>(
+                reducedMotion = true,
+                theme = com.diniy.duit.domain.model.VisualTheme.VERDE,
+                intensity = AnimationIntensity.EXPRESSIVE
+            ) is androidx.compose.animation.core.SnapSpec
+        )
 
         // Press scale disabled when reduceMotion = true or enabled = false
         assertEquals(1f, motion.resolvePressScale(isPressed = true, enabled = true, reduceMotion = true), 0.0001f)

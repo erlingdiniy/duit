@@ -1,7 +1,8 @@
 package com.diniy.duit.core.ui.components
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.IndicationNodeFactory
 import androidx.compose.foundation.interaction.FocusInteraction
 import androidx.compose.foundation.interaction.InteractionSource
@@ -59,8 +60,13 @@ private class PressNode(
                     is FocusInteraction.Unfocus -> { focused = false; invalidateDraw() }
                 }
                 val target = if (pressCount > 0) 1f else 0f
-                // A new press or release interrupts the running animation (responsive to rapid taps).
-                launch { press.animateTo(target, tween(if (target == 1f) 90 else 160)) { invalidateDraw() } }
+                // Interruptible spring press/release so rapid taps feel responsive across all shapes.
+                val spec = if (target == 1f) {
+                    spring<Float>(dampingRatio = 0.85f, stiffness = Spring.StiffnessHigh)
+                } else {
+                    spring<Float>(dampingRatio = 0.76f, stiffness = Spring.StiffnessMediumLow)
+                }
+                launch { press.animateTo(target, spec) { invalidateDraw() } }
             }
         }
     }

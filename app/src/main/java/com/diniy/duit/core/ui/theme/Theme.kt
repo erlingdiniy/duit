@@ -235,7 +235,8 @@ fun DuitTheme(
         LocalSpatialMotion provides when (visualTheme) {
             VisualTheme.CANDY_BUBBLE -> ThemeMotion.Candy
             VisualTheme.LIQUID_GLASS -> ThemeMotion.Pure
-            VisualTheme.VERDE, VisualTheme.MONO -> ThemeMotion.Verde
+            VisualTheme.VERDE -> ThemeMotion.Verde
+            VisualTheme.MONO -> ThemeMotion.Mono
         }
     ) {
         MaterialTheme(

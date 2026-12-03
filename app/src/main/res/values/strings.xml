@@ -2138,6 +2138,12 @@
     <string name="dc_wallets_work_normally_offlin_fe9e">Wallets work normally offline.</string>
     <string name="dc_worker_auth_db5e">Worker Auth</string>
     <string name="dc_worker_endpoint_4f94">Worker Endpoint</string>
+    <string name="m_ui_balanced_desc">Smooth everyday spring physics</string>
+    <string name="m_ui_expressive_desc">Livelier springs and depth</string>
+    <string name="m_ui_maximum">Maximum</string>
+    <string name="m_ui_maximum_desc">Full signature physics, richer springs and choreography</string>
+    <string name="m_ui_minimal">Minimal</string>
+    <string name="m_ui_minimal_desc">Fast, quiet transitions</string>
     <string name="ui_good_afternoon">Good afternoon</string>
     <string name="ui_good_evening">Good evening</string>
     <string name="ui_good_morning">Good morning</string>

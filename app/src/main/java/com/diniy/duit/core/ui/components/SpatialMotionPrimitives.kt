@@ -103,12 +103,13 @@ fun SpatialAnimatedCounterText(
     val finalFormattedTarget = MyrFormatter.format(amountSen, includePlusSign = includePlusSign)
     val renderedText = if (isMasked) PrivacyMask.MASKED_MYR else visibleFormatted
 
-    // Real values only (no counting through fake amounts): a short cross-fade when the amount
-    // changes or Hide Amount toggles. Snaps under Reduce Motion; interruptible by the next change.
-    androidx.compose.animation.Crossfade(
+    // Real values only (no counting through fake amounts): crisp fade when unmasked;
+    // strict instant snap whenever Hide Amount / Privacy Mode or Reduced Motion is active.
+    val snapTransition = reducedMotion || isMasked
+    val counterTransform = com.diniy.duit.core.ui.motion.DuitMotion.counterContentTransform(snapTransition)
+    androidx.compose.animation.AnimatedContent(
         targetState = renderedText,
-        // Privacy: hiding snaps instantly so a real amount never fades out on screen.
-        animationSpec = prismaticTween(reducedMotion = reducedMotion || isMasked, durationMillis = motionTokens.durationFastMs),
+        transitionSpec = { counterTransform },
         modifier = modifier.privacySafeAmountSemantics(
             label = accessibilityLabel,
             isMasked = isMasked,

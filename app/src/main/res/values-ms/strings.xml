@@ -2139,6 +2139,12 @@
     <string name="dc_wallets_work_normally_offlin_fe9e">Dompet berfungsi seperti biasa luar talian.</string>
     <string name="dc_worker_auth_db5e">Pengesahan Worker</string>
     <string name="dc_worker_endpoint_4f94">Titik Akhir Worker</string>
+    <string name="m_ui_balanced_desc">Fizik spring harian yang lancar</string>
+    <string name="m_ui_expressive_desc">Spring lebih hidup dan mendalam</string>
+    <string name="m_ui_maximum">Maksimum</string>
+    <string name="m_ui_maximum_desc">Fizik penuh, spring dan koreografi kaya</string>
+    <string name="m_ui_minimal">Minimum</string>
+    <string name="m_ui_minimal_desc">Peralihan pantas dan tenang</string>
     <string name="ui_good_afternoon">Selamat tengah hari</string>
     <string name="ui_good_evening">Selamat petang</string>
     <string name="ui_good_morning">Selamat pagi</string>
