@@ -56,6 +56,8 @@ class UserPreferencesDataStore(context: Context) {
         val CRASH_REPORTING_ENABLED = booleanPreferencesKey("crash_reporting_enabled")
         val USAGE_ANALYTICS_ENABLED = booleanPreferencesKey("usage_analytics_enabled")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
+        val FAVORITE_HUB_TOOLS = stringPreferencesKey("favorite_hub_tools")
+        val ACTIVE_FINANCIAL_SPACE = stringPreferencesKey("active_financial_space")
     }
 
     val appSettings: Flow<AppSettingsSnapshot> = dataStore.data
@@ -117,7 +119,16 @@ class UserPreferencesDataStore(context: Context) {
                     ?: com.diniy.duit.domain.model.WidgetStyle.FOLLOW_APP,
                 widgetAppearance = com.diniy.duit.domain.model.WidgetAppearance.entries.firstOrNull { it.name == prefs[Keys.WIDGET_APPEARANCE] }
                     ?: com.diniy.duit.domain.model.WidgetAppearance.FOLLOW_APP,
-                widgetGoalId = prefs[Keys.WIDGET_GOAL_ID]?.takeIf { it > 0L }
+                widgetGoalId = prefs[Keys.WIDGET_GOAL_ID]?.takeIf { it > 0L },
+                favoriteHubTools = prefs[Keys.FAVORITE_HUB_TOOLS]
+                    ?.split(",")
+                    ?.map { it.trim() }
+                    ?.filter { it.isNotEmpty() }
+                    ?.toSet()
+                    ?: emptySet(),
+                activeFinancialSpace = com.diniy.duit.domain.model.FinancialSpaceMode.entries
+                    .firstOrNull { it.name == prefs[Keys.ACTIVE_FINANCIAL_SPACE] }
+                    ?: com.diniy.duit.domain.model.FinancialSpaceMode.PERSONAL
             )
         }
 
@@ -232,6 +243,24 @@ class UserPreferencesDataStore(context: Context) {
 
     suspend fun setUsageAnalyticsEnabled(enabled: Boolean) {
         dataStore.edit { it[Keys.USAGE_ANALYTICS_ENABLED] = enabled }
+    }
+
+    suspend fun toggleFavoriteHubTool(toolName: String) {
+        dataStore.edit { prefs ->
+            val current = prefs[Keys.FAVORITE_HUB_TOOLS]
+                ?.split(",")
+                ?.map { it.trim() }
+                ?.filter { it.isNotEmpty() }
+                ?.toMutableSet()
+                ?: mutableSetOf()
+            if (!current.add(toolName)) current.remove(toolName)
+            if (current.isEmpty()) prefs.remove(Keys.FAVORITE_HUB_TOOLS)
+            else prefs[Keys.FAVORITE_HUB_TOOLS] = current.joinToString(",")
+        }
+    }
+
+    suspend fun setActiveFinancialSpace(space: com.diniy.duit.domain.model.FinancialSpaceMode) {
+        dataStore.edit { it[Keys.ACTIVE_FINANCIAL_SPACE] = space.name }
     }
 
     /** True once the public-edition commission choice was stored (by the user, startup or a restore). */

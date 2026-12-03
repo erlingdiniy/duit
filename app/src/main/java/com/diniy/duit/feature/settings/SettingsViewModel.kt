@@ -165,6 +165,14 @@ class SettingsViewModel(
         viewModelScope.launch { userPreferencesRepository.setAnimationIntensity(intensity) }
     }
 
+    fun toggleFavoriteHubTool(toolName: String) {
+        viewModelScope.launch { userPreferencesRepository.toggleFavoriteHubTool(toolName) }
+    }
+
+    fun setActiveFinancialSpace(space: com.diniy.duit.domain.model.FinancialSpaceMode) {
+        viewModelScope.launch { userPreferencesRepository.setActiveFinancialSpace(space) }
+    }
+
     // Dashboard Customization
     fun setDashboardSectionVisible(section: DashboardSectionKey, visible: Boolean) {
         viewModelScope.launch { userPreferencesRepository.setDashboardSectionVisible(section, visible) }

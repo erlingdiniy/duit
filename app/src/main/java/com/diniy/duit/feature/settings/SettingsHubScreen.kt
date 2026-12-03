@@ -151,6 +151,7 @@ fun SettingsHubContainerScreen(
     onOpenDeveloperCenter: () -> Unit = {}
 ) {
     var financialOpenedFromHub by rememberSaveable { mutableStateOf(false) }
+    var dashboardFromAppearance by rememberSaveable { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(route) {
         if (route == SettingsHubRoute.BACKUP_RESTORE) {
             com.diniy.duit.analytics.UsageAnalytics.logFeatureUsed(com.diniy.duit.analytics.AnalyticsFeature.BACKUP_AND_RESTORE)
@@ -184,8 +185,12 @@ fun SettingsHubContainerScreen(
             onSelectVisualTheme = viewModel::setVisualTheme,
             onSelectTheme = viewModel::setThemeMode,
             onSelectGlassIntensity = viewModel::setGlassIntensity,
-            onOpenMotion = { onNavigateRoute(SettingsHubRoute.MOTION_HAPTICS) },
-            onOpenHomeLayout = { onNavigateRoute(SettingsHubRoute.DASHBOARD) }
+            onSelectAnimationIntensity = viewModel::setAnimationIntensity,
+            onSetReduceMotion = viewModel::setReduceMotion,
+            onOpenHomeLayout = {
+                dashboardFromAppearance = true
+                onNavigateRoute(SettingsHubRoute.DASHBOARD)
+            }
         )
         // Phase 11J: Motion & Haptics screen removed; the legacy route opens Appearance.
         SettingsHubRoute.MOTION_HAPTICS -> AppearanceSettingsScreen(
@@ -194,7 +199,12 @@ fun SettingsHubContainerScreen(
             onSelectVisualTheme = viewModel::setVisualTheme,
             onSelectTheme = viewModel::setThemeMode,
             onSelectGlassIntensity = viewModel::setGlassIntensity,
-            onOpenHomeLayout = { onNavigateRoute(SettingsHubRoute.DASHBOARD) }
+            onSelectAnimationIntensity = viewModel::setAnimationIntensity,
+            onSetReduceMotion = viewModel::setReduceMotion,
+            onOpenHomeLayout = {
+                dashboardFromAppearance = true
+                onNavigateRoute(SettingsHubRoute.DASHBOARD)
+            }
         )
         SettingsHubRoute.WIDGETS -> WidgetStudioScreen(
             uiState = uiState,
@@ -207,7 +217,14 @@ fun SettingsHubContainerScreen(
         )
         SettingsHubRoute.DASHBOARD -> DashboardCustomizationScreen(
             uiState = uiState,
-            onBack = { onNavigateRoute(SettingsHubRoute.APPEARANCE) },
+            onBack = {
+                if (dashboardFromAppearance) {
+                    dashboardFromAppearance = false
+                    onNavigateRoute(SettingsHubRoute.APPEARANCE)
+                } else {
+                    onNavigateRoute(SettingsHubRoute.HUB)
+                }
+            },
             onSetVisible = viewModel::setDashboardSectionVisible,
             onMove = viewModel::moveDashboardSection,
             onRestoreDefault = viewModel::restoreDefaultDashboardLayout,
@@ -326,78 +343,50 @@ private fun SettingsHubOverviewScreen(
         errorMessage = uiState.errorMessage,
         onClearFeedback = {}
     ) {
-        // Phase 9: organized into clear categories (Preferences, Security & Privacy, Backup & Data, Help & About).
-        item(key = "group_financial_hub") {
-            com.diniy.duit.core.ui.components.SpatialGlassSection(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_money_tools)) {
-                com.diniy.duit.core.ui.components.SpatialGlassCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    tier = com.diniy.duit.core.ui.components.SpatialGlassTier.Standard,
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
-                    contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp)
-                ) {
-                    SettingsGroupedRowItem(
-                        icon = Icons.Rounded.Calculate,
-                        accent = colors.aqua,
-                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_financial_hub),
-                        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_calculators_reports_assistant_malaysian_),
-                        onClick = { onSelectRoute(SettingsHubRoute.FINANCIAL_HUB) }
-                    )
-                    SettingsGroupedRowItem(
-                        icon = Icons.Rounded.CreditCard,
-                        accent = colors.coral,
-                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_wallets_cards),
-                        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_debit_credit_prepaid_cards_statements_an),
-                        onClick = { onSelectRoute(SettingsHubRoute.CARDS) }
-                    )
-                    SettingsGroupedRowItem(
-                        icon = Icons.Rounded.Storefront,
-                        accent = colors.sunny,
-                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_financial_spaces),
-                        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_business_spaces_kept_separate_from_perso),
-                        onClick = { onSelectRoute(SettingsHubRoute.SPACES) }
-                    )
-                    SettingsGroupedRowItem(
-                        icon = Icons.Rounded.AutoMode,
-                        accent = colors.coral,
-                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_smart_automation),
-                        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_payment_detection_automation_inbox_rules),
-                        onClick = { onSelectRoute(SettingsHubRoute.AUTOMATION) }
-                    )
-                    SettingsGroupedRowItem(
-                        icon = Icons.Rounded.Insights,
-                        accent = colors.aqua,
-                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_intelligence),
-                        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_health_score_forecast_subscriptions),
-                        onClick = { onSelectRoute(SettingsHubRoute.INTELLIGENCE) }
-                    )
+        if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) {
+            // v12 Experience Overhaul: 9 canonical Settings groups; Explore tools live in the Explore tab.
+            item(key = "group_appearance") {
+                com.diniy.duit.core.ui.components.SpatialGlassSection(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_appearance)) {
+                    com.diniy.duit.core.ui.components.SpatialGlassCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        tier = com.diniy.duit.core.ui.components.SpatialGlassTier.Standard,
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+                        contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp)
+                    ) {
+                        SettingsGroupedRowItem(
+                            icon = Icons.Rounded.Palette,
+                            accent = colors.coral,
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_appearance),
+                            subtitle = "${com.diniy.duit.core.locale.tr(app.visualTheme.label)} · ${com.diniy.duit.core.locale.tr(app.themeMode.label)}",
+                            onClick = { onSelectRoute(SettingsHubRoute.APPEARANCE) }
+                        )
+                        SettingsGroupedRowItem(
+                            icon = Icons.Rounded.DashboardCustomize,
+                            accent = colors.aqua,
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_dashboard_studio),
+                            subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_x_sections_shown_da21, visibleCount, DashboardSectionKey.entries.size),
+                            onClick = { onSelectRoute(SettingsHubRoute.DASHBOARD) }
+                        )
+                        if (WIDGET_STUDIO_ENTRY_ENABLED) {
+                            SettingsGroupedRowItem(
+                                icon = Icons.Rounded.Widgets,
+                                accent = colors.aqua,
+                                title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_widgets),
+                                subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_home_screen_widgets_previews_privacy),
+                                onClick = { onSelectRoute(SettingsHubRoute.WIDGETS) }
+                            )
+                        }
+                    }
                 }
             }
-        }
-        item(key = "group_personal") {
-            com.diniy.duit.core.ui.components.SpatialGlassSection(title = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.setup_preferences) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_make_it_yours)) {
-                com.diniy.duit.core.ui.components.SpatialGlassCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    tier = com.diniy.duit.core.ui.components.SpatialGlassTier.Standard,
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
-                    contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp)
-                ) {
-                    SettingsGroupedRowItem(
-                        icon = Icons.Rounded.Palette,
-                        accent = colors.coral,
-                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_appearance),
-                        subtitle = "${app.visualTheme.label} · ${app.themeMode.label}",
-                        onClick = { onSelectRoute(SettingsHubRoute.APPEARANCE) }
-                    )
-                    if (WIDGET_STUDIO_ENTRY_ENABLED) {
-                        SettingsGroupedRowItem(
-                            icon = Icons.Rounded.Widgets,
-                            accent = colors.aqua,
-                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_widgets),
-                            subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_home_screen_widgets_previews_privacy),
-                            onClick = { onSelectRoute(SettingsHubRoute.WIDGETS) }
-                        )
-                    }
-                    if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) {
+            item(key = "group_preferences") {
+                com.diniy.duit.core.ui.components.SpatialGlassSection(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.setup_preferences)) {
+                    com.diniy.duit.core.ui.components.SpatialGlassCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        tier = com.diniy.duit.core.ui.components.SpatialGlassTier.Standard,
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+                        contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp)
+                    ) {
                         val budgetPeriodLabel = if (app.defaultBudgetPeriodType == BudgetPeriodType.MONTHLY) "Monthly" else "Salary cycle"
                         SettingsGroupedRowItem(
                             icon = Icons.Rounded.AccountBalanceWallet,
@@ -406,69 +395,79 @@ private fun SettingsHubOverviewScreen(
                             subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_x_budgets_3db0, defaultWalletName, budgetPeriodLabel),
                             onClick = { onSelectRoute(SettingsHubRoute.FINANCIAL) }
                         )
+                        SettingsGroupedSwitchItem(
+                            icon = Icons.Rounded.Vibration,
+                            accent = colors.peach,
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_haptic_feedback_98d6),
+                            subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_gentle_vibration_on_taps),
+                            checked = app.hapticFeedbackEnabled,
+                            onCheckedChange = onSetHaptics
+                        )
+                        if (com.diniy.duit.BuildConfig.OPTIONAL_COMMISSION) {
+                            SettingsGroupedSwitchItem(
+                                icon = Icons.Rounded.Calculate,
+                                accent = colors.lavender,
+                                title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_commission_tracking),
+                                subtitle = if (app.commissionFeatureEnabled) {
+                                    "Sales, commission and payouts in Planning, Quick Add and Insights"
+                                } else {
+                                    "Off. Turn on to track sales and commission. Saved records are kept"
+                                },
+                                checked = app.commissionFeatureEnabled,
+                                onCheckedChange = onSetCommissionFeature
+                            )
+                        }
                     }
-                    SettingsGroupedRowItem(
-                        icon = Icons.Rounded.Notifications,
-                        accent = colors.aqua,
-                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_notifications),
-                        subtitle = if (uiState.notificationSettings.masterEnabled) {
-                            (if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) countLabel(uiState.notificationSettings.enabledCategories.size, "category", "categories")
-                            else "${uiState.notificationSettings.enabledCategories.size} categories") + " · ${uiState.notificationSettings.formattedReminderTime}"
-                        } else {
-                            "Smart reminders paused"
-                        },
-                        onClick = onOpenNotifications
-                    )
-                    // Verde. Home has no bell, so Notification Centre gets a direct row here.
-                    if (com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isMatte) {
+                }
+            }
+            item(key = "group_auto_tracking") {
+                com.diniy.duit.core.ui.components.SpatialGlassSection(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_auto_tracking_group)) {
+                    com.diniy.duit.core.ui.components.SpatialGlassCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        tier = com.diniy.duit.core.ui.components.SpatialGlassTier.Standard,
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+                        contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp)
+                    ) {
+                        SettingsGroupedRowItem(
+                            icon = Icons.Rounded.AutoMode,
+                            accent = colors.coral,
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_smart_automation),
+                            subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_payment_detection_automation_inbox_rules),
+                            onClick = { onSelectRoute(SettingsHubRoute.AUTOMATION) }
+                        )
+                    }
+                }
+            }
+            item(key = "group_notifications") {
+                com.diniy.duit.core.ui.components.SpatialGlassSection(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_notifications)) {
+                    com.diniy.duit.core.ui.components.SpatialGlassCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        tier = com.diniy.duit.core.ui.components.SpatialGlassTier.Standard,
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+                        contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp)
+                    ) {
                         SettingsGroupedRowItem(
                             icon = Icons.Rounded.Notifications,
                             accent = colors.aqua,
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_notifications),
+                            subtitle = if (uiState.notificationSettings.masterEnabled) {
+                                countLabel(uiState.notificationSettings.enabledCategories.size, "category", "categories") +
+                                    " · ${uiState.notificationSettings.formattedReminderTime}"
+                            } else {
+                                "Smart reminders paused"
+                            },
+                            onClick = onOpenNotifications
+                        )
+                        SettingsGroupedRowItem(
+                            icon = Icons.Rounded.Inbox,
+                            accent = colors.skyBlue,
                             title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_notification_centre),
                             subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_recent_reminders_and_alerts),
                             onClick = onOpenNotificationCentre
                         )
                     }
-                    if (!com.diniy.duit.BuildConfig.PUBLIC_EDITION) {
-                        SettingsGroupedRowItem(
-                            icon = Icons.Rounded.Shield,
-                            accent = colors.sunny,
-                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_security),
-                            subtitle = buildString {
-                                append(if (uiState.securityState.isAppLockEnabled) "PIN lock on" else "PIN lock off")
-                                append(" · ")
-                                append(if (uiState.securityState.privacySettings.isAnyMaskActive) "Amounts hidden" else "Amounts visible")
-                            },
-                            onClick = onOpenSecurity
-                        )
-                    }
-                    SettingsGroupedSwitchItem(
-                        icon = Icons.Rounded.Vibration,
-                        accent = colors.peach,
-                        title = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_haptic_feedback_98d6) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_haptic_feedback_b0ba),
-                        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_gentle_vibration_on_taps),
-                        checked = app.hapticFeedbackEnabled,
-                        onCheckedChange = onSetHaptics
-                    )
-                    if (com.diniy.duit.BuildConfig.PUBLIC_EDITION && com.diniy.duit.BuildConfig.OPTIONAL_COMMISSION) {
-                        SettingsGroupedSwitchItem(
-                            icon = Icons.Rounded.Calculate,
-                            accent = colors.lavender,
-                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_commission_tracking),
-                            subtitle = if (app.commissionFeatureEnabled) {
-                                "Sales, commission and payouts in Planning, Quick Add and Insights"
-                            } else {
-                                "Off. Turn on to track sales and commission. Saved records are kept"
-                            },
-                            checked = app.commissionFeatureEnabled,
-                            onCheckedChange = onSetCommissionFeature
-                        )
-                    }
                 }
             }
-        }
-
-        if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) {
             item(key = "group_security_privacy") {
                 com.diniy.duit.core.ui.components.SpatialGlassSection(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_security_privacy)) {
                     com.diniy.duit.core.ui.components.SpatialGlassCard(
@@ -531,6 +530,13 @@ private fun SettingsHubOverviewScreen(
                             onClick = { onSelectRoute(SettingsHubRoute.BACKUP_RESTORE) }
                         )
                         SettingsGroupedRowItem(
+                            icon = Icons.Rounded.CloudUpload,
+                            accent = colors.skyBlue,
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_auto_backup),
+                            subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_auto_backup_body),
+                            onClick = { onSelectRoute(SettingsHubRoute.AUTO_BACKUP) }
+                        )
+                        SettingsGroupedRowItem(
                             icon = Icons.Rounded.Storage,
                             accent = colors.peach,
                             title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_data_management),
@@ -555,24 +561,17 @@ private fun SettingsHubOverviewScreen(
                             subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_device_sync_body),
                             onClick = { onSelectRoute(SettingsHubRoute.DEVICE_SYNC) }
                         )
-                        SettingsGroupedRowItem(
-                            icon = Icons.Rounded.CloudUpload,
-                            accent = colors.skyBlue,
-                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_auto_backup),
-                            subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_auto_backup_body),
-                            onClick = { onSelectRoute(SettingsHubRoute.AUTO_BACKUP) }
-                        )
                     }
                 }
             }
             item(key = "group_help") {
-                com.diniy.duit.core.ui.components.SpatialGlassSection(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_help_about)) {
+                com.diniy.duit.core.ui.components.SpatialGlassSection(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_help_support)) {
                     com.diniy.duit.core.ui.components.SpatialGlassCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    tier = com.diniy.duit.core.ui.components.SpatialGlassTier.Standard,
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
-                    contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp)
-                ) {
+                        modifier = Modifier.fillMaxWidth(),
+                        tier = com.diniy.duit.core.ui.components.SpatialGlassTier.Standard,
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+                        contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp)
+                    ) {
                         SettingsGroupedRowItem(
                             icon = Icons.Rounded.AutoStories,
                             accent = colors.peach,
@@ -614,6 +613,17 @@ private fun SettingsHubOverviewScreen(
                             subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_learn_how_to_use_duit_replay_tour),
                             onClick = { onSelectRoute(SettingsHubRoute.FEATURE_GUIDE) }
                         )
+                    }
+                }
+            }
+            item(key = "group_about") {
+                com.diniy.duit.core.ui.components.SpatialGlassSection(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_about_duit)) {
+                    com.diniy.duit.core.ui.components.SpatialGlassCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        tier = com.diniy.duit.core.ui.components.SpatialGlassTier.Standard,
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+                        contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp)
+                    ) {
                         SettingsGroupedRowItem(
                             icon = Icons.Rounded.Info,
                             accent = colors.aqua,
@@ -743,7 +753,8 @@ private fun AppearanceSettingsScreen(
     onSelectVisualTheme: (com.diniy.duit.domain.model.VisualTheme) -> Unit,
     onSelectTheme: (ThemeMode) -> Unit,
     onSelectGlassIntensity: (GlassIntensity) -> Unit,
-    onOpenMotion: () -> Unit = {},
+    onSelectAnimationIntensity: (AnimationIntensity) -> Unit = {},
+    onSetReduceMotion: (Boolean) -> Unit = {},
     onOpenHomeLayout: () -> Unit = {}
 ) {
     val settings = uiState.appSettings
@@ -905,6 +916,53 @@ private fun AppearanceSettingsScreen(
             }
         }
 
+        item(key = "motion_preferences") {
+            com.diniy.duit.core.ui.components.SpatialGlassCard(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(28.dp),
+                contentPadding = PaddingValues(16.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_motion_intensity),
+                        style = typography.cardTitle,
+                        color = colors.primaryText
+                    )
+                    Text(
+                        text = com.diniy.duit.core.locale.tr(settings.animationIntensity.summary),
+                        style = typography.caption,
+                        color = colors.secondaryText
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    AnimationIntensity.entries.forEach { level ->
+                        com.diniy.duit.core.ui.components.SpatialGlassPill(
+                            label = com.diniy.duit.core.locale.tr(level.label),
+                            selected = settings.animationIntensity == level,
+                            onClick = { onSelectAnimationIntensity(level) }
+                        )
+                    }
+                }
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = 12.dp),
+                    color = LocalPrismaticGlass.current.glassBorderSubtle
+                )
+                SettingsGroupedSwitchItem(
+                    icon = Icons.Rounded.Animation,
+                    accent = colors.skyBlue,
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_reduce_motion),
+                    subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_reduce_motion_sub),
+                    checked = settings.reduceMotion,
+                    onCheckedChange = onSetReduceMotion
+                )
+            }
+        }
+
         item(key = "appearance_reset") {
             var confirmReset by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
             com.diniy.duit.core.ui.components.SpatialGlassButton(
@@ -924,6 +982,8 @@ private fun AppearanceSettingsScreen(
                             onSelectVisualTheme(com.diniy.duit.domain.model.VisualTheme.CANDY_BUBBLE)
                             onSelectTheme(ThemeMode.SYSTEM)
                             onSelectGlassIntensity(GlassIntensity.BALANCED)
+                            onSelectAnimationIntensity(AnimationIntensity.BALANCED)
+                            onSetReduceMotion(false)
                         }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_reset)) }
                     },
                     dismissButton = {
@@ -1557,17 +1617,21 @@ internal fun AboutLicensesPage(onBack: () -> Unit) {
 internal fun SettingsPageScaffold(
     title: String,
     subtitle: String,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)? = null,
+    contentPaddingOverride: PaddingValues? = null,
     statusMessage: String? = null,
     errorMessage: String? = null,
     onClearFeedback: () -> Unit = {},
     content: LazyListScope.() -> Unit
 ) {
     val glass = LocalPrismaticGlass.current
-    BackHandler(onBack = onBack)
+    if (onBack != null) {
+        BackHandler(onBack = onBack)
+    }
 
-    PrismaticBackground {
-        val screenPadding = com.diniy.duit.core.ui.components.rememberSpatialScreenPadding(hasFloatingBottomBar = false)
+    val listContent: @Composable () -> Unit = {
+        val screenPadding = contentPaddingOverride
+            ?: com.diniy.duit.core.ui.components.rememberSpatialScreenPadding(hasFloatingBottomBar = false)
         LazyColumn(
             // Tablets and landscape: keep a readable column instead of stretching rows edge to edge.
             modifier = Modifier.fillMaxSize().wrapContentWidth().widthIn(max = 840.dp),
@@ -1582,11 +1646,13 @@ internal fun SettingsPageScaffold(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    com.diniy.duit.core.ui.components.SpatialGlassIconButton(
-                        icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_back),
-                        onClick = onBack
-                    )
+                    if (onBack != null) {
+                        com.diniy.duit.core.ui.components.SpatialGlassIconButton(
+                            icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_back),
+                            onClick = onBack
+                        )
+                    }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = title,
@@ -1622,6 +1688,12 @@ internal fun SettingsPageScaffold(
 
             content()
         }
+    }
+
+    if (contentPaddingOverride == null) {
+        PrismaticBackground { listContent() }
+    } else {
+        listContent()
     }
 }
 

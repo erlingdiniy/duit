@@ -39,6 +39,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.FilterChip
@@ -186,6 +187,7 @@ fun PlanningScreen(
     onDismissError: () -> Unit,
     requestedSectionTab: PlanningSectionTab? = null,
     onConsumeRequestedSectionTab: () -> Unit = {},
+    onBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val glass = LocalPrismaticGlass.current
@@ -267,10 +269,16 @@ fun PlanningScreen(
     var showArchivedDebts by rememberSaveable { mutableStateOf(false) }
 
     androidx.activity.compose.BackHandler(
-        enabled = !showTaxPocket && (showChallenges || selectedSectionTab != PlanningSectionTab.GOALS || billsSection != BillsSection.BILLS)
+        enabled = !showTaxPocket && (
+            showChallenges ||
+                onBack != null ||
+                selectedSectionTab != PlanningSectionTab.GOALS ||
+                billsSection != BillsSection.BILLS
+            )
     ) {
         when {
             selectedSectionTab == PlanningSectionTab.GOALS && showChallenges -> showChallenges = false
+            onBack != null -> onBack()
             selectedSectionTab == PlanningSectionTab.COMMITMENTS && billsSection != BillsSection.BILLS -> billsSection = BillsSection.BILLS
             else -> selectedSectionTab = PlanningSectionTab.GOALS
         }
@@ -296,6 +304,14 @@ fun PlanningScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                if (onBack != null) {
+                    com.diniy.duit.core.ui.components.SpatialGlassIconButton(
+                        icon = androidx.compose.material.icons.Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_back),
+                        onClick = onBack
+                    )
+                    Spacer(Modifier.width(10.dp))
+                }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.nav_planning),

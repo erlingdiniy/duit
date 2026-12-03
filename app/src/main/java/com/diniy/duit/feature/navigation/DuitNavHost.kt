@@ -115,7 +115,9 @@ import com.diniy.duit.widgets.WidgetDeepLink
 
 object DuitRoute {
     const val HOME = "home"
+    const val WALLETS = "wallets"
     const val ACTIVITY = "activity"
+    const val EXPLORE = "explore"
     const val PLANNING = "planning"
     const val INSIGHTS = "insights"
 }
@@ -161,6 +163,8 @@ fun DuitAppShell(
     var showNotificationCentre by rememberSaveable { mutableStateOf(false) }
     var showCalendar by rememberSaveable { mutableStateOf(false) }
     var showReceiptVault by rememberSaveable { mutableStateOf(false) }
+    var showTaxPocket by rememberSaveable { mutableStateOf(false) }
+    var walletsSubTool by rememberSaveable { mutableStateOf<com.diniy.duit.feature.hub.HubTool?>(null) }
     var receiptDraftTxId by rememberSaveable { mutableStateOf<Long?>(null) }
     var calendarFocusDay by rememberSaveable { mutableStateOf<Long?>(null) }
     var showNotificationSettings by rememberSaveable { mutableStateOf(false) }
@@ -206,6 +210,8 @@ fun DuitAppShell(
             showSecuritySettings = false
             showNotificationCentre = false
             showNotificationSettings = false
+            showTaxPocket = false
+            walletsSubTool = null
         }
     }
 
@@ -458,6 +464,12 @@ fun DuitAppShell(
         }
     }
 
+    val openSecondaryRoute: (String) -> Unit = { route ->
+        navController.navigate(route) {
+            launchSingleTop = true
+        }
+    }
+
     var pendingOpenCategoriesFromSettings by rememberSaveable { mutableStateOf(false) }
 
     if (com.diniy.duit.devcenter.DeveloperCenterEntryPoint.isAvailable && showDeveloperCenter) {
@@ -537,6 +549,41 @@ fun DuitAppShell(
         )
     } else null
     val receiptVaultState = receiptVaultViewModel?.uiState?.collectAsStateWithLifecycle()?.value
+
+    val taxPocketBinding = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) {
+        val taxViewModel: com.diniy.duit.feature.tax.TaxReliefViewModel = viewModel(
+            factory = com.diniy.duit.feature.tax.TaxReliefViewModel.factory(
+                taxReliefRepository = container.taxReliefRepository,
+                receiptRepository = container.receiptRepository,
+                previewModeController = container.previewModeController
+            )
+        )
+        val taxState by taxViewModel.uiState.collectAsStateWithLifecycle()
+        com.diniy.duit.feature.tax.TaxPocketBinding(
+            state = taxState,
+            onSelectYear = taxViewModel::selectYear,
+            onSaveEntry = taxViewModel::saveEntry,
+            onUpdateStatus = taxViewModel::updateStatus,
+            onDeleteEntry = taxViewModel::deleteEntry
+        )
+    } else null
+
+    if (showTaxPocket && taxPocketBinding != null) {
+        com.diniy.duit.feature.tax.MyTaxPocketScreen(
+            binding = taxPocketBinding,
+            onClose = { showTaxPocket = false }
+        )
+        return
+    }
+
+    val subTool = walletsSubTool
+    if (subTool != null) {
+        com.diniy.duit.feature.hub.FinancialHubScreen(
+            onBack = { walletsSubTool = null },
+            initialTool = subTool
+        )
+        return
+    }
 
     if (showCalendar) {
         val calendarViewModel: com.diniy.duit.feature.calendar.CalendarViewModel = viewModel(
@@ -643,6 +690,7 @@ fun DuitAppShell(
         if (onboardingStage == OnboardingStage.DONE) {
             val feature = when (currentRoute) {
                 DuitRoute.HOME -> com.diniy.duit.analytics.AnalyticsFeature.HOME
+                DuitRoute.WALLETS -> com.diniy.duit.analytics.AnalyticsFeature.WALLETS
                 DuitRoute.ACTIVITY -> com.diniy.duit.analytics.AnalyticsFeature.TRANSACTIONS
                 DuitRoute.PLANNING -> com.diniy.duit.analytics.AnalyticsFeature.PLANNING
                 DuitRoute.INSIGHTS -> com.diniy.duit.analytics.AnalyticsFeature.INSIGHTS
@@ -656,6 +704,9 @@ fun DuitAppShell(
     }
     LaunchedEffect(showReceiptVault) {
         if (showReceiptVault) com.diniy.duit.analytics.UsageAnalytics.logFeatureUsed(com.diniy.duit.analytics.AnalyticsFeature.RECEIPT_VAULT)
+    }
+    LaunchedEffect(showTaxPocket) {
+        if (showTaxPocket) com.diniy.duit.analytics.UsageAnalytics.logFeatureUsed(com.diniy.duit.analytics.AnalyticsFeature.MY_TAX_POCKET)
     }
     LaunchedEffect(showNotificationSettings, showNotificationCentre) {
         if (showNotificationSettings || showNotificationCentre) {
@@ -735,24 +786,29 @@ fun DuitAppShell(
             contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_home_dashboard)
         ),
         PrismaticNavItem(
+            route = DuitRoute.WALLETS,
+            label = stringResource(R.string.nav_wallets),
+            iconRes = R.drawable.ic_solar_wallet,
+            contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_wallets_cards)
+        ),
+        PrismaticNavItem(
             route = DuitRoute.ACTIVITY,
             label = stringResource(R.string.nav_activity),
             iconRes = R.drawable.ic_solar_activity,
             contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_activity_ledger)
         ),
         PrismaticNavItem(
-            route = DuitRoute.PLANNING,
-            label = stringResource(R.string.nav_planning),
-            iconRes = R.drawable.ic_solar_planning,
-            contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_planning_and_commitments)
-        ),
-        PrismaticNavItem(
-            route = DuitRoute.INSIGHTS,
-            label = stringResource(R.string.nav_insights),
-            iconRes = R.drawable.ic_solar_insights,
-            contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_financial_insights)
+            route = DuitRoute.EXPLORE,
+            label = stringResource(R.string.nav_explore),
+            iconRes = R.drawable.ic_solar_explore,
+            contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ex_all_tools_subtitle)
         )
     )
+    val barSelectedRoute = if (currentRoute == DuitRoute.PLANNING || currentRoute == DuitRoute.INSIGHTS) {
+        DuitRoute.EXPLORE
+    } else {
+        currentRoute
+    }
 
     val openNewTransaction: (TransactionType) -> Unit = { type ->
         editingTransactionId = null
@@ -829,7 +885,7 @@ fun DuitAppShell(
                     if (!useNavigationRail) {
                         PrismaticFloatingBottomBar(
                             items = navItems,
-                            currentRoute = currentRoute,
+                            currentRoute = barSelectedRoute,
                             onSelect = { navigateToRoute(it.route) },
                             // Dock Quick Add beside the floating 4-tab capsule so it never covers
                             // bottom-right card CTAs such as Add Funds or row amounts.
@@ -868,7 +924,7 @@ fun DuitAppShell(
                     if (useNavigationRail) {
                         PrismaticNavigationRail(
                             items = navItems,
-                            currentRoute = currentRoute,
+                            currentRoute = barSelectedRoute,
                             onSelect = { navigateToRoute(it.route) },
                             onQuickAddClick = { showQuickAddSheet = true }
                         )
@@ -892,7 +948,9 @@ fun DuitAppShell(
                             modifier = Modifier.size(0.dp)
                         ) {
                             composable(DuitRoute.HOME) {}
+                            composable(DuitRoute.WALLETS) {}
                             composable(DuitRoute.ACTIVITY) {}
+                            composable(DuitRoute.EXPLORE) {}
                             composable(DuitRoute.PLANNING) {}
                             composable(DuitRoute.INSIGHTS) {}
                         }
@@ -903,21 +961,45 @@ fun DuitAppShell(
                         // from TalkBack.
                         val visitedTabs = remember { mutableStateListOf<String>() }
                         if (currentRoute !in visitedTabs) visitedTabs.add(currentRoute)
+                        var previousRoute by remember { mutableStateOf(currentRoute) }
+                        var transitionDir by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+                        LaunchedEffect(currentRoute) {
+                            if (currentRoute != previousRoute) {
+                                transitionDir = tabDirection(previousRoute, currentRoute)
+                                previousRoute = currentRoute
+                            }
+                        }
                         Box(modifier = Modifier.fillMaxSize()) {
-                            listOf(DuitRoute.HOME, DuitRoute.ACTIVITY, DuitRoute.PLANNING, DuitRoute.INSIGHTS).forEach { tab ->
+                            listOf(
+                                DuitRoute.HOME,
+                                DuitRoute.WALLETS,
+                                DuitRoute.ACTIVITY,
+                                DuitRoute.EXPLORE,
+                                DuitRoute.PLANNING,
+                                DuitRoute.INSIGHTS
+                            ).forEach { tab ->
                                 if (tab in visitedTabs) {
                                     key(tab) {
                                         val selected = tab == currentRoute
-                                        val tabAlpha by animateFloatAsState(
+                                        val tabProgress by animateFloatAsState(
                                             targetValue = if (selected) 1f else 0f,
-                                            animationSpec = if (reducedMotion) snap() else tween(if (selected) 120 else 90),
-                                            label = "tab_alpha"
+                                            animationSpec = com.diniy.duit.core.ui.motion.DuitMotion.cardSpring(),
+                                            label = "tab_progress"
                                         )
+                                        val slidePx = with(androidx.compose.ui.platform.LocalDensity.current) { 12.dp.toPx() }
                                         Box(
                                             modifier = Modifier
                                                 .fillMaxSize()
                                                 .zIndex(if (selected) 1f else 0f)
-                                                .graphicsLayer { alpha = tabAlpha }
+                                                .graphicsLayer {
+                                                    alpha = tabProgress.coerceIn(0f, 1f)
+                                                    if (!reducedMotion && transitionDir != 0 && tabProgress < 0.999f) {
+                                                        val offset = (1f - tabProgress.coerceIn(0f, 1.05f)) * slidePx * transitionDir
+                                                        translationX = if (selected) offset else -offset
+                                                    } else {
+                                                        translationX = 0f
+                                                    }
+                                                }
                                                 .then(
                                                     if (selected) {
                                                         Modifier
@@ -948,15 +1030,15 @@ fun DuitAppShell(
                                     onDismissError = homeViewModel::dismissError,
                                     onOpenCommissionCalculator = {
                                         requestCommissionSection = true
-                                        navigateToRoute(DuitRoute.PLANNING)
+                                        openSecondaryRoute(DuitRoute.PLANNING)
                                     },
                                     onOpenSavingsGoals = {
                                         requestedPlanningTab = PlanningSectionTab.GOALS
-                                        navigateToRoute(DuitRoute.PLANNING)
+                                        openSecondaryRoute(DuitRoute.PLANNING)
                                     },
                                     onOpenCommitments = {
                                         requestedPlanningTab = PlanningSectionTab.COMMITMENTS
-                                        navigateToRoute(DuitRoute.PLANNING)
+                                        openSecondaryRoute(DuitRoute.PLANNING)
                                     },
                                     onOpenActivity = { navigateToRoute(DuitRoute.ACTIVITY) },
                                     onSelectTransaction = openTransactionDetail,
@@ -976,13 +1058,55 @@ fun DuitAppShell(
                                     onOpenNotifications = { showNotificationCentre = true },
                                     // Smart Money Calendar: public edition only, like the other v1.1+ features.
                                     onOpenCalendar = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) ({ showCalendar = true }) else null,
-                                    onOpenFinancialHub = {
-                                        settingsHubRoute = SettingsHubRoute.FINANCIAL_HUB
-                                        financialHubFromHome = true
-                                        showSettingsHub = true
-                                    }
+                                    onOpenFinancialHub = { navigateToRoute(DuitRoute.EXPLORE) }
                                 )
                             
+                                                }
+                                                DuitRoute.WALLETS -> {
+                                com.diniy.duit.feature.wallets.WalletsAndCardsScreen(
+                                    uiState = homeState,
+                                    contentPadding = screenPadding,
+                                    onAddWallet = homeViewModel::addWallet,
+                                    onSelectWallet = { wallet ->
+                                        walletActionError = null
+                                        inspectedWalletId = wallet.id
+                                    },
+                                    onTransfer = { openNewTransaction(TransactionType.TRANSFER) },
+                                    onOpenCardsManager = { walletsSubTool = com.diniy.duit.feature.hub.HubTool.CARDS },
+                                    onOpenWealth = { walletsSubTool = com.diniy.duit.feature.hub.HubTool.NET_WORTH }
+                                )
+                                                }
+                                                DuitRoute.EXPLORE -> {
+                                com.diniy.duit.feature.hub.FinancialHubScreen(
+                                    onBack = null,
+                                    contentPadding = screenPadding,
+                                    favorites = homeState.appSettings.favoriteHubTools,
+                                    onToggleFavorite = settingsViewModel::toggleFavoriteHubTool,
+                                    activeSpace = homeState.appSettings.activeFinancialSpace,
+                                    onSelectSpace = settingsViewModel::setActiveFinancialSpace,
+                                    callbacks = com.diniy.duit.feature.hub.ExploreCallbacks(
+                                        onOpenBudgets = {
+                                            requestedPlanningTab = PlanningSectionTab.BUDGETS
+                                            openSecondaryRoute(DuitRoute.PLANNING)
+                                        },
+                                        onOpenSavings = {
+                                            requestedPlanningTab = PlanningSectionTab.GOALS
+                                            openSecondaryRoute(DuitRoute.PLANNING)
+                                        },
+                                        onOpenCommitments = {
+                                            requestedPlanningTab = PlanningSectionTab.COMMITMENTS
+                                            openSecondaryRoute(DuitRoute.PLANNING)
+                                        },
+                                        onOpenInsights = { openSecondaryRoute(DuitRoute.INSIGHTS) },
+                                        onOpenReceiptVault = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) ({
+                                            receiptDraftTxId = null
+                                            showReceiptVault = true
+                                        }) else null,
+                                        onOpenTaxPocket = if (taxPocketBinding != null) ({ showTaxPocket = true }) else null,
+                                        onOpenCalendar = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) ({ showCalendar = true }) else null,
+                                        onOpenWallets = { navigateToRoute(DuitRoute.WALLETS) }
+                                    )
+                                )
                                                 }
                                                 DuitRoute.ACTIVITY -> {
                                 ActivityScreen(
@@ -1022,23 +1146,6 @@ fun DuitAppShell(
                                         onSetSkipped = challengesViewModel::setSkipped,
                                         onDelete = challengesViewModel::delete,
                                         onRetry = challengesViewModel::retry
-                                    )
-                                } else null
-                                val taxPocketBinding = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) {
-                                    val taxViewModel: com.diniy.duit.feature.tax.TaxReliefViewModel = viewModel(
-                                        factory = com.diniy.duit.feature.tax.TaxReliefViewModel.factory(
-                                            taxReliefRepository = container.taxReliefRepository,
-                                            receiptRepository = container.receiptRepository,
-                                            previewModeController = container.previewModeController
-                                        )
-                                    )
-                                    val taxState by taxViewModel.uiState.collectAsStateWithLifecycle()
-                                    com.diniy.duit.feature.tax.TaxPocketBinding(
-                                        state = taxState,
-                                        onSelectYear = taxViewModel::selectYear,
-                                        onSaveEntry = taxViewModel::saveEntry,
-                                        onUpdateStatus = taxViewModel::updateStatus,
-                                        onDeleteEntry = taxViewModel::deleteEntry
                                     )
                                 } else null
                                 PlanningScreen(
@@ -1104,7 +1211,10 @@ fun DuitAppShell(
                                     requestedSectionTab = requestedPlanningTab,
                                     onConsumeRequestedSectionTab = { requestedPlanningTab = null },
                                     requestCommissionSection = requestCommissionSection,
-                                    onConsumeCommissionSection = { requestCommissionSection = false }
+                                    onConsumeCommissionSection = { requestCommissionSection = false },
+                                    onBack = {
+                                        if (!navController.popBackStack()) navigateToRoute(DuitRoute.EXPLORE)
+                                    }
                                 )
                             
                                                 }
@@ -1164,7 +1274,10 @@ fun DuitAppShell(
                                     onDismissCategorySheet = insightsViewModel::dismissCategoryBreakdown,
                                     onEnablePreview = insightsViewModel::enableSamplePreview,
                                     onExitPreview = insightsViewModel::exitSamplePreview,
-                                    onAddTransaction = { openNewTransaction(TransactionType.EXPENSE) }
+                                    onAddTransaction = { openNewTransaction(TransactionType.EXPENSE) },
+                                    onBack = {
+                                        if (!navController.popBackStack()) navigateToRoute(DuitRoute.EXPLORE)
+                                    }
                                 )
                             
                                                 }
@@ -1385,11 +1498,15 @@ fun DuitAppShell(
 }
 
 
-private val TabOrder = listOf(DuitRoute.HOME, DuitRoute.ACTIVITY, DuitRoute.PLANNING, DuitRoute.INSIGHTS)
+private val TabOrder = listOf(DuitRoute.HOME, DuitRoute.WALLETS, DuitRoute.ACTIVITY, DuitRoute.EXPLORE)
 
 /** +1 when moving to a tab on the right, -1 to the left, 0 otherwise. */
 private fun tabDirection(from: String?, to: String?): Int {
-    val a = TabOrder.indexOf(from)
-    val b = TabOrder.indexOf(to)
+    fun canonicalIndex(route: String?): Int = when (route) {
+        DuitRoute.PLANNING, DuitRoute.INSIGHTS -> TabOrder.indexOf(DuitRoute.EXPLORE)
+        else -> TabOrder.indexOf(route)
+    }
+    val a = canonicalIndex(from)
+    val b = canonicalIndex(to)
     return if (a < 0 || b < 0 || a == b) 0 else if (b > a) 1 else -1
 }

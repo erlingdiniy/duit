@@ -227,9 +227,14 @@ class Phase6BScreenRedesignTest {
         )
 
         // Navigation & Settings Hub routes remain intact
-        assertEquals(listOf("home", "activity", "planning", "insights"), listOf(
-            DuitRoute.HOME, DuitRoute.ACTIVITY, DuitRoute.PLANNING, DuitRoute.INSIGHTS
-        ))
+        assertEquals(
+            listOf("home", "wallets", "activity", "explore"),
+            listOf(DuitRoute.HOME, DuitRoute.WALLETS, DuitRoute.ACTIVITY, DuitRoute.EXPLORE)
+        )
+        assertEquals(
+            listOf("planning", "insights"),
+            listOf(DuitRoute.PLANNING, DuitRoute.INSIGHTS)
+        )
         assertEquals(21, SettingsHubRoute.entries.size) // v11.1.0 adds WIDGETS; v12 adds FINANCIAL_HUB, SPACES, AUTOMATION, INTELLIGENCE, CARDS, AUTO_BACKUP, DEVICE_SYNC, COMMUNITY
 
         // Obligations overview keeps Recurring Commitments, PayLater instalments, and Debts distinct

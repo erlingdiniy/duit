@@ -42,6 +42,13 @@ enum class AnimationIntensity(
     MAXIMUM("Maximum", 1.55f, "Full signature physics, richer springs and choreography")
 }
 
+/** Selected financial workspace mode in Explore. Strictly preserves underlying ledger isolation. */
+enum class FinancialSpaceMode(val label: String) {
+    PERSONAL("Personal"),
+    BUSINESS("Business"),
+    SHARED("Shared")
+}
+
 enum class DashboardSectionKey(
     val title: String,
     val description: String
@@ -94,7 +101,11 @@ data class AppSettingsSnapshot(
     val widgetStyle: WidgetStyle = WidgetStyle.FOLLOW_APP,
     val widgetAppearance: WidgetAppearance = WidgetAppearance.FOLLOW_APP,
     /** Savings goal shown on the Savings Goals widget; null = the top goal. */
-    val widgetGoalId: Long? = null
+    val widgetGoalId: Long? = null,
+    /** Pinned quick-access tool names in Explore (`HubTool.name`). */
+    val favoriteHubTools: Set<String> = emptySet(),
+    /** Selected workspace filter in Explore (`Personal`, `Business`, `Shared`). */
+    val activeFinancialSpace: FinancialSpaceMode = FinancialSpaceMode.PERSONAL
 ) {
     /** Colour mode the widgets render in. */
     val effectiveWidgetThemeMode: ThemeMode

@@ -299,6 +299,8 @@ interface UserPreferencesRepository {
     fun observeOnboardingCompleted(): Flow<Boolean?> = kotlinx.coroutines.flow.flowOf(true)
     suspend fun setOnboardingCompleted(completed: Boolean) = Unit
     suspend fun hasStoredPreferences(): Boolean = true
+    suspend fun toggleFavoriteHubTool(toolName: String) = Unit
+    suspend fun setActiveFinancialSpace(space: com.diniy.duit.domain.model.FinancialSpaceMode) = Unit
 }
 
 class OfflineFirstFinanceRepository(
@@ -2383,6 +2385,12 @@ class OfflineUserPreferencesRepository(
 
     override suspend fun restoreDefaultPreferences() =
         dataStore.restoreDefaultPreferences()
+
+    override suspend fun toggleFavoriteHubTool(toolName: String) =
+        dataStore.toggleFavoriteHubTool(toolName)
+
+    override suspend fun setActiveFinancialSpace(space: com.diniy.duit.domain.model.FinancialSpaceMode) =
+        dataStore.setActiveFinancialSpace(space)
 
     override fun observeOnboardingCompleted(): Flow<Boolean?> =
         dataStore.onboardingCompletedFlow

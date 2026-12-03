@@ -27,6 +27,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.DateRange
@@ -108,6 +109,7 @@ fun InsightsScreen(
     onAddTransaction: () -> Unit = {},
     personality: com.diniy.duit.feature.personality.MoneyPersonalityBinding? = null,
     littleWins: com.diniy.duit.feature.wins.LittleWinsBinding? = null,
+    onBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val colors = SpatialTheme.colors
@@ -130,9 +132,13 @@ fun InsightsScreen(
     }
 
     androidx.activity.compose.BackHandler(
-        enabled = !showPersonality && !showLittleWins && selectedTab != InsightsSectionTab.OVERVIEW
+        enabled = !showPersonality && !showLittleWins && (selectedTab != InsightsSectionTab.OVERVIEW || onBack != null)
     ) {
-        selectedTab = InsightsSectionTab.OVERVIEW
+        if (onBack != null) {
+            onBack()
+        } else {
+            selectedTab = InsightsSectionTab.OVERVIEW
+        }
     }
 
     if (showPersonality && personality != null) {
@@ -169,6 +175,14 @@ fun InsightsScreen(
                     .padding(top = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                if (onBack != null) {
+                    com.diniy.duit.core.ui.components.SpatialGlassIconButton(
+                        icon = androidx.compose.material.icons.Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_back),
+                        onClick = onBack
+                    )
+                    Spacer(Modifier.width(10.dp))
+                }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.nav_insights),

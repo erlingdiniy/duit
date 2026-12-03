@@ -2,15 +2,26 @@ package com.diniy.duit.feature.hub
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -18,60 +29,126 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.diniy.duit.BuildConfig
+import com.diniy.duit.R
 import com.diniy.duit.core.currency.MyrFormatter
 import com.diniy.duit.core.ui.components.PrismaticButton
 import com.diniy.duit.core.ui.components.PrismaticButtonVariant
 import com.diniy.duit.core.ui.components.PrismaticMoneyField
 import com.diniy.duit.core.ui.components.PrismaticTextField
 import com.diniy.duit.core.ui.components.SpatialGlassCard
+import com.diniy.duit.core.ui.components.SpatialGlassPill
 import com.diniy.duit.core.ui.components.SpatialGlassSection
+import com.diniy.duit.core.ui.components.SpatialGlassTier
 import com.diniy.duit.core.ui.components.candyPressable
+import com.diniy.duit.core.ui.motion.DuitStaggeredEntrance
 import com.diniy.duit.core.ui.theme.SpatialTheme
 import com.diniy.duit.domain.hub.DebtPayoffPlanner
 import com.diniy.duit.domain.hub.LoanCalculator
 import com.diniy.duit.domain.hub.MalaysiaStatutory
 import com.diniy.duit.domain.hub.PlanningCalculators
+import com.diniy.duit.domain.model.FinancialSpaceMode
 import com.diniy.duit.feature.settings.SettingsPageScaffold
 
+@Immutable
+data class ExploreCallbacks(
+    val onOpenBudgets: () -> Unit = {},
+    val onOpenSavings: () -> Unit = {},
+    val onOpenCommitments: () -> Unit = {},
+    val onOpenInsights: () -> Unit = {},
+    val onOpenReceiptVault: (() -> Unit)? = null,
+    val onOpenTaxPocket: (() -> Unit)? = null,
+    val onOpenCalendar: (() -> Unit)? = null,
+    val onOpenWallets: () -> Unit = {}
+)
+
 /** Every tool listed here is fully working; nothing is a placeholder. */
-enum class HubTool(val group: String, val title: String, val subtitle: String) {
-    HEALTH("Intelligence", "Financial Health", "Score, 30-day forecast, unusual spending and subscriptions"),
+enum class HubTool(
+    val group: String,
+    val title: String,
+    val subtitle: String,
+    val isExternalDestination: Boolean = false
+) {
+    // 1. Money Management
+    BUDGETS("Money Management", "Budgets", "Category spending limits and monthly progress", isExternalDestination = true),
+    SAVINGS_GOALS("Money Management", "Savings Goals", "Goals, protected vaults and savings challenges", isExternalDestination = true),
+    COMMITMENTS("Money Management", "Bills & Commitments", "Recurring bills, due dates and PayLater plans", isExternalDestination = true),
+    CARDS("Money Management", "Wallets & Cards", "Debit, credit and prepaid cards: statements, limits, cashback and points"),
+    DEBT_DASHBOARD("Money Management", "Debt Dashboard", "All your debts and PayLater in one place, with a debt-free date"),
+    EMERGENCY_FUND("Money Management", "Emergency Fund Planner", "Target and how long it takes to get there"),
+
+    // 2. Smart Tools
+    AUTOMATION("Smart Tools", "Smart Automation", "Detect bank and e-wallet payments, review them in the Inbox"),
+    SCAN_RECEIPT("Smart Tools", "Scan Receipt", "Read a receipt on this phone, check it, then save or record it"),
+    RECEIPT_VAULT("Smart Tools", "Receipt Vault", "Saved receipts linked to expenses and tax reliefs", isExternalDestination = true),
+    IMPORT_CSV("Smart Tools", "Import Bank Statement", "CSV or Excel: preview, map columns, skip duplicates, then import"),
+    MONEY_CALENDAR("Smart Tools", "Money Calendar", "Daily balance timeline, due dates and reminders", isExternalDestination = true),
+    AUTO_BACKUP("Smart Tools", "Automatic Backup", "Encrypted backups to a folder you choose, including Google Drive"),
+    DEVICE_SYNC("Smart Tools", "Device Sync (Beta)", "Keep your own phones in step through an encrypted file, with conflict checks"),
+
+    // 3. Money Insights
+    INSIGHTS_OVERVIEW("Money Insights", "Financial Insights", "Spending breakdown, income trends and money personality", isExternalDestination = true),
+    HEALTH("Money Insights", "Financial Health", "Score, 30-day forecast, unusual spending and subscriptions"),
+    ASSISTANT("Money Insights", "Financial Assistant", "Ask about your spending, income, net worth and more"),
+    MONTHLY_REPLAY("Money Insights", "Replay & Reports", "Weekly, monthly and yearly review with PDF and Excel export"),
+
+    // 4. Wealth
     NET_WORTH("Wealth", "Net Worth & Assets", "EPF, ASB, Tabung Haji, investments, property and more"),
-    BUSINESS("Business", "Business Mode", "Separate business spaces: invoices, quotations, stock, P&L and cash flow"),
-    AUTO_BACKUP("Manage", "Automatic Backup", "Encrypted backups to a folder you choose, including Google Drive"),
-    DEVICE_SYNC("Manage", "Device Sync (Beta)", "Keep your own phones in step through an encrypted file, with conflict checks"),
-    CARDS("Manage", "Wallets & Cards", "Debit, credit and prepaid cards: statements, limits, cashback and points"),
-    SCAN_RECEIPT("Manage", "Scan Receipt", "Read a receipt on this phone, check it, then save or record it"),
-    IMPORT_CSV("Manage", "Import Bank Statement", "CSV or Excel: preview, map columns, skip duplicates, then import"),
-    ASSISTANT("Intelligence", "Financial Assistant", "Ask about your spending, income, net worth and more"),
-    MONTHLY_REPLAY("Reports", "Replay & Reports", "Weekly, monthly and yearly review with PDF and Excel export"),
-    DEBT_DASHBOARD("Debt", "Debt Dashboard", "All your debts and PayLater in one place, with a debt-free date"),
-    LIFE("Life & Family", "Life & Family", "Wishlist, event budgets, group expenses, no-spend challenge, journal"),
-    SHARED_FINANCE("Life & Family", "Shared Finance (Beta)", "Shared expenses with family or housemates: in-person invites, no server"),
-    LIFE_GOALS("Life & Family", "Raya, Wedding & Haji Planner", "How much to save each month for a big life event"),
-    BILL_SPLIT("Life & Family", "Bill Split", "Split a bill with service charge and SST, equally or by share"),
-    AUTOMATION("Automation", "Smart Automation", "Detect bank and e-wallet payments, review them in the Inbox"),
+    FINANCIAL_FREEDOM("Wealth", "Financial Freedom", "Your FI number and a projected timeline"),
+    DEBT_PAYOFF("Wealth", "Debt Snowball vs Avalanche", "Payoff order, months and interest for each method"),
+    HOUSING_LOAN("Wealth", "Housing & Personal Loan", "Reducing-balance instalment and total interest"),
+    CAR_LOAN("Wealth", "Car Loan (Hire Purchase)", "Flat-rate instalment used by Malaysian car loans"),
+    AFFORDABILITY("Wealth", "Affordability", "How much loan your income can carry"),
+
+    // 5. Malaysian Finance
+    TAX_POCKET("Malaysian Finance", "My Tax Pocket", "Tax relief receipts and YA estimates", isExternalDestination = true),
     SALARY("Malaysian Finance", "Salary Calculator", "Take-home pay after EPF, SOCSO, EIS and PCB"),
     MTD("Malaysian Finance", "PCB / MTD Calculator", "LHDN computerised formula with year-to-date figures"),
-    ROAD_TAX("Malaysian Finance", "Road Tax", "Peninsular private car road tax by engine cc"),
-    PTPTN("Malaysian Finance", "PTPTN Payoff", "How long until your PTPTN is settled, and the ujrah paid"),
     INCOME_TAX("Malaysian Finance", "Income Tax Estimator", "Resident tax for YA 2025 with reliefs and rebate"),
+    PTPTN("Malaysian Finance", "PTPTN Payoff", "How long until your PTPTN is settled, and the ujrah paid"),
+    ROAD_TAX("Malaysian Finance", "Road Tax", "Peninsular private car road tax by engine cc"),
     ZAKAT("Malaysian Finance", "Zakat Calculator", "2.5% once your amount reaches the gold nisab"),
-    HOUSING_LOAN("Calculators", "Housing & Personal Loan", "Reducing-balance instalment and total interest"),
-    CAR_LOAN("Calculators", "Car Loan (Hire Purchase)", "Flat-rate instalment used by Malaysian car loans"),
-    AFFORDABILITY("Calculators", "Affordability", "How much loan your income can carry"),
-    DEBT_PAYOFF("Debt", "Debt Snowball vs Avalanche", "Payoff order, months and interest for each method"),
-    EMERGENCY_FUND("Planning", "Emergency Fund Planner", "Target and how long it takes to get there"),
-    FINANCIAL_FREEDOM("Planning", "Financial Freedom", "Your FI number and a projected timeline")
+
+    // 6. Life & Business
+    BUSINESS("Life & Business", "Business Mode", "Separate business spaces: invoices, quotations, stock, P&L and cash flow"),
+    SHARED_FINANCE("Life & Business", "Shared Finance (Beta)", "Shared expenses with family or housemates: in-person invites, no server"),
+    LIFE("Life & Business", "Life & Family", "Wishlist, event budgets, group expenses, no-spend challenge, journal"),
+    LIFE_GOALS("Life & Business", "Raya, Wedding & Haji Planner", "How much to save each month for a big life event"),
+    BILL_SPLIT("Life & Business", "Bill Split", "Split a bill with service charge and SST, equally or by share")
 }
+
+private val EstimatorToolSet = setOf(
+    HubTool.SALARY,
+    HubTool.MTD,
+    HubTool.ROAD_TAX,
+    HubTool.PTPTN,
+    HubTool.INCOME_TAX,
+    HubTool.ZAKAT,
+    HubTool.HOUSING_LOAN,
+    HubTool.CAR_LOAN,
+    HubTool.AFFORDABILITY,
+    HubTool.DEBT_PAYOFF,
+    HubTool.EMERGENCY_FUND,
+    HubTool.FINANCIAL_FREEDOM,
+    HubTool.LIFE_GOALS,
+    HubTool.BILL_SPLIT
+)
 
 /** Feature-adoption bucket for each tool; calculators roll up into their module. */
 val HubTool.analyticsFeature: com.diniy.duit.analytics.AnalyticsFeature?
     get() = when (this) {
+        HubTool.BUDGETS -> com.diniy.duit.analytics.AnalyticsFeature.BUDGETS
+        HubTool.SAVINGS_GOALS -> com.diniy.duit.analytics.AnalyticsFeature.SAVINGS_GOALS
+        HubTool.COMMITMENTS -> com.diniy.duit.analytics.AnalyticsFeature.BILLS_AND_DEBT
+        HubTool.RECEIPT_VAULT -> com.diniy.duit.analytics.AnalyticsFeature.RECEIPT_VAULT
+        HubTool.INSIGHTS_OVERVIEW -> com.diniy.duit.analytics.AnalyticsFeature.INSIGHTS
+        HubTool.TAX_POCKET -> com.diniy.duit.analytics.AnalyticsFeature.MY_TAX_POCKET
+        HubTool.MONEY_CALENDAR -> com.diniy.duit.analytics.AnalyticsFeature.MONEY_CALENDAR
         HubTool.HEALTH -> com.diniy.duit.analytics.AnalyticsFeature.FINANCIAL_HEALTH
         HubTool.NET_WORTH -> com.diniy.duit.analytics.AnalyticsFeature.WEALTH
         HubTool.BUSINESS -> com.diniy.duit.analytics.AnalyticsFeature.BUSINESS_MODE
@@ -90,8 +167,18 @@ val HubTool.analyticsFeature: com.diniy.duit.analytics.AnalyticsFeature?
         HubTool.LIFE, HubTool.BILL_SPLIT, HubTool.HOUSING_LOAN, HubTool.CAR_LOAN, HubTool.AFFORDABILITY -> null
     }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun FinancialHubScreen(onBack: () -> Unit, initialTool: HubTool? = null) {
+fun FinancialHubScreen(
+    onBack: (() -> Unit)? = null,
+    initialTool: HubTool? = null,
+    contentPadding: PaddingValues? = null,
+    favorites: Set<String> = emptySet(),
+    onToggleFavorite: ((String) -> Unit)? = null,
+    activeSpace: FinancialSpaceMode = FinancialSpaceMode.PERSONAL,
+    onSelectSpace: ((FinancialSpaceMode) -> Unit)? = null,
+    callbacks: ExploreCallbacks = ExploreCallbacks()
+) {
     var tool by rememberSaveable { mutableStateOf(initialTool) }
     var query by rememberSaveable { mutableStateOf("") }
     val open = tool
@@ -99,70 +186,287 @@ fun FinancialHubScreen(onBack: () -> Unit, initialTool: HubTool? = null) {
         open?.analyticsFeature?.let { com.diniy.duit.analytics.UsageAnalytics.logFeatureUsed(it) }
     }
     if (open != null) {
-        // Opened straight into one tool (from Settings): Back leaves the Hub entirely.
-        HubToolScreen(open, onBack = { if (initialTool != null) onBack() else tool = null })
+        // Opened straight into one tool (from Settings or carousel): Back leaves cleanly.
+        HubToolScreen(
+            tool = open,
+            contentPadding = contentPadding,
+            onBack = { if (initialTool != null && onBack != null) onBack() else tool = null }
+        )
         return
     }
     val context = androidx.compose.ui.platform.LocalContext.current
-    SettingsPageScaffold(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_financial_hub), subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_calculators_and_malaysian_money_tool), onBack = onBack) {
-        item(key = "hub_search") {
-            PrismaticTextField(value = query, onValueChange = { query = it }, label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_search_tools))
+    val colors = SpatialTheme.colors
+    val typography = SpatialTheme.typography
+
+    val openTool: (HubTool) -> Unit = { target ->
+        when (target) {
+            HubTool.BUDGETS -> {
+                target.analyticsFeature?.let(com.diniy.duit.analytics.UsageAnalytics::logFeatureUsed)
+                callbacks.onOpenBudgets()
+            }
+            HubTool.SAVINGS_GOALS -> {
+                target.analyticsFeature?.let(com.diniy.duit.analytics.UsageAnalytics::logFeatureUsed)
+                callbacks.onOpenSavings()
+            }
+            HubTool.COMMITMENTS -> {
+                target.analyticsFeature?.let(com.diniy.duit.analytics.UsageAnalytics::logFeatureUsed)
+                callbacks.onOpenCommitments()
+            }
+            HubTool.INSIGHTS_OVERVIEW -> {
+                target.analyticsFeature?.let(com.diniy.duit.analytics.UsageAnalytics::logFeatureUsed)
+                callbacks.onOpenInsights()
+            }
+            HubTool.RECEIPT_VAULT -> {
+                target.analyticsFeature?.let(com.diniy.duit.analytics.UsageAnalytics::logFeatureUsed)
+                callbacks.onOpenReceiptVault?.invoke()
+            }
+            HubTool.TAX_POCKET -> {
+                target.analyticsFeature?.let(com.diniy.duit.analytics.UsageAnalytics::logFeatureUsed)
+                callbacks.onOpenTaxPocket?.invoke()
+            }
+            HubTool.MONEY_CALENDAR -> {
+                target.analyticsFeature?.let(com.diniy.duit.analytics.UsageAnalytics::logFeatureUsed)
+                callbacks.onOpenCalendar?.invoke()
+            }
+            else -> tool = target
         }
-        val matches = HubTool.entries.filter {
-            val q = query.trim()
+    }
+
+    val availableTools = remember(callbacks, onBack) {
+        val isEmbeddedExplore = onBack == null
+        HubTool.entries.filter { candidate ->
+            when (candidate) {
+                HubTool.RECEIPT_VAULT -> callbacks.onOpenReceiptVault != null
+                HubTool.TAX_POCKET -> callbacks.onOpenTaxPocket != null
+                HubTool.MONEY_CALENDAR -> callbacks.onOpenCalendar != null
+                HubTool.BUDGETS,
+                HubTool.SAVINGS_GOALS,
+                HubTool.COMMITMENTS,
+                HubTool.INSIGHTS_OVERVIEW -> isEmbeddedExplore
+                else -> true
+            }
+        }
+    }
+
+    val matches = remember(availableTools, query, context) {
+        val q = query.trim()
+        availableTools.filter {
             q.isBlank() ||
                 it.title.contains(q, true) || it.subtitle.contains(q, true) || it.group.contains(q, true) ||
                 com.diniy.duit.core.locale.ModelText.get(context, it.title).contains(q, true) ||
                 com.diniy.duit.core.locale.ModelText.get(context, it.subtitle).contains(q, true) ||
                 com.diniy.duit.core.locale.ModelText.get(context, it.group).contains(q, true)
         }
-        if (matches.isEmpty()) {
-            item(key = "hub_empty") {
-                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_no_tools_match_x_aeb3, query), style = SpatialTheme.typography.supportingInfo, color = SpatialTheme.colors.secondaryText)
+    }
+
+    val favoriteTools = remember(availableTools, favorites) {
+        if (favorites.isEmpty()) emptyList() else availableTools.filter { it.name in favorites }
+    }
+
+    val orderedGroups = remember(matches, activeSpace) {
+        val grouped = matches.groupBy { it.group }
+        val priorityOrder = when (activeSpace) {
+            FinancialSpaceMode.PERSONAL -> listOf(
+                "Money Management", "Smart Tools", "Money Insights", "Wealth", "Malaysian Finance", "Life & Business"
+            )
+            FinancialSpaceMode.BUSINESS,
+            FinancialSpaceMode.SHARED -> listOf(
+                "Life & Business", "Smart Tools", "Malaysian Finance", "Money Insights", "Money Management", "Wealth"
+            )
+        }
+        priorityOrder.mapNotNull { g -> grouped[g]?.let { g to it } } +
+            grouped.entries.filter { it.key !in priorityOrder }.map { it.key to it.value }
+    }
+
+    val screenTitle = if (onBack == null) {
+        stringResource(R.string.nav_explore)
+    } else {
+        stringResource(R.string.st_financial_hub)
+    }
+    val screenSubtitle = if (onBack == null) {
+        stringResource(R.string.ex_all_tools_subtitle)
+    } else {
+        stringResource(R.string.t_calculators_and_malaysian_money_tool)
+    }
+
+    SettingsPageScaffold(
+        title = screenTitle,
+        subtitle = screenSubtitle,
+        onBack = onBack,
+        contentPaddingOverride = contentPadding
+    ) {
+        if (onSelectSpace != null) {
+            item(key = "hub_space_switcher") {
+                DuitStaggeredEntrance(index = 0) {
+                    SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
+                        Text(
+                            text = stringResource(R.string.ex_space_switcher),
+                            style = typography.caption,
+                            color = colors.secondaryText
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            FinancialSpaceMode.entries.forEach { mode ->
+                                val label = when (mode) {
+                                    FinancialSpaceMode.PERSONAL -> com.diniy.duit.core.locale.tr("Personal")
+                                    FinancialSpaceMode.BUSINESS -> com.diniy.duit.core.locale.tr("Business")
+                                    FinancialSpaceMode.SHARED -> com.diniy.duit.core.locale.tr("Shared")
+                                }
+                                SpatialGlassPill(
+                                    label = label,
+                                    modifier = Modifier.weight(1f),
+                                    selected = activeSpace == mode,
+                                    onClick = { onSelectSpace(mode) }
+                                )
+                            }
+                        }
+                        if (activeSpace != FinancialSpaceMode.PERSONAL) {
+                            val bannerText = when (activeSpace) {
+                                FinancialSpaceMode.BUSINESS -> stringResource(R.string.ex_business_space_banner)
+                                FinancialSpaceMode.SHARED -> stringResource(R.string.ex_shared_space_banner)
+                                FinancialSpaceMode.PERSONAL -> ""
+                            }
+                            val ctaLabel = when (activeSpace) {
+                                FinancialSpaceMode.BUSINESS -> stringResource(R.string.ex_open_business_mode)
+                                FinancialSpaceMode.SHARED -> stringResource(R.string.ex_open_shared_finance)
+                                FinancialSpaceMode.PERSONAL -> ""
+                            }
+                            Text(
+                                text = bannerText,
+                                style = typography.caption,
+                                color = colors.secondaryText,
+                                modifier = Modifier.padding(top = 10.dp)
+                            )
+                            PrismaticButton(
+                                text = ctaLabel,
+                                onClick = {
+                                    tool = if (activeSpace == FinancialSpaceMode.BUSINESS) {
+                                        HubTool.BUSINESS
+                                    } else {
+                                        HubTool.SHARED_FINANCE
+                                    }
+                                },
+                                variant = PrismaticButtonVariant.Primary,
+                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                            )
+                        }
+                    }
+                }
             }
         }
-        matches.groupBy { it.group }.forEach { (group, tools) ->
+
+        item(key = "hub_search") {
+            PrismaticTextField(value = query, onValueChange = { query = it }, label = stringResource(R.string.t_search_tools))
+        }
+
+        if (query.isBlank() && favoriteTools.isNotEmpty()) {
+            item(key = "hub_favorites") {
+                DuitStaggeredEntrance(index = 1) {
+                    SpatialGlassSection(title = stringResource(R.string.ex_favorites)) {
+                        SpatialGlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp)) {
+                            favoriteTools.forEach { t ->
+                                HubRow(
+                                    title = com.diniy.duit.core.locale.tr(t.title),
+                                    subtitle = com.diniy.duit.core.locale.tr(t.subtitle),
+                                    onClick = { openTool(t) },
+                                    isFavorite = true,
+                                    onToggleFavorite = onToggleFavorite?.let { toggle -> { toggle(t.name) } }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (matches.isEmpty()) {
+            item(key = "hub_empty") {
+                Text(stringResource(R.string.f_no_tools_match_x_aeb3, query), style = typography.supportingInfo, color = colors.secondaryText)
+            }
+        }
+
+        orderedGroups.forEachIndexed { idx, (group, tools) ->
             item(key = "hub_group_$group") {
-                SpatialGlassSection(title = com.diniy.duit.core.locale.tr(group)) {
-                    SpatialGlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp)) {
-                        tools.forEach { t -> HubRow(com.diniy.duit.core.locale.tr(t.title), com.diniy.duit.core.locale.tr(t.subtitle)) { tool = t } }
+                DuitStaggeredEntrance(index = idx + 2) {
+                    SpatialGlassSection(title = com.diniy.duit.core.locale.tr(group)) {
+                        SpatialGlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp)) {
+                            tools.forEach { t ->
+                                HubRow(
+                                    title = com.diniy.duit.core.locale.tr(t.title),
+                                    subtitle = com.diniy.duit.core.locale.tr(t.subtitle),
+                                    onClick = { openTool(t) },
+                                    isFavorite = if (onToggleFavorite != null) t.name in favorites else null,
+                                    onToggleFavorite = onToggleFavorite?.let { toggle -> { toggle(t.name) } }
+                                )
+                            }
+                        }
                     }
                 }
             }
         }
         item(key = "hub_note") {
             Text(
-                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_hub_statutory_note, MalaysiaStatutory.RULESET_LABEL),
-                style = SpatialTheme.typography.caption,
-                color = SpatialTheme.colors.secondaryText
+                stringResource(R.string.ui_hub_statutory_note, MalaysiaStatutory.RULESET_LABEL),
+                style = typography.caption,
+                color = colors.secondaryText
             )
         }
     }
 }
 
 @Composable
-internal fun HubRow(title: String, subtitle: String, onClick: () -> Unit) {
-    val openLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_open_x, title)
-    Column(
+internal fun HubRow(
+    title: String,
+    subtitle: String,
+    isFavorite: Boolean? = null,
+    onToggleFavorite: (() -> Unit)? = null,
+    onClick: () -> Unit
+) {
+    val openLabel = stringResource(R.string.ui_open_x, title)
+    Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .candyPressable(onClick = onClick, onClickLabel = openLabel)
-            .padding(horizontal = 14.dp, vertical = 11.dp)
+            .padding(start = 14.dp, end = if (onToggleFavorite != null) 6.dp else 14.dp, top = 11.dp, bottom = 11.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(title, style = SpatialTheme.typography.transactionDescription, color = SpatialTheme.colors.primaryText)
-        Text(subtitle, style = SpatialTheme.typography.caption, color = SpatialTheme.colors.secondaryText)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, style = SpatialTheme.typography.transactionDescription, color = SpatialTheme.colors.primaryText)
+            Text(subtitle, style = SpatialTheme.typography.caption, color = SpatialTheme.colors.secondaryText)
+        }
+        if (onToggleFavorite != null && isFavorite != null) {
+            Spacer(Modifier.width(4.dp))
+            IconButton(onClick = onToggleFavorite) {
+                Icon(
+                    imageVector = if (isFavorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                    contentDescription = stringResource(
+                        if (isFavorite) R.string.ex_unpin_tool else R.string.ex_pin_tool,
+                        title
+                    ),
+                    tint = if (isFavorite) SpatialTheme.colors.primaryAction else SpatialTheme.colors.secondaryText,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
     }
 }
 
 // ---------------- Tool pages ----------------
 
 @Composable
-private fun HubToolScreen(tool: HubTool, onBack: () -> Unit) {
+private fun HubToolScreen(
+    tool: HubTool,
+    contentPadding: PaddingValues? = null,
+    onBack: () -> Unit
+) {
     SettingsPageScaffold(
         title = com.diniy.duit.core.locale.tr(tool.title),
         subtitle = com.diniy.duit.core.locale.tr(tool.subtitle),
-        onBack = onBack
+        onBack = onBack,
+        contentPaddingOverride = contentPadding
     ) {
         when (tool) {
             HubTool.HEALTH -> healthTool()
@@ -193,8 +497,15 @@ private fun HubToolScreen(tool: HubTool, onBack: () -> Unit) {
             HubTool.DEBT_PAYOFF -> debtTool()
             HubTool.EMERGENCY_FUND -> emergencyTool()
             HubTool.FINANCIAL_FREEDOM -> freedomTool()
+            HubTool.BUDGETS,
+            HubTool.SAVINGS_GOALS,
+            HubTool.COMMITMENTS,
+            HubTool.RECEIPT_VAULT,
+            HubTool.INSIGHTS_OVERVIEW,
+            HubTool.TAX_POCKET,
+            HubTool.MONEY_CALENDAR -> Unit
         }
-        if (tool.group in setOf("Malaysian Finance", "Calculators", "Debt", "Planning", "Life & Family") && tool != HubTool.LIFE) item(key = "tool_disclaimer") {
+        if (tool in EstimatorToolSet) item(key = "tool_disclaimer") {
             Text(
                 "Estimate only, not financial advice. Nothing here is saved or changes your records.",
                 style = SpatialTheme.typography.caption,
