@@ -53,29 +53,49 @@ enum class DashboardSectionKey(
     val title: String,
     val description: String
 ) {
-    SECONDARY_METRICS(
-        title = "Savings & Obligations Summary",
-        description = "Protected Savings and Current Cycle Reserved cards"
+    BANK_CARDS(
+        title = "My Bank Cards",
+        description = "Swipeable bank, e-wallet and credit cards carousel"
     ),
-    QUICK_ACTIONS(
-        title = "Quick Actions",
-        description = "Expense, Income, Transfer, and Commission shortcuts"
+    INCOME_EXPENSE(
+        title = "Income & Expenses",
+        description = "Inflows, spending and net cash flow this period"
     ),
-    PENDING_COMMISSIONS(
-        title = "Pending Commissions",
-        description = "Summary banner when unsettled commissions exist"
+    AUTO_REVIEW(
+        title = "Automatic Transaction Review",
+        description = "Detected payments waiting for confirmation"
     ),
-    WALLETS(
-        title = "Wallets",
-        description = "Active and archived MYR wallet accounts"
+    BUDGET_PROGRESS(
+        title = "Budget Progress",
+        description = "Spending progress against active budgets"
     ),
     UPCOMING_COMMITMENTS(
         title = "Upcoming Commitments",
         description = "Bills due in the active horizon"
     ),
+    RECENT_ACTIVITY(
+        title = "Recent Activity",
+        description = "Latest transactions with quick link to Activity"
+    ),
+    PENDING_COMMISSIONS(
+        title = "Pending Commissions",
+        description = "Summary banner when unsettled commissions exist"
+    ),
+    SECONDARY_METRICS(
+        title = "Savings & Obligations Summary",
+        description = "Protected Savings and Current Cycle Reserved cards"
+    ),
+    WALLETS(
+        title = "Wallets",
+        description = "Active and archived MYR wallet accounts"
+    ),
     FINANCIAL_OVERVIEW(
         title = "Financial Overview",
         description = "Net worth, health score and Automation Inbox, with a link to the Financial Hub"
+    ),
+    QUICK_ACTIONS(
+        title = "Quick Actions",
+        description = "Expense, Income, Transfer, and Commission shortcuts"
     )
 }
 
@@ -89,6 +109,8 @@ data class AppSettingsSnapshot(
     val hiddenDashboardSections: Set<DashboardSectionKey> = emptySet(),
     val dashboardSectionOrder: List<DashboardSectionKey> = DashboardSectionKey.entries.toList(),
     val defaultWalletId: Long? = null,
+    val defaultCardId: Long? = null,
+    val cardOrderIds: List<Long> = emptyList(),
     val defaultBudgetPeriodType: BudgetPeriodType = BudgetPeriodType.MONTHLY,
     val autoAdvanceRecurringCommitments: Boolean = true,
     val commissionTrackingEnabled: Boolean = true,

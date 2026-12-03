@@ -43,6 +43,8 @@ class UserPreferencesDataStore(context: Context) {
         val HIDDEN_DASHBOARD_SECTIONS = stringPreferencesKey("hidden_dashboard_sections")
         val DASHBOARD_SECTION_ORDER = stringPreferencesKey("dashboard_section_order")
         val DEFAULT_WALLET_ID = longPreferencesKey("default_wallet_id")
+        val DEFAULT_CARD_ID = longPreferencesKey("default_card_id")
+        val CARD_ORDER_IDS = stringPreferencesKey("card_order_ids")
         val DEFAULT_BUDGET_PERIOD_TYPE = stringPreferencesKey("default_budget_period_type")
         val AUTO_ADVANCE_RECURRING = booleanPreferencesKey("auto_advance_recurring_commitments")
         val COMMISSION_TRACKING_ENABLED = booleanPreferencesKey("commission_tracking_enabled")
@@ -87,6 +89,13 @@ class UserPreferencesDataStore(context: Context) {
             val budgetPeriod = BudgetPeriodType.entries.firstOrNull { it.name == prefs[Keys.DEFAULT_BUDGET_PERIOD_TYPE] }
                 ?: BudgetPeriodType.MONTHLY
             val defaultWalletId = prefs[Keys.DEFAULT_WALLET_ID]?.takeIf { it > 0L }
+            val defaultCardId = prefs[Keys.DEFAULT_CARD_ID]?.takeIf { it > 0L }
+            val cardOrderIds = prefs[Keys.CARD_ORDER_IDS]
+                ?.split(",")
+                ?.mapNotNull { it.trim().toLongOrNull() }
+                ?.filter { it > 0L }
+                ?.distinct()
+                ?: emptyList()
 
             AppSettingsSnapshot(
                 themeMode = theme,
@@ -98,6 +107,8 @@ class UserPreferencesDataStore(context: Context) {
                 hiddenDashboardSections = hidden,
                 dashboardSectionOrder = fullOrder,
                 defaultWalletId = defaultWalletId,
+                defaultCardId = defaultCardId,
+                cardOrderIds = cardOrderIds,
                 defaultBudgetPeriodType = budgetPeriod,
                 autoAdvanceRecurringCommitments = prefs[Keys.AUTO_ADVANCE_RECURRING] ?: true,
                 commissionTrackingEnabled = prefs[Keys.COMMISSION_TRACKING_ENABLED] ?: true,
@@ -225,6 +236,21 @@ class UserPreferencesDataStore(context: Context) {
         }
     }
 
+    suspend fun setDefaultCardId(cardId: Long?) {
+        dataStore.edit { prefs ->
+            if (cardId != null && cardId > 0L) prefs[Keys.DEFAULT_CARD_ID] = cardId
+            else prefs.remove(Keys.DEFAULT_CARD_ID)
+        }
+    }
+
+    suspend fun setCardOrderIds(orderIds: List<Long>) {
+        val cleaned = orderIds.filter { it > 0L }.distinct()
+        dataStore.edit { prefs ->
+            if (cleaned.isEmpty()) prefs.remove(Keys.CARD_ORDER_IDS)
+            else prefs[Keys.CARD_ORDER_IDS] = cleaned.joinToString(",")
+        }
+    }
+
     suspend fun setDefaultBudgetPeriodType(periodType: BudgetPeriodType) {
         dataStore.edit { it[Keys.DEFAULT_BUDGET_PERIOD_TYPE] = periodType.name }
     }
@@ -310,6 +336,17 @@ class UserPreferencesDataStore(context: Context) {
             } else {
                 prefs.remove(Keys.DEFAULT_WALLET_ID)
             }
+            if (snapshot.defaultCardId != null && snapshot.defaultCardId > 0L) {
+                prefs[Keys.DEFAULT_CARD_ID] = snapshot.defaultCardId
+            } else {
+                prefs.remove(Keys.DEFAULT_CARD_ID)
+            }
+            val cleanedCardOrder = snapshot.cardOrderIds.filter { it > 0L }.distinct()
+            if (cleanedCardOrder.isEmpty()) prefs.remove(Keys.CARD_ORDER_IDS)
+            else prefs[Keys.CARD_ORDER_IDS] = cleanedCardOrder.joinToString(",")
+            if (snapshot.favoriteHubTools.isEmpty()) prefs.remove(Keys.FAVORITE_HUB_TOOLS)
+            else prefs[Keys.FAVORITE_HUB_TOOLS] = snapshot.favoriteHubTools.joinToString(",")
+            prefs[Keys.ACTIVE_FINANCIAL_SPACE] = snapshot.activeFinancialSpace.name
             prefs[Keys.DEFAULT_BUDGET_PERIOD_TYPE] = snapshot.defaultBudgetPeriodType.name
             prefs[Keys.AUTO_ADVANCE_RECURRING] = snapshot.autoAdvanceRecurringCommitments
             prefs[Keys.COMMISSION_TRACKING_ENABLED] = snapshot.commissionTrackingEnabled

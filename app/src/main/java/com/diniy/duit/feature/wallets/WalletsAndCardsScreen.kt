@@ -94,6 +94,8 @@ fun WalletsAndCardsScreen(
     onTransfer: () -> Unit,
     onOpenCardsManager: () -> Unit,
     onOpenWealth: () -> Unit,
+    onSetDefaultCard: (Long?) -> Unit = {},
+    onReorderCards: (List<Long>) -> Unit = {},
     cardCarouselContent: (@Composable (List<CardEntity>, List<CardEntryEntity>) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
@@ -205,38 +207,17 @@ fun WalletsAndCardsScreen(
                     if (cardCarouselContent != null) {
                         cardCarouselContent(activeCards, cardEntries)
                     } else {
-                        SpatialGlassCard(
-                            modifier = Modifier.fillMaxWidth(),
-                            tier = SpatialGlassTier.Standard,
-                            onClick = onOpenCardsManager,
-                            onClickLabel = stringResource(R.string.st_wallets_cards)
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(colors.coral.copy(alpha = 0.14f)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(Icons.Rounded.CreditCard, contentDescription = null, tint = colors.coral)
-                                }
-                                Spacer(Modifier.width(12.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = if (activeCards.isEmpty()) stringResource(R.string.ex_add_your_first_card)
-                                        else stringResource(R.string.ex_x_cards_tracked, activeCards.size),
-                                        style = typography.cardTitle,
-                                        color = colors.primaryText
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.st_debit_credit_prepaid_cards_statements_an),
-                                        style = typography.caption,
-                                        color = colors.secondaryText
-                                    )
-                                }
-                            }
-                        }
+                        com.diniy.duit.feature.cards.BankCardCarouselSection(
+                            cards = activeCards,
+                            entries = cardEntries,
+                            wallets = uiState.wallets,
+                            defaultCardId = uiState.appSettings.defaultCardId,
+                            cardOrderIds = uiState.appSettings.cardOrderIds,
+                            onSetDefaultCard = onSetDefaultCard,
+                            onReorderCards = onReorderCards,
+                            onOpenCardsManager = onOpenCardsManager,
+                            isSamplePreview = uiState.isSamplePreview
+                        )
                     }
                 }
             }

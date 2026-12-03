@@ -1,0 +1,1045 @@
+package com.diniy.duit.feature.cards
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.CreditCard
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.diniy.duit.DuitApplication
+import com.diniy.duit.R
+import com.diniy.duit.core.currency.MyrFormatter
+import com.diniy.duit.core.ui.components.CandyStatusBadge
+import com.diniy.duit.core.ui.components.CandyTone
+import com.diniy.duit.core.ui.components.PrismaticButton
+import com.diniy.duit.core.ui.components.PrismaticButtonVariant
+import com.diniy.duit.core.ui.components.PrismaticMoneyField
+import com.diniy.duit.core.ui.components.PrismaticTextField
+import com.diniy.duit.core.ui.components.SpatialGlassBottomSheetSurface
+import com.diniy.duit.core.ui.components.SpatialGlassCard
+import com.diniy.duit.core.ui.components.SpatialGlassPill
+import com.diniy.duit.core.ui.components.SpatialGlassTier
+import com.diniy.duit.core.ui.components.candyPressable
+import com.diniy.duit.core.ui.components.rememberReducedMotionEnabled
+import com.diniy.duit.core.ui.motion.DuitExpandableVisibility
+import com.diniy.duit.core.ui.motion.DuitMotion
+import com.diniy.duit.core.ui.state.LocalPrivacySettings
+import com.diniy.duit.core.ui.state.PrivacyMask
+import com.diniy.duit.core.ui.theme.LocalVisualTheme
+import com.diniy.duit.core.ui.theme.SpatialTheme
+import com.diniy.duit.data.local.entity.CardEntity
+import com.diniy.duit.data.local.entity.CardEntryEntity
+import com.diniy.duit.domain.cards.CardKind
+import com.diniy.duit.domain.cards.CardLedger
+import com.diniy.duit.domain.cards.EntryKind
+import com.diniy.duit.domain.model.DebtDirection
+import com.diniy.duit.domain.model.VisualTheme
+import com.diniy.duit.domain.model.Wallet
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import kotlin.math.abs
+
+@Immutable
+data class BankPreset(
+    val bank: String,
+    val primaryArgb: Long,
+    val secondaryArgb: Long,
+    val defaultNetwork: String
+)
+
+internal val MalaysianBankPresets = listOf(
+    BankPreset("Maybank", 0xFF202022, 0xFF8E6D08, "VISA"),
+    BankPreset("CIMB", 0xFF780E1A, 0xFF2B060B, "MASTERCARD"),
+    BankPreset("Public Bank", 0xFF9C1B30, 0xFF3E1019, "VISA"),
+    BankPreset("RHB", 0xFF0A4D7C, 0xFF06253E, "VISA"),
+    BankPreset("Hong Leong", 0xFF173D7A, 0xFF0B1C3D, "MASTERCARD"),
+    BankPreset("GXBank", 0xFF3F2378, 0xFF1B0F3A, "MASTERCARD"),
+    BankPreset("Touch 'n Go", 0xFF0B58B8, 0xFF072B5E, "VISA"),
+    BankPreset("AmBank", 0xFF7D242E, 0xFF1D2433, "VISA"),
+    BankPreset("OCBC", 0xFF8C1D18, 0xFF2E1E1D, "MASTERCARD")
+)
+
+private val CarouselCardColors = listOf(
+    0xFF202022,
+    0xFF780E1A,
+    0xFF0A4D7C,
+    0xFF3F2378,
+    0xFF0F5132,
+    0xFF173D7A,
+    0xFF5E6A4C,
+    0xFFB8860B
+)
+
+private val CardNetworkOptions = listOf("VISA", "MASTERCARD", "MYDEBIT", "AMEX", "UNIONPAY", "OTHER")
+
+/**
+ * Pure deterministic ordering helper for user cards:
+ * respects saved [cardOrderIds], appends newly added cards cleanly, and prioritizes [defaultCardId]
+ * when no custom order exists yet.
+ */
+fun orderCards(
+    cards: List<CardEntity>,
+    cardOrderIds: List<Long>,
+    defaultCardId: Long?
+): List<CardEntity> {
+    val active = cards.filter { !it.isArchived }
+    if (active.isEmpty()) return emptyList()
+    if (cardOrderIds.isNotEmpty()) {
+        val byId = active.associateBy { it.id }
+        val ordered = cardOrderIds.mapNotNull { byId[it] }
+        val remaining = active.filter { it.id !in cardOrderIds }.sortedBy { it.id }
+        return ordered + remaining
+    }
+    if (defaultCardId != null) {
+        val defaultCard = active.firstOrNull { it.id == defaultCardId }
+        if (defaultCard != null) {
+            return listOf(defaultCard) + active.filter { it.id != defaultCardId }.sortedBy { it.id }
+        }
+    }
+    return active.sortedBy { it.id }
+}
+
+/**
+ * Computes new [cardOrderIds] after shifting [cardId] by [delta] (-1 left, +1 right).
+ */
+fun shiftCardOrder(
+    currentCards: List<CardEntity>,
+    cardId: Long,
+    delta: Int
+): List<Long> {
+    val ids = currentCards.map { it.id }.toMutableList()
+    val idx = ids.indexOf(cardId)
+    val target = idx + delta
+    if (idx < 0 || target !in ids.indices) return ids
+    val moved = ids.removeAt(idx)
+    ids.add(target, moved)
+    return ids
+}
+
+/**
+ * Interactive swipeable Malaysian Bank Card carousel, shared across Home and Wallets & Cards.
+ * Clearly distinguishes recorded linked-wallet balances from credit card liabilities without double-counting.
+ */
+@Composable
+fun BankCardCarouselSection(
+    cards: List<CardEntity>,
+    entries: List<CardEntryEntity>,
+    wallets: List<Wallet>,
+    defaultCardId: Long?,
+    cardOrderIds: List<Long>,
+    onSetDefaultCard: (Long?) -> Unit,
+    onReorderCards: (List<Long>) -> Unit,
+    onOpenCardsManager: () -> Unit,
+    isSamplePreview: Boolean = false,
+    allowQuickEdit: Boolean = true,
+    modifier: Modifier = Modifier
+) {
+    val colors = SpatialTheme.colors
+    val typography = SpatialTheme.typography
+    val reducedMotion = rememberReducedMotionEnabled()
+
+    val orderedCards = remember(cards, cardOrderIds, defaultCardId) {
+        orderCards(cards, cardOrderIds, defaultCardId)
+    }
+    val walletsById = remember(wallets) { wallets.associateBy { it.id } }
+
+    var inspectedCardId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var editingCardId by rememberSaveable { mutableStateOf<Long?>(null) } // -1L = new card
+
+    if (orderedCards.isEmpty()) {
+        SpatialGlassCard(
+            modifier = modifier.fillMaxWidth(),
+            tier = SpatialGlassTier.Standard,
+            onClick = if (!isSamplePreview && allowQuickEdit) ({ editingCardId = -1L }) else onOpenCardsManager,
+            onClickLabel = stringResource(R.string.ex_add_your_first_card)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(width = 46.dp, height = 32.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(
+                            Brush.linearGradient(
+                                listOf(colors.primaryAction, colors.primaryAction.copy(alpha = 0.72f))
+                            )
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Rounded.CreditCard, contentDescription = null, tint = colors.onPrimaryAction, modifier = Modifier.size(18.dp))
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.ex_add_your_first_card),
+                        style = typography.cardTitle,
+                        color = colors.primaryText
+                    )
+                    Text(
+                        text = stringResource(R.string.st_debit_credit_prepaid_cards_statements_an),
+                        style = typography.caption,
+                        color = colors.secondaryText,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(colors.primaryAction.copy(alpha = if (colors.isDark) 0.18f else 0.12f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Rounded.Add, contentDescription = null, tint = colors.primaryAction, modifier = Modifier.size(18.dp))
+                }
+            }
+        }
+    } else {
+        val pagerState = rememberPagerState(pageCount = { orderedCards.size })
+        Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            HorizontalPager(
+                state = pagerState,
+                contentPadding = PaddingValues(end = if (orderedCards.size > 1) 28.dp else 0.dp),
+                pageSpacing = 12.dp,
+                key = { idx -> orderedCards[idx].id }
+            ) { page ->
+                val card = orderedCards[page]
+                val cardEntries = remember(entries, card.id) { entries.filter { it.cardId == card.id } }
+                val linkedWallet = card.walletId?.let { walletsById[it] }
+                val isDefault = card.id == defaultCardId || (defaultCardId == null && page == 0)
+
+                val pageOffset = ((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction)
+                BankCardFaceTile(
+                    card = card,
+                    cardEntries = cardEntries,
+                    linkedWallet = linkedWallet,
+                    isDefault = isDefault,
+                    onClick = { inspectedCardId = card.id },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .graphicsLayer {
+                            if (!reducedMotion && orderedCards.size > 1) {
+                                val frac = abs(pageOffset).coerceIn(0f, 1f)
+                                val scale = 1f - frac * 0.04f
+                                scaleX = scale
+                                scaleY = scale
+                                alpha = 1f - frac * 0.14f
+                            }
+                        }
+                )
+            }
+
+            if (orderedCards.size > 1 || (!isSamplePreview && allowQuickEdit)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    if (orderedCards.size > 1) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            orderedCards.forEachIndexed { idx, card ->
+                                val active = pagerState.currentPage == idx
+                                val dotW by animateDpAsState(
+                                    targetValue = if (active) 18.dp else 6.dp,
+                                    animationSpec = DuitMotion.cardSpring(),
+                                    label = "card_dot_w"
+                                )
+                                val dotColor by animateColorAsState(
+                                    targetValue = if (active) colors.primaryAction else colors.secondaryText.copy(alpha = 0.35f),
+                                    animationSpec = DuitMotion.cardSpring(),
+                                    label = "card_dot_c"
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .height(6.dp)
+                                        .width(dotW)
+                                        .clip(CircleShape)
+                                        .background(dotColor)
+                                )
+                            }
+                        }
+                    } else {
+                        Spacer(Modifier.width(1.dp))
+                    }
+
+                    if (!isSamplePreview && allowQuickEdit) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            SpatialGlassPill(
+                                label = "+ " + stringResource(R.string.t_add_card),
+                                selected = false,
+                                onClick = { editingCardId = -1L }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    val inspectedCard = inspectedCardId?.let { id -> orderedCards.firstOrNull { it.id == id } }
+    if (inspectedCard != null) {
+        val cardEntries = remember(entries, inspectedCard.id) {
+            entries.filter { it.cardId == inspectedCard.id }.sortedByDescending { it.epochDay }
+        }
+        BankCardDetailSheet(
+            card = inspectedCard,
+            cardEntries = cardEntries,
+            wallets = wallets,
+            isDefault = inspectedCard.id == defaultCardId || (defaultCardId == null && orderedCards.firstOrNull()?.id == inspectedCard.id),
+            canMoveLeft = orderedCards.indexOfFirst { it.id == inspectedCard.id } > 0,
+            canMoveRight = orderedCards.indexOfFirst { it.id == inspectedCard.id } in 0 until orderedCards.lastIndex,
+            isReadOnlyPreview = isSamplePreview,
+            onSetDefault = {
+                val target = if (inspectedCard.id == defaultCardId) null else inspectedCard.id
+                onSetDefaultCard(target)
+            },
+            onMoveLeft = { onReorderCards(shiftCardOrder(orderedCards, inspectedCard.id, -1)) },
+            onMoveRight = { onReorderCards(shiftCardOrder(orderedCards, inspectedCard.id, +1)) },
+            onEdit = {
+                inspectedCardId = null
+                editingCardId = inspectedCard.id
+            },
+            onOpenFullManager = {
+                inspectedCardId = null
+                onOpenCardsManager()
+            },
+            onDismiss = { inspectedCardId = null }
+        )
+    }
+
+    val targetEdit = editingCardId
+    if (targetEdit != null && !isSamplePreview) {
+        val existing = if (targetEdit > 0L) cards.firstOrNull { it.id == targetEdit } else null
+        BankCardEditorSheet(
+            existing = existing,
+            wallets = wallets,
+            onDismiss = { editingCardId = null }
+        )
+    }
+}
+
+@Composable
+internal fun BankCardFaceTile(
+    card: CardEntity,
+    cardEntries: List<CardEntryEntity>,
+    linkedWallet: Wallet?,
+    isDefault: Boolean,
+    onClick: (() -> Unit)? = null,
+    modifier: Modifier = Modifier
+) {
+    val visualTheme = LocalVisualTheme.current
+    val privacy = LocalPrivacySettings.current
+    val preset = MalaysianBankPresets.firstOrNull { card.bank.contains(it.bank, ignoreCase = true) }
+    val baseColor = Color(card.colorArgb)
+    val secondaryColor = preset?.let { Color(it.secondaryArgb) }
+        ?: Color(baseColor.red * 0.56f, baseColor.green * 0.56f, baseColor.blue * 0.56f, 1f)
+
+    val isCredit = card.kind == CardKind.CREDIT
+    val primaryLabel: String
+    val primaryAmount: String
+    val secondaryCaption: String
+
+    if (isCredit) {
+        val owed = CardLedger.outstandingSen(cardEntries)
+        val available = CardLedger.availableCreditSen(card, cardEntries)
+        primaryLabel = stringResource(R.string.card_outstanding)
+        primaryAmount = PrivacyMask.formatBalance(owed, privacy)
+        secondaryCaption = available?.let {
+            "${stringResource(R.string.card_available_credit)}: ${PrivacyMask.formatBalance(it, privacy)}"
+        } ?: ""
+    } else {
+        primaryLabel = linkedWallet?.name ?: stringResource(R.string.card_linked_wallet_bal)
+        primaryAmount = linkedWallet?.let { PrivacyMask.formatBalance(it.balanceSen, privacy) } ?: "—"
+        val spentThisMonth = CardLedger.spendingSen(
+            cardEntries,
+            LocalDate.now().withDayOfMonth(1),
+            LocalDate.now()
+        )
+        secondaryCaption = if (spentThisMonth > 0L) {
+            "Month: ${PrivacyMask.formatBalance(spentThisMonth, privacy)}"
+        } else {
+            ""
+        }
+    }
+
+    val expiry = if (card.expiryMonth != null && card.expiryYear != null) {
+        "%02d/%02d".format(card.expiryMonth, card.expiryYear % 100)
+    } else ""
+
+    val shape = RoundedCornerShape(if (visualTheme == VisualTheme.MONO) 18.dp else 22.dp)
+    val surfaceModifier = modifier
+        .aspectRatio(1.66f)
+        .clip(shape)
+        .background(Brush.linearGradient(listOf(baseColor, secondaryColor)))
+        .drawBehind {
+            drawCircle(
+                color = Color.White.copy(alpha = 0.08f),
+                radius = size.width * 0.42f,
+                center = Offset(size.width * 0.92f, size.height * 0.14f)
+            )
+            drawCircle(
+                color = Color.White.copy(alpha = 0.05f),
+                radius = size.width * 0.28f,
+                center = Offset(size.width * 0.12f, size.height * 0.95f)
+            )
+        }
+        .border(BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)), shape)
+        .then(
+            if (onClick != null) {
+                Modifier.candyPressable(
+                    onClick = onClick,
+                    onClickLabel = stringResource(R.string.ui_open_x, card.name)
+                )
+            } else {
+                Modifier
+            }
+        )
+        .clearAndSetSemantics {
+            contentDescription = buildString {
+                append("${card.bank.ifBlank { card.name }} ${card.name}, ${card.kind.lowercase()} card ending ${card.last4}")
+                if (isDefault) append(", default")
+                append(". $primaryLabel: $primaryAmount")
+                if (secondaryCaption.isNotEmpty()) append(". $secondaryCaption")
+            }
+        }
+        .padding(18.dp)
+
+    Box(modifier = surfaceModifier) {
+        // Top row: Bank/Name on left, Kind + Default badge on right
+        Row(
+            modifier = Modifier.fillMaxWidth().align(Alignment.TopStart),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Top
+        ) {
+            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                Text(
+                    text = card.bank.ifBlank { card.name },
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (card.bank.isNotBlank() && card.name != card.bank) {
+                    Text(
+                        text = card.name,
+                        color = Color.White.copy(alpha = 0.80f),
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (isDefault) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(Color(0xFFFFD54F).copy(alpha = 0.25f))
+                            .padding(horizontal = 8.dp, vertical = 3.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.card_default_badge),
+                            color = Color(0xFFFFF8E1),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(Color.White.copy(alpha = 0.16f))
+                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                ) {
+                    Text(
+                        text = card.kind.lowercase().replaceFirstChar { it.uppercase() },
+                        color = Color.White,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+        }
+
+        // Middle: Stylized EMV chip + prominent figure
+        Row(
+            modifier = Modifier.fillMaxWidth().align(Alignment.CenterStart),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(width = 38.dp, height = 26.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(
+                        Brush.linearGradient(listOf(Color(0xFFE7C55A), Color(0xFFB58927)))
+                    )
+                    .border(0.75.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(6.dp))
+            )
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = primaryLabel,
+                    color = Color.White.copy(alpha = 0.78f),
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = primaryAmount,
+                    color = Color.White,
+                    fontSize = 19.sp,
+                    fontWeight = FontWeight.Bold,
+                    style = SpatialTheme.typography.transactionAmount,
+                    maxLines = 1
+                )
+                if (secondaryCaption.isNotEmpty()) {
+                    Text(
+                        text = secondaryCaption,
+                        color = Color.White.copy(alpha = 0.78f),
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+
+        // Bottom row: Masked last4 + expiry + network mark
+        Row(
+            modifier = Modifier.fillMaxWidth().align(Alignment.BottomStart),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Bottom
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "••••  ••••  ••••  ${card.last4}",
+                    color = Color.White,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    letterSpacing = 1.sp,
+                    style = SpatialTheme.typography.transactionAmount
+                )
+                if (expiry.isNotEmpty()) {
+                    Text(
+                        text = expiry,
+                        color = Color.White.copy(alpha = 0.78f),
+                        fontSize = 12.sp
+                    )
+                }
+            }
+            Text(
+                text = card.network,
+                color = Color.White,
+                fontWeight = FontWeight.Black,
+                fontSize = 14.sp
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+private fun BankCardDetailSheet(
+    card: CardEntity,
+    cardEntries: List<CardEntryEntity>,
+    wallets: List<Wallet>,
+    isDefault: Boolean,
+    canMoveLeft: Boolean,
+    canMoveRight: Boolean,
+    isReadOnlyPreview: Boolean,
+    onSetDefault: () -> Unit,
+    onMoveLeft: () -> Unit,
+    onMoveRight: () -> Unit,
+    onEdit: () -> Unit,
+    onOpenFullManager: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val colors = SpatialTheme.colors
+    val typography = SpatialTheme.typography
+    val privacy = LocalPrivacySettings.current
+    val context = LocalContext.current
+    val container = (context.applicationContext as DuitApplication).container
+    val scope = rememberCoroutineScope()
+    val linkedWallet = wallets.firstOrNull { it.id == card.walletId }
+    val today = remember { LocalDate.now() }
+    val monthStart = today.withDayOfMonth(1)
+
+    var showRecorder by rememberSaveable(card.id) { mutableStateOf(false) }
+    var entryAmount by rememberSaveable(card.id) { mutableStateOf("") }
+    var entryMerchant by rememberSaveable(card.id) { mutableStateOf("") }
+    var entryKindName by rememberSaveable(card.id) { mutableStateOf(EntryKind.PURCHASE.name) }
+    var selectedPayWalletIndex by rememberSaveable(card.id) { mutableIntStateOf(0) }
+    var recordError by rememberSaveable(card.id) { mutableStateOf<String?>(null) }
+
+    SpatialGlassBottomSheetSurface(
+        title = "${card.bank.ifBlank { card.name }} •••• ${card.last4}",
+        subtitle = if (card.kind == CardKind.CREDIT) {
+            stringResource(R.string.card_outstanding) + ": " + PrivacyMask.formatBalance(CardLedger.outstandingSen(cardEntries), privacy)
+        } else {
+            linkedWallet?.let { "${it.name} · ${PrivacyMask.formatBalance(it.balanceSen, privacy)}" } ?: ""
+        },
+        onDismissRequest = onDismiss
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            BankCardFaceTile(
+                card = card,
+                cardEntries = cardEntries,
+                linkedWallet = linkedWallet,
+                isDefault = isDefault
+            )
+
+            // Quick card actions: Set default, reorder, edit
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                SpatialGlassPill(
+                    label = if (isDefault) stringResource(R.string.card_default_badge) else stringResource(R.string.card_set_default),
+                    selected = isDefault,
+                    onClick = onSetDefault
+                )
+                IconButton(onClick = onMoveLeft, enabled = canMoveLeft) {
+                    Icon(Icons.Rounded.ChevronLeft, contentDescription = stringResource(R.string.card_move_left))
+                }
+                IconButton(onClick = onMoveRight, enabled = canMoveRight) {
+                    Icon(Icons.Rounded.ChevronRight, contentDescription = stringResource(R.string.card_move_right))
+                }
+                if (!isReadOnlyPreview) {
+                    IconButton(onClick = onEdit) {
+                        Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.t_edit))
+                    }
+                }
+            }
+
+            // Metrics card (strictly distinguishes credit liability vs wallet cash)
+            SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
+                val monthSpend = CardLedger.spendingSen(cardEntries, monthStart, today)
+                val rows = buildList {
+                    if (card.kind == CardKind.CREDIT) {
+                        add(stringResource(R.string.card_outstanding) to PrivacyMask.formatBalance(CardLedger.outstandingSen(cardEntries), privacy))
+                        CardLedger.availableCreditSen(card, cardEntries)?.let {
+                            add(stringResource(R.string.card_available_credit) to PrivacyMask.formatBalance(it, privacy))
+                        }
+                        CardLedger.statement(card, cardEntries, today)?.let { st ->
+                            add("Statement (${st.lastStatementDate})" to PrivacyMask.formatBalance(st.statementBalanceSen, privacy))
+                            add("Due ${st.dueDate}" to PrivacyMask.formatBalance(st.remainingMinimumSen, privacy))
+                        }
+                    } else {
+                        add(
+                            stringResource(R.string.card_linked_wallet_bal) to
+                                (linkedWallet?.let { PrivacyMask.formatBalance(it.balanceSen, privacy) } ?: "—")
+                        )
+                    }
+                    add("Spent this month" to PrivacyMask.formatBalance(monthSpend, privacy))
+                }
+                rows.forEachIndexed { idx, (label, value) ->
+                    if (idx > 0) Spacer(Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(label, style = typography.supportingInfo, color = colors.secondaryText)
+                        Text(value, style = typography.transactionAmount, color = colors.primaryText)
+                    }
+                }
+            }
+
+            if (!isReadOnlyPreview) {
+                PrismaticButton(
+                    text = stringResource(R.string.card_record_activity),
+                    variant = if (showRecorder) PrismaticButtonVariant.Secondary else PrismaticButtonVariant.Primary,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { showRecorder = !showRecorder }
+                )
+
+                DuitExpandableVisibility(visible = showRecorder) {
+                    SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
+                        val kinds = if (card.kind == CardKind.CREDIT) {
+                            listOf(EntryKind.PURCHASE, EntryKind.REPAYMENT, EntryKind.REFUND, EntryKind.CASHBACK, EntryKind.FEE)
+                        } else {
+                            listOf(EntryKind.PURCHASE, EntryKind.REFUND, EntryKind.CASHBACK)
+                        }
+                        val k = EntryKind.valueOf(entryKindName)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            kinds.forEach { candidate ->
+                                SpatialGlassPill(
+                                    label = candidate.label,
+                                    selected = candidate.name == entryKindName,
+                                    onClick = { entryKindName = candidate.name }
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        PrismaticMoneyField(
+                            value = entryAmount,
+                            onValueChange = { entryAmount = it },
+                            label = stringResource(R.string.hb_amount_43dc)
+                        )
+                        if (k == EntryKind.REPAYMENT && wallets.isNotEmpty()) {
+                            Spacer(Modifier.height(8.dp))
+                            val chosenWallet = wallets.getOrElse(selectedPayWalletIndex) { wallets.first() }
+                            PrismaticButton(
+                                text = stringResource(R.string.f_paid_from_x_882b, chosenWallet.name),
+                                variant = PrismaticButtonVariant.Ghost,
+                                modifier = Modifier.fillMaxWidth(),
+                                onClick = { selectedPayWalletIndex = (selectedPayWalletIndex + 1) % wallets.size }
+                            )
+                        } else {
+                            Spacer(Modifier.height(8.dp))
+                            PrismaticTextField(
+                                value = entryMerchant,
+                                onValueChange = { entryMerchant = it.take(60) },
+                                label = stringResource(R.string.hb_merchant_0ed5)
+                            )
+                        }
+                        recordError?.let { err ->
+                            Text(err, style = typography.caption, color = colors.expense, modifier = Modifier.padding(top = 6.dp))
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        PrismaticButton(
+                            text = stringResource(R.string.t_save),
+                            variant = PrismaticButtonVariant.Primary,
+                            modifier = Modifier.fillMaxWidth(),
+                            onClick = {
+                                val sen = MyrFormatter.parseToSen(entryAmount)
+                                if (sen == null || sen <= 0L) {
+                                    recordError = "Enter a valid amount."
+                                    return@PrismaticButton
+                                }
+                                val payWallet = if (k == EntryKind.REPAYMENT) {
+                                    wallets.getOrElse(selectedPayWalletIndex) { wallets.firstOrNull() }?.id
+                                } else null
+                                scope.launch {
+                                    runCatching {
+                                        container.cardRepository.record(
+                                            cardId = card.id,
+                                            kind = k,
+                                            amount = sen,
+                                            merchant = entryMerchant,
+                                            category = "",
+                                            epochDay = today.toEpochDay(),
+                                            occurredAtEpochMs = LocalDateTime.now().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(),
+                                            payFromWalletId = payWallet
+                                        )
+                                    }.onSuccess {
+                                        entryAmount = ""
+                                        entryMerchant = ""
+                                        recordError = null
+                                        showRecorder = false
+                                    }.onFailure { err ->
+                                        recordError = err.message
+                                    }
+                                }
+                            }
+                        )
+                    }
+                }
+            }
+
+            if (cardEntries.isNotEmpty()) {
+                SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
+                    cardEntries.take(8).forEachIndexed { idx, e ->
+                        if (idx > 0) {
+                            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = colors.divider)
+                        }
+                        val k = EntryKind.of(e.kind)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = e.merchant.ifBlank { k?.label ?: e.kind },
+                                    style = typography.transactionDescription,
+                                    color = colors.primaryText,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = "${LocalDate.ofEpochDay(e.epochDay)} · ${k?.label ?: e.kind}",
+                                    style = typography.caption,
+                                    color = colors.secondaryText
+                                )
+                            }
+                            Text(
+                                text = if (k == EntryKind.POINTS) "${e.amount} pts" else PrivacyMask.formatBalance(e.amount, privacy),
+                                style = typography.transactionAmount,
+                                color = colors.primaryText
+                            )
+                        }
+                    }
+                }
+            }
+
+            PrismaticButton(
+                text = stringResource(R.string.st_wallets_cards),
+                variant = PrismaticButtonVariant.Ghost,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onOpenFullManager
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+fun BankCardEditorSheet(
+    existing: CardEntity?,
+    wallets: List<Wallet>,
+    onDismiss: () -> Unit,
+    onSaved: (Long) -> Unit = {}
+) {
+    val context = LocalContext.current
+    val container = (context.applicationContext as DuitApplication).container
+    val scope = rememberCoroutineScope()
+    val colors = SpatialTheme.colors
+    val typography = SpatialTheme.typography
+
+    var name by rememberSaveable(existing?.id) { mutableStateOf(existing?.name ?: "") }
+    var kind by rememberSaveable(existing?.id) { mutableStateOf(existing?.kind ?: CardKind.DEBIT) }
+    var bank by rememberSaveable(existing?.id) { mutableStateOf(existing?.bank ?: "") }
+    var network by rememberSaveable(existing?.id) { mutableStateOf(existing?.network ?: "VISA") }
+    var last4 by rememberSaveable(existing?.id) { mutableStateOf(existing?.last4 ?: "") }
+    var colorArgb by rememberSaveable(existing?.id) { mutableStateOf(existing?.colorArgb ?: CarouselCardColors.first()) }
+    var walletIndex by rememberSaveable(existing?.id) {
+        mutableIntStateOf(wallets.indexOfFirst { it.id == existing?.walletId }.coerceAtLeast(0))
+    }
+    var creditLimit by rememberSaveable(existing?.id) {
+        mutableStateOf(existing?.creditLimitSen?.let { MyrFormatter.formatInputValue(it) } ?: "")
+    }
+    var statementDay by rememberSaveable(existing?.id) { mutableStateOf(existing?.statementDay?.toString() ?: "") }
+    var saveError by rememberSaveable(existing?.id) { mutableStateOf<String?>(null) }
+
+    SpatialGlassBottomSheetSurface(
+        title = if (existing == null) stringResource(R.string.hb_new_card_cf9c) else stringResource(R.string.hb_edit_card_2077),
+        subtitle = stringResource(R.string.ex_wallets_local_disclaimer),
+        onDismissRequest = onDismiss
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            if (existing == null) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    MalaysianBankPresets.forEach { preset ->
+                        SpatialGlassPill(
+                            label = preset.bank,
+                            selected = bank.equals(preset.bank, ignoreCase = true),
+                            onClick = {
+                                bank = preset.bank
+                                if (name.isBlank()) name = "${preset.bank} Card"
+                                colorArgb = preset.primaryArgb
+                                network = preset.defaultNetwork
+                            }
+                        )
+                    }
+                }
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(CardKind.DEBIT to "Debit", CardKind.CREDIT to "Credit", CardKind.PREPAID to "Prepaid").forEach { (k, label) ->
+                    SpatialGlassPill(
+                        label = label,
+                        modifier = Modifier.weight(1f),
+                        selected = kind == k,
+                        onClick = { kind = k }
+                    )
+                }
+            }
+
+            PrismaticTextField(name, { name = it.take(40) }, stringResource(R.string.hb_card_name_e_g_travel_card_a440))
+            PrismaticTextField(bank, { bank = it.take(40) }, stringResource(R.string.hb_bank_or_issuer_b545))
+
+            PrismaticTextField(
+                value = last4,
+                onValueChange = { v -> if (v.length <= 4 && v.all { it.isDigit() }) last4 = v },
+                label = stringResource(R.string.hb_last_4_digits_fa05),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
+            )
+
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                CardNetworkOptions.forEach { net ->
+                    SpatialGlassPill(
+                        label = net,
+                        selected = network == net,
+                        onClick = { network = net }
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                CarouselCardColors.forEach { col ->
+                    Box(
+                        modifier = Modifier
+                            .size(30.dp)
+                            .clip(CircleShape)
+                            .background(Color(col))
+                            .border(if (colorArgb == col) 3.dp else 0.dp, colors.primaryText, CircleShape)
+                            .candyPressable(onClick = { colorArgb = col }, onClickLabel = "Card colour")
+                    )
+                }
+            }
+
+            if (kind != CardKind.CREDIT) {
+                val chosenWallet = wallets.getOrNull(walletIndex)
+                PrismaticButton(
+                    text = stringResource(
+                        R.string.f_spends_from_x_85ab,
+                        chosenWallet?.name ?: stringResource(R.string.t_choose_wallet_01a4)
+                    ),
+                    variant = PrismaticButtonVariant.Ghost,
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = wallets.isNotEmpty(),
+                    onClick = {
+                        if (wallets.isNotEmpty()) walletIndex = (walletIndex + 1) % wallets.size
+                    }
+                )
+            } else {
+                PrismaticMoneyField(creditLimit, { creditLimit = it }, stringResource(R.string.hb_credit_limit_8240))
+                PrismaticTextField(
+                    value = statementDay,
+                    onValueChange = { v -> if (v.length <= 2 && v.all { it.isDigit() }) statementDay = v },
+                    label = "Statement day (1-28)",
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                )
+            }
+
+            saveError?.let { err ->
+                Text(err, style = typography.caption, color = colors.expense)
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PrismaticButton(
+                    text = stringResource(R.string.common_cancel),
+                    variant = PrismaticButtonVariant.Ghost,
+                    modifier = Modifier.weight(1f),
+                    onClick = onDismiss
+                )
+                PrismaticButton(
+                    text = stringResource(R.string.t_save),
+                    variant = PrismaticButtonVariant.Primary,
+                    modifier = Modifier.weight(1f),
+                    onClick = {
+                        val candidate = CardEntity(
+                            id = existing?.id ?: 0L,
+                            name = name.trim(),
+                            kind = kind,
+                            bank = bank.trim(),
+                            network = network,
+                            last4 = last4,
+                            expiryMonth = existing?.expiryMonth,
+                            expiryYear = existing?.expiryYear,
+                            colorArgb = colorArgb,
+                            walletId = if (kind == CardKind.CREDIT) null else wallets.getOrNull(walletIndex)?.id,
+                            linkedDebtId = existing?.linkedDebtId,
+                            creditLimitSen = if (kind == CardKind.CREDIT) MyrFormatter.parseToSen(creditLimit) else null,
+                            statementDay = if (kind == CardKind.CREDIT) statementDay.toIntOrNull() else null,
+                            dueDays = if (kind == CardKind.CREDIT) existing?.dueDays ?: 20 else null,
+                            minPaymentBps = existing?.minPaymentBps ?: 500,
+                            minPaymentFloorSen = existing?.minPaymentFloorSen ?: 5_000L,
+                            monthlyLimitSen = existing?.monthlyLimitSen,
+                            cashbackBps = existing?.cashbackBps ?: 0,
+                            isArchived = existing?.isArchived ?: false,
+                            createdAtEpochMs = existing?.createdAtEpochMs ?: 0L
+                        )
+                        scope.launch {
+                            runCatching { container.cardRepository.saveCard(candidate) }
+                                .onSuccess { id ->
+                                    onSaved(id)
+                                    onDismiss()
+                                }
+                                .onFailure { err -> saveError = err.message }
+                        }
+                    }
+                )
+            }
+        }
+    }
+}

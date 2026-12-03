@@ -283,6 +283,8 @@ interface UserPreferencesRepository {
     suspend fun setDashboardSectionOrder(order: List<DashboardSectionKey>)
     suspend fun restoreDefaultDashboardLayout()
     suspend fun setDefaultWalletId(walletId: Long?)
+    suspend fun setDefaultCardId(cardId: Long?) = Unit
+    suspend fun setCardOrderIds(orderIds: List<Long>) = Unit
     suspend fun setDefaultBudgetPeriodType(periodType: BudgetPeriodType)
     suspend fun setAutoAdvanceRecurringCommitments(enabled: Boolean)
     suspend fun setCommissionTrackingEnabled(enabled: Boolean)
@@ -2357,6 +2359,8 @@ class OfflineUserPreferencesRepository(
         dataStore.setDashboardSectionOrder(order)
     override suspend fun restoreDefaultDashboardLayout() = dataStore.restoreDefaultDashboardLayout()
     override suspend fun setDefaultWalletId(walletId: Long?) = dataStore.setDefaultWalletId(walletId)
+    override suspend fun setDefaultCardId(cardId: Long?) = dataStore.setDefaultCardId(cardId)
+    override suspend fun setCardOrderIds(orderIds: List<Long>) = dataStore.setCardOrderIds(orderIds)
     override suspend fun setDefaultBudgetPeriodType(periodType: BudgetPeriodType) =
         dataStore.setDefaultBudgetPeriodType(periodType)
     override suspend fun setAutoAdvanceRecurringCommitments(enabled: Boolean) =

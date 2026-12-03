@@ -287,6 +287,11 @@ class Phase5DSettingsBackupRestoreTest {
         prefsRepo.restoreDefaultPreferences()
 
         val customOrder = listOf(
+            DashboardSectionKey.RECENT_ACTIVITY,
+            DashboardSectionKey.BANK_CARDS,
+            DashboardSectionKey.INCOME_EXPENSE,
+            DashboardSectionKey.AUTO_REVIEW,
+            DashboardSectionKey.BUDGET_PROGRESS,
             DashboardSectionKey.UPCOMING_COMMITMENTS,
             DashboardSectionKey.WALLETS,
             DashboardSectionKey.QUICK_ACTIONS,
@@ -311,6 +316,10 @@ class Phase5DSettingsBackupRestoreTest {
         prefsRepo.setDashboardSectionVisible(DashboardSectionKey.PENDING_COMMISSIONS, false)
         prefsRepo.setDashboardSectionOrder(customOrder)
         prefsRepo.setDefaultWalletId(42L)
+        prefsRepo.setDefaultCardId(77L)
+        prefsRepo.setCardOrderIds(listOf(77L, 15L))
+        prefsRepo.toggleFavoriteHubTool("BUDGETS")
+        prefsRepo.setActiveFinancialSpace(com.diniy.duit.domain.model.FinancialSpaceMode.BUSINESS)
         prefsRepo.setDefaultBudgetPeriodType(BudgetPeriodType.SALARY_CYCLE)
         prefsRepo.setAutoAdvanceRecurringCommitments(false)
         prefsRepo.setCommissionTrackingEnabled(false)
@@ -325,6 +334,10 @@ class Phase5DSettingsBackupRestoreTest {
         assertEquals(setOf(DashboardSectionKey.PENDING_COMMISSIONS), snapshot.hiddenDashboardSections)
         assertEquals(customOrder, snapshot.dashboardSectionOrder)
         assertEquals(42L, snapshot.defaultWalletId)
+        assertEquals(77L, snapshot.defaultCardId)
+        assertEquals(listOf(77L, 15L), snapshot.cardOrderIds)
+        assertEquals(setOf("BUDGETS"), snapshot.favoriteHubTools)
+        assertEquals(com.diniy.duit.domain.model.FinancialSpaceMode.BUSINESS, snapshot.activeFinancialSpace)
         assertEquals(BudgetPeriodType.SALARY_CYCLE, snapshot.defaultBudgetPeriodType)
         assertFalse(snapshot.autoAdvanceRecurringCommitments)
         assertFalse(snapshot.commissionTrackingEnabled)

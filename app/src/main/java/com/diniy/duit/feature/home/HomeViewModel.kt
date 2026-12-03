@@ -5,6 +5,12 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.diniy.duit.core.currency.MyrFormatter
 import com.diniy.duit.core.ui.state.PreviewModeController
+import com.diniy.duit.data.local.entity.CardEntity
+import com.diniy.duit.data.local.entity.CardEntryEntity
+import com.diniy.duit.data.repository.AutomationRepository
+import com.diniy.duit.data.repository.BudgetRepository
+import com.diniy.duit.data.repository.CardRepository
+import com.diniy.duit.data.repository.CategoryRepository
 import com.diniy.duit.data.repository.CommissionRepository
 import com.diniy.duit.data.repository.ObligationRepository
 import com.diniy.duit.data.repository.PlanningRepository
@@ -12,8 +18,12 @@ import com.diniy.duit.data.repository.SavingsRepository
 import com.diniy.duit.data.repository.TransactionRepository
 import com.diniy.duit.data.repository.UserPreferencesRepository
 import com.diniy.duit.data.repository.WalletRepository
+import com.diniy.duit.domain.calculator.BudgetCalculator
+import com.diniy.duit.domain.calculator.BudgetPeriodOverview
 import com.diniy.duit.domain.calculator.FinanceSummaryCalculator
 import com.diniy.duit.domain.model.AppSettingsSnapshot
+import com.diniy.duit.domain.model.Budget
+import com.diniy.duit.domain.model.Category
 import com.diniy.duit.domain.model.Commitment
 import com.diniy.duit.domain.model.CommitmentStatus
 import com.diniy.duit.domain.model.DebtRecord
@@ -29,11 +39,13 @@ import com.diniy.duit.domain.model.ThemeMode
 import com.diniy.duit.domain.model.Wallet
 import com.diniy.duit.domain.model.WalletType
 import com.diniy.duit.domain.preview.SamplePreviewData
+import java.time.YearMonth
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -54,7 +66,11 @@ data class HomeUiState(
     val archivedWallets: List<Wallet> = emptyList(),
     val transactions: List<FinanceTransaction> = emptyList(),
     val upcomingCommitments: List<Commitment> = emptyList(),
-    val activeSalaryCycle: SalaryCycle? = null
+    val activeSalaryCycle: SalaryCycle? = null,
+    val cards: List<CardEntity> = emptyList(),
+    val cardEntries: List<CardEntryEntity> = emptyList(),
+    val budgetOverview: BudgetPeriodOverview? = null,
+    val pendingAutomationCount: Int = 0
 )
 
 class HomeViewModel(
@@ -65,7 +81,11 @@ class HomeViewModel(
     savingsRepository: SavingsRepository,
     obligationRepository: ObligationRepository,
     private val preferencesRepository: UserPreferencesRepository,
-    private val previewModeController: PreviewModeController
+    private val previewModeController: PreviewModeController,
+    budgetRepository: BudgetRepository? = null,
+    categoryRepository: CategoryRepository? = null,
+    cardRepository: CardRepository? = null,
+    automationRepository: AutomationRepository? = null
 ) : ViewModel() {
 
     private val actionError = MutableStateFlow<String?>(null)
@@ -111,12 +131,35 @@ class HomeViewModel(
         )
     }
 
+    private val cardsFlow = cardRepository?.dao?.observeCards() ?: flowOf(emptyList())
+    private val cardEntriesFlow = cardRepository?.dao?.observeEntries() ?: flowOf(emptyList())
+    private val budgetsFlow = budgetRepository?.observeBudgets() ?: flowOf(emptyList())
+    private val categoriesFlow = categoryRepository?.observeCategories() ?: flowOf(emptyList())
+    private val pendingAutoFlow = automationRepository?.observePending() ?: flowOf(emptyList())
+
+    private val hubSignalsFlow = combine(
+        cardsFlow,
+        cardEntriesFlow,
+        budgetsFlow,
+        categoriesFlow,
+        pendingAutoFlow
+    ) { cards, cardEntries, budgets, categories, pending ->
+        HubSignalsBundle(
+            cards = cards,
+            cardEntries = cardEntries,
+            budgets = budgets,
+            categories = categories,
+            pendingAutomationCount = pending.size
+        )
+    }
+
     val uiState: StateFlow<HomeUiState> = combine(
         ledgerFlow,
+        hubSignalsFlow,
         preferencesRepository.observeAppSettings(),
         previewModeController.isSamplePreviewEnabled,
         actionError
-    ) { ledger, appSettings, isPreview, err ->
+    ) { ledger, signals, appSettings, isPreview, err ->
         if (isPreview) {
             HomeUiState(
                 isLoading = false,
@@ -145,6 +188,20 @@ class HomeViewModel(
                 debts = ledger.debts,
                 activeCycle = ledger.activeCycle
             )
+            val activeBudgets = signals.budgets.filter { !it.isArchived }
+            val budgetOverview = if (activeBudgets.isEmpty()) {
+                null
+            } else {
+                BudgetCalculator.calculatePeriodOverview(
+                    periodType = appSettings.defaultBudgetPeriodType,
+                    selectedMonth = YearMonth.now(),
+                    selectedCycle = ledger.activeCycle,
+                    budgets = activeBudgets,
+                    transactions = ledger.transactions,
+                    cycles = ledger.activeCycle?.let(::listOf) ?: emptyList(),
+                    categories = signals.categories
+                ).takeIf { it.overallBudget != null || it.categoryBudgets.isNotEmpty() }
+            }
             HomeUiState(
                 isLoading = false,
                 errorMessage = err,
@@ -158,7 +215,11 @@ class HomeViewModel(
                 upcomingCommitments = ledger.commitments.filter {
                     !it.isArchived && (it.status == CommitmentStatus.UPCOMING || it.status == CommitmentStatus.PARTIALLY_PAID)
                 },
-                activeSalaryCycle = ledger.activeCycle
+                activeSalaryCycle = ledger.activeCycle,
+                cards = signals.cards.filter { !it.isArchived },
+                cardEntries = signals.cardEntries,
+                budgetOverview = budgetOverview,
+                pendingAutomationCount = signals.pendingAutomationCount
             )
         }
     }.catch { throwable ->
@@ -314,6 +375,14 @@ class HomeViewModel(
         val debts: List<DebtRecord>
     )
 
+    private data class HubSignalsBundle(
+        val cards: List<CardEntity>,
+        val cardEntries: List<CardEntryEntity>,
+        val budgets: List<Budget>,
+        val categories: List<Category>,
+        val pendingAutomationCount: Int
+    )
+
     companion object {
         fun factory(
             walletRepository: WalletRepository,
@@ -323,7 +392,11 @@ class HomeViewModel(
             savingsRepository: SavingsRepository,
             obligationRepository: ObligationRepository,
             preferencesRepository: UserPreferencesRepository,
-            previewModeController: PreviewModeController
+            previewModeController: PreviewModeController,
+            budgetRepository: BudgetRepository? = null,
+            categoryRepository: CategoryRepository? = null,
+            cardRepository: CardRepository? = null,
+            automationRepository: AutomationRepository? = null
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -335,7 +408,11 @@ class HomeViewModel(
                     savingsRepository = savingsRepository,
                     obligationRepository = obligationRepository,
                     preferencesRepository = preferencesRepository,
-                    previewModeController = previewModeController
+                    previewModeController = previewModeController,
+                    budgetRepository = budgetRepository,
+                    categoryRepository = categoryRepository,
+                    cardRepository = cardRepository,
+                    automationRepository = automationRepository
                 ) as T
             }
         }

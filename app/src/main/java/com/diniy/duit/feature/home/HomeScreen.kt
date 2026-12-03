@@ -72,6 +72,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoMode
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowDownward
@@ -85,6 +86,7 @@ import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -188,6 +190,12 @@ fun HomeScreen(
     onOpenNotifications: () -> Unit = {},
     onOpenCalendar: (() -> Unit)? = null,
     onOpenFinancialHub: (() -> Unit)? = null,
+    onSetDefaultCard: (Long?) -> Unit = {},
+    onReorderCards: (List<Long>) -> Unit = {},
+    onOpenWallets: () -> Unit = {},
+    onOpenCardsManager: () -> Unit = {},
+    onOpenBudgets: () -> Unit = {},
+    onOpenAutomation: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var showThemeSheet by rememberSaveable { mutableStateOf(false) }
@@ -331,24 +339,121 @@ fun HomeScreen(
 
                 val hiddenSections = uiState.appSettings.hiddenDashboardSections
                 val rawOrder = uiState.appSettings.dashboardSectionOrder
-                val isDefaultOrder = rawOrder == DashboardSectionKey.entries.toList()
-                // Phase 9: default Home order prioritizes Safe to Spend -> Balances -> Upcoming bills -> Recent activity -> Wallets.
-                val orderedSections = if (isDefaultOrder) {
-                    listOf(
-                        DashboardSectionKey.SECONDARY_METRICS,
-                        DashboardSectionKey.FINANCIAL_OVERVIEW,
-                        DashboardSectionKey.QUICK_ACTIONS,
-                        DashboardSectionKey.PENDING_COMMISSIONS,
-                        DashboardSectionKey.UPCOMING_COMMITMENTS,
-                        DashboardSectionKey.WALLETS
-                    )
+                val orderedSections = if (rawOrder.isEmpty()) {
+                    DashboardSectionKey.entries.toList()
                 } else {
                     rawOrder
                 }
 
                 orderedSections.filter { it !in hiddenSections }.forEach { section ->
                     when (section) {
-                        // 3. Secondary Financial Summary (Bento: Total Balance, Protected Savings, Current Cycle Reserved)
+                        // 3. Signature Bank Cards Carousel
+                        DashboardSectionKey.BANK_CARDS -> {
+                            item(key = "home_bank_cards", contentType = "bank_cards") {
+                                com.diniy.duit.core.ui.motion.DuitStaggeredEntrance(index = 0) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        HomeSectionHeader(
+                                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ex_my_bank_cards),
+                                            count = uiState.cards.size.takeIf { it > 0 },
+                                            actionLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_view_all_931e),
+                                            onAction = onOpenWallets
+                                        )
+                                        com.diniy.duit.feature.cards.BankCardCarouselSection(
+                                            cards = uiState.cards,
+                                            entries = uiState.cardEntries,
+                                            wallets = uiState.wallets,
+                                            defaultCardId = uiState.appSettings.defaultCardId,
+                                            cardOrderIds = uiState.appSettings.cardOrderIds,
+                                            onSetDefaultCard = onSetDefaultCard,
+                                            onReorderCards = onReorderCards,
+                                            onOpenCardsManager = onOpenCardsManager,
+                                            isSamplePreview = uiState.isSamplePreview
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        // 4. Income & Expenses Bento
+                        DashboardSectionKey.INCOME_EXPENSE -> {
+                            item(key = "home_income_expense", contentType = "income_expense") {
+                                com.diniy.duit.core.ui.motion.DuitStaggeredEntrance(index = 1) {
+                                    SpatialIncomeExpenseSummarySection(
+                                        incomeSen = uiState.summary.cycleIncomeSen,
+                                        expenseSen = uiState.summary.cycleExpenseSen,
+                                        onOpenActivity = onOpenActivity
+                                    )
+                                }
+                            }
+                        }
+
+                        // 5. Automatic Transaction Review (only when relevant)
+                        DashboardSectionKey.AUTO_REVIEW -> {
+                            if (uiState.pendingAutomationCount > 0 && !uiState.isSamplePreview) {
+                                item(key = "home_auto_review", contentType = "auto_review") {
+                                    SpatialAutomationReviewCallout(
+                                        pendingCount = uiState.pendingAutomationCount,
+                                        onClick = onOpenAutomation
+                                    )
+                                }
+                            }
+                        }
+
+                        // 6. Budget Progress (only when budgets are configured)
+                        DashboardSectionKey.BUDGET_PROGRESS -> {
+                            val overview = uiState.budgetOverview
+                            if (overview != null && (overview.overallBudget != null || overview.categoryBudgets.isNotEmpty())) {
+                                item(key = "home_budget_progress", contentType = "budget_progress") {
+                                    SpatialHomeBudgetProgressSection(
+                                        overview = overview,
+                                        onOpenBudgets = onOpenBudgets
+                                    )
+                                }
+                            }
+                        }
+
+                        // 7. Upcoming Commitments (only when relevant)
+                        DashboardSectionKey.UPCOMING_COMMITMENTS -> {
+                            if (uiState.upcomingCommitments.isNotEmpty()) {
+                                item(key = "upcoming_payments_section", contentType = "upcoming_payments") {
+                                    SpatialUpcomingPaymentsPreviewSection(
+                                        commitments = uiState.upcomingCommitments,
+                                        activeCycle = uiState.activeSalaryCycle,
+                                        isSamplePreview = uiState.isSamplePreview,
+                                        onViewAllCommitments = onOpenCommitments
+                                    )
+                                }
+                            }
+                        }
+
+                        // 8. Recent Activity (clean latest 4 + View all -> Activity)
+                        DashboardSectionKey.RECENT_ACTIVITY -> {
+                            if (uiState.transactions.isNotEmpty()) {
+                                item(key = "recent_transactions_section", contentType = "recent_transactions") {
+                                    SpatialRecentTransactionsPreviewSection(
+                                        transactions = uiState.transactions.take(4),
+                                        walletsById = walletsById,
+                                        isSamplePreview = uiState.isSamplePreview,
+                                        onSelectTransaction = onSelectTransaction,
+                                        onViewAllActivity = onOpenActivity
+                                    )
+                                }
+                            }
+                        }
+
+                        // Pending Commissions Notice (conditional)
+                        DashboardSectionKey.PENDING_COMMISSIONS -> {
+                            if (uiState.appSettings.commissionFeatureEnabled && uiState.appSettings.commissionTrackingEnabled && uiState.summary.pendingCommissionsSen > 0L) {
+                                item(key = "pending_commissions", contentType = "notice") {
+                                    SpatialPendingCommissionsCard(
+                                        pendingCommissionsSen = uiState.summary.pendingCommissionsSen,
+                                        onClick = onOpenCommissionCalculator
+                                    )
+                                }
+                            }
+                        }
+
+                        // Optional Dashboard Studio: Secondary Savings & Obligations Bento
                         DashboardSectionKey.SECONDARY_METRICS -> {
                             item(key = "secondary_metrics", contentType = "metrics") {
                                 SpatialSecondaryFinancialBento(
@@ -363,16 +468,15 @@ fun HomeScreen(
                                     upcomingCount = uiState.summary.upcomingCommitmentsCount,
                                     onOpenSavingsGoals = onOpenSavingsGoals,
                                     onOpenCommitments = onOpenCommitments,
-                                    onOpenAllWallets = { showAllWalletsSheet = true }
+                                    onOpenAllWallets = onOpenWallets
                                 )
                             }
                         }
 
-                        // 4. Compact Pill Strip (Replaces oversized nested QuickActionsStrip card)
-                        // Quick actions now live in the floating + sheet.
+                        // Quick actions live cleanly inside the trailing + Quick Action sheet.
                         DashboardSectionKey.QUICK_ACTIONS -> Unit
 
-                        // duit. 12: Financial overview (hidden in sample preview so real and sample data never mix)
+                        // Optional Dashboard Studio: Explore / Overview Shortcut
                         DashboardSectionKey.FINANCIAL_OVERVIEW -> {
                             if (onOpenFinancialHub != null && !uiState.isSamplePreview) {
                                 item(key = "financial_overview", contentType = "financial_overview") {
@@ -381,46 +485,8 @@ fun HomeScreen(
                             }
                         }
 
-                        // 5. Pending Commissions Notice
-                        DashboardSectionKey.PENDING_COMMISSIONS -> {
-                            if (uiState.appSettings.commissionFeatureEnabled && uiState.appSettings.commissionTrackingEnabled && uiState.summary.pendingCommissionsSen > 0L) {
-                                item(key = "pending_commissions", contentType = "notice") {
-                                    SpatialPendingCommissionsCard(
-                                        pendingCommissionsSen = uiState.summary.pendingCommissionsSen,
-                                        onClick = onOpenCommissionCalculator
-                                    )
-                                }
-                            }
-                        }
-
-                        // 6. Upcoming Payments (Current-cycle vs Future-cycle clearly separated)
-                        DashboardSectionKey.UPCOMING_COMMITMENTS -> {
-                            if (uiState.upcomingCommitments.isNotEmpty()) {
-                                item(key = "upcoming_payments_section", contentType = "upcoming_payments") {
-                                    SpatialUpcomingPaymentsPreviewSection(
-                                        commitments = uiState.upcomingCommitments,
-                                        activeCycle = uiState.activeSalaryCycle,
-                                        isSamplePreview = uiState.isSamplePreview,
-                                        onViewAllCommitments = onOpenCommitments
-                                    )
-                                }
-                            }
-                        }
-
-                        // 7. Recent Activity + Compact Wallet Preview
+                        // Wallets (first-run empty state CTA or quick Wallets preview linking to Wallets tab)
                         DashboardSectionKey.WALLETS -> {
-                            if (uiState.transactions.isNotEmpty()) {
-                                item(key = "recent_transactions_section", contentType = "recent_transactions") {
-                                    SpatialRecentTransactionsPreviewSection(
-                                        transactions = uiState.transactions.take(3),
-                                        walletsById = walletsById,
-                                        isSamplePreview = uiState.isSamplePreview,
-                                        onSelectTransaction = onSelectTransaction,
-                                        onViewAllActivity = onOpenActivity
-                                    )
-                                }
-                            }
-
                             if (uiState.wallets.isEmpty() && uiState.archivedWallets.isEmpty() && !uiState.isSamplePreview) {
                                 item(key = "empty_ledger", contentType = "empty") {
                                     PrismaticEmptyStateCard(
@@ -442,7 +508,7 @@ fun HomeScreen(
                                         isSamplePreview = uiState.isSamplePreview,
                                         onSelectWallet = onSelectWallet,
                                         onAddWallet = { showAddWalletSheet = true },
-                                        onViewAllWallets = { showAllWalletsSheet = true }
+                                        onViewAllWallets = onOpenWallets
                                     )
                                 }
                             }
@@ -801,6 +867,14 @@ private fun SpatialSafeToSpendHeroCard(
                     }
             )
             Column(modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 18.dp)) {
+                Text(
+                    text = "${androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_total_balance)} · ${maskedBalance(totalBalanceSen)}",
+                    style = typography.caption.copy(fontFamily = typography.cardTitle.fontFamily),
+                    color = heroInk.copy(alpha = 0.88f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(end = 56.dp, bottom = 4.dp)
+                )
                 Text(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_safe_to_spend), style = typography.cardTitle.copy(fontSize = 18.sp), color = heroInk)
                 Text(
                     text = activeReservePeriodLabel,
@@ -1024,6 +1098,14 @@ private fun LiquidGlassSafeToSpendHeroCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "${androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_total_balance)} · ${maskedBalance(totalBalanceSen)}",
+                        style = typography.caption.copy(fontFamily = typography.cardTitle.fontFamily),
+                        color = colors.primaryText,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(Modifier.height(2.dp))
                     Text(
                         text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_safe_to_spend),
                         style = typography.cardTitle.copy(fontSize = 15.sp),
@@ -2358,6 +2440,197 @@ private fun AllWalletsBottomSheet(
                             onClick = { onSelectWallet(wallet) }
                         )
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SpatialIncomeExpenseSummarySection(
+    incomeSen: Long,
+    expenseSen: Long,
+    onOpenActivity: () -> Unit
+) {
+    val colors = SpatialTheme.colors
+    val typography = SpatialTheme.typography
+    val netSen = incomeSen - expenseSen
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SpatialBentoSummaryRow(
+            leftMetric = SpatialBentoMetricItem(
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_income_label),
+                amountSen = incomeSen,
+                accentColor = colors.income,
+                isBalanceMask = true,
+                onClick = onOpenActivity
+            ),
+            rightMetric = SpatialBentoMetricItem(
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_expense_label),
+                amountSen = expenseSen,
+                accentColor = colors.expense,
+                isBalanceMask = true,
+                onClick = onOpenActivity
+            )
+        )
+        SpatialGlassCard(
+            modifier = Modifier.fillMaxWidth(),
+            tier = SpatialGlassTier.Subtle,
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+            onClick = onOpenActivity,
+            onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_activity_ledger)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_net_flow),
+                    style = typography.caption,
+                    color = colors.secondaryText
+                )
+                val privacy = LocalPrivacySettings.current
+                val netText = if (privacy.isAnyMaskActive) {
+                    PrivacyMask.MASKED_MYR
+                } else {
+                    MyrFormatter.format(netSen, includePlusSign = netSen > 0L)
+                }
+                Text(
+                    text = netText,
+                    style = typography.transactionAmount,
+                    color = if (netSen >= 0L) colors.income else colors.expense
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SpatialAutomationReviewCallout(
+    pendingCount: Int,
+    onClick: () -> Unit
+) {
+    val colors = SpatialTheme.colors
+    val typography = SpatialTheme.typography
+    SpatialGlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        tier = SpatialGlassTier.Elevated,
+        accentTint = colors.coral,
+        onClick = onClick,
+        onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_smart_automation)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(colors.coral.copy(alpha = if (colors.isDark) 0.18f else 0.12f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.AutoMode,
+                    contentDescription = null,
+                    tint = colors.coral,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_auto_review_pending, pendingCount),
+                    style = typography.cardTitle,
+                    color = colors.primaryText
+                )
+                Text(
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_auto_review_sub),
+                    style = typography.caption,
+                    color = colors.secondaryText
+                )
+            }
+            Spacer(Modifier.width(6.dp))
+            Icon(
+                imageVector = Icons.Rounded.ChevronRight,
+                contentDescription = null,
+                tint = colors.secondaryText,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun SpatialHomeBudgetProgressSection(
+    overview: com.diniy.duit.domain.calculator.BudgetPeriodOverview,
+    onOpenBudgets: () -> Unit
+) {
+    val colors = SpatialTheme.colors
+    val typography = SpatialTheme.typography
+    val itemsToShow = buildList {
+        overview.overallBudget?.let { add(it) }
+        addAll(overview.categoryBudgets.take(if (overview.overallBudget != null) 1 else 2))
+    }
+    if (itemsToShow.isEmpty()) return
+
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        HomeSectionHeader(
+            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_budget_progress_title),
+            subtitle = overview.periodLabel,
+            actionLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_view_all_931e),
+            onAction = onOpenBudgets
+        )
+        SpatialGlassCard(
+            modifier = Modifier.fillMaxWidth(),
+            tier = SpatialGlassTier.Standard,
+            onClick = onOpenBudgets,
+            onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_view_all_931e)
+        ) {
+            itemsToShow.forEachIndexed { idx, progress ->
+                if (idx > 0) {
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = colors.divider)
+                }
+                val barColor = when (progress.warningLevel) {
+                    com.diniy.duit.domain.model.BudgetWarningLevel.EXCEEDED -> colors.expense
+                    com.diniy.duit.domain.model.BudgetWarningLevel.AT_LIMIT_100,
+                    com.diniy.duit.domain.model.BudgetWarningLevel.APPROACHING_80 -> colors.warning
+                    com.diniy.duit.domain.model.BudgetWarningLevel.SAFE -> colors.primaryAction
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = progress.budget.name.ifBlank { progress.budget.categoryName },
+                            style = typography.transactionDescription,
+                            color = colors.primaryText,
+                            modifier = Modifier.weight(1f).padding(end = 8.dp),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = androidx.compose.ui.res.stringResource(
+                                com.diniy.duit.R.string.home_spent_of_limit,
+                                maskedBalance(progress.spentSen),
+                                maskedBalance(progress.limitSen)
+                            ),
+                            style = typography.caption.copy(fontFeatureSettings = "tnum"),
+                            color = colors.secondaryText
+                        )
+                    }
+                    LinearProgressIndicator(
+                        progress = { progress.progressFraction.coerceIn(0f, 1f) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(7.dp)
+                            .clip(RoundedCornerShape(4.dp)),
+                        color = barColor,
+                        trackColor = colors.baseSurface
+                    )
                 }
             }
         }

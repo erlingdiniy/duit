@@ -733,7 +733,11 @@ fun DuitAppShell(
             savingsRepository = container.savingsRepository,
             obligationRepository = container.obligationRepository,
             preferencesRepository = container.userPreferencesRepository,
-            previewModeController = container.previewModeController
+            previewModeController = container.previewModeController,
+            budgetRepository = container.budgetRepository,
+            categoryRepository = container.categoryRepository,
+            cardRepository = container.cardRepository,
+            automationRepository = container.automationRepository
         )
     )
     val activityViewModel: ActivityViewModel = viewModel(
@@ -1058,7 +1062,16 @@ fun DuitAppShell(
                                     onOpenNotifications = { showNotificationCentre = true },
                                     // Smart Money Calendar: public edition only, like the other v1.1+ features.
                                     onOpenCalendar = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) ({ showCalendar = true }) else null,
-                                    onOpenFinancialHub = { navigateToRoute(DuitRoute.EXPLORE) }
+                                    onOpenFinancialHub = { navigateToRoute(DuitRoute.EXPLORE) },
+                                    onSetDefaultCard = settingsViewModel::setDefaultCardId,
+                                    onReorderCards = settingsViewModel::setCardOrderIds,
+                                    onOpenWallets = { navigateToRoute(DuitRoute.WALLETS) },
+                                    onOpenCardsManager = { walletsSubTool = com.diniy.duit.feature.hub.HubTool.CARDS },
+                                    onOpenBudgets = {
+                                        requestedPlanningTab = PlanningSectionTab.BUDGETS
+                                        openSecondaryRoute(DuitRoute.PLANNING)
+                                    },
+                                    onOpenAutomation = { walletsSubTool = com.diniy.duit.feature.hub.HubTool.AUTOMATION }
                                 )
                             
                                                 }
@@ -1073,7 +1086,9 @@ fun DuitAppShell(
                                     },
                                     onTransfer = { openNewTransaction(TransactionType.TRANSFER) },
                                     onOpenCardsManager = { walletsSubTool = com.diniy.duit.feature.hub.HubTool.CARDS },
-                                    onOpenWealth = { walletsSubTool = com.diniy.duit.feature.hub.HubTool.NET_WORTH }
+                                    onOpenWealth = { walletsSubTool = com.diniy.duit.feature.hub.HubTool.NET_WORTH },
+                                    onSetDefaultCard = settingsViewModel::setDefaultCardId,
+                                    onReorderCards = settingsViewModel::setCardOrderIds
                                 )
                                                 }
                                                 DuitRoute.EXPLORE -> {

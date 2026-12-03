@@ -203,6 +203,14 @@ class SettingsViewModel(
         viewModelScope.launch { userPreferencesRepository.setDefaultWalletId(walletId) }
     }
 
+    fun setDefaultCardId(cardId: Long?) {
+        viewModelScope.launch { userPreferencesRepository.setDefaultCardId(cardId) }
+    }
+
+    fun setCardOrderIds(orderIds: List<Long>) {
+        viewModelScope.launch { userPreferencesRepository.setCardOrderIds(orderIds) }
+    }
+
     fun setDefaultBudgetPeriodType(periodType: BudgetPeriodType) {
         viewModelScope.launch { userPreferencesRepository.setDefaultBudgetPeriodType(periodType) }
     }

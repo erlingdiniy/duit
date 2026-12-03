@@ -1146,6 +1146,10 @@ object BackupSerializer {
         put("hiddenDashboardSections", JSONArray(a.hiddenDashboardSections.map { it.name }))
         put("dashboardSectionOrder", JSONArray(a.dashboardSectionOrder.map { it.name }))
         putNullable("defaultWalletId", a.defaultWalletId)
+        putNullable("defaultCardId", a.defaultCardId)
+        put("cardOrderIds", JSONArray(a.cardOrderIds))
+        put("favoriteHubTools", JSONArray(a.favoriteHubTools.sorted()))
+        put("activeFinancialSpace", a.activeFinancialSpace.name)
         put("defaultBudgetPeriodType", a.defaultBudgetPeriodType.name)
         put("autoAdvanceRecurringCommitments", a.autoAdvanceRecurringCommitments)
         put("commissionTrackingEnabled", a.commissionTrackingEnabled)
@@ -1211,6 +1215,15 @@ object BackupSerializer {
             hiddenDashboardSections = hiddenSet,
             dashboardSectionOrder = fullOrder,
             defaultWalletId = json.optNullableLong("defaultWalletId"),
+            defaultCardId = json.optNullableLong("defaultCardId"),
+            cardOrderIds = json.optJSONArray("cardOrderIds")?.let { arr ->
+                (0 until arr.length()).mapNotNull { idx -> arr.optLong(idx, -1L).takeIf { it > 0L } }.distinct()
+            } ?: emptyList(),
+            favoriteHubTools = json.optStringList("favoriteHubTools").toSet(),
+            activeFinancialSpace = json.optEnum(
+                "activeFinancialSpace",
+                com.diniy.duit.domain.model.FinancialSpaceMode.PERSONAL
+            ),
             defaultBudgetPeriodType = json.optEnum("defaultBudgetPeriodType", BudgetPeriodType.MONTHLY),
             autoAdvanceRecurringCommitments = json.optBoolean("autoAdvanceRecurringCommitments", true),
             commissionTrackingEnabled = json.optBoolean("commissionTrackingEnabled", true),
