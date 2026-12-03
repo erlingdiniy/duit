@@ -337,16 +337,20 @@ class DuitContainer(private val application: Application) {
     }
 }
 
-class DuitApplication : Application() {
+open class DuitApplication : Application() {
     lateinit var container: DuitContainer
         private set
+
+    protected open fun shouldInitializeBackgroundServices(): Boolean = true
 
     override fun onCreate() {
         super.onCreate()
         container = DuitContainer(this)
-        container.initializeNotificationsAndObservers()
-        com.diniy.duit.widgets.QuickEntryShortcuts.publish(this)
-        com.diniy.duit.config.RemoteAppConfig.initialize(this)
+        if (shouldInitializeBackgroundServices()) {
+            container.initializeNotificationsAndObservers()
+            com.diniy.duit.widgets.QuickEntryShortcuts.publish(this)
+            com.diniy.duit.config.RemoteAppConfig.initialize(this)
+        }
         ProcessLifecycleOwner.get().lifecycle.addObserver(
             object : DefaultLifecycleObserver {
                 override fun onStart(owner: LifecycleOwner) {

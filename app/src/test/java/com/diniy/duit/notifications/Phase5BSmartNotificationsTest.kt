@@ -16,6 +16,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.core.app.ApplicationProvider
+import com.diniy.duit.DuitApplication
 import com.diniy.duit.MainActivity
 import com.diniy.duit.data.local.DuitDatabase
 import com.diniy.duit.data.repository.OfflineFirstFinanceRepository
@@ -80,6 +81,10 @@ import java.time.ZonedDateTime
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class Phase5BSmartNotificationsTest {
+
+    class TestDuitApplication : DuitApplication() {
+        override fun shouldInitializeBackgroundServices(): Boolean = false
+    }
 
     private lateinit var context: Context
     private lateinit var db: DuitDatabase
@@ -480,7 +485,7 @@ class Phase5BSmartNotificationsTest {
     }
 
     @Test
-    @Config(sdk = [33])
+    @Config(sdk = [33], application = TestDuitApplication::class)
     fun mainActivity_requestPermission_handlesAllowAndDenyWithoutRequestCodeCrash() {
         // 1. "Don't Allow" path with a 32-bit ActivityResultRegistry requestCode.
         // In FragmentActivity 1.2.5 this threw "IllegalArgumentException: Can only use lower 16 bits for requestCode".

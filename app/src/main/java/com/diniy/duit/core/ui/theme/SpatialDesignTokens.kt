@@ -454,12 +454,12 @@ object ThemeMotion {
         squashScaleY = 1f
     )
 
-    /** Verde.: crisp, brisk, lightly damped. */
+    /** Verde.: crisp, brisk, critically damped (no overshoot). */
     val Verde = SpatialMotionTokens(
         durationFastMs = 120,
         durationStandardMs = 200,
         durationEmphasizedMs = 260,
-        pressDampingRatio = 0.94f,
+        pressDampingRatio = Spring.DampingRatioNoBouncy,
         pressStiffness = Spring.StiffnessMedium * 1.35f,
         spatialDampingRatio = 0.92f,
         spatialStiffness = Spring.StiffnessMedium,

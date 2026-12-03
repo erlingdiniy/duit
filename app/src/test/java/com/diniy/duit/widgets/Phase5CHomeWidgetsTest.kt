@@ -1,5 +1,6 @@
 package com.diniy.duit.widgets
 
+import android.app.Application
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
@@ -8,7 +9,7 @@ import android.content.pm.PackageManager
 import androidx.room.InvalidationTracker
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.diniy.duit.DuitApplication
+import com.diniy.duit.DuitContainer
 import com.diniy.duit.R
 import com.diniy.duit.core.currency.MyrFormatter
 import com.diniy.duit.core.ui.state.PrivacyMask
@@ -384,7 +385,7 @@ class Phase5CHomeWidgetsTest {
         assertEquals(WidgetDeepLink.QUICK_ADD_TRANSFER, WidgetDeepLink.extract(trfIntent))
         assertEquals(TransactionType.TRANSFER, WidgetDeepLink.QUICK_ADD_TRANSFER.toQuickAddTransactionType())
 
-        val app = ApplicationProvider.getApplicationContext<DuitApplication>()
+        val container = DuitContainer(ApplicationProvider.getApplicationContext<Application>())
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         val secRepo = FakeSecurityRepo(SecurityConfigSnapshot(isAppLockEnabled = true, encryptedPinEnvelope = "pin::123456"))
         val pinEngine = PinHashEngine(
@@ -410,10 +411,10 @@ class Phase5CHomeWidgetsTest {
             onFactoryResetFinancialData = {}
         )
 
-        app.container.setPendingWidgetDeepLink(WidgetDeepLink.QUICK_ADD_EXPENSE)
+        container.setPendingWidgetDeepLink(WidgetDeepLink.QUICK_ADD_EXPENSE)
         assertTrue(lockManager.uiState.value.isLocked)
-        assertEquals(WidgetDeepLink.QUICK_ADD_EXPENSE, app.container.pendingWidgetDeepLink.value)
-        app.container.setPendingWidgetDeepLink(null)
+        assertEquals(WidgetDeepLink.QUICK_ADD_EXPENSE, container.pendingWidgetDeepLink.value)
+        container.setPendingWidgetDeepLink(null)
         scope.cancel()
     }
 

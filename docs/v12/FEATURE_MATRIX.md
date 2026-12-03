@@ -4,6 +4,13 @@ Status: **Verified** = code + automated tests + checked on emulator · **Impleme
 A screen existing is not "verified". Update this file at every checkpoint. Branch: `feat/v12-dev` (not merged, not published).
 
 ## Checkpoint log
+- **CP29 2026-12-03** Final overhaul verification, documentation & staged QA APKs: restored `ThemeMotion.Verde.pressDampingRatio = Spring.DampingRatioNoBouncy`, added `app/src/test/resources/robolectric.properties` (`application=android.app.Application`) + `DuitApplication.shouldInitializeBackgroundServices()` test isolation hook (zero production change), passed full `:app:testDebugUnitTest` (`412/412`, 87 suites), `:app:testBetaUnitTest` (`438` passed / `4` pre-existing `@Ignore` skipped / `0` fail, 95 suites), builds/isolation, and Node suites, staged updated QA APKs, and closed `docs/v12/OVERHAUL_AUDIT.md`.
+- **CP28 2026-12-03** `24baa85` Static perf pass (`@Immutable` UI states, `contentType` keys, `DuitStaggeredEntrance` fast-path), modal `.verticalScroll` crash fix, Bento/320dp/2.0x layout fixes, 24 emulator QA screenshots + 2 MP4 clips (`docs/v12/screenshots/`, `docs/v12/recordings/`), and `-gpu host` benchmarks (`345 ms` settled cold start vs `426 ms`, `45,268 KB` PSS, `7.01%` jank).
+- **CP27 2026-12-03** `8618f02` First-time onboarding & setup overhaul (+18 EN/BM strings, shape-safe `.candyPressable`, inline `AppLanguage` picker, optional collapsed starter Bank Card, opt-in Crashlytics/Analytics toggles default OFF, `DevCenterUiShared` Tab role, 0 Kotlin deprecation warnings).
+- **CP26 2026-12-03** `59006ad` Rapid `<10s` tactile keypad `TransactionEditorSheet`, per-type smart defaults, optional Smart Card picker, collapsible More details accordion, Activity filter chips & conditional pending Auto Tracking card.
+- **CP25 2026-12-03** `45ca19b` Signature `BankCardCarousel` (`HorizontalPager` peek + parallax, detail & preset editor sheets), 11 `DashboardSectionKey` entries + card order backup/DataStore persistence, 8-tier Home hierarchy.
+- **CP24 2026-12-03** `79cdc05` Primary 4-tab IA (`Home | Wallets | Activity | Explore`) + preserved trailing Quick Action `+`, unified `WalletsAndCardsScreen`, 6-group `FinancialHubScreen` with Favorites & Financial Spaces, 9-group `SettingsHubScreen` with Motion Intensity UI.
+- **CP23 2026-12-03** `f9e7f96` Experience audit (`docs/v12/OVERHAUL_AUDIT.md`), `core/ui/motion/DuitMotion.kt` (all 4 themes + `AnimationIntensity` + `reduceMotion` live wiring), spring `DuitPressIndication`.
 - **CP22 2026-12-03** `1b1aa0e`..`85012da` Schema **v20** (`MIGRATION_19_20`, `challenge_skipped_slots` `AUTOINCREMENT id`, `MAX_SCHEMA=20`); Shared Finance optional `"Add my share to my wallet"`; v12 `docs/PRIVACY.md`, Privacy & Your Data, `AppPermissionsScreen` Smart Automation row & `PrivacyDataScreenTest`; complete EN/BM localisation (`2,149` EN / `2,148` MS keys, incl. Hub & Dev Center 4.0) + ProGuard `-keep` for `ModelText` `R$string.m_*` under R8; `PlanningScreen` 2.0x font-scale layout polish & `PrismaticNavigationRail` tablet contrast fix; full emulator QA (`Life & Family`, Smart Cards, Shared Finance, 4 themes, `<360dp`, tablet, 2.0x font, TalkBack tree, profiling) and staged v12.0.0 QA APKs.
 - **CP21** `b8c7a8b`..`960fb4b` Shared Finance signed history checkpoints; BM for ~1,000 more strings; Web/Desktop companions; Wear OS companion; Glance widget string crash fix.
 - **CP1 2026-12-02** `31d2460` Financial Hub + 9 calculators.
@@ -27,20 +34,20 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 - **CP11** XLSX import + receipt text parser; Settings 3.0 "Money tools" (Financial Hub, Financial Spaces, Smart Automation, Intelligence); Widget Studio entry enabled; tablet width cap; test heap 1.5 GB.
 
 ## Next tasks (resume here)
-1. Remaining low-priority copy outside UI: PDF/XLSX export document tables and minor dynamic string builders inside calculator/insight helpers still use English; all core screens, `HomeScreen`, Hub tools (`ModelText` R8-safe), `Life & Family`, Settings/Privacy, and Dev Center 4.0 have EN/BM parity (`2,149` EN / `2,148` MS keys, `StringsParityTest`).
+1. Remaining low-priority copy outside UI: PDF/XLSX export document tables and minor dynamic string builders inside calculator/insight helpers still use English; all core screens, `HomeScreen`, Hub tools (`ModelText` R8-safe), `Life & Family`, Settings/Privacy, onboarding/setup, and Dev Center 4.0 have EN/BM parity (**2,250** EN / **2,249** MS keys, `StringsParityTest`).
 2. Merge follow-ups: `challenge_skipped_slots` `AUTOINCREMENT id` completed in schema v20 (`1b1aa0e`); natural-key clashes (same category/rule/milestone created on both devices) are still skipped and listed rather than auto-unified; `submissionId` strings embedding local ids copy as-is; real two-phone Google Drive sync requires signed-in Drive accounts on physical devices.
 3. Shared Finance follow-ups: optional `"Add my share to my wallet"` completed (`d38952b`, unit + emulator verified); remaining physical-device blockers: real camera QR scan (`ACTION_IMAGE_CAPTURE` works on emulator up to photo return), live Google Drive shared folder across two accounts (verified by ADB folder copy between emulators only); space keys are intentionally excluded from `.duitbackup` (lost phone rejoins with a new invite); old-key Drive file version history caveat documented.
 4. Developer Center 4.0 (spec: `docs/v12/DEV_CENTER_4_SPEC.md`): app side (with EN/BM strings) is on `feat/v12-dev`, backend is on `duit-developer-console` `feat/dev-center-4` (`a3e15d7` + `b0a350a`). Not yet deployed: awaits owner approval to run D1 `0002_dev_center_4.sql` + `wrangler deploy` (`duit-developer-console/docs/DEV_CENTER_4_DEPLOY.md`). Owner Dev Center screens are compiled (`compileDebugKotlin` / `DevCenter4Test`), not live-exercised on emulator (`bench` sets `DEVELOPER_CENTER_ENABLED=false` and omits `INTERNET`). Any ClaudeWaves-inspired redesign awaits owner spec decision (GPL-3.0 code never copied).
-5. Remaining real-world/hardware QA & post-functional overhaul: LHDN e-PCB cross-check + bonus/BIK scope, real thermal-receipt OCR, real Malaysian bank PDF/notification formats (all providers remain labeled `Beta`, statutory math labeled estimates), physical Wear OS pairing with signed-in companion app, real 90/120 Hz + physical TalkBack swipe pass, and upcoming **Belanje. / bajet.lah** IA/UI overhaul after v12 feature completion approval.
+5. Remaining real-world/hardware QA (Complete Experience Overhaul finished on `feat/v12-dev` in CP23–CP29): LHDN e-PCB cross-check + bonus/BIK scope, real thermal-receipt OCR, real Malaysian bank PDF/notification formats (all providers remain labeled `Beta`, statutory math labeled estimates), physical Wear OS pairing with signed-in companion app, real 90/120 Hz + physical TalkBack swipe pass.
 
 ## QA build (isolated, never touches production)
 ```powershell
 .\gradlew.bat :app:assembleBenchmark "-PduitPersonalVersionName=12.0.0" "-PduitPersonalVersionCode=12000000" --no-daemon --max-workers=1
-.\gradlew.bat :wear:assembleBenchmark "-PduitPersonalVersionName=12.0.0" "-PduitPersonalVersionCode=12000000" --no-daemon --max-workers=1
+.\gradlew.bat :wear:assembleBenchmark --no-daemon --max-workers=1
 ```
 Quote `-P...` in PowerShell so `.` does not split `12.0.0`. `com.diniy.duit.bench`, debug-signed, isolated app data. Staged copies (outside Git):
-- `C:\Users\SV\Documents\duit-release-staging\v12.0.0-qa\duit-12.0.0-qa-bench.apk` (`28,992,775` bytes, SHA-256 `c105f3f80a81cabf9cce26624c54bd8d188f2dd87c6d6d9fb708e6a7bcb375a1`)
-- `C:\Users\SV\Documents\duit-release-staging\v12.0.0-qa\duit-12.0.0-qa-wear-bench.apk` (`21,640,671` bytes, SHA-256 `59f4fb54a183a92727c80736ae07e8fb0c894b98821cca4fce77d145a977f136`)
+- `C:\Users\SV\Documents\duit-release-staging\v12.0.0-qa\duit-12.0.0-qa-bench.apk` (`29,169,672` bytes, `27.82 MiB`, SHA-256 `e0eb98a9eb4ccd69009d1a09cfd857cae1108955643b9e75bade2b12503f1885`)
+- `C:\Users\SV\Documents\duit-release-staging\v12.0.0-qa\duit-12.0.0-qa-wear-bench.apk` (`21,640,671` bytes, `20.64 MiB`, SHA-256 `f35f0f22eedda85fd1eb8ebab66bcb0597568f34b6f83b32a21a4d020862a3df`)
 
 Production `com.diniy.duit.beta` v11.1.1 is untouched. A future public v12.0.0 beta build uses `duitBetaVersionName=12.0.0`, `duitBetaVersionCode=12000000`.
 
@@ -54,10 +61,10 @@ Production `com.diniy.duit.beta` v11.1.1 is untouched. A future public v12.0.0 b
 | Phase | Feature | Status | Notes |
 |---|---|---|---|
 | 1 | Schema v15, migration, backup | verified | Spaces (personal/business separation) not started |
-| 2 | Financial Hub (search, groups, 25 tools) | Verified | Settings → Tools, and Home card |
-| 2 | Home 3.0 "Financial overview" module | verified | Reorder/hide via existing Home layout; hidden in sample preview |
-| 2 | Settings 3.0 "Money tools" group with direct entries | Verified | Emulator checked; remaining sections listed in Next tasks |
-| 2 | Onboarding 3.0 (module choice: Home financial overview, commission tracking) | Verified | New users only (setup stage); emulator: overview off → hidden on Home, commission on in Settings. Business tools stay in the Hub (no flag exists) |
+| 2 | Explore (Financial Hub, 6 groups, Favorites, Space switcher, search) | Verified | Primary Tab 4; consolidated from 9 legacy groups & Settings `Money tools` |
+| 2 | Home 4.0 8-tier hierarchy & Dashboard Studio | Verified | Total Balance + Safe to Spend → Bank Cards carousel → Income/Expenses → Auto Review → Budgets → Commitments → Recent Activity; Calendar + Settings header only |
+| 2 | Settings 4.0 9-group hub (Appearance Motion/Theme/Language) | Verified | Removed `Money tools` bloat; exposes `Motion Intensity` (`Minimal`..`Maximum`) & `Reduce Motion` live in `MainActivity` |
+| 2 | Onboarding 4.0 (Welcome, Theme & Language inline, optional Bank Card, module choice, Privacy toggles) | Verified | New users only (setup stage); optional starter Bank Card (`MalaysianBankPresets`), zero demo DB records, Crashlytics/Analytics default OFF |
 | 3 | Notification parser, dedupe, OTP filter, Inbox, rules, learning, 3 modes | partial | Logic unit-tested; listener registers on device. **No provider format validated with real notifications; package IDs need confirmation** |
 | 3 | Recurring / subscription detection | verified | In Financial Health |
 | 4 | CSV import (preview, mapping, duplicates, idempotent) | verified | |
@@ -88,7 +95,7 @@ Production `com.diniy.duit.beta` v11.1.1 is untouched. A future public v12.0.0 b
 | 13 | Mono. theme (light/dark) | Verified | AA contrast test; dark switch fixed (CP12) |
 | 13 | Mono. widget skin (flat white/black cards, ink bars, Widget Studio "Mono." style) | Verified | CP20 emulator: Wallets + Safe to Spend pinned from Widget Studio, Mono light/dark and Candy checked. Fixed: Candy header art, sparkle and coral bar were still drawn on Mono./Verde. widgets |
 | 13 | Widget Studio entry + placement | Verified | CP20: "Add to Home screen" pins through the launcher; style switch updates placed widgets |
-| 13 | BM localisation: app-language setting (Android 13+ per-app locale, older via attachBaseContext), `values-ms` | Verified (UI) / Partial (exports) | CP22: **2,149** EN / **2,148** MS strings (only `app_name` untranslated), checked by `StringsParityTest`; `ModelText` preserved under R8 minification (`proguard-rules.pro` `-keep class com.diniy.duit.R$string { public static int m_*; }`); `HomeScreen` greeting/bento/chart semantics, Hub tools, `Life & Family`, Settings/Privacy, and Dev Center 4.0 localized. Verified in BM on `emulator-5554` (`app-benchmark.apk` minified): Home (`Selamat pagi`, `Simpanan dilindungi`, `Tunai`/`Akaun Bank`) and Hub (`Hab Kewangan`, `Kepintaran`, `Kesihatan Kewangan`). Export PDF/XLSX files remain EN |
+| 13 | BM localisation: app-language setting (Android 13+ per-app locale, older via attachBaseContext), `values-ms` | Verified (UI) / Partial (exports) | CP29: **2,250** EN / **2,249** MS strings (only `app_name` untranslated), checked by `StringsParityTest`; `ModelText` preserved under R8 minification (`proguard-rules.pro` `-keep class com.diniy.duit.R$string { public static int m_*; }`); `HomeScreen`, `WalletsAndCardsScreen`, `FinancialHubScreen` (Explore), `TransactionEditorSheet`, Onboarding, Settings/Privacy, and Dev Center 4.0 localized. Verified in BM on `emulator-5554` (`09_home_bm_r8.png`, `09b_explore_bm_r8.png`, `Utama | Dompet | Aktiviti | Teroka`). Export PDF/XLSX files remain EN |
 | 13 | Custom accents, app icons, Lite mode | Not started | |
 | 14 | Developer Center 4.0 | Partial (built, not deployed) | Backend (`duit-developer-console` `feat/dev-center-4`, `a3e15d7` + `b0a350a`): D1 0002 (feedback archive/duplicate/history, 3.0 statuses mapped), public feature requests (review before publish, hashed install id, dedupe, redaction, rate limits) + idempotent votes + owner merge, public roadmap + owner CRUD, Mission Control block (freshness, unavailable ≠ 0), `/v1/admin/performance`, infra D1 latency/last dispatch/quota warnings, GA4 sync fixes. Tests: worker 6/6, console 16/16; app Debug 407/407, Beta 433 (4 skipped), `verifyBetaReleaseIsolation`, `assembleBenchmark`. App: EN/BM strings completed in CP22 (`dc_*`), Inbox statuses + archive/duplicates/notes, Community moderation, Performance, Security Center, Analytics updates, Public `Settings → Ideas & roadmap` (hidden cleanly on offline `bench` builds, verified on emulator). Limits: Crashlytics/Perf read APIs unavailable (console links), no Android vitals (not on Play), backend awaiting owner deployment approval (`0002_dev_center_4.sql` + `wrangler deploy`), Dev Center screens not live-exercised on emulator (`bench` sets `DEVELOPER_CENTER_ENABLED=false` and omits `INTERNET`) |
 | 7 | PCB/MTD (LHDN computerised formula, YTD, cat 1/2/3, children, 5-sen rounding, RM10 minimum) | Partial | Formula unit-tested against hand calculation; not yet cross-checked with LHDN e-PCB; bonus/BIK not covered |
@@ -107,9 +114,31 @@ Production `com.diniy.duit.beta` v11.1.1 is untouched. A future public v12.0.0 b
 | 14 | Tracking monthly limit per card, card spending comparison | Verified | Tracking only, not bank-enforced |
 | 2 | Settings 3.0 "Connected devices" group (Device Sync, Automatic Backup) | Verified | Emulator, BM |
 | 12 | Automatic encrypted backup to chosen folder incl. Google Drive (system picker), schedule, history, restore | Verified | Emulator: local folder; Google Drive provider not tested on emulator (needs a signed-in Drive app) |
-| 15 | Full suite green, isolation check | Verified | See CP22 below |
+| 15 | Full suite green, isolation check | Verified | See CP29 below |
 
-## Last verification (CP22 — 2026-12-03, Antigravity takeover)
+## Last verification (CP29 — 2026-12-03, Complete Experience Overhaul)
+- **Automated unit & node tests** (all emulators closed, `--no-daemon --max-workers=1`):
+  - `:app:testDebugUnitTest`: **412 / 412** pass across **87 suites** (0 fail, 0 errors, 0 skipped; covers `BankCardCarouselTest`, `TransactionKeypadTest`, `Phase6ASpatialDesignSystemTest`, `Phase6BScreenRedesignTest`, `VerdeThemeTest`, `StringsParityTest`, `ModelTextTest`, `RecordMergeTest`, `SharedSpaceTest`, all 16 Room migration chains, `DevCenter4Test`).
+  - `:app:testBetaUnitTest`: **438 pass / 4 pre-existing `@Ignore` skipped** (`SavingsGoalFormRenderTest.renderLightAndDark`, `LiveFeedbackSmokeTest.allThreeCategories_andOptionalEmail_reachTheSheet`, `CandySwitchRenderTest.renderSwitches`, `CandyButtonRenderTest.renderButtons`), **0 failures**, **0 errors** across **95 suites** (stabilized via `app/src/test/resources/robolectric.properties` `application=android.app.Application` + `DuitApplication.shouldInitializeBackgroundServices()` test hook on `TestDuitApplication` in `Phase5BSmartNotificationsTest`).
+  - `:wear:testDebugUnitTest`: `NO-SOURCE` (Wear OS module compiles cleanly; zero unit test files).
+  - Builds & isolation: `:app:assembleDebug` PASS, `:app:assembleBeta` PASS, `:app:verifyBetaReleaseIsolation` PASS (`app-beta-unsigned.apk`, 1 manifest, clean DEX/resources/permissions), `:app:assembleBenchmark` PASS (`12.0.0` / `12000000`), `:wear:assembleBenchmark` PASS (`12.0.0` / `12000000`).
+  - Companions & backend: `companions/web/core.test.cjs` **3/3** pass; `duit-developer-console/test/*.test.mjs` **16/16** pass; `duit-developer-console/worker/test/*.test.mjs` **6/6** pass.
+- **Overhaul Emulator QA (`emulator-5554`, `duit_test` API 35 x86_64, `com.diniy.duit.bench` v12.0.0 / `12000000`, `-gpu host`, zero physical devices connected)**:
+  - Verified permissions isolation via `dumpsys package`: zero `INTERNET`, `AD_ID`, `CAMERA`, or `READ_SMS` permissions (`POST_NOTIFICATIONS: granted=false`). Room v20 data persisted across upgrade.
+  - Verified **Home / Wallets / Activity / Explore** navigation + trailing Quick Action `+`, swipeable `BankCardCarousel` (Maybank Debit `4812` + CIMB Credit `9021` `RM 5,000` limit), rapid `<10s` keypad `RM 10,012.50` Income + `RM 35.00` Credit Expense (`Total balance RM 10,012.50`, `Credit owed RM 35.00`, `Available credit RM 4,965.00`, zero double-counting), Explore Favorites/Spaces/search (`zakat`), and 9-group Settings (`Motion Intensity` & `Reduce Motion`).
+  - Visual inspection across all 4 themes Light & Dark (`Verde.`, `Mono.`, `Pure`, `Candy Bubble`), Bahasa Melayu under R8 (`Utama | Dompet | Aktiviti | Teroka`, zero R8 crash), `font_scale 2.0`, compact `320dp` (`720x1280 @ 360dpi`), and `800dp` tablet (`1600x2560 @ 320dpi` rail), archived as 24 screenshots (`docs/v12/screenshots/`) and 2 MP4 clips (`docs/v12/recordings/`). Zero crashes in `logcat -b crash`.
+- **Performance Comparison (`1080x2400 @ 420dpi`, EN, `font_scale 1.0`, `-gpu host` AMD Radeon RX 6500 XT)**:
+| Metric | CP22 Baseline | CP28 Overhaul (`-gpu host`) | Delta |
+|---|---|---|---|
+| Settled Cold Start (3x) | `473 / 426 / 420 ms` (med **426 ms**) | `345 / 326 / 392 ms` (med **345 ms**) | **-19.0%** |
+| Memory (`dumpsys meminfo`) | `TOTAL PSS 47,545 KB` / `RSS 153,764 KB` | `TOTAL PSS 45,268 KB` / `RSS 157,340 KB` | **-4.8% PSS** |
+| Frame Janks (`dumpsys gfxinfo`) | `88` frames, `9` janky (**10.23%**) | `157` frames, `11` janky (**7.01%**) | **-3.22 pp** |
+| Frame Latency (p50 / p90 / p95 / p99) | `17 / 18 / 19 / 65 ms` | `17 / 25 / 32 / 48 ms` | **p99 -26.2%** |
+- **Staged QA APKs** (`C:\Users\SV\Documents\duit-release-staging\v12.0.0-qa\`):
+  - `duit-12.0.0-qa-bench.apk`: `29,169,672` bytes (`27.82 MiB`), SHA-256 `e0eb98a9eb4ccd69009d1a09cfd857cae1108955643b9e75bade2b12503f1885`
+  - `duit-12.0.0-qa-wear-bench.apk`: `21,640,671` bytes (`20.64 MiB`), SHA-256 `f35f0f22eedda85fd1eb8ebab66bcb0597568f34b6f83b32a21a4d020862a3df`
+
+## Previous verification (CP22 — 2026-12-03, Antigravity takeover)
 - **Automated unit & node tests** (emulators closed, `--no-daemon --max-workers=1`):
   - `:app:testDebugUnitTest`: **407 / 407** pass across 85 suites (0 fail, 0 skipped; covers all 16 Room migration chains incl. v19→v20 tombstone test, `RecordMergeTest`, `SharedSpaceTest`, `StringsParityTest`, `ModelTextTest`, `DevCenter4Test`).
   - `:app:testBetaUnitTest` (`-Dorg.gradle.jvmargs=-Xmx1280m` on 8 GB Windows host; after updating `PrivacyDataScreenTest` for v12 section headings): **433 pass / 4 pre-existing `@Ignore` skipped** (`SavingsGoalFormRenderTest`, `LiveFeedbackSmokeTest`, `CandySwitchRenderTest`, `CandyButtonRenderTest`), **0 failures**, **0 errors** across 93 suites.
