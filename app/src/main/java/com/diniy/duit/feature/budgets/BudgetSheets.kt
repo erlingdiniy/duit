@@ -136,7 +136,7 @@ fun BudgetEditorSheet(
 
     PrismaticModalBottomSheet(
         title = if (existingBudget == null) "New Budget" else "Edit Budget",
-        subtitle = "Set a spending limit without affecting wallet balances or Safe to Spend.",
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_subtitle),
         onDismissRequest = onDismiss
     ) {
         if (errorMessage != null) {
@@ -148,7 +148,7 @@ fun BudgetEditorSheet(
         }
 
         Text(
-            text = "Budget scope",
+            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_scope),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -176,7 +176,7 @@ fun BudgetEditorSheet(
         Spacer(Modifier.height(12.dp))
 
         Text(
-            text = "Period type",
+            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_period_type),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -227,7 +227,7 @@ fun BudgetEditorSheet(
         } else {
             if (salaryCycles.isEmpty()) {
                 Text(
-                    text = "Create a salary cycle first in Planning to attach a cycle budget.",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_need_cycle),
                     style = MaterialTheme.typography.bodySmall,
                     color = LocalPrismaticGlass.current.cautionText
                 )
@@ -253,7 +253,7 @@ fun BudgetEditorSheet(
         if (scope == BudgetScope.CATEGORY) {
             Spacer(Modifier.height(12.dp))
             Text(
-                text = "Expense category",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_category),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -291,7 +291,7 @@ fun BudgetEditorSheet(
                 limitInput = it
                 errorMessage = null
             },
-            label = "Spending limit",
+            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_limit),
             placeholder = "500.00",
             prefixText = "RM ",
             keyboardOptions = KeyboardOptions(
@@ -305,7 +305,7 @@ fun BudgetEditorSheet(
         PrismaticTextField(
             value = customName,
             onValueChange = { customName = it },
-            label = "Label (optional)",
+            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_label),
             placeholder = if (scope == BudgetScope.OVERALL) "Overall Monthly Cap" else (selectedCategory?.name ?: "Category limit"),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Words,
@@ -318,7 +318,7 @@ fun BudgetEditorSheet(
         PrismaticTextField(
             value = note,
             onValueChange = { note = it },
-            label = "Note (optional)",
+            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_note),
             placeholder = "Personal reminder for this spending cap",
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences,
@@ -329,7 +329,7 @@ fun BudgetEditorSheet(
         Spacer(Modifier.height(12.dp))
 
         Text(
-            text = "Accent colour",
+            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_accent),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -369,7 +369,7 @@ fun BudgetEditorSheet(
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             PrismaticButton(
-                text = "Cancel",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel),
                 onClick = onDismiss,
                 variant = PrismaticButtonVariant.Secondary,
                 enabled = !isSubmitting,
@@ -593,7 +593,7 @@ fun BudgetDetailSheet(
 
         if (progress.matchingTransactions.isEmpty()) {
             Text(
-                text = "No eligible expense transactions recorded for this period yet.",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_no_tx),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -643,7 +643,7 @@ fun BudgetDetailSheet(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 PrismaticButton(
-                    text = "Edit Budget",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_edit),
                     onClick = onEdit,
                     variant = PrismaticButtonVariant.Secondary
                 )
@@ -657,7 +657,7 @@ fun BudgetDetailSheet(
                     variant = PrismaticButtonVariant.Ghost
                 )
                 PrismaticButton(
-                    text = "Delete",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_delete),
                     onClick = { showDeleteConfirm = true },
                     variant = PrismaticButtonVariant.Ghost
                 )
@@ -670,7 +670,7 @@ fun BudgetDetailSheet(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text("Delete \"${budget.name}\"?") },
             text = {
-                Text("This permanently removes this budget limit. Your transactions and wallet balances remain untouched.")
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_delete_body))
             },
             confirmButton = {
                 TextButton(
@@ -679,11 +679,11 @@ fun BudgetDetailSheet(
                         onDelete(budget.id) { err -> errorText = err }
                     }
                 ) {
-                    Text("Delete")
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_delete))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") }
+                TextButton(onClick = { showDeleteConfirm = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
             }
         )
     }

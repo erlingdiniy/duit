@@ -17,6 +17,10 @@ import org.json.JSONObject
 object SpaceStore {
     private val protector by lazy { AndroidKeyStoreSecretProtector("duit_shared_space_v1") }
     private const val MAX_FILE_BYTES = 2L * 1024 * 1024
+    /** Join requests made just before an invite expired still reach the admin for this long after. */
+    private const val REQUEST_GRACE_MS = 7L * 24 * 60 * 60 * 1000
+    /** Spaces from before v2 handed out the space key inside invites; the admin rotates it once. */
+    private const val FORMAT = 2
 
     class Space internal constructor(internal val json: JSONObject) {
         val id: String get() = json.getString("id")
@@ -33,6 +37,15 @@ object SpaceStore {
     }
 
     private class Secrets(val privateKey: ByteArray, val keyring: MutableMap<Int, ByteArray>)
+
+    private fun loadSeen(s: Space): List<SpaceFiles.Log> =
+        s.json.optString("seen").takeIf { it.isNotEmpty() }?.let { protector.unseal(it) }?.let { runCatching { LogHistory.decode(it) }.getOrNull() }.orEmpty()
+
+    private fun saveSeen(s: Space, logs: List<SpaceFiles.Log>) { s.json.put("seen", protector.seal(LogHistory.encode(logs))) }
+
+    private fun keyEntries(s: Space): List<SignedEvent> = (s.json.optJSONArray("keyEntries") ?: JSONArray()).let { a ->
+        (0 until a.length()).map { a.getJSONObject(it).let { e -> SignedEvent(e.getString("b"), e.getString("s")) } }
+    }
 
     private fun dir(c: Context) = File(c.filesDir, "spaces").apply { mkdirs() }
     private fun file(c: Context, id: String) = File(dir(c), "$id.json")
@@ -95,23 +108,23 @@ object SpaceStore {
         write(c, s.folder, SpaceFiles.logName(s.id, s.me), SpaceFiles.encodeLog(s.id, s.me, e, sec.keyring.getValue(e), s.myPublicKey, s.events))
     }
 
-    private fun publishKeys(c: Context, s: Space) {
-        val entries = s.json.optJSONArray("keyEntries") ?: JSONArray()
-        write(c, s.folder, SpaceFiles.keysName(s.id), SpaceFiles.encodeKeys(s.id, (0 until entries.length()).map { entries.getJSONObject(it).let { e -> SignedEvent(e.getString("b"), e.getString("s")) } }))
-    }
+    private fun publishKeys(c: Context, s: Space) = write(c, s.folder, SpaceFiles.keysName(s.id), SpaceFiles.encodeKeys(s.id, keyEntries(s)))
+
+    private fun remove(c: Context, uri: Uri) { runCatching { DocumentsContract.deleteDocument(c.contentResolver, uri) } }
 
     private fun takeFolder(c: Context, tree: Uri) =
         c.contentResolver.takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
 
     // ---------- actions ----------
 
+    @Synchronized
     fun create(c: Context, spaceName: String, myName: String, folder: Uri): Space {
         takeFolder(c, folder)
         val identity = SpaceCrypto.newIdentity()
         val me = SpaceCrypto.newId()
         val s = Space(JSONObject().put("id", SpaceCrypto.newId()).put("name", spaceName.trim().take(40)).put("me", me).put("myName", myName.trim().take(40))
             .put("adminId", me).put("adminPub", SpaceCrypto.enc(identity.public.encoded)).put("myPub", SpaceCrypto.enc(identity.public.encoded))
-            .put("folder", folder.toString()).put("events", JSONArray()).put("keyEntries", JSONArray()))
+            .put("folder", folder.toString()).put("events", JSONArray()).put("keyEntries", JSONArray()).put("v", FORMAT))
         val sec = Secrets(identity.private.encoded, mutableMapOf(0 to SpaceCrypto.newSpaceKey()))
         appendEvent(s, sec, "join") { put("name", s.myName); put("pub", SpaceCrypto.enc(s.myPublicKey)) }
         seal(s, sec); save(c, s)
@@ -120,7 +133,9 @@ object SpaceStore {
     }
 
     /** A new invite (valid 24 hours), also placed in the shared folder so the short code can find it. Holds no key. */
-    fun invite(c: Context, s: Space): SignedInvite {
+    @Synchronized
+    fun invite(c: Context, space: Space): SignedInvite {
+        val s = get(c, space.id) // fresh copy: the caller's may predate a refresh
         check(s.isAdmin) { "Only the admin can invite." }
         val sec = secrets(s)
         val inv = Invite(s.id, s.name, s.adminId, s.adminPublicKey, System.currentTimeMillis() + Invite.VALID_MS, SpaceCrypto.newId())
@@ -142,6 +157,7 @@ object SpaceStore {
      * Joiner: sends a join request only the admin can read. Space keys arrive after the admin approves in person,
      * so until then this phone can't read the space at all.
      */
+    @Synchronized
     fun join(c: Context, signed: SignedInvite, myName: String, folder: Uri): Space {
         val invite = signed.invite
         require(list(c).none { it.id == invite.spaceId }) { "This phone is already in that space." }
@@ -149,7 +165,7 @@ object SpaceStore {
         val identity = SpaceCrypto.newIdentity()
         val s = Space(JSONObject().put("id", invite.spaceId).put("name", invite.spaceName).put("me", SpaceCrypto.newId()).put("myName", myName.trim().take(40))
             .put("adminId", invite.adminId).put("adminPub", SpaceCrypto.enc(invite.adminPublicKey)).put("myPub", SpaceCrypto.enc(identity.public.encoded))
-            .put("folder", folder.toString()).put("events", JSONArray()))
+            .put("folder", folder.toString()).put("events", JSONArray()).put("inviteX", invite.expiresAtMs))
         val sec = Secrets(identity.private.encoded, mutableMapOf())
         appendEvent(s, sec, "join") { put("name", s.myName); put("pub", SpaceCrypto.enc(s.myPublicKey)) }
         seal(s, sec); save(c, s)
@@ -158,46 +174,91 @@ object SpaceStore {
         return s
     }
 
-    /** Reads every member's file, picks up new keys, and moves this phone's own file to the newest key. */
+    /**
+     * Reads every member's file, picks up new keys, and moves this phone's own file to the newest key. Also repairs
+     * what an interrupted sync left behind (own file or keys file missing entries) and, for the admin, clears expired
+     * invites and handled join requests from the folder.
+     */
+    @Synchronized
     fun refresh(c: Context, id: String): SpaceState {
         val s = get(c, id); val sec = secrets(s)
+        val now = System.currentTimeMillis()
         val files = children(c, s.folder).filter { SpaceFiles.isSpaceFile(s.id, it.first) }
         val adminPub = SpaceCrypto.publicKey(s.adminPublicKey)
-        files.firstOrNull { it.first == SpaceFiles.keysName(s.id) }?.let { (_, uri) ->
-            read(c, uri)?.let { text -> runCatching { SpaceFiles.unwrapMyKeys(s.id, SpaceFiles.decodeKeyEntries(s.id, text), adminPub, s.me, SpaceCrypto.privateKey(sec.privateKey)) }.getOrNull() }
-                ?.forEach { (e, k) -> sec.keyring[e] = k }
-        }
+        // Every copy of the keys file counts (a storage app may keep duplicates); entries are admin-signed anyway.
+        val folderKeys = files.filter { it.first == SpaceFiles.keysName(s.id) }
+            .flatMap { (_, uri) -> read(c, uri)?.let { runCatching { SpaceFiles.decodeKeyEntries(s.id, it) }.getOrNull() }.orEmpty() }.distinct()
+        runCatching { SpaceFiles.unwrapMyKeys(s.id, folderKeys, adminPub, s.me, SpaceCrypto.privateKey(sec.privateKey)) }.getOrNull()?.forEach { (e, k) -> sec.keyring[e] = k }
         var locked = 0
-        val logs = files.filter { it.first.endsWith(".log") }.mapNotNull { (_, uri) ->
+        val readLogs = files.filter { it.first.endsWith(".log") }.mapNotNull { (_, uri) ->
             runCatching { read(c, uri)?.let { SpaceFiles.decodeLog(s.id, it, sec.keyring) ?: run { locked++; null } } }.getOrNull()
         }
         if (sec.keyring.isEmpty()) {
             seal(s, sec); save(c, s)
-            return SpaceState(emptyList(), emptyList(), emptyList(), emptyMap(), emptyList(), emptyList(), awaitingApproval = true)
+            val expired = s.json.optLong("inviteX", Long.MAX_VALUE).let { it != Long.MAX_VALUE && now > it + REQUEST_GRACE_MS }
+            return SpaceState(emptyList(), emptyList(), emptyList(), emptyMap(), emptyList(),
+                if (expired) listOf("The invite expired before the admin approved you. Leave this space, ask for a new invite and join again.") else emptyList(),
+                awaitingApproval = true)
         }
-        // Admin: join requests addressed to this admin, for invites this phone issued.
-        val issued = s.json.optJSONArray("invites")?.let { a -> (0 until a.length()).map { a.getJSONObject(it).getString("nonce") }.toSet() }.orEmpty()
-        val requests = if (!s.isAdmin) emptyList() else files.filter { it.first.endsWith(".join") }.mapNotNull { (_, uri) ->
-            read(c, uri)?.let { JoinRequests.decode(s.id, it, SpaceCrypto.privateKey(sec.privateKey)) }
-        }.filter { it.nonce in issued }
+        val history = LogHistory.merge(loadSeen(s), readLogs.filter { it.memberId != s.me })
+        saveSeen(s, history.kept)
+
+        // Admin: join requests addressed to this admin, for invites this phone issued and that haven't long expired.
+        val invites = s.json.optJSONArray("invites")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty()
+        val issued = invites.filter { now <= it.getLong("x") + REQUEST_GRACE_MS }.map { it.getString("nonce") }.toSet()
+        val joinFiles = if (!s.isAdmin) emptyList() else files.filter { it.first.endsWith(".join") }.map { (_, uri) ->
+            uri to read(c, uri)?.let { JoinRequests.decode(s.id, it, SpaceCrypto.privateKey(sec.privateKey)) }
+        }
+        val requests = joinFiles.mapNotNull { it.second }.filter { it.nonce in issued }
         val writtenEpoch = s.json.optInt("writtenEpoch", -1)
-        seal(s, sec)
-        if (writtenEpoch != currentEpoch(sec)) { publishMine(c, s, sec); s.json.put("writtenEpoch", currentEpoch(sec)) }
-        save(c, s)
         // This phone's own entries are authoritative here, even before the folder shows the file just written.
-        val withMine = logs.filter { it.memberId != s.me } + SpaceFiles.Log(s.me, s.myPublicKey, s.events)
-        val approvedByMe = if (s.isAdmin) s.events.map { it.json }.filter { it.optString("t") == "approve" }.map { it.getString("member") }.toSet() else emptySet()
-        return SpaceReducer.reduce(s.id, s.adminId, s.adminPublicKey, withMine).let { st ->
-            var w = st.warnings
+        val withMine = history.logs + SpaceFiles.Log(s.me, s.myPublicKey, s.events)
+        val mine = s.events.map { it.json }
+        val approvedByMe = if (s.isAdmin) mine.filter { it.optString("t") == "approve" }.map { it.getString("member") }.toSet() else emptySet()
+        val revokedByMe = if (s.isAdmin) mine.filter { it.optString("t") == "revoke" }.map { it.getString("member") }.toSet() else emptySet()
+        val st = SpaceReducer.reduce(s.id, s.adminId, s.adminPublicKey, withMine).let { st ->
+            var w = (st.warnings + history.warnings).distinct()
             if (locked > 0) w = w.filterNot { it.startsWith("The admin's file") } +
                 "$locked member file(s) use a newer space key that this phone wasn't given. If the admin removed you, you can't read or add anything new."
-            if (logs.none { it.memberId == s.me } && writtenEpoch == currentEpoch(sec)) w = w + "Your own file isn't in the folder yet. Check the folder is shared and synced."
+            if (readLogs.none { it.memberId == s.me } && writtenEpoch == currentEpoch(sec)) w = w + "Your own file isn't in the folder yet. Check the folder is shared and synced."
             val known = st.members.map { it.id }.toSet()
             // Approved members whose phone hasn't synced yet show as approved; the rest wait for the safety-code check.
-            val pending = requests.filter { it.memberId !in known }.distinctBy { it.memberId }
-                .map { SpaceMember(it.memberId, it.name, it.publicKey, if (it.memberId in approvedByMe) MemberStatus.APPROVED_SYNCING else MemberStatus.PENDING, false) }
+            val pending = requests.filter { it.memberId !in known }.distinctBy { it.memberId }.map {
+                SpaceMember(it.memberId, it.name, it.publicKey, when (it.memberId) {
+                    in revokedByMe -> MemberStatus.REVOKED
+                    in approvedByMe -> MemberStatus.APPROVED_SYNCING
+                    else -> MemberStatus.PENDING
+                }, false)
+            }
             st.copy(members = st.members + pending, warnings = w, lockedFiles = locked)
         }
+
+        var keysChanged = s.isAdmin && !folderKeys.containsAll(keyEntries(s))
+        var warnings = st.warnings
+        if (s.isAdmin && s.json.optInt("v", 1) < FORMAT) {
+            rotateKey(s, sec, st.members.filter { it.status == MemberStatus.APPROVED || it.status == MemberStatus.APPROVED_SYNCING })
+            s.json.put("v", FORMAT); keysChanged = true
+            warnings = warnings + "The space key was changed once to retire keys that older invite codes carried."
+        }
+        seal(s, sec); save(c, s)
+        val myCopies = readLogs.filter { it.memberId == s.me && it.publicKey.contentEquals(s.myPublicKey) }
+        // Present but older, cut short or unreadable (an interrupted write): write it again.
+        val myFileStale = files.any { it.first == SpaceFiles.logName(s.id, s.me) } && myCopies.none { it.events == s.events }
+        if (writtenEpoch != currentEpoch(sec) || myFileStale) {
+            publishMine(c, s, sec); s.json.put("writtenEpoch", currentEpoch(sec)); save(c, s)
+            warnings = warnings.filterNot { it.startsWith("Your own file isn't") }
+        }
+        if (keysChanged) publishKeys(c, s)
+
+        if (s.isAdmin) {
+            val live = invites.filter { now <= it.getLong("x") }.map { it.getString("nonce") }.toSet()
+            files.filter { it.first.startsWith("duit-space-${s.id}-invite-") && it.first.removeSuffix(".json").substringAfterLast("-invite-") !in live }
+                .forEach { remove(c, it.second) }
+            val settled = st.members.filter { it.status == MemberStatus.APPROVED || it.status == MemberStatus.REVOKED }.map { it.id }.toSet()
+            joinFiles.filter { (_, r) -> r != null && (r.memberId in settled || r.nonce !in issued) }.forEach { remove(c, it.first) }
+            s.json.put("invites", JSONArray().apply { invites.filter { it.getString("nonce") in issued }.forEach { put(it) } }); save(c, s)
+        }
+        return st.copy(warnings = warnings)
     }
 
     fun addExpense(c: Context, id: String, title: String, amountSen: Long, split: List<String>, epochDay: Long) = act(c, id) { s, sec ->
@@ -221,7 +282,6 @@ object SpaceStore {
         appendEvent(s, sec, "approve") { put("member", member.id); put("pub", SpaceCrypto.enc(SpaceCrypto.sha256(member.publicKey))) }
         val pub = SpaceCrypto.publicKey(member.publicKey)
         addKeyEntry(s, SpaceFiles.keyEntry(s.id, SpaceCrypto.privateKey(sec.privateKey), sec.keyring.map { (e, k) -> Triple(member.id, pub, e to k) }, System.currentTimeMillis()))
-        publishKeys(c, s)
     }
 
     /**
@@ -231,32 +291,42 @@ object SpaceStore {
     fun revoke(c: Context, id: String, member: SpaceMember, memberSeqSeen: Int, others: List<SpaceMember>) = act(c, id) { s, sec ->
         check(s.isAdmin && member.id != s.adminId)
         appendEvent(s, sec, "revoke") { put("member", member.id); put("lastSeq", memberSeqSeen) }
+        rotateKey(s, sec, others.filter { (it.status == MemberStatus.APPROVED || it.status == MemberStatus.APPROVED_SYNCING) && it.id != member.id })
+    }
+
+    /** New space key for [recipients] only (the admin keeps it too); everyone re-seals their file with it on refresh. */
+    private fun rotateKey(s: Space, sec: Secrets, recipients: List<SpaceMember>) {
         val next = currentEpoch(sec) + 1
         val key = SpaceCrypto.newSpaceKey()
         sec.keyring[next] = key
-        val recipients = others.filter { it.status == MemberStatus.APPROVED && it.id != member.id }
-        addKeyEntry(s, SpaceFiles.keyEntry(s.id, SpaceCrypto.privateKey(sec.privateKey), recipients.map { Triple(it.id, SpaceCrypto.publicKey(it.publicKey), next to key) }, System.currentTimeMillis()))
-        publishKeys(c, s)
+        val to = recipients.filter { it.id != s.me }.map { it.id to it.publicKey } + (s.me to s.myPublicKey)
+        addKeyEntry(s, SpaceFiles.keyEntry(s.id, SpaceCrypto.privateKey(sec.privateKey), to.map { (m, p) -> Triple(m, SpaceCrypto.publicKey(p), next to key) }, System.currentTimeMillis()))
     }
 
     /** How many events [member]'s file had when last read: the revocation cut-off. */
+    @Synchronized
     fun seenSeq(c: Context, id: String, memberId: String): Int {
         val s = get(c, id); val sec = secrets(s)
-        val uri = children(c, s.folder).firstOrNull { it.first == SpaceFiles.logName(s.id, memberId) }?.second ?: return 0
-        return runCatching { read(c, uri)?.let { SpaceFiles.decodeLog(s.id, it, sec.keyring) }?.events?.size }.getOrNull() ?: 0
+        val inFolder = children(c, s.folder).filter { it.first == SpaceFiles.logName(s.id, memberId) }
+            .maxOfOrNull { (_, uri) -> runCatching { read(c, uri)?.let { SpaceFiles.decodeLog(s.id, it, sec.keyring) }?.events?.size }.getOrNull() ?: 0 } ?: 0
+        return maxOf(inFolder, loadSeen(s).filter { it.memberId == memberId }.maxOfOrNull { it.events.size } ?: 0)
     }
 
     /** Removes the space from this phone only. Files in the shared folder are left for the others. */
+    @Synchronized
     fun leave(c: Context, id: String) { file(c, id).delete() }
 
     private fun addKeyEntry(s: Space, e: SignedEvent) {
         s.json.put("keyEntries", (s.json.optJSONArray("keyEntries") ?: JSONArray()).put(e.toJson()))
     }
 
+    /** Saves locally first, then writes the folder: an interrupted write is repaired by the next refresh. */
+    @Synchronized
     private fun act(c: Context, id: String, block: (Space, Secrets) -> Unit) {
         val s = get(c, id); val sec = secrets(s)
         block(s, sec)
         seal(s, sec); save(c, s)
         publishMine(c, s, sec); s.json.put("writtenEpoch", currentEpoch(sec)); save(c, s)
+        if (s.isAdmin) publishKeys(c, s)
     }
 }

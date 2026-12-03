@@ -181,19 +181,19 @@ fun TransactionEditorSheet(
                     tier = GlassCardTier.Muted
                 ) {
                     Text(
-                        text = "No active wallets available",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_no_wallets),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "Add or restore a wallet before recording transactions.",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_no_wallets_body),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 PrismaticButton(
-                    text = "Close",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_close),
                     onClick = onDismiss,
                     variant = PrismaticButtonVariant.Secondary,
                     modifier = Modifier.fillMaxWidth()
@@ -253,7 +253,7 @@ fun TransactionEditorSheet(
                     amountInput = it
                     localError = null
                 },
-                label = "Amount",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_amount),
                 supportingText = walletHint,
                 errorText = displayError,
                 imeAction = ImeAction.Next,
@@ -267,7 +267,7 @@ fun TransactionEditorSheet(
                     titleInput = it
                     localError = null
                 },
-                label = "Title",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_title),
                 placeholder = when (selectedType) {
                     TransactionType.EXPENSE -> "e.g. Lunch, Petrol, Electricity"
                     TransactionType.INCOME -> "e.g. Monthly Salary, Commission"
@@ -310,13 +310,13 @@ fun TransactionEditorSheet(
             if (selectedType == TransactionType.TRANSFER) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        text = "To wallet",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_to_wallet),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     if (activeWallets.size < 2) {
                         Text(
-                            text = "Add a second wallet to transfer funds between wallets.",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_second_wallet),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error
                         )
@@ -349,12 +349,12 @@ fun TransactionEditorSheet(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "Category",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_category),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         PrismaticButton(
-                            text = "Manage",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_manage),
                             onClick = { onManageCategories(selectedType) },
                             variant = PrismaticButtonVariant.Ghost,
                             leadingIcon = {
@@ -395,7 +395,7 @@ fun TransactionEditorSheet(
             // Date & Time Selection
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "Date & Time",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_date_time),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -455,12 +455,12 @@ fun TransactionEditorSheet(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Save & Start New Cycle",
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_save_new_cycle),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "Begins a new salary cycle on this receipt date and closes the previous cycle.",
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_new_cycle_body),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -478,7 +478,7 @@ fun TransactionEditorSheet(
                         PrismaticTextField(
                             value = salaryCycleLabel,
                             onValueChange = { salaryCycleLabel = it },
-                            label = "Cycle label (optional)",
+                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_cycle_label),
                             placeholder = defaultCycleHint
                         )
                     }
@@ -489,7 +489,7 @@ fun TransactionEditorSheet(
             PrismaticTextField(
                 value = noteInput,
                 onValueChange = { noteInput = it },
-                label = "Notes (optional)",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_notes),
                 placeholder = "Reference, merchant, or memo",
                 singleLine = false
             )
@@ -501,7 +501,7 @@ fun TransactionEditorSheet(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 PrismaticButton(
-                    text = "Cancel",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel),
                     onClick = onDismiss,
                     enabled = !isSubmitting,
                     variant = PrismaticButtonVariant.Secondary,
@@ -592,10 +592,10 @@ fun TransactionEditorSheet(
                         }
                         showDatePicker = false
                     }
-                ) { Text("OK") }
+                ) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_ok)) }
             },
             dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) { Text("Cancel") }
+                TextButton(onClick = { showDatePicker = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
             }
         ) {
             DatePicker(state = datePickerState)
@@ -610,7 +610,7 @@ fun TransactionEditorSheet(
         )
         AlertDialog(
             onDismissRequest = { showTimePicker = false },
-            title = { Text("Select Time") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_select_time)) },
             text = { TimePicker(state = timePickerState) },
             confirmButton = {
                 TextButton(
@@ -620,10 +620,10 @@ fun TransactionEditorSheet(
                         occurredAtEpochMs = combined.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
                         showTimePicker = false
                     }
-                ) { Text("OK") }
+                ) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_ok)) }
             },
             dismissButton = {
-                TextButton(onClick = { showTimePicker = false }) { Text("Cancel") }
+                TextButton(onClick = { showTimePicker = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
             }
         )
     }

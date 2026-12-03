@@ -72,6 +72,17 @@ else R.drawable.bg_verde_bar_lime
 internal val DuitWidgetsSnapshot.isMatte: Boolean
     get() = visualTheme.isMatte
 
+/** Matte bar track (flat tile colour) for Verde. and Mono. */
+internal fun matteTrack(snapshot: DuitWidgetsSnapshot): Int = if (snapshot.visualTheme == com.diniy.duit.domain.model.VisualTheme.MONO)
+    byMode(snapshot.themeMode, R.drawable.bg_widget_tile_mono_light, R.drawable.bg_widget_tile_mono_dark, R.drawable.bg_widget_tile_mono_auto)
+else byMode(snapshot.themeMode, R.drawable.bg_widget_tile_verde_light, R.drawable.bg_widget_tile_verde_dark, R.drawable.bg_widget_tile_verde_auto)
+
+/** Set per widget in [DuitGlanceWidgetBase]: non-null for matte themes, so shared parts drop art and use matte bars. */
+internal class MatteWidgetStyle(@DrawableRes val track: Int, @DrawableRes val bar: Int)
+internal val LocalMatteWidget = androidx.compose.runtime.staticCompositionLocalOf<MatteWidgetStyle?> { null }
+internal fun matteStyle(snapshot: DuitWidgetsSnapshot): MatteWidgetStyle? =
+    if (snapshot.isMatte) MatteWidgetStyle(matteTrack(snapshot), matteBar(snapshot)) else null
+
 private fun trackRes(mode: ThemeMode) =
     byMode(mode, R.drawable.bg_sts_bar_track_light, R.drawable.bg_sts_bar_track_dark, R.drawable.bg_sts_bar_track_auto)
 
@@ -168,8 +179,9 @@ internal fun CandyHeader(
     sparkle: Boolean = false,
     small: Boolean = false
 ) {
+    val matte = LocalMatteWidget.current != null // no illustrations on matte widgets
     Row(verticalAlignment = Alignment.CenterVertically) {
-        if (icon != null) {
+        if (icon != null && !matte) {
             Image(ImageProvider(icon), null, GlanceModifier.size(if (small) 18.dp else 22.dp))
             Spacer(GlanceModifier.width(7.dp))
         }
@@ -178,7 +190,7 @@ internal fun CandyHeader(
             maxLines = 1,
             style = TextStyle(color = color, fontSize = if (small) 13.sp else 15.sp, fontWeight = FontWeight.Bold, fontFamily = CandyMedium)
         )
-        if (sparkle) {
+        if (sparkle && !matte) {
             Spacer(GlanceModifier.width(4.dp))
             Image(ImageProvider(R.drawable.ic_candy_sparkle), null, GlanceModifier.size(13.dp))
         }
@@ -201,10 +213,13 @@ internal fun CandySmall(text: String, color: ColorProvider, sizeSp: Float = 12f,
 
 @Composable
 internal fun CandyBar(mode: ThemeMode, widthDp: Float, fraction: Float, @DrawableRes fill: Int, heightDp: Float = 12f) {
-    Box(modifier = GlanceModifier.width(widthDp.dp).height(heightDp.dp).background(ImageProvider(trackRes(mode)))) {
+    val matte = LocalMatteWidget.current
+    Box(modifier = GlanceModifier.width(widthDp.dp).height(heightDp.dp).background(ImageProvider(matte?.track ?: trackRes(mode)))) {
         val fillW = widthDp * fraction.coerceIn(0f, 1f)
         if (fillW >= heightDp) {
-            Spacer(GlanceModifier.width(fillW.dp).fillMaxHeight().background(ImageProvider(fill)))
+            // Matte bars are one colour; the over-limit fill keeps its warning colour.
+            val f = if (matte != null && fill != R.drawable.bg_sts_bar_fill) matte.bar else fill
+            Spacer(GlanceModifier.width(fillW.dp).fillMaxHeight().background(ImageProvider(f)))
         }
     }
 }
@@ -444,7 +459,7 @@ class DuitPulseWidget : DuitGlanceWidgetBase() {
             Row(modifier = GlanceModifier.fillMaxWidth().height(chartH.dp), verticalAlignment = Alignment.Bottom, horizontalAlignment = Alignment.CenterHorizontally) {
                 days.forEachIndexed { i, v ->
                     val bh = if (snapshot.shouldMaskAmounts || v <= 0L) 6f else (chartH * v / max).coerceAtLeast(8f)
-                    val fill = if (snapshot.shouldMaskAmounts || v <= 0L) trackRes(snapshot.themeMode) else fills[i % fills.size]
+                    val fill = if (snapshot.shouldMaskAmounts || v <= 0L) (LocalMatteWidget.current?.track ?: trackRes(snapshot.themeMode)) else fills[i % fills.size]
                     Spacer(GlanceModifier.width(barW.dp).height(bh.dp).background(ImageProvider(fill)))
                     if (i < 6) Spacer(GlanceModifier.width(gap.dp))
                 }

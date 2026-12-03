@@ -199,7 +199,9 @@ abstract class DuitGlanceWidgetBase : GlanceAppWidget() {
                 .catch { emit(initialSnapshot) }
                 .collectAsState(initial = initialSnapshot)
             val theme = ResolvedWidgetTheme.forThemeMode(snapshot.themeMode, snapshot.visualTheme)
-            Content(snapshot = snapshot, theme = theme)
+            androidx.compose.runtime.CompositionLocalProvider(LocalMatteWidget provides matteStyle(snapshot)) {
+                Content(snapshot = snapshot, theme = theme)
+            }
         }
     }
 }

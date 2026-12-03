@@ -282,7 +282,7 @@ fun HomeScreen(
                                 onClick = { dismissedRemoteNoticeMsg = remoteConfig.maintenanceBannerMessage },
                                 modifier = Modifier.heightIn(min = 48.dp)
                             ) {
-                                Text("Dismiss")
+                                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_dismiss))
                             }
                         }
                     }
@@ -425,7 +425,7 @@ fun HomeScreen(
                                 item(key = "empty_ledger", contentType = "empty") {
                                     PrismaticEmptyStateCard(
                                         iconRes = R.drawable.ic_solar_wallet,
-                                        title = "Ready for your first wallet",
+                                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_first_wallet_ready),
                                         message = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) "Add where you keep your money, like a bank account, e-wallet or cash. Your balances stay on this phone."
                                         else "Add a bank account, e-wallet, or cash wallet to track your Ringgit balance privately on-device.",
                                         actionLabel = "Add Wallet",
@@ -551,7 +551,7 @@ private fun SpatialHomeHeader(
                     modifier = Modifier.semantics { heading() }
                 )
                 if (isSamplePreview) {
-                    CandySticker(text = "Sample", tone = CandyTone.Sunny, tilt = 4f)
+                    CandySticker(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_sample), tone = CandyTone.Sunny, tilt = 4f)
                 }
             }
             // Phase 11I: cycle subtitle removed; the cycle is shown inside the Safe to Spend card.
@@ -636,7 +636,7 @@ private fun VerdeHomeHeader(
                     color = colors.primaryText,
                     modifier = Modifier.semantics { heading() }
                 )
-                if (isSamplePreview) CandyStatusBadge(text = "Sample", tone = CandyTone.Sunny)
+                if (isSamplePreview) CandyStatusBadge(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_sample), tone = CandyTone.Sunny)
             }
             Text(greeting, style = typography.supportingInfo, color = colors.secondaryText)
         }
@@ -800,7 +800,7 @@ private fun SpatialSafeToSpendHeroCard(
                     }
             )
             Column(modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 18.dp)) {
-                Text(text = "Safe to spend", style = typography.cardTitle.copy(fontSize = 18.sp), color = heroInk)
+                Text(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_safe_to_spend), style = typography.cardTitle.copy(fontSize = 18.sp), color = heroInk)
                 Text(
                     text = activeReservePeriodLabel,
                     style = typography.caption,
@@ -1024,7 +1024,7 @@ private fun LiquidGlassSafeToSpendHeroCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Safe to spend",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_safe_to_spend),
                         style = typography.cardTitle.copy(fontSize = 15.sp),
                         color = colors.secondaryText
                     )
@@ -1290,7 +1290,7 @@ private fun SpatialSecondaryFinancialBento(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             VerdeBentoTile(
-                label = "Protected savings",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_protected_savings),
                 value = savingsText,
                 caption = if (activeGoalsCount > 0) "$activeGoalsCount ${if (activeGoalsCount == 1) "goal" else "goals"} · ${(goalFraction * 100).toInt()}% set" else "Kept out of Safe to Spend",
                 semantics = "Protected savings",
@@ -1299,7 +1299,7 @@ private fun SpatialSecondaryFinancialBento(
                 modifier = Modifier.weight(1f)
             )
             VerdeBentoTile(
-                label = "Reserved this cycle",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_reserved_cycle),
                 value = reservedText,
                 caption = if (upcomingCount > 0) "$upcomingCount due" else "No unpaid bills",
                 semantics = "Reserved this cycle",
@@ -1332,7 +1332,7 @@ private fun SpatialSecondaryFinancialBento(
                         .padding(vertical = 6.dp, horizontal = 4.dp)
                         .privacySafeAmountSemantics("Total balance, $walletCaption", privacy.isAnyMaskActive, totalText)
                 ) {
-                    Text("Total balance", style = typography.caption, color = colors.secondaryText)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_total_balance), style = typography.caption, color = colors.secondaryText)
                     Spacer(Modifier.height(4.dp))
                     CandyMoneyText(totalText, typography.cardBalance.copy(fontSize = 22.sp), colors.primaryText)
                     Spacer(Modifier.height(3.dp))
@@ -1363,7 +1363,7 @@ private fun SpatialSecondaryFinancialBento(
                         .padding(vertical = 6.dp, horizontal = 4.dp)
                         .privacySafeAmountSemantics("Protected savings", privacy.isAnyMaskActive, savingsText)
                 ) {
-                    Text("Protected savings", style = typography.caption, color = colors.secondaryText)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_protected_savings), style = typography.caption, color = colors.secondaryText)
                     Spacer(Modifier.height(4.dp))
                     CandyMoneyText(savingsText, typography.cardBalance.copy(fontSize = 22.sp), colors.primaryText)
                     Spacer(Modifier.height(3.dp))
@@ -1411,7 +1411,7 @@ private fun SpatialSecondaryFinancialBento(
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Reserved this cycle", style = typography.transactionDescription, color = colors.primaryText)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_reserved_cycle), style = typography.transactionDescription, color = colors.primaryText)
                     Text(billsSub, style = typography.caption, color = colors.secondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Spacer(Modifier.width(8.dp))
@@ -1452,7 +1452,7 @@ private fun SpatialSecondaryFinancialBento(
             ) {
                 CandyIconBlob(Icons.Rounded.AccountBalanceWallet, CandyTone.Sky, size = 40.dp, tilt = -8f, solid = true)
                 Spacer(Modifier.height(12.dp))
-                Text("Total balance", style = typography.caption, color = colors.secondaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_total_balance), style = typography.caption, color = colors.secondaryText)
                 CandyMoneyText(totalText, typography.cardBalance, colors.primaryText)
                 Spacer(Modifier.height(8.dp))
                 CandyStatusBadge(walletCaption, CandyTone.Sky)
@@ -1473,7 +1473,7 @@ private fun SpatialSecondaryFinancialBento(
                     Icon(Icons.Rounded.Savings, contentDescription = null, tint = candyTone(CandyTone.Sunny).ink, modifier = Modifier.size(18.dp))
                 }
                 Spacer(Modifier.height(12.dp))
-                Text("Protected savings", style = typography.caption, color = colors.secondaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_protected_savings), style = typography.caption, color = colors.secondaryText)
                 CandyMoneyText(savingsText, typography.cardBalance, colors.primaryText)
                 Spacer(Modifier.height(8.dp))
                 CandyStatusBadge(
@@ -1505,7 +1505,7 @@ private fun SpatialSecondaryFinancialBento(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CandyIconBlob(Icons.AutoMirrored.Rounded.ReceiptLong, CandyTone.Peach, size = 32.dp, tilt = 6f, solid = true)
                         Spacer(Modifier.width(8.dp))
-                        Text("Reserved this cycle", style = typography.caption, color = colors.secondaryText, modifier = Modifier.weight(1f))
+                        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_reserved_cycle), style = typography.caption, color = colors.secondaryText, modifier = Modifier.weight(1f))
                         if (upcomingCount > 0) {
                             CandySticker(text = "$upcomingCount due", tone = CandyTone.Coral, tilt = 4f)
                         }
@@ -1528,7 +1528,7 @@ private fun SpatialSecondaryFinancialBento(
                     modifier = Modifier.weight(0.34f),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text("Next cycle", style = typography.caption, color = colors.secondaryText)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_next_cycle), style = typography.caption, color = colors.secondaryText)
                     CandyMoneyText(futureText, typography.transactionAmount, colors.primaryText, minorScale = 0.72f)
                     Text(
                         text = if (upcomingFutureCount > 0) "$upcomingFutureCount not reserved" else "Nothing yet",
@@ -1580,8 +1580,8 @@ private fun SpatialPendingCommissionsCard(
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Pending commissions", style = typography.transactionDescription, color = colors.primaryText)
-                    Text("Awaiting payout", style = typography.caption, color = colors.secondaryText)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_pending_commissions), style = typography.transactionDescription, color = colors.primaryText)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_awaiting_payout), style = typography.caption, color = colors.secondaryText)
                 }
                 Spacer(Modifier.width(8.dp))
                 CandyMoneyText(amount, typography.transactionAmount, colors.primaryText, minorScale = 0.72f)
@@ -1612,8 +1612,8 @@ private fun SpatialPendingCommissionsCard(
             CandyIconBlob(Icons.Rounded.Payments, CandyTone.Sunny, size = 40.dp, tilt = 6f, solid = true)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("Pending commissions", style = typography.transactionDescription, color = colors.primaryText)
-                Text("Awaiting payout · not in Safe to Spend", style = typography.caption, color = colors.secondaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_pending_commissions), style = typography.transactionDescription, color = colors.primaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_awaiting_payout_not_safe), style = typography.caption, color = colors.secondaryText)
             }
             Spacer(Modifier.width(8.dp))
             CandyMoneyText(amount, typography.transactionAmount, candyTone(CandyTone.Sunny).ink, minorScale = 0.72f)
@@ -1848,7 +1848,7 @@ private fun SpatialWalletsPreviewSection(
         )
         if (activeWallets.isEmpty()) {
             SpatialCompactListRow(
-                title = "All wallets are archived",
+                title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_all_archived),
                 subtitle = "Tap to view $archivedCount archived wallet(s) or add a new active wallet",
                 trailingPrimaryText = "View All",
                 trailingPrimaryColor = colors.primaryAction,
@@ -1942,7 +1942,7 @@ private fun SpatialWalletsPreviewSection(
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            text = "Add wallet",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_add_wallet),
                             style = typography.caption.copy(fontFamily = typography.cardTitle.fontFamily),
                             color = colors.primaryAction,
                             maxLines = 1
@@ -2006,7 +2006,7 @@ private fun SpatialWalletsPreviewSection(
                     ) {
                         CandyIconBlob(Icons.Rounded.Add, CandyTone.Coral, size = 40.dp, solid = true)
                         Spacer(Modifier.height(8.dp))
-                        Text("Add wallet", style = typography.caption, color = colors.primaryText)
+                        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_add_wallet), style = typography.caption, color = colors.primaryText)
                     }
                 }
             }
@@ -2237,13 +2237,13 @@ private fun AllWalletsBottomSheet(
     val typography = SpatialTheme.typography
 
     SpatialGlassBottomSheetSurface(
-        title = "All Wallets",
-        subtitle = "Tap any wallet to edit, adjust balance, or archive",
+        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_all_wallets),
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_all_wallets_body),
         onDismissRequest = onDismiss
     ) {
         if (!isSamplePreview) {
             SpatialGlassButton(
-                text = "Add New Wallet",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_add_new_wallet),
                 onClick = onAddWallet,
                 variant = SpatialButtonVariant.Primary,
                 leadingIcon = { Icon(Icons.Rounded.Add, contentDescription = null) },

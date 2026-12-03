@@ -51,7 +51,7 @@ class DuitBalanceWidget : DuitGlanceWidgetBase() {
             ThemeMode.LIGHT -> R.drawable.bg_sts_light to R.drawable.bg_sts_bar_track_light
             ThemeMode.DARK -> R.drawable.bg_sts_dark to R.drawable.bg_sts_bar_track_dark
             ThemeMode.SYSTEM -> R.drawable.bg_sts_auto to R.drawable.bg_sts_bar_track_auto
-        }.let { if (snapshot.isMatte) matteSurface(snapshot) to it.second else it }
+        }.let { if (snapshot.isMatte) matteSurface(snapshot) to matteTrack(snapshot) else it }
 
         val safeText = snapshot.formatMoney(balance.safeToSpendSen)
         val fraction = if (balance.totalBalanceSen > 0L) {
@@ -108,15 +108,19 @@ class DuitBalanceWidget : DuitGlanceWidgetBase() {
             // Layer 2: text and bar.
             Column(modifier = GlanceModifier.fillMaxSize().padding(pad)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Image(ImageProvider(R.drawable.ic_candy_face_badge), null, GlanceModifier.size(if (compact) 18.dp else 22.dp))
-                    Spacer(GlanceModifier.width(7.dp))
+                    if (!snapshot.isMatte) {
+                        Image(ImageProvider(R.drawable.ic_candy_face_badge), null, GlanceModifier.size(if (compact) 18.dp else 22.dp))
+                        Spacer(GlanceModifier.width(7.dp))
+                    }
                     Text(
                         "Safe to Spend",
                         maxLines = 1,
                         style = TextStyle(color = theme.textPrimary, fontSize = if (compact) 13.sp else 16.sp, fontWeight = FontWeight.Bold, fontFamily = BoldFont)
                     )
-                    Spacer(GlanceModifier.width(4.dp))
-                    Image(ImageProvider(R.drawable.ic_candy_sparkle), null, GlanceModifier.size(14.dp))
+                    if (!snapshot.isMatte) {
+                        Spacer(GlanceModifier.width(4.dp))
+                        Image(ImageProvider(R.drawable.ic_candy_sparkle), null, GlanceModifier.size(14.dp))
+                    }
                     if (snapshot.isAppLockEnabled) {
                         Spacer(GlanceModifier.width(4.dp))
                         Image(ImageProvider(R.drawable.ic_solar_lock), "Protected by App Lock", GlanceModifier.size(12.dp))
@@ -134,7 +138,7 @@ class DuitBalanceWidget : DuitGlanceWidgetBase() {
                     Box(modifier = GlanceModifier.width(barWidth.dp).height(12.dp).background(ImageProvider(trackRes))) {
                         val fillDp = barWidth * if (snapshot.shouldMaskAmounts) 0f else fraction
                         if (fillDp >= 12f) {
-                            Spacer(GlanceModifier.width(fillDp.dp).fillMaxHeight().background(ImageProvider(R.drawable.bg_sts_bar_fill)))
+                            Spacer(GlanceModifier.width(fillDp.dp).fillMaxHeight().background(ImageProvider(if (snapshot.isMatte) matteBar(snapshot) else R.drawable.bg_sts_bar_fill)))
                         }
                     }
                     Spacer(GlanceModifier.height(6.dp))

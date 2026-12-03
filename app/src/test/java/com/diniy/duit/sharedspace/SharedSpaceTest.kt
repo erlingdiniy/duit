@@ -145,4 +145,83 @@ class SharedSpaceTest {
         assertEquals(listOf("A:groceries"), s2.expenses.map { it.key })
         assertEquals(1, s2.settlements.size)
     }
+
+    private fun parsed(d: Device) = SpaceFiles.decodeLog(space, log(d, 0, k0), mapOf(0 to k0))!!
+
+    @Test fun history_keepsSeenEntries_againstRollbackRewriteAndHalfSyncedCopies() {
+        val bee = Device("B", "Badrul").apply { join() }
+        expense(bee, "x1", 1_000, "A", "B")
+        val v2 = parsed(bee)
+        expense(bee, "x2", 2_000, "A", "B")
+        val v3 = parsed(bee)
+        // First sight, plus a stale duplicate copy (as a storage app may keep): the longest consistent one wins.
+        var h = LogHistory.merge(emptyList(), listOf(v2, v3))
+        assertEquals(3, h.kept.single().events.size); assertTrue(h.warnings.isEmpty())
+        // Rolled back to an older file, or the file vanished mid-sync: entries already seen stay.
+        h = LogHistory.merge(h.kept, listOf(v2)); assertEquals(3, h.kept.single().events.size); assertTrue(h.warnings.isEmpty())
+        h = LogHistory.merge(h.kept, emptyList()); assertEquals(3, h.kept.single().events.size)
+        // B quietly rewrites a shared entry (re-signs it with their own key): kept version wins, everyone is told.
+        bee.events[1] = SignedEvent.create(bee.keys.private, 2, "expense", 1L) { put("id", "x1"); put("title", "x1"); put("amount", 99_000L); put("split", JSONArray(listOf("A", "B"))); put("day", 1L) }
+        h = LogHistory.merge(h.kept, listOf(parsed(bee)))
+        assertEquals(1_000L, h.kept.single().events[1].json.getLong("amount")); assertEquals(1, h.warnings.size)
+        // Growth on top of the kept history is accepted; the cache survives a save/load.
+        val good = Device("C", "Chong").apply { join() }
+        h = LogHistory.merge(LogHistory.decode(LogHistory.encode(h.kept)), listOf(parsed(good)))
+        expense(good, "y", 500, "A", "C")
+        h = LogHistory.merge(h.kept, listOf(parsed(good)))
+        assertEquals(2, h.kept.first { it.memberId == "C" }.events.size)
+        // A file with a broken signature is passed on (so the reducer warns) but never cached.
+        val bad = Device("D", "Dev").apply { join() }.also { it.events[0] = it.events[0].copy(body = it.events[0].body.replace("Dev", "Admin")) }
+        h = LogHistory.merge(h.kept, listOf(parsed(bad)))
+        assertTrue(h.kept.none { it.memberId == "D" }); assertEquals(1, h.invalid.size)
+    }
+
+    @Test fun replayedEntries_countOnce_andCantBeMovedToAnotherMembersFile() {
+        val bee = Device("B", "Badrul").apply { join() }
+        val cat = Device("C", "Chong").apply { join() }
+        approve(bee); approve(cat)
+        expense(bee, "same", 2_000, "A", "B")
+        expense(bee, "same", 2_000, "A", "B") // same entry id written twice (retry after an interrupted save)
+        var s = state(mapOf(0 to k0), log(admin, 0, k0), log(bee, 0, k0), log(cat, 0, k0))
+        assertEquals(1, s.expenses.size); assertEquals(1_000L, s.balances["B"])
+        // C copies B's signed entry into C's own file: signature doesn't match C's key, so C's whole file is ignored.
+        cat.events += bee.events[1] // seq 2 fits C's file too
+        s = state(mapOf(0 to k0), log(admin, 0, k0), log(bee, 0, k0), log(cat, 0, k0))
+        assertTrue(s.members.none { it.id == "C" }); assertEquals(1, s.expenses.size)
+    }
+
+    @Test fun concurrentEntries_fromEveryMember_allCount_inAnyFileOrder() {
+        val bee = Device("B", "Badrul").apply { join() }
+        val cat = Device("C", "Chong").apply { join() }
+        approve(bee); approve(cat)
+        // Written "at the same time" on three phones: each phone only writes its own file, so nothing overwrites.
+        expense(admin, "a", 9_000, "A", "B", "C"); expense(bee, "b", 4_500, "A", "B", "C"); expense(cat, "c", 3_000, "B", "C")
+        val files = listOf(log(admin, 0, k0), log(bee, 0, k0), log(cat, 0, k0))
+        val one = state(mapOf(0 to k0), *files.toTypedArray())
+        val other = state(mapOf(0 to k0), *files.reversed().toTypedArray())
+        assertEquals(3, one.expenses.size)
+        assertEquals(one.balances, other.balances); assertEquals(one.suggested, other.suggested)
+        assertEquals(mapOf("A" to 4_500L, "B" to -1_500L, "C" to -3_000L), one.balances)
+    }
+
+    @Test fun splitsAndSettleUp_exactInSen_forRandomLedgers() {
+        assertEquals(mapOf("A" to 3_334L, "B" to 3_333L, "C" to 3_333L), SpaceReducer.shares(10_000, listOf("B", "C", "A")))
+        val rnd = java.util.Random(12)
+        repeat(200) {
+            val ids = (0 until 2 + rnd.nextInt(5)).map { "m$it" }
+            val bal = HashMap<String, Long>().apply { ids.forEach { put(it, 0L) } }
+            repeat(1 + rnd.nextInt(10)) {
+                val payer = ids[rnd.nextInt(ids.size)]; val split = ids.filter { rnd.nextBoolean() }.ifEmpty { listOf(payer) }
+                val amount = 1L + rnd.nextInt(1_000_000)
+                val shares = SpaceReducer.shares(amount, split)
+                assertEquals(amount, shares.values.sum())
+                bal.merge(payer, amount, Long::plus); shares.forEach { (m, v) -> bal.merge(m, -v, Long::plus) }
+            }
+            assertEquals(0L, bal.values.sum())
+            val plan = SpaceReducer.settleUp(bal)
+            assertTrue(plan.size <= ids.size - 1); assertTrue(plan.all { it.amountSen > 0 })
+            plan.forEach { bal.merge(it.from, it.amountSen, Long::plus); bal.merge(it.to, -it.amountSen, Long::plus) }
+            assertTrue(bal.values.all { it == 0L })
+        }
+    }
 }

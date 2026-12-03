@@ -191,6 +191,45 @@ object SpaceFiles {
     }
 }
 
+/**
+ * Keeps the last accepted copy of each member's log, so a stale, cut-short, duplicated or rewritten file in the folder
+ * can't roll back or change entries this phone already saw. Logs only grow: a newer copy must extend the kept one.
+ */
+object LogHistory {
+    class Result(val kept: List<SpaceFiles.Log>, val invalid: List<SpaceFiles.Log>, val warnings: List<String>) {
+        val logs: List<SpaceFiles.Log> get() = kept + invalid
+    }
+
+    private fun key(l: SpaceFiles.Log) = l.memberId + "|" + SpaceCrypto.enc(SpaceCrypto.sha256(l.publicKey))
+    private fun extends(longer: SpaceFiles.Log, shorter: SpaceFiles.Log) =
+        longer.events.size >= shorter.events.size && shorter.events.indices.all { longer.events[it] == shorter.events[it] }
+
+    fun merge(kept: List<SpaceFiles.Log>, read: List<SpaceFiles.Log>): Result {
+        val out = LinkedHashMap<String, SpaceFiles.Log>().apply { kept.forEach { put(key(it), it) } }
+        val invalid = mutableListOf<SpaceFiles.Log>(); val warnings = mutableListOf<String>()
+        read.sortedByDescending { it.events.size }.forEach { log ->
+            if (!SpaceReducer.selfConsistent(log)) { invalid += log; return@forEach }
+            val k = key(log); val cur = out[k]
+            when {
+                cur == null || extends(log, cur) -> out[k] = log
+                extends(cur, log) -> Unit // older or half-synced copy: keep what was already seen
+                else -> warnings += "${cur.events.first().json.optString("name", "A member").take(40)}'s file changed entries that were already shared. This phone kept the earlier entries."
+            }
+        }
+        return Result(out.values.toList(), invalid, warnings.distinct())
+    }
+
+    fun encode(logs: List<SpaceFiles.Log>): String = JSONArray().apply {
+        logs.forEach { l -> put(JSONObject().put("m", l.memberId).put("p", SpaceCrypto.enc(l.publicKey)).put("e", JSONArray().apply { l.events.forEach { put(it.toJson()) } })) }
+    }.toString()
+
+    fun decode(text: String): List<SpaceFiles.Log> = JSONArray(text).let { a ->
+        (0 until a.length()).map { a.getJSONObject(it) }.map { o ->
+            SpaceFiles.Log(o.getString("m"), SpaceCrypto.dec(o.getString("p")), o.getJSONArray("e").let { e -> (0 until e.length()).map { e.getJSONObject(it).let { x -> SignedEvent(x.getString("b"), x.getString("s")) } } })
+        }
+    }
+}
+
 /** APPROVED_SYNCING: approved by the admin, but their phone hasn't written to the folder yet (can't be split with). */
 enum class MemberStatus { PENDING, APPROVED, APPROVED_SYNCING, REVOKED }
 
@@ -231,13 +270,7 @@ object SpaceReducer {
         val adminPub = SpaceCrypto.publicKey(adminPublicKey)
         fun pubHash(k: ByteArray) = SpaceCrypto.enc(SpaceCrypto.sha256(k))
 
-        // Keep only self-consistent logs: signed by their own key, seq 1..n, first event is the join with that key.
-        val valid = logs.mapNotNull { log ->
-            val pub = runCatching { SpaceCrypto.publicKey(log.publicKey) }.getOrNull() ?: return@mapNotNull null
-            val ok = log.events.withIndex().all { (i, e) -> SpaceCrypto.verify(pub, e.body, e.sig) && e.json.optInt("seq") == i + 1 } &&
-                log.events.firstOrNull()?.json?.let { it.optString("t") == "join" && it.optString("pub") == SpaceCrypto.enc(log.publicKey) } == true
-            if (!ok) { warnings += "Ignored a file that wasn't signed correctly."; null } else log
-        }
+        val valid = logs.filter { log -> selfConsistent(log).also { if (!it) warnings += "Ignored a file that wasn't signed correctly." } }
         val adminLog = valid.firstOrNull { it.memberId == adminId && it.publicKey.contentEquals(adminPublicKey) }
         if (adminLog == null) warnings += "The admin's file isn't in the folder yet."
 
@@ -301,6 +334,13 @@ object SpaceReducer {
         settlements.values.forEach { s -> balances.merge(s.from, s.amountSen, Long::plus); balances.merge(s.to, -s.amountSen, Long::plus) }
         return SpaceState(members, expenses.values.toList(), settlements.values.toList(), balances, settleUp(balances), warnings)
     }
+
+    /** Signed by its own key, seq 1..n, and the first event is the join carrying that key. */
+    fun selfConsistent(log: SpaceFiles.Log): Boolean = runCatching {
+        val pub = SpaceCrypto.publicKey(log.publicKey)
+        log.events.withIndex().all { (i, e) -> SpaceCrypto.verify(pub, e.body, e.sig) && e.json.optInt("seq") == i + 1 } &&
+            log.events.firstOrNull()?.json?.let { it.optString("t") == "join" && it.optString("pub") == SpaceCrypto.enc(log.publicKey) } == true
+    }.getOrDefault(false)
 
     /** Equal split in sen; the leftover sen go one each to the members first in id order, so every phone agrees. */
     fun shares(amountSen: Long, split: List<String>): Map<String, Long> {

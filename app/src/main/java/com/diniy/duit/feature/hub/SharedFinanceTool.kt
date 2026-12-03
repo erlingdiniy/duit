@@ -88,7 +88,7 @@ internal fun LazyListScope.sharedFinanceTool() = item(key = "sharedfinance") {
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val f = cameraFile ?: return@rememberLauncherForActivityResult
         val text = if (ok) runCatching { QrCodes.decode(f) }.getOrNull() else null
-        f.delete() // the photo holds the space key: never keep it
+        f.delete() // the photo is only needed for decoding
         if (text == null) { if (ok) message = "No duit. invite QR found. Hold the phone steady and fill the frame with the code." ; return@rememberLauncherForActivityResult }
         runCatching { SignedInvite.fromQr(text, System.currentTimeMillis()) }.onSuccess { invite = it; message = null }.onFailure { message = it.message }
     }
@@ -148,6 +148,7 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var showInvite by remember { mutableStateOf<SignedInvite?>(null) }
     var confirmRevoke by remember { mutableStateOf<String?>(null) }
+    var confirmDelete by remember { mutableStateOf<String?>(null) } // entry key, or "leave"
     var title by rememberSaveable { mutableStateOf("") }
     var amount by rememberSaveable { mutableStateOf("") }
     var split by remember { mutableStateOf<Set<String>?>(null) }
@@ -202,7 +203,7 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
                     act("${m.name} can now see and add shared expenses.") { SpaceStore.approve(context, id, m) }
                 })
             }
-            if (space.isAdmin && m.status == MemberStatus.APPROVED && !m.isAdmin) {
+            if (space.isAdmin && (m.status == MemberStatus.APPROVED || m.status == MemberStatus.APPROVED_SYNCING) && !m.isAdmin) {
                 if (confirmRevoke == m.id) {
                     Caption("${m.name} keeps what they already saw, but can't read or add anything new. Also stop sharing the folder with them in your storage app.")
                     PrismaticButton(text = "Remove ${m.name}'s access", enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
@@ -252,7 +253,9 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
         }
         PrismaticButton(text = "Add", enabled = !busy && title.isNotBlank() && (sen(amount) ?: 0) > 0 && chosen.isNotEmpty(), modifier = Modifier.fillMaxWidth(), onClick = {
             val sen = sen(amount) ?: return@PrismaticButton
-            act("Added.") { SpaceStore.addExpense(context, id, title, sen, chosen.toList(), LocalDate.now().toEpochDay()) }
+            // Capture now: the block runs later on IO, after the fields below are cleared.
+            val what = title.trim(); val who = chosen.toList()
+            act("Added.") { SpaceStore.addExpense(context, id, what, sen, who, LocalDate.now().toEpochDay()) }
             title = ""; amount = ""
         })
     }
@@ -271,15 +274,20 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
         Text("Shared history", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
         st.expenses.sortedByDescending { it.epochDay }.take(30).forEach { x ->
             val mine = x.author == space.me && canWrite
-            HubRow("${x.title} · ${rm(x.amountSen)}", "${LocalDate.ofEpochDay(x.epochDay)} · paid by ${st.name(x.author)} · split ${x.split.size} ways" + if (mine) " · tap to delete" else "") {
-                if (mine) act("Deleted.") { SpaceStore.delete(context, id, x.key) }
+            HubRow("${x.title.ifBlank { "Shared expense" }} · ${rm(x.amountSen)}", "${LocalDate.ofEpochDay(x.epochDay)} · paid by ${st.name(x.author)} · split ${x.split.size} ways" +
+                if (!mine) "" else if (confirmDelete == x.key) " · tap again to delete it for everyone" else " · tap to delete") {
+                if (mine) {
+                    if (confirmDelete == x.key) { confirmDelete = null; act("Deleted.") { SpaceStore.delete(context, id, x.key) } } else confirmDelete = x.key
+                }
             }
         }
         st.settlements.sortedByDescending { it.epochDay }.take(30).forEach { s ->
             Caption("${LocalDate.ofEpochDay(s.epochDay)} · ${st.name(s.from)} paid ${st.name(s.to)} ${rm(s.amountSen)}")
         }
     }
-    PrismaticButton(text = "Remove this space from my phone", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = {
-        SpaceStore.leave(context, id); onBack()
-    })
+    if (confirmDelete == "leave") Caption("This phone forgets the space and its key. To come back you need a new invite and the admin's approval.")
+    PrismaticButton(text = if (confirmDelete == "leave") "Yes, remove it from this phone" else "Remove this space from my phone",
+        variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = {
+            if (confirmDelete == "leave") { SpaceStore.leave(context, id); onBack() } else confirmDelete = "leave"
+        })
 }

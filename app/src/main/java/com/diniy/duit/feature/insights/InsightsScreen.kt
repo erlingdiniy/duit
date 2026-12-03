@@ -171,13 +171,13 @@ fun InsightsScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Insights",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.nav_insights),
                         style = typography.screenHeading,
                         color = colors.primaryText,
                         modifier = Modifier.semantics { heading() }
                     )
                     Text(
-                        text = "Understand your money",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ins_subtitle),
                         style = typography.supportingInfo,
                         color = colors.secondaryText
                     )
@@ -281,7 +281,7 @@ fun InsightsScreen(
                     if (personality != null || littleWins != null) {
                         item(key = "habits_milestones_header", contentType = "section_header") {
                             com.diniy.duit.core.ui.components.CandySectionHeader(
-                                title = "Habits & Wins"
+                                title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ins_habits_wins)
                             )
                         }
                         if (personality != null) item(key = "money_personality", contentType = "personality") {
@@ -292,7 +292,7 @@ fun InsightsScreen(
                         }
                         item(key = "trends_analytics_header", contentType = "section_header") {
                             com.diniy.duit.core.ui.components.CandySectionHeader(
-                                title = "Trends & Breakdown"
+                                title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ins_trends)
                             )
                         }
                     }
@@ -349,14 +349,14 @@ fun InsightsScreen(
                     item(key = "spending_bento", contentType = "spending_bento") {
                         SpatialBentoSummaryRow(
                             leftMetric = SpatialBentoMetricItem(
-                                label = "Period Expenses",
+                                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ins_period_expenses),
                                 amountSen = uiState.overview.totalExpenseSen,
                                 caption = uiState.overview.resolvedPeriod.periodLabel,
                                 accentColor = colors.expense,
                                 isBalanceMask = true
                             ),
                             rightMetric = SpatialBentoMetricItem(
-                                label = "Budget Remaining",
+                                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ins_budget_remaining),
                                 amountSen = uiState.budgetOverview.effectiveRemainingSen,
                                 caption = if (uiState.budgetOverview.effectiveLimitSen > 0L) {
                                     "${uiState.budgetOverview.overallUsedPercentDisplay} used"
@@ -399,14 +399,14 @@ fun InsightsScreen(
                     item(key = "income_bento", contentType = "income_bento") {
                         SpatialBentoSummaryRow(
                             leftMetric = SpatialBentoMetricItem(
-                                label = "Cycle Salary",
+                                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ins_cycle_salary),
                                 amountSen = uiState.salaryCycleIncomeSen,
                                 caption = uiState.periodCashflow.periodLabel,
                                 accentColor = colors.income,
                                 isBalanceMask = true
                             ),
                             rightMetric = SpatialBentoMetricItem(
-                                label = "Pending Commissions",
+                                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ins_pending_commissions),
                                 amountSen = uiState.pendingCommissionsSen,
                                 caption = "Excluded until received",
                                 accentColor = colors.lavender,
@@ -448,14 +448,14 @@ fun InsightsScreen(
                     item(key = "commitments_bento", contentType = "commitments_bento") {
                         SpatialBentoSummaryRow(
                             leftMetric = SpatialBentoMetricItem(
-                                label = "Cycle Reserved",
+                                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ins_cycle_reserved),
                                 amountSen = uiState.obligationsOverview.currentCycleReservedSen,
                                 caption = "${uiState.obligationsOverview.currentCycleReservedCount} due in cycle",
                                 accentColor = colors.peach,
                                 isBalanceMask = true
                             ),
                             rightMetric = SpatialBentoMetricItem(
-                                label = "Future Cycle Bills",
+                                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ins_future_bills),
                                 amountSen = uiState.obligationsOverview.upcomingFutureBillsSen,
                                 caption = "${uiState.obligationsOverview.upcomingFutureBillsCount} next cycle · Not reserved",
                                 accentColor = colors.skyBlue,
@@ -484,8 +484,8 @@ fun InsightsScreen(
 
     if (showPeriodSheet) {
         com.diniy.duit.core.ui.components.PrismaticModalBottomSheet(
-            title = "Period",
-            subtitle = "Choose what Insights covers",
+            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ins_period),
+            subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ins_period_body),
             onDismissRequest = { showPeriodSheet = false }
         ) {
             InsightsPeriodPreset.entries.forEach { preset ->
@@ -549,10 +549,10 @@ fun InsightsScreen(
                         onSetCustomDateRange(s, e)
                         showCustomRangePicker = false
                     }
-                ) { Text("Apply") }
+                ) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_apply)) }
             },
             dismissButton = {
-                TextButton(onClick = { showCustomRangePicker = false }) { Text("Cancel") }
+                TextButton(onClick = { showCustomRangePicker = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
             }
         ) {
             DateRangePicker(state = rangeState)
@@ -665,7 +665,7 @@ private fun SpatialSalesAndGrossProfitCard(uiState: InsightsUiState) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Sales Performance & GP",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ins_sales_gp),
                 style = typography.cardTitle,
                 color = colors.primaryText
             )
@@ -683,7 +683,7 @@ private fun SpatialSalesAndGrossProfitCard(uiState: InsightsUiState) {
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column {
-                Text("Sales", style = typography.caption, color = colors.secondaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ins_sales), style = typography.caption, color = colors.secondaryText)
                 Text(
                     text = maskedAmount(uiState.commissionEstimate.monthlySalesSen),
                     style = typography.cardBalance,
@@ -691,7 +691,7 @@ private fun SpatialSalesAndGrossProfitCard(uiState: InsightsUiState) {
                 )
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text("Gross Profit", style = typography.caption, color = colors.secondaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ins_gross_profit), style = typography.caption, color = colors.secondaryText)
                 Text(
                     text = maskedAmount(uiState.commissionEstimate.monthlyGrossProfitSen),
                     style = typography.cardBalance,
@@ -712,7 +712,7 @@ private fun SpatialCommissionSourcesGroupCard(uiState: InsightsUiState) {
         tier = SpatialGlassTier.Standard
     ) {
         Text(
-            text = "Commission by Source",
+            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ins_commission_source),
             style = typography.cardTitle,
             color = colors.primaryText
         )
@@ -757,7 +757,7 @@ private fun SpatialDailySalesGroupSection(
 
     SpatialGlassSection(
         title = if (isSamplePreview) "Daily Sales · Sample" else "Recent Daily Sales",
-        subtitle = "Gross sales, profit margin, and GP recorded per day"
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ins_daily_sales_body)
     ) {
         SpatialGlassCard(
             modifier = Modifier.fillMaxWidth(),
@@ -822,7 +822,7 @@ private fun SalaryAndCommissionInsightsCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Salary & Commission Insights",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ins_salary_commission),
                     style = typography.cardTitle,
                     color = colors.primaryText
                 )
@@ -844,7 +844,7 @@ private fun SalaryAndCommissionInsightsCard(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column {
-                Text("Est. Gross (Memo)", style = typography.caption, color = colors.secondaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ins_est_gross), style = typography.caption, color = colors.secondaryText)
                 Text(
                     text = maskedAmount(uiState.commissionEstimate.estimatedGrossCommissionSen),
                     style = typography.transactionAmount,
@@ -852,7 +852,7 @@ private fun SalaryAndCommissionInsightsCard(
                 )
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Actual Gross", style = typography.caption, color = colors.secondaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ins_actual_gross), style = typography.caption, color = colors.secondaryText)
                 Text(
                     text = if (uiState.actualCompanyGrossSen > 0L) maskedAmount(uiState.actualCompanyGrossSen) else "—",
                     style = typography.transactionAmount,
@@ -860,7 +860,7 @@ private fun SalaryAndCommissionInsightsCard(
                 )
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text("Actual Net", style = typography.caption, color = colors.secondaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ins_actual_net), style = typography.caption, color = colors.secondaryText)
                 Text(
                     text = when {
                         uiState.actualCompanyNetSen <= 0L -> "Unavailable"
