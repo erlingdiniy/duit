@@ -32,6 +32,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoMode
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Search
@@ -83,6 +85,7 @@ fun ActivityScreen(
     onSelectTransaction: (FinanceTransaction) -> Unit,
     onOpenCategories: () -> Unit,
     onOpenReceiptVault: (() -> Unit)? = null,
+    onOpenAutomation: (() -> Unit)? = null,
     onEnablePreview: () -> Unit,
     onExitPreview: () -> Unit,
     onDismissError: () -> Unit,
@@ -277,6 +280,39 @@ fun ActivityScreen(
                     )
                     if (extra.isActive) {
                         SpatialGlassPill(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_clear), onClick = { onExtraFiltersChange(ActivityExtraFilters()) })
+                    }
+                }
+            }
+        }
+
+        if (uiState.pendingAutomationCount > 0 && !uiState.isSamplePreview && onOpenAutomation != null) {
+            item(key = "activity_auto_review", contentType = "auto_review") {
+                SpatialGlassCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    tier = SpatialGlassTier.Standard,
+                    accentTint = colors.coral,
+                    onClick = onOpenAutomation,
+                    onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_smart_automation)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Rounded.AutoMode, contentDescription = null, tint = colors.coral, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = androidx.compose.ui.res.stringResource(R.string.home_auto_review_pending, uiState.pendingAutomationCount),
+                                style = typography.transactionDescription,
+                                color = colors.primaryText
+                            )
+                            Text(
+                                text = androidx.compose.ui.res.stringResource(R.string.home_auto_review_sub),
+                                style = typography.caption,
+                                color = colors.secondaryText
+                            )
+                        }
+                        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.secondaryText, modifier = Modifier.size(18.dp))
                     }
                 }
             }

@@ -43,11 +43,12 @@ class CardRepository(
      */
     suspend fun record(
         cardId: Long, kind: EntryKind, amount: Long, merchant: String, category: String, epochDay: Long, occurredAtEpochMs: Long,
-        submissionId: String? = null, payFromWalletId: Long? = null, categoryId: Long? = null
+        submissionId: String? = null, payFromWalletId: Long? = null, categoryId: Long? = null, noteOverride: String? = null
     ): Long = database.withTransaction {
         require(amount > 0) { "Amount must be above zero" }
         val card = requireNotNull(dao.getCard(cardId)) { "Card not found" }
         if (submissionId != null && dao.entriesFor(cardId).any { it.submissionId == submissionId }) return@withTransaction -1L
+        val cardNote = if (noteOverride.isNullOrBlank()) "Card •••• ${card.last4}" else "Card •••• ${card.last4} · ${noteOverride.trim()}"
         val ledgerTx: Long? = when {
             kind == EntryKind.POINTS -> null
             card.kind != CardKind.CREDIT -> {
@@ -55,14 +56,14 @@ class CardRepository(
                 if (kind == EntryKind.TRANSFER) null else {
                     val income = kind == EntryKind.REFUND || kind == EntryKind.CASHBACK
                     transactions.recordTransaction(FinanceTransaction(0, wallet, null, if (income) TransactionType.INCOME else TransactionType.EXPENSE, amount,
-                        category.ifBlank { if (income) "Refund" else "Other Expense" }, merchant.ifBlank { card.name }, "Card •••• ${card.last4}", null,
+                        category.ifBlank { if (income) "Refund" else "Other Expense" }, merchant.ifBlank { card.name }, cardNote, null,
                         occurredAtEpochMs, clock(), categoryId, submissionId?.let { "card:$it" }))
                 }
             }
             kind == EntryKind.REPAYMENT -> {
                 val wallet = requireNotNull(payFromWalletId) { "Choose the wallet you paid from" }
                 transactions.recordTransaction(FinanceTransaction(0, wallet, null, TransactionType.EXPENSE, amount, "Credit card repayment",
-                    "${card.name} repayment", "Card •••• ${card.last4}", null, occurredAtEpochMs, clock(), null, submissionId?.let { "card:$it" }))
+                    "${card.name} repayment", cardNote, null, occurredAtEpochMs, clock(), null, submissionId?.let { "card:$it" }))
             }
             else -> null
         }

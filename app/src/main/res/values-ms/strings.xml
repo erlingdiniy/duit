@@ -2206,6 +2206,16 @@
     <string name="st_motion_intensity">Animasi &amp; Pergerakan</string>
     <string name="st_reduce_motion">Kurangkan gerakan</string>
     <string name="st_reduce_motion_sub">Hentikan peralihan animasi serta-merta untuk keselesaan</string>
+    <string name="tx_card_credit_hint">Ditambah ke baki kad kredit; bayar balik daripada dompet kemudian.</string>
+    <string name="tx_card_debit_hint">Dipautkan ke %1$s — satu tolakan sahaja, tidak dikira dua kali.</string>
+    <string name="tx_deposit_wallet">Simpan ke dompet</string>
+    <string name="tx_from_wallet">Dari dompet</string>
+    <string name="tx_keypad_clear">Kosongkan</string>
+    <string name="tx_less_details">Kurangkan butiran</string>
+    <string name="tx_more_details">Butiran lanjut</string>
+    <string name="tx_none_card">Dompet sahaja</string>
+    <string name="tx_pay_wallet">Bayar dari dompet</string>
+    <string name="tx_pay_with_card">Kad (pilihan)</string>
     <string name="m_ui_balanced_desc">Fizik spring harian yang lancar</string>
     <string name="m_ui_expressive_desc">Spring lebih hidup dan mendalam</string>
     <string name="m_ui_maximum">Maksimum</string>

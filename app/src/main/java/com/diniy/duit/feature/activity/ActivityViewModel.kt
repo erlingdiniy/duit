@@ -5,10 +5,14 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.diniy.duit.core.ui.state.PreviewModeController
 import com.diniy.duit.core.util.DateTimeFormatters
+import com.diniy.duit.data.repository.AutomationRepository
+import com.diniy.duit.data.repository.CardRepository
 import com.diniy.duit.data.repository.CategoryRepository
 import com.diniy.duit.data.repository.PlanningRepository
 import com.diniy.duit.data.repository.TransactionRepository
+import com.diniy.duit.data.repository.UserPreferencesRepository
 import com.diniy.duit.data.repository.WalletRepository
+import com.diniy.duit.domain.cards.EntryKind
 import com.diniy.duit.domain.model.Category
 import com.diniy.duit.domain.model.FinanceTransaction
 import com.diniy.duit.domain.model.PrismaticAccentToken
@@ -20,6 +24,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -117,7 +122,8 @@ data class ActivityUiState(
     val categoriesById: Map<Long, Category> = emptyMap(),
     val extraFilters: ActivityExtraFilters = ActivityExtraFilters(),
     /** Category names that actually appear in this ledger, for the Category filter. */
-    val categoryOptions: List<String> = emptyList()
+    val categoryOptions: List<String> = emptyList(),
+    val pendingAutomationCount: Int = 0
 )
 
 class ActivityViewModel(
@@ -125,7 +131,10 @@ class ActivityViewModel(
     walletRepository: WalletRepository,
     private val categoryRepository: CategoryRepository,
     private val planningRepository: PlanningRepository,
-    private val previewModeController: PreviewModeController
+    private val previewModeController: PreviewModeController,
+    private val cardRepository: CardRepository? = null,
+    private val userPreferencesRepository: UserPreferencesRepository? = null,
+    automationRepository: AutomationRepository? = null
 ) : ViewModel() {
 
     private val filterFlow = MutableStateFlow(ActivityFilter.ALL)
@@ -141,13 +150,16 @@ class ActivityViewModel(
         }
     }
 
+    private val pendingAutoFlow = automationRepository?.observePending() ?: flowOf(emptyList())
+
     private val baseDataFlow = combine(
         transactionRepository.observeTransactions(),
         walletRepository.observeWallets(),
         categoryRepository.observeCategories(),
-        previewModeController.isSamplePreviewEnabled
-    ) { tx, wallets, categories, isPreview ->
-        BaseDataBundle(tx, wallets, categories, isPreview)
+        previewModeController.isSamplePreviewEnabled,
+        pendingAutoFlow
+    ) { tx, wallets, categories, isPreview, pendingAuto ->
+        BaseDataBundle(tx, wallets, categories, isPreview, pendingAuto.size)
     }
 
     val uiState: StateFlow<ActivityUiState> = combine(
@@ -190,7 +202,8 @@ class ActivityViewModel(
             wallets = sourceWallets,
             walletsById = walletsById,
             categories = base.categories,
-            categoriesById = base.categories.associateBy { it.id }
+            categoriesById = base.categories.associateBy { it.id },
+            pendingAutomationCount = if (base.isPreview) 0 else base.pendingAutomationCount
         )
     }.catch { throwable ->
         emit(
@@ -222,6 +235,7 @@ class ActivityViewModel(
         transaction: FinanceTransaction,
         startNewSalaryCycle: Boolean = false,
         salaryCycleLabel: String = "",
+        cardId: Long? = null,
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
@@ -231,7 +245,25 @@ class ActivityViewModel(
         viewModelScope.launch {
             runCatching {
                 if (transaction.id == 0L) {
-                    if (startNewSalaryCycle && transaction.type == TransactionType.INCOME) {
+                    if (cardId != null && transaction.type != TransactionType.TRANSFER && cardRepository != null) {
+                        val kind = if (transaction.type == TransactionType.EXPENSE) {
+                            EntryKind.PURCHASE
+                        } else {
+                            EntryKind.REFUND
+                        }
+                        cardRepository.record(
+                            cardId = cardId,
+                            kind = kind,
+                            amount = transaction.amountSen,
+                            merchant = transaction.title,
+                            category = transaction.category,
+                            epochDay = DateTimeFormatters.toLocalDate(transaction.occurredAtEpochMs).toEpochDay(),
+                            occurredAtEpochMs = transaction.occurredAtEpochMs,
+                            submissionId = transaction.submissionId,
+                            categoryId = transaction.categoryId,
+                            noteOverride = transaction.note.takeIf { it.isNotBlank() }
+                        )
+                    } else if (startNewSalaryCycle && transaction.type == TransactionType.INCOME) {
                         planningRepository.recordSalaryTransactionAndStartCycle(
                             transaction = transaction,
                             cycleLabel = salaryCycleLabel
@@ -239,6 +271,11 @@ class ActivityViewModel(
                     } else {
                         transactionRepository.recordTransaction(transaction)
                     }
+                    userPreferencesRepository?.recordLastTransactionDefaults(
+                        type = transaction.type,
+                        walletId = transaction.walletId,
+                        categoryId = transaction.categoryId
+                    )
                 } else {
                     transactionRepository.updateTransaction(transaction)
                 }
@@ -335,7 +372,8 @@ class ActivityViewModel(
         val transactions: List<FinanceTransaction>,
         val wallets: List<Wallet>,
         val categories: List<Category>,
-        val isPreview: Boolean
+        val isPreview: Boolean,
+        val pendingAutomationCount: Int = 0
     )
 
     companion object {
@@ -344,7 +382,10 @@ class ActivityViewModel(
             walletRepository: WalletRepository,
             categoryRepository: CategoryRepository,
             planningRepository: PlanningRepository,
-            previewModeController: PreviewModeController
+            previewModeController: PreviewModeController,
+            cardRepository: CardRepository? = null,
+            userPreferencesRepository: UserPreferencesRepository? = null,
+            automationRepository: AutomationRepository? = null
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -353,7 +394,10 @@ class ActivityViewModel(
                     walletRepository = walletRepository,
                     categoryRepository = categoryRepository,
                     planningRepository = planningRepository,
-                    previewModeController = previewModeController
+                    previewModeController = previewModeController,
+                    cardRepository = cardRepository,
+                    userPreferencesRepository = userPreferencesRepository,
+                    automationRepository = automationRepository
                 ) as T
             }
         }

@@ -45,6 +45,10 @@ class UserPreferencesDataStore(context: Context) {
         val DEFAULT_WALLET_ID = longPreferencesKey("default_wallet_id")
         val DEFAULT_CARD_ID = longPreferencesKey("default_card_id")
         val CARD_ORDER_IDS = stringPreferencesKey("card_order_ids")
+        val LAST_EXPENSE_WALLET_ID = longPreferencesKey("last_expense_wallet_id")
+        val LAST_INCOME_WALLET_ID = longPreferencesKey("last_income_wallet_id")
+        val LAST_EXPENSE_CATEGORY_ID = longPreferencesKey("last_expense_category_id")
+        val LAST_INCOME_CATEGORY_ID = longPreferencesKey("last_income_category_id")
         val DEFAULT_BUDGET_PERIOD_TYPE = stringPreferencesKey("default_budget_period_type")
         val AUTO_ADVANCE_RECURRING = booleanPreferencesKey("auto_advance_recurring_commitments")
         val COMMISSION_TRACKING_ENABLED = booleanPreferencesKey("commission_tracking_enabled")
@@ -109,6 +113,10 @@ class UserPreferencesDataStore(context: Context) {
                 defaultWalletId = defaultWalletId,
                 defaultCardId = defaultCardId,
                 cardOrderIds = cardOrderIds,
+                lastUsedExpenseWalletId = prefs[Keys.LAST_EXPENSE_WALLET_ID]?.takeIf { it > 0L },
+                lastUsedIncomeWalletId = prefs[Keys.LAST_INCOME_WALLET_ID]?.takeIf { it > 0L },
+                lastUsedExpenseCategoryId = prefs[Keys.LAST_EXPENSE_CATEGORY_ID]?.takeIf { it > 0L },
+                lastUsedIncomeCategoryId = prefs[Keys.LAST_INCOME_CATEGORY_ID]?.takeIf { it > 0L },
                 defaultBudgetPeriodType = budgetPeriod,
                 autoAdvanceRecurringCommitments = prefs[Keys.AUTO_ADVANCE_RECURRING] ?: true,
                 commissionTrackingEnabled = prefs[Keys.COMMISSION_TRACKING_ENABLED] ?: true,
@@ -248,6 +256,27 @@ class UserPreferencesDataStore(context: Context) {
         dataStore.edit { prefs ->
             if (cleaned.isEmpty()) prefs.remove(Keys.CARD_ORDER_IDS)
             else prefs[Keys.CARD_ORDER_IDS] = cleaned.joinToString(",")
+        }
+    }
+
+    suspend fun recordLastTransactionDefaults(
+        type: com.diniy.duit.domain.model.TransactionType,
+        walletId: Long,
+        categoryId: Long?
+    ) {
+        if (walletId <= 0L) return
+        dataStore.edit { prefs ->
+            when (type) {
+                com.diniy.duit.domain.model.TransactionType.EXPENSE -> {
+                    prefs[Keys.LAST_EXPENSE_WALLET_ID] = walletId
+                    if (categoryId != null && categoryId > 0L) prefs[Keys.LAST_EXPENSE_CATEGORY_ID] = categoryId
+                }
+                com.diniy.duit.domain.model.TransactionType.INCOME -> {
+                    prefs[Keys.LAST_INCOME_WALLET_ID] = walletId
+                    if (categoryId != null && categoryId > 0L) prefs[Keys.LAST_INCOME_CATEGORY_ID] = categoryId
+                }
+                com.diniy.duit.domain.model.TransactionType.TRANSFER -> Unit
+            }
         }
     }
 

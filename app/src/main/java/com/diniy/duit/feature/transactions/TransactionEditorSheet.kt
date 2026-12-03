@@ -1,34 +1,44 @@
 package com.diniy.duit.feature.transactions
 
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.text.input.ImeAction
 import android.view.HapticFeedbackConstants
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Backspace
 import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.Clear
+import androidx.compose.material.icons.rounded.CreditCard
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -36,34 +46,51 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.semantics.Role
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.diniy.duit.R
 import com.diniy.duit.core.currency.MyrFormatter
 import com.diniy.duit.core.ui.components.GlassCardTier
 import com.diniy.duit.core.ui.components.PrismaticButton
 import com.diniy.duit.core.ui.components.PrismaticButtonVariant
 import com.diniy.duit.core.ui.components.PrismaticGlassCard
 import com.diniy.duit.core.ui.components.PrismaticModalBottomSheet
-import com.diniy.duit.core.ui.components.PrismaticMoneyField
 import com.diniy.duit.core.ui.components.PrismaticTextField
-import com.diniy.duit.core.ui.theme.LocalPrismaticGlass
+import com.diniy.duit.core.ui.components.SpatialGlassPill
+import com.diniy.duit.core.ui.components.candyPressable
+import com.diniy.duit.core.ui.components.candySwitchColors
+import com.diniy.duit.core.ui.components.rememberReducedMotionEnabled
+import com.diniy.duit.core.ui.motion.DuitExpandableVisibility
+import com.diniy.duit.core.ui.motion.DuitMotion
+import com.diniy.duit.core.ui.theme.SpatialTheme
 import com.diniy.duit.core.util.DateTimeFormatters
+import com.diniy.duit.data.local.entity.CardEntity
+import com.diniy.duit.domain.cards.CardKind
+import com.diniy.duit.domain.model.AppSettingsSnapshot
 import com.diniy.duit.domain.model.Category
 import com.diniy.duit.domain.model.FinanceTransaction
 import com.diniy.duit.domain.model.TransactionType
 import com.diniy.duit.domain.model.Wallet
 import java.time.Instant
-import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
@@ -71,8 +98,86 @@ import java.time.ZoneOffset
 import java.util.UUID
 
 /**
- * Full-featured modal bottom sheet for creating or editing Income, Expense, and Transfer entries.
- * Uses integer minor units (sen) and unique submissionId tokens to prevent duplicate submissions.
+ * Pure keypad state transition helper for rapid ringgit/sen entry:
+ * avoids leading double-zeros, limits decimal digits to 2 and whole digits to 9.
+ */
+internal fun applyTransactionKeypadKey(current: String, key: String): String = when (key) {
+    "BACKSPACE" -> current.dropLast(1)
+    "CLEAR" -> ""
+    "." -> when {
+        '.' in current -> current
+        current.isEmpty() -> "0."
+        else -> "$current."
+    }
+    else -> {
+        val digit = key.singleOrNull()?.takeIf { it.isDigit() } ?: return current
+        when {
+            '.' in current -> {
+                val frac = current.substringAfter('.')
+                if (frac.length >= 2) current else "$current$digit"
+            }
+            current == "0" -> if (digit == '0') "0" else digit.toString()
+            current.length >= 9 -> current
+            else -> "$current$digit"
+        }
+    }
+}
+
+/**
+ * Resolves initial wallet ID prioritizing existing tx -> last-used per type -> user default wallet -> first spendable.
+ */
+internal fun resolveInitialTransactionWalletId(
+    type: TransactionType,
+    activeWallets: List<Wallet>,
+    existingWalletId: Long?,
+    defaultWalletId: Long?,
+    appSettings: AppSettingsSnapshot?
+): Long {
+    val validIds = activeWallets.map { it.id }.toSet()
+    val lastForType = when (type) {
+        TransactionType.EXPENSE -> appSettings?.lastUsedExpenseWalletId
+        TransactionType.INCOME -> appSettings?.lastUsedIncomeWalletId
+        TransactionType.TRANSFER -> null
+    }
+    return existingWalletId?.takeIf { it in validIds }
+        ?: lastForType?.takeIf { it in validIds }
+        ?: defaultWalletId?.takeIf { it in validIds }
+        ?: activeWallets.firstOrNull { !it.isExcludedFromSafeToSpend }?.id
+        ?: activeWallets.firstOrNull()?.id
+        ?: 0L
+}
+
+/**
+ * Resolves initial category ID prioritizing existing tx -> last-used per type -> first active category.
+ */
+internal fun resolveInitialTransactionCategoryId(
+    type: TransactionType,
+    categories: List<Category>,
+    existing: FinanceTransaction?,
+    appSettings: AppSettingsSnapshot?
+): Long? {
+    if (type == TransactionType.TRANSFER) return null
+    val available = categories.filter { it.type == type && !it.isArchived }
+    val validIds = available.map { it.id }.toSet()
+    val fromExisting = existing?.takeIf { it.type == type }?.let { tx ->
+        available.firstOrNull {
+            (tx.categoryId != null && it.id == tx.categoryId) || it.name == tx.category
+        }?.id
+    }
+    val lastForType = when (type) {
+        TransactionType.EXPENSE -> appSettings?.lastUsedExpenseCategoryId
+        TransactionType.INCOME -> appSettings?.lastUsedIncomeCategoryId
+        TransactionType.TRANSFER -> null
+    }
+    return fromExisting
+        ?: lastForType?.takeIf { it in validIds }
+        ?: available.firstOrNull()?.id
+}
+
+/**
+ * Rapid `<10s` modal bottom sheet for creating or editing Income, Expense, and Transfer entries.
+ * Features an instant in-sheet tactile numeric keypad, smart card/wallet prefill, integer sen math,
+ * and unique submissionId tokens to prevent duplicate submissions.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -90,11 +195,24 @@ fun TransactionEditorSheet(
         startNewSalaryCycle: Boolean,
         salaryCycleLabel: String,
         onError: (String) -> Unit
-    ) -> Unit,
+    ) -> Unit = { _, _, _, _ -> },
+    cards: List<CardEntity> = emptyList(),
+    appSettings: AppSettingsSnapshot? = null,
+    onOpenCommissionTools: (() -> Unit)? = null,
+    onSubmitWithCard: ((
+        transaction: FinanceTransaction,
+        startNewSalaryCycle: Boolean,
+        salaryCycleLabel: String,
+        cardId: Long?,
+        onError: (String) -> Unit
+    ) -> Unit)? = null,
     onDismiss: () -> Unit
 ) {
-    val glass = LocalPrismaticGlass.current
+    val colors = SpatialTheme.colors
+    val typography = SpatialTheme.typography
     val view = LocalView.current
+    val reducedMotion = rememberReducedMotionEnabled()
+
     val activeWallets = remember(wallets, existingTransaction) {
         wallets.filter {
             !it.isArchived ||
@@ -102,6 +220,7 @@ fun TransactionEditorSheet(
                 it.id == existingTransaction?.targetWalletId
         }
     }
+    val activeCards = remember(cards) { cards.filter { !it.isArchived } }
 
     val isEditMode = existingTransaction != null
     val sessionSubmissionId = rememberSaveable(existingTransaction?.id) {
@@ -124,11 +243,13 @@ fun TransactionEditorSheet(
     }
     var selectedWalletId by rememberSaveable(existingTransaction?.id, activeWallets.size, defaultWalletId) {
         mutableLongStateOf(
-            existingTransaction?.walletId
-                ?: defaultWalletId?.let { defId -> activeWallets.firstOrNull { it.id == defId }?.id }
-                ?: activeWallets.firstOrNull { !it.isExcludedFromSafeToSpend }?.id
-                ?: activeWallets.firstOrNull()?.id
-                ?: 0L
+            resolveInitialTransactionWalletId(
+                type = existingTransaction?.type ?: initialType,
+                activeWallets = activeWallets,
+                existingWalletId = existingTransaction?.walletId,
+                defaultWalletId = defaultWalletId,
+                appSettings = appSettings
+            )
         )
     }
     var targetWalletId by rememberSaveable(existingTransaction?.id, activeWallets.size) {
@@ -138,18 +259,23 @@ fun TransactionEditorSheet(
                 ?: 0L
         )
     }
+    var selectedCardId by rememberSaveable(existingTransaction?.id) {
+        mutableStateOf<Long?>(null)
+    }
 
     val availableCategories = remember(categories, selectedType) {
         categories.filter { it.type == selectedType && !it.isArchived }
     }
 
     var selectedCategoryId by rememberSaveable(existingTransaction?.id, selectedType) {
-        val matched = existingTransaction?.takeIf { it.type == selectedType }?.let { tx ->
-            availableCategories.firstOrNull {
-                (tx.categoryId != null && it.id == tx.categoryId) || it.name == tx.category
-            }?.id
-        }
-        mutableStateOf(matched ?: availableCategories.firstOrNull()?.id)
+        mutableStateOf(
+            resolveInitialTransactionCategoryId(
+                type = selectedType,
+                categories = categories,
+                existing = existingTransaction,
+                appSettings = appSettings
+            )
+        )
     }
 
     var occurredAtEpochMs by rememberSaveable(existingTransaction?.id) {
@@ -157,43 +283,73 @@ fun TransactionEditorSheet(
     }
     var startNewSalaryCycle by rememberSaveable(existingTransaction?.id) { mutableStateOf(false) }
     var salaryCycleLabel by rememberSaveable(existingTransaction?.id) { mutableStateOf("") }
+    var showMoreDetails by rememberSaveable(existingTransaction?.id) {
+        mutableStateOf(
+            existingTransaction != null &&
+                (existingTransaction.title.isNotBlank() || existingTransaction.note.isNotBlank())
+        )
+    }
     var localError by rememberSaveable { mutableStateOf<String?>(null) }
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
     var showTimePicker by rememberSaveable { mutableStateOf(false) }
 
+    val selectedCard = activeCards.firstOrNull { it.id == selectedCardId }
     val selectedWallet = activeWallets.firstOrNull { it.id == selectedWalletId }
     val selectedCategory = availableCategories.firstOrNull { it.id == selectedCategoryId }
     val displayError = localError ?: externalError
+    val isCreditPurchase = !isEditMode && selectedCard?.kind == CardKind.CREDIT && selectedType != TransactionType.TRANSFER
+
+    val amountPulse = remember { Animatable(1f) }
+    val keypadSpringSpec = DuitMotion.keypadSpring<Float>()
+    LaunchedEffect(amountInput) {
+        if (!reducedMotion && amountInput.isNotEmpty()) {
+            amountPulse.snapTo(1.035f)
+            amountPulse.animateTo(1f, keypadSpringSpec)
+        } else {
+            amountPulse.snapTo(1f)
+        }
+    }
+
+    val typeAccent by animateColorAsState(
+        targetValue = when (selectedType) {
+            TransactionType.EXPENSE -> colors.expense
+            TransactionType.INCOME -> colors.income
+            TransactionType.TRANSFER -> colors.savings
+        },
+        animationSpec = DuitMotion.cardSpring(),
+        label = "tx_type_accent"
+    )
 
     PrismaticModalBottomSheet(
-        title = if (isEditMode) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_edit_transaction_8172) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_new_transaction_cfc6),
-        subtitle = when (selectedType) {
-            TransactionType.EXPENSE -> "Deducts from the selected wallet balance."
-            TransactionType.INCOME -> "Adds directly to the selected wallet balance."
-            TransactionType.TRANSFER -> "Moves funds between wallets without changing income or expenses."
-        },
+        title = if (isEditMode) stringResource(R.string.t_edit_transaction_8172) else stringResource(R.string.t_new_transaction_cfc6),
+        subtitle = null,
         onDismissRequest = { if (!isSubmitting) onDismiss() }
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            if (activeWallets.isEmpty()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            if (activeWallets.isEmpty() && activeCards.none { it.kind == CardKind.CREDIT }) {
                 PrismaticGlassCard(
                     modifier = Modifier.fillMaxWidth(),
                     tier = GlassCardTier.Muted
                 ) {
                     Text(
-                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_no_wallets),
+                        text = stringResource(R.string.tx_no_wallets),
                         style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = colors.primaryText
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_no_wallets_body),
+                        text = stringResource(R.string.tx_no_wallets_body),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = colors.secondaryText
                     )
                 }
                 PrismaticButton(
-                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_close),
+                    text = stringResource(R.string.common_close),
                     onClick = onDismiss,
                     variant = PrismaticButtonVariant.Secondary,
                     modifier = Modifier.fillMaxWidth()
@@ -201,182 +357,163 @@ fun TransactionEditorSheet(
                 return@PrismaticModalBottomSheet
             }
 
-            // Transaction Type Tabs
+            // 1. Segmented Type Row (+ Commission shortcut if enabled)
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 TransactionType.entries.forEach { type ->
-                    val isSelected = selectedType == type
-                    FilterChip(
-                        selected = isSelected,
+                    val pillAccent = when (type) {
+                        TransactionType.EXPENSE -> colors.expense
+                        TransactionType.INCOME -> colors.income
+                        TransactionType.TRANSFER -> colors.savings
+                    }
+                    SpatialGlassPill(
+                        label = com.diniy.duit.core.locale.tr(type.displayName),
+                        selected = selectedType == type,
+                        accentColor = pillAccent,
                         onClick = {
                             if (selectedType != type) {
                                 view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                                 selectedType = type
                                 localError = null
-                                if (type == TransactionType.TRANSFER && targetWalletId == selectedWalletId) {
-                                    targetWalletId = activeWallets.firstOrNull { it.id != selectedWalletId }?.id ?: 0L
-                                }
-                                if (type != TransactionType.TRANSFER) {
-                                    selectedCategoryId = categories.firstOrNull {
-                                        it.type == type && !it.isArchived
-                                    }?.id
+                                if (type == TransactionType.TRANSFER) {
+                                    selectedCardId = null
+                                    if (targetWalletId == selectedWalletId) {
+                                        targetWalletId = activeWallets.firstOrNull { it.id != selectedWalletId }?.id ?: 0L
+                                    }
+                                } else if (!isEditMode) {
+                                    if (selectedCardId == null) {
+                                        selectedWalletId = resolveInitialTransactionWalletId(
+                                            type = type,
+                                            activeWallets = activeWallets,
+                                            existingWalletId = null,
+                                            defaultWalletId = defaultWalletId,
+                                            appSettings = appSettings
+                                        )
+                                    }
+                                    selectedCategoryId = resolveInitialTransactionCategoryId(
+                                        type = type,
+                                        categories = categories,
+                                        existing = null,
+                                        appSettings = appSettings
+                                    )
                                 }
                             }
-                        },
-                        label = { Text(type.displayName) },
-                        shape = RoundedCornerShape(14.dp),
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = glass.lavenderContainer,
-                            selectedLabelColor = glass.onLavenderContainer
-                        ),
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 48.dp)
+                        }
+                    )
+                }
+                if (!isEditMode && onOpenCommissionTools != null) {
+                    SpatialGlassPill(
+                        label = stringResource(R.string.t_commission),
+                        selected = false,
+                        accentColor = colors.lavender,
+                        onClick = {
+                            onDismiss()
+                            onOpenCommissionTools()
+                        }
                     )
                 }
             }
 
-            // Amount Field
-            val walletHint = selectedWallet?.let {
-                "Balance in ${it.name}: ${MyrFormatter.format(it.balanceSen)}"
-            }
-            val amountFocus = remember { FocusRequester() }
-            // New entries start on Amount (the only field always required) to save a tap.
-            LaunchedEffect(Unit) {
-                if (amountInput.isBlank()) runCatching { amountFocus.requestFocus() }
-            }
-            PrismaticMoneyField(
-                value = amountInput,
-                onValueChange = {
-                    amountInput = it
-                    localError = null
-                },
-                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_amount),
-                supportingText = walletHint,
-                errorText = displayError,
-                imeAction = ImeAction.Next,
-                modifier = Modifier.focusRequester(amountFocus)
-            )
-
-            // Title Field
-            PrismaticTextField(
-                value = titleInput,
-                onValueChange = {
-                    titleInput = it
-                    localError = null
-                },
-                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_title),
-                placeholder = when (selectedType) {
-                    TransactionType.EXPENSE -> "e.g. Lunch, Petrol, Electricity"
-                    TransactionType.INCOME -> "e.g. Monthly Salary, Commission"
-                    TransactionType.TRANSFER -> "e.g. Top up e-Wallet"
-                }
-            )
-
-            // Source / Destination Wallets
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = when (selectedType) {
-                        TransactionType.EXPENSE -> "Pay from wallet"
-                        TransactionType.INCOME -> "Deposit to wallet"
-                        TransactionType.TRANSFER -> "From wallet"
-                    },
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+            // 2. Hero Amount Display (instant focus, zero IME wait)
+            PrismaticGlassCard(
+                modifier = Modifier.fillMaxWidth(),
+                tier = GlassCardTier.Standard,
+                accentTint = typeAccent,
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    activeWallets.forEach { wallet ->
-                        FilterChip(
-                            selected = selectedWalletId == wallet.id,
-                            onClick = {
-                                selectedWalletId = wallet.id
-                                localError = null
-                                if (selectedType == TransactionType.TRANSFER && targetWalletId == wallet.id) {
-                                    targetWalletId = activeWallets.firstOrNull { it.id != wallet.id }?.id ?: 0L
-                                }
-                            },
-                            label = { Text("${wallet.name} (${MyrFormatter.format(wallet.balanceSen)})") },
-                            modifier = Modifier.heightIn(min = 48.dp)
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.tx_amount),
+                            style = typography.caption,
+                            color = colors.secondaryText
+                        )
+                        val displayAmount = if (amountInput.isEmpty()) "0.00" else amountInput
+                        Text(
+                            text = "RM $displayAmount",
+                            style = typography.largeBalance.copy(fontSize = 32.sp, letterSpacing = (-0.8).sp),
+                            color = if (amountInput.isEmpty()) colors.secondaryText.copy(alpha = 0.65f) else typeAccent,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.graphicsLayer {
+                                val s = amountPulse.value
+                                scaleX = s
+                                scaleY = s
+                            }
                         )
                     }
-                }
-            }
-
-            if (selectedType == TransactionType.TRANSFER) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_to_wallet),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    if (activeWallets.size < 2) {
-                        Text(
-                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_second_wallet),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    } else {
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            activeWallets.forEach { wallet ->
-                                val isSameAsSource = wallet.id == selectedWalletId
-                                FilterChip(
-                                    selected = targetWalletId == wallet.id && !isSameAsSource,
-                                    enabled = !isSameAsSource,
-                                    onClick = {
-                                        targetWalletId = wallet.id
-                                        localError = null
-                                    },
-                                    label = { Text(wallet.name) },
-                                    modifier = Modifier.heightIn(min = 48.dp)
-                                )
+                    if (amountInput.isNotEmpty()) {
+                        IconButton(
+                            onClick = {
+                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                amountInput = ""
+                                localError = null
                             }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Clear,
+                                contentDescription = stringResource(R.string.tx_keypad_clear),
+                                tint = colors.secondaryText
+                            )
                         }
                     }
                 }
-            } else {
-                // Category selector for Income / Expense
+                if (displayError != null) {
+                    Text(
+                        text = displayError,
+                        style = typography.caption,
+                        color = colors.expense,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
+            }
+
+            // 3. In-Sheet Tactile Numeric Keypad (1-tap speed)
+            TransactionNumericKeypad(
+                onKeyPress = { key ->
+                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    amountInput = applyTransactionKeypadKey(amountInput, key)
+                    localError = null
+                }
+            )
+
+            // 4. Quick Category Strip (Expense / Income)
+            if (selectedType != TransactionType.TRANSFER) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_category),
+                            text = stringResource(R.string.tx_category),
                             style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = colors.primaryText
                         )
-                        PrismaticButton(
-                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_manage),
+                        TextButton(
                             onClick = { onManageCategories(selectedType) },
-                            variant = PrismaticButtonVariant.Ghost,
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Rounded.Tune,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        )
+                            modifier = Modifier.heightIn(min = 40.dp)
+                        ) {
+                            Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(stringResource(R.string.common_manage), style = typography.caption)
+                        }
                     }
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         availableCategories.forEach { cat ->
-                            FilterChip(
+                            SpatialGlassPill(
+                                label = cat.name,
                                 selected = selectedCategoryId == cat.id,
-                                onClick = {
-                                    selectedCategoryId = cat.id
-                                    localError = null
-                                },
+                                accentColor = typeAccent,
                                 leadingIcon = {
                                     Icon(
                                         imageVector = CategoryIconMapper.iconFor(cat.iconKey, selectedType),
@@ -384,50 +521,206 @@ fun TransactionEditorSheet(
                                         modifier = Modifier.size(16.dp)
                                     )
                                 },
-                                label = { Text(cat.name) },
-                                modifier = Modifier.heightIn(min = 48.dp)
+                                onClick = {
+                                    selectedCategoryId = cat.id
+                                    localError = null
+                                }
                             )
                         }
                     }
                 }
             }
 
-            // Date & Time Selection
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_date_time),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    PrismaticButton(
-                        text = DateTimeFormatters.formatDateOnly(occurredAtEpochMs),
-                        onClick = { showDatePicker = true },
-                        variant = PrismaticButtonVariant.Secondary,
-                        leadingIcon = {
-                            Icon(
-                                imageVector = Icons.Rounded.CalendarToday,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        },
-                        modifier = Modifier.weight(1f)
+            // 5. Optional Card Selector + Wallet Strip
+            if (!isEditMode && selectedType != TransactionType.TRANSFER && activeCards.isNotEmpty() && onSubmitWithCard != null) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = stringResource(R.string.tx_pay_with_card),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colors.primaryText
                     )
-                    PrismaticButton(
-                        text = DateTimeFormatters.formatTimeOnly(occurredAtEpochMs),
-                        onClick = { showTimePicker = true },
-                        variant = PrismaticButtonVariant.Secondary,
-                        leadingIcon = {
-                            Icon(
-                                imageVector = Icons.Rounded.Schedule,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        SpatialGlassPill(
+                            label = stringResource(R.string.tx_none_card),
+                            selected = selectedCardId == null,
+                            onClick = { selectedCardId = null }
+                        )
+                        activeCards.forEach { card ->
+                            SpatialGlassPill(
+                                label = "${card.name} · ${card.last4}",
+                                selected = selectedCardId == card.id,
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Rounded.CreditCard,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                },
+                                onClick = {
+                                    selectedCardId = card.id
+                                    localError = null
+                                    if (card.kind != CardKind.CREDIT && card.walletId != null) {
+                                        if (activeWallets.any { it.id == card.walletId }) {
+                                            selectedWalletId = card.walletId
+                                        }
+                                    }
+                                }
                             )
+                        }
+                    }
+                    val activeSelCard = selectedCard
+                    if (activeSelCard != null) {
+                        val cardHint = if (activeSelCard.kind == CardKind.CREDIT) {
+                            stringResource(R.string.tx_card_credit_hint)
+                        } else {
+                            val wName = activeWallets.firstOrNull { it.id == activeSelCard.walletId }?.name ?: "Wallet"
+                            stringResource(R.string.tx_card_debit_hint, wName)
+                        }
+                        Text(cardHint, style = typography.caption, color = colors.secondaryText)
+                    }
+                }
+            }
+
+            if (!isCreditPurchase && activeWallets.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = when (selectedType) {
+                            TransactionType.EXPENSE -> stringResource(R.string.tx_pay_wallet)
+                            TransactionType.INCOME -> stringResource(R.string.tx_deposit_wallet)
+                            TransactionType.TRANSFER -> stringResource(R.string.tx_from_wallet)
                         },
-                        modifier = Modifier.weight(1f)
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colors.primaryText
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        activeWallets.forEach { wallet ->
+                            SpatialGlassPill(
+                                label = "${wallet.name} (${MyrFormatter.format(wallet.balanceSen)})",
+                                selected = selectedWalletId == wallet.id,
+                                onClick = {
+                                    selectedWalletId = wallet.id
+                                    localError = null
+                                    if (selectedCard != null && selectedCard.kind != CardKind.CREDIT && selectedCard.walletId != wallet.id) {
+                                        selectedCardId = null
+                                    }
+                                    if (selectedType == TransactionType.TRANSFER && targetWalletId == wallet.id) {
+                                        targetWalletId = activeWallets.firstOrNull { it.id != wallet.id }?.id ?: 0L
+                                    }
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (selectedType == TransactionType.TRANSFER) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = stringResource(R.string.tx_to_wallet),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colors.primaryText
+                    )
+                    if (activeWallets.size < 2) {
+                        Text(
+                            text = stringResource(R.string.tx_second_wallet),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.expense
+                        )
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            activeWallets.filter { it.id != selectedWalletId }.forEach { wallet ->
+                                SpatialGlassPill(
+                                    label = wallet.name,
+                                    selected = targetWalletId == wallet.id,
+                                    onClick = {
+                                        targetWalletId = wallet.id
+                                        localError = null
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 6. Collapsible "More details" (Title, Date/Time, Salary cycle, Notes)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 44.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .candyPressable(
+                        onClick = { showMoreDetails = !showMoreDetails },
+                        onClickLabel = stringResource(if (showMoreDetails) R.string.tx_less_details else R.string.tx_more_details)
+                    )
+                    .padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = stringResource(if (showMoreDetails) R.string.tx_less_details else R.string.tx_more_details),
+                    style = typography.caption.copy(fontFamily = typography.cardTitle.fontFamily),
+                    color = colors.primaryAction
+                )
+                Icon(
+                    imageVector = if (showMoreDetails) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                    contentDescription = null,
+                    tint = colors.primaryAction,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+
+            DuitExpandableVisibility(visible = showMoreDetails) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    PrismaticTextField(
+                        value = titleInput,
+                        onValueChange = {
+                            titleInput = it
+                            localError = null
+                        },
+                        label = stringResource(R.string.tx_title),
+                        placeholder = when (selectedType) {
+                            TransactionType.EXPENSE -> "e.g. Lunch, Petrol, Electricity"
+                            TransactionType.INCOME -> "e.g. Monthly Salary, Commission"
+                            TransactionType.TRANSFER -> "e.g. Top up e-Wallet"
+                        }
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        PrismaticButton(
+                            text = DateTimeFormatters.formatDateOnly(occurredAtEpochMs),
+                            onClick = { showDatePicker = true },
+                            variant = PrismaticButtonVariant.Secondary,
+                            leadingIcon = { Icon(Icons.Rounded.CalendarToday, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                            modifier = Modifier.weight(1f)
+                        )
+                        PrismaticButton(
+                            text = DateTimeFormatters.formatTimeOnly(occurredAtEpochMs),
+                            onClick = { showTimePicker = true },
+                            variant = PrismaticButtonVariant.Secondary,
+                            leadingIcon = { Icon(Icons.Rounded.Schedule, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    PrismaticTextField(
+                        value = noteInput,
+                        onValueChange = { noteInput = it },
+                        label = stringResource(R.string.tx_notes),
+                        placeholder = stringResource(R.string.t_reference_merchant_or_memo),
+                        singleLine = false
                     )
                 }
             }
@@ -454,22 +747,10 @@ fun TransactionEditorSheet(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_save_new_cycle),
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_new_cycle_body),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            Text(stringResource(R.string.tx_save_new_cycle), style = MaterialTheme.typography.titleSmall, color = colors.primaryText)
+                            Text(stringResource(R.string.tx_new_cycle_body), style = MaterialTheme.typography.bodySmall, color = colors.secondaryText)
                         }
-                        Switch(
-                            checked = startNewSalaryCycle,
-                            onCheckedChange = null,
-                        colors = com.diniy.duit.core.ui.components.candySwitchColors()
-                        )
+                        Switch(checked = startNewSalaryCycle, onCheckedChange = null, colors = candySwitchColors())
                     }
                     if (startNewSalaryCycle) {
                         Spacer(Modifier.height(10.dp))
@@ -478,30 +759,20 @@ fun TransactionEditorSheet(
                         PrismaticTextField(
                             value = salaryCycleLabel,
                             onValueChange = { salaryCycleLabel = it },
-                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_cycle_label),
+                            label = stringResource(R.string.tx_cycle_label),
                             placeholder = defaultCycleHint
                         )
                     }
                 }
             }
 
-            // Optional Note
-            PrismaticTextField(
-                value = noteInput,
-                onValueChange = { noteInput = it },
-                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_notes),
-                placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_reference_merchant_or_memo),
-                singleLine = false
-            )
-
-            Spacer(Modifier.height(4.dp))
-
+            // 7. Cancel & Save Buttons
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 PrismaticButton(
-                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel),
+                    text = stringResource(R.string.common_cancel),
                     onClick = onDismiss,
                     enabled = !isSubmitting,
                     variant = PrismaticButtonVariant.Secondary,
@@ -509,9 +780,9 @@ fun TransactionEditorSheet(
                 )
                 PrismaticButton(
                     text = when {
-                        isEditMode -> "Save Changes"
+                        isEditMode -> stringResource(R.string.t_save)
                         isSalaryIncomeNew && startNewSalaryCycle -> "Save & Start Cycle"
-                        else -> "Save"
+                        else -> stringResource(R.string.t_save)
                     },
                     isLoading = isSubmitting,
                     enabled = !isSubmitting && (selectedType != TransactionType.TRANSFER || activeWallets.size >= 2),
@@ -521,7 +792,7 @@ fun TransactionEditorSheet(
                             localError = "Enter an amount greater than RM 0.00."
                             return@PrismaticButton
                         }
-                        if (selectedWallet == null) {
+                        if (!isCreditPurchase && selectedWallet == null) {
                             localError = "Select a wallet."
                             return@PrismaticButton
                         }
@@ -539,34 +810,43 @@ fun TransactionEditorSheet(
                                 ?: selectedType.displayName
                         }
                         val resolvedTitle = titleInput.trim().ifEmpty {
-                            if (selectedType == TransactionType.TRANSFER) {
-                                val targetName = activeWallets.firstOrNull { it.id == targetWalletId }?.name ?: "Wallet"
-                                "Transfer to $targetName"
-                            } else {
-                                resolvedCategoryName
+                            when {
+                                selectedType == TransactionType.TRANSFER -> {
+                                    val targetName = activeWallets.firstOrNull { it.id == targetWalletId }?.name ?: "Wallet"
+                                    "Transfer to $targetName"
+                                }
+                                selectedCard != null -> "${selectedCard.name} · $resolvedCategoryName"
+                                else -> resolvedCategoryName
                             }
                         }
 
+                        val tx = FinanceTransaction(
+                            id = existingTransaction?.id ?: 0L,
+                            walletId = selectedWallet?.id ?: selectedCard?.walletId ?: 0L,
+                            targetWalletId = if (selectedType == TransactionType.TRANSFER) targetWalletId else null,
+                            type = selectedType,
+                            amountSen = parsedAmount,
+                            category = resolvedCategoryName,
+                            title = resolvedTitle,
+                            note = noteInput.trim(),
+                            commitmentId = existingTransaction?.commitmentId,
+                            occurredAtEpochMs = occurredAtEpochMs,
+                            createdAtEpochMs = existingTransaction?.createdAtEpochMs ?: System.currentTimeMillis(),
+                            categoryId = if (selectedType == TransactionType.TRANSFER) null else selectedCategory?.id,
+                            submissionId = sessionSubmissionId
+                        )
+
                         view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                        onSubmit(
-                            FinanceTransaction(
-                                id = existingTransaction?.id ?: 0L,
-                                walletId = selectedWalletId,
-                                targetWalletId = if (selectedType == TransactionType.TRANSFER) targetWalletId else null,
-                                type = selectedType,
-                                amountSen = parsedAmount,
-                                category = resolvedCategoryName,
-                                title = resolvedTitle,
-                                note = noteInput.trim(),
-                                commitmentId = existingTransaction?.commitmentId,
-                                occurredAtEpochMs = occurredAtEpochMs,
-                                createdAtEpochMs = existingTransaction?.createdAtEpochMs ?: System.currentTimeMillis(),
-                                categoryId = if (selectedType == TransactionType.TRANSFER) null else selectedCategory?.id,
-                                submissionId = sessionSubmissionId
-                            ),
-                            isSalaryIncomeNew && startNewSalaryCycle,
-                            salaryCycleLabel
-                        ) { err -> localError = err }
+                        val activeCardForSubmit = selectedCardId?.takeIf { !isEditMode && selectedType != TransactionType.TRANSFER }
+                        if (onSubmitWithCard != null) {
+                            onSubmitWithCard(tx, isSalaryIncomeNew && startNewSalaryCycle, salaryCycleLabel, activeCardForSubmit) { err ->
+                                localError = err
+                            }
+                        } else {
+                            onSubmit(tx, isSalaryIncomeNew && startNewSalaryCycle, salaryCycleLabel) { err ->
+                                localError = err
+                            }
+                        }
                     },
                     variant = PrismaticButtonVariant.Primary,
                     modifier = Modifier.weight(1f)
@@ -592,10 +872,10 @@ fun TransactionEditorSheet(
                         }
                         showDatePicker = false
                     }
-                ) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_ok)) }
+                ) { Text(stringResource(R.string.common_ok)) }
             },
             dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
+                TextButton(onClick = { showDatePicker = false }) { Text(stringResource(R.string.common_cancel)) }
             }
         ) {
             DatePicker(state = datePickerState)
@@ -610,7 +890,7 @@ fun TransactionEditorSheet(
         )
         AlertDialog(
             onDismissRequest = { showTimePicker = false },
-            title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_select_time)) },
+            title = { Text(stringResource(R.string.tx_select_time)) },
             text = { TimePicker(state = timePickerState) },
             confirmButton = {
                 TextButton(
@@ -620,11 +900,74 @@ fun TransactionEditorSheet(
                         occurredAtEpochMs = combined.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
                         showTimePicker = false
                     }
-                ) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_ok)) }
+                ) { Text(stringResource(R.string.common_ok)) }
             },
             dismissButton = {
-                TextButton(onClick = { showTimePicker = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
+                TextButton(onClick = { showTimePicker = false }) { Text(stringResource(R.string.common_cancel)) }
             }
         )
+    }
+}
+
+@Composable
+private fun TransactionNumericKeypad(
+    onKeyPress: (String) -> Unit
+) {
+    val colors = SpatialTheme.colors
+    val typography = SpatialTheme.typography
+    val rows = remember {
+        listOf(
+            listOf("1", "2", "3"),
+            listOf("4", "5", "6"),
+            listOf("7", "8", "9"),
+            listOf(".", "0", "BACKSPACE")
+        )
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        rows.forEach { row ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                row.forEach { key ->
+                    val isBack = key == "BACKSPACE"
+                    val keyShape = RoundedCornerShape(14.dp)
+                    val a11yLabel = when (key) {
+                        "BACKSPACE" -> "Backspace"
+                        "." -> "Decimal point"
+                        else -> "Digit $key"
+                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .clip(keyShape)
+                            .background(colors.elevatedSurface)
+                            .border(BorderStroke(0.75.dp, colors.divider), keyShape)
+                            .candyPressable(
+                                onClick = { onKeyPress(key) },
+                                onClickLabel = a11yLabel
+                            )
+                            .semantics { contentDescription = a11yLabel },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (isBack) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.Backspace,
+                                contentDescription = null,
+                                tint = colors.primaryText,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        } else {
+                            Text(
+                                text = key,
+                                style = typography.cardTitle.copy(fontSize = 20.sp, fontWeight = FontWeight.SemiBold),
+                                color = colors.primaryText
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 }

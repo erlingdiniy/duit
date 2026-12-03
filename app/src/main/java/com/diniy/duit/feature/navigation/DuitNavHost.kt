@@ -746,7 +746,10 @@ fun DuitAppShell(
             walletRepository = container.walletRepository,
             categoryRepository = container.categoryRepository,
             planningRepository = container.planningRepository,
-            previewModeController = container.previewModeController
+            previewModeController = container.previewModeController,
+            cardRepository = container.cardRepository,
+            userPreferencesRepository = container.userPreferencesRepository,
+            automationRepository = container.automationRepository
         )
     )
     val planningViewModel: PlanningViewModel = viewModel(
@@ -1140,6 +1143,7 @@ fun DuitAppShell(
                                         receiptDraftTxId = null
                                         showReceiptVault = true
                                     }) else null,
+                                    onOpenAutomation = { walletsSubTool = com.diniy.duit.feature.hub.HubTool.AUTOMATION },
                                     onEnablePreview = activityViewModel::enableSamplePreview,
                                     onExitPreview = activityViewModel::exitSamplePreview,
                                     onDismissError = activityViewModel::dismissError
@@ -1347,15 +1351,19 @@ fun DuitAppShell(
             existingTransaction = existingTx,
             defaultWalletId = homeState.appSettings.defaultWalletId,
             isSubmitting = activityState.isSubmitting,
+            cards = homeState.cards,
+            appSettings = homeState.appSettings,
+            onOpenCommissionTools = quickAddCommissionCallback,
             onManageCategories = { type ->
                 categoryInitialType = type
                 showCategorySheet = true
             },
-            onSubmit = { transaction, startNewCycle, cycleLabel, onError ->
+            onSubmitWithCard = { transaction, startNewCycle, cycleLabel, cardId, onError ->
                 activityViewModel.saveTransaction(
                     transaction = transaction,
                     startNewSalaryCycle = startNewCycle,
                     salaryCycleLabel = cycleLabel,
+                    cardId = cardId,
                     onSuccess = {
                         showTransactionEditor = false
                         editingTransactionId = null

@@ -2205,6 +2205,16 @@
     <string name="st_motion_intensity">Motion</string>
     <string name="st_reduce_motion">Reduce motion</string>
     <string name="st_reduce_motion_sub">Snap transitions immediately for comfort</string>
+    <string name="tx_card_credit_hint">Added to credit card balance; repay from a wallet later.</string>
+    <string name="tx_card_debit_hint">Linked to %1$s — one deduction, never counted twice.</string>
+    <string name="tx_deposit_wallet">Deposit to wallet</string>
+    <string name="tx_from_wallet">From wallet</string>
+    <string name="tx_keypad_clear">Clear</string>
+    <string name="tx_less_details">Less details</string>
+    <string name="tx_more_details">More details</string>
+    <string name="tx_none_card">Wallet only</string>
+    <string name="tx_pay_wallet">Pay from wallet</string>
+    <string name="tx_pay_with_card">Card (optional)</string>
     <string name="m_ui_balanced_desc">Smooth everyday spring physics</string>
     <string name="m_ui_expressive_desc">Livelier springs and depth</string>
     <string name="m_ui_maximum">Maximum</string>
