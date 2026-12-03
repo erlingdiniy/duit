@@ -4,6 +4,7 @@ Status: **Verified** = code + automated tests + checked on emulator · **Impleme
 A screen existing is not "verified". Update this file at every checkpoint. Branch: `feat/v12-dev` (not merged, not published).
 
 ## Checkpoint log
+- **CP21** `b8c7a8b`..`960fb4b` Shared Finance signed history checkpoints; BM for ~1,000 more strings; Web/Desktop companions; Wear OS companion; Glance widget string crash fix.
 - **CP1 2026-12-02** `31d2460` Financial Hub + 9 calculators.
 - **CP2** `25ce701` Room v15 (assets, valuations, automation inbox, rules) + backup + engines.
 - **CP3** `d58920d` Net Worth, Smart Automation, Financial Health screens; Home "Financial overview".
@@ -58,7 +59,6 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 | 4 | Receipt OCR (Tesseract, eng+msa, on-device) + review form + Receipt Vault | Verified | Emulator, 10 synthetic receipt photos: totals 10/10, merchants 10/10, dates 10/10, ~0.96 s avg, native heap peak ~80-92 MB. Real thermal receipts will score lower; never auto-saved |
 | 4 | PDF statement import (embedded text; OCR for scanned pages) | Partial | Text and scanned synthetic PDFs import with duplicate detection on emulator; no Malaysian bank layout validated yet, every row reviewed |
 | 5 | Health score, 30-day projection, anomalies | verified | Rule-based, explained per factor |
-| 5 | Assistant, personality v2, budget recommendations, simulator | not started | Money Personality (v11) exists |
 | 6 | Net worth, assets with gain, asset value history chart | Verified | Chart uses manual valuations; wallets have no history |
 | 6 | Financial freedom projection | verified | |
 | 6 | Dividends, contributions/withdrawals, total return, XIRR, 12-month yield | Verified | Unit-tested; emulator CP15: RM10,000 in (2025-12-02), RM500 dividend (2026-06-01), value RM11,000 → gain RM1,500, total 15.00%, XIRR 15.37%, yield 4.54% (hand-checked) |
@@ -67,12 +67,8 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 | 7 | Salary, EPF, SOCSO, EIS, PCB | partial | Estimates (EPF bands approximated, PERKESO band midpoint, PCB = yearly tax ÷ 12) |
 | 7 | Income tax YA2025, zakat, Raya/Wedding/Haji planner | verified | Re-check tax table with HASiL before public release |
 | 7 | EPF/ASB/TH/SSPN tracking | partial | As manual assets in Net Worth; no dedicated trackers |
-| 7 | PTPTN tracker, road tax planner | not started | |
 | 8 | Housing/personal/car loan, affordability, snowball vs avalanche | verified | Debt planner uses manual entry, not saved debts yet |
-| 8 | Unified debt dashboard, credit card manager | not started | |
 | 9 | Monthly Replay, heatmap, month-on-month, private share text | verified | Share text has percentages only |
-| 9 | Weekly replay, Yearly Wrapped, PDF/Excel reports | not started | CSV export (v11) exists |
-| 10 | Business Mode | not started | Needs Spaces first |
 | 11 | Bill split (service + SST) | verified | Offline, not saved |
 | 11 | Couple/family sync, shared wallets, wishlist, journal | not started / blocked | Real multi-user sync needs authenticated encrypted backend (owner decision) |
 | 12 | Quick Settings tile, launcher shortcuts | verified | |
@@ -80,14 +76,15 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 | 12 | Stable sync ids for every ledger row (schema v19) | Verified | Unit: migration 18→19 backfill, REPLACE keeps id, tombstones, backup round trip, legacy backups, damaged records rejected, all v1→19 migration chains. Emulator: upgrade with existing data, new wallet, sync push v4 + up to date |
 | 12 | Record-level merge ("Merge both"): three-way per column against the last synced file, running totals (wallet balance, paidSen, allocatedSen, stockMilli) add both deltas, timestamps take the later value, other double edits last-writer-wins and listed, delete-vs-edit keeps the row, references re-linked through sync ids (incl. obligation payments and late links), preview before apply, safety backup, one transaction | Verified | 7 unit tests (balances add up, FK relink with clashing local ids, symmetry, no double count with the new base, LWW conflict, delete propagation, polymorphic + second-pass links, reference map vs schema). Two emulators (file copied between them as the shared folder): join, independent wallets on each, merge preview "+1 new", merge → v6, other device pulls, both up to date with 5 wallets |
 | 11 | Shared Finance (Beta): spaces apart from the personal ledger; one encrypted log per member in a shared folder (AES-256-GCM, ECDSA P-256 signatures); invite by QR or 12-character code shown in person (24 h; carries no key: the code is a 60-bit hash of the admin-signed invite placed in the folder, so a swapped admin key is detected); join request sealed to the admin (ECDH) and signed by the joiner; space keys granted only on approval; admin approves only after both phones show the same 6-digit safety code; revoke = new space key wrapped (ECDH + HKDF) for remaining members, later entries from the revoked member ignored; shared expenses, equal split in sen, balances, fewest-steps settle-up, record payment, delete own entries | Partial (logic verified; real Drive + physical camera blocked) | Unit tests: invite typo/expiry, pending until approved, forged member/admin/tampered file ignored, admin-signed key grants only, revoke cuts off and re-keys, balances sum to zero, QR round trip. Two emulators with files copied between them (CP19 rerun): typed code in lower case with O for 0, join request, admin sees pending with matching safety code, approve → "approved, waiting for their phone", joiner approved on first refresh, RM40 expense → RM20 each way. CP18 run: create, invite, join, matching safety code, approve, RM30 expense → RM15 each way on both phones, revoke → revoked phone can't read new data and is told so, history kept. CP20 (two emulators, folder copied by ADB = simulated sync, not real Drive): upgrade from CP18/CP19 rotated the key once on all 3 admin spaces, approved members picked up the new key and re-sealed their files, revoked member stays locked out; expired invite files removed after the clock passed 24 h, handled join files removed; revoked phone removed the space, rejoined with the typed code, safety codes matched, approved; concurrent entries on both phones converged to the same balances; delete propagated; half-written own file repaired on refresh; RM 12.33 split 617/616 sen. Unit: kept-history vs rollback/rewrite/duplicates, replayed entries, concurrent entries in any order, 200 random ledgers (exact split, balances zero, settle-up clears in ≤ n-1 steps). Camera: system camera opens from Join, photo returns, "no QR found" shown; scanning the QR itself not done (emulator camera can't aim at the poster) — needs a physical phone |
-| 12 | Wear OS, desktop, web companions | Not started | |
-| 12 | Voice entry, interactive notifications, tablet layouts | not started | |
+| 12 | Web + Desktop companions (offline, read-only view of an encrypted `.duitbackup`: overview, transactions, wallets, monthly reports) | Verified | `companions/`. Node tests decrypt a fixture made by the real `BackupCryptoEngine` (checksum verified, wrong password and header tampering refused); localhost page in browser pane 412 px and 1440 px; `file://` load checked in headless Edge. CSP `connect-src 'none'`. No sync, no native installer (signing costs money) |
+| 12 | Wear OS companion: Safe to Spend glance (hidden until tap; no amounts sent when phone masks widgets), quick expense to the Automation Inbox | Implemented (unverified on device) | Protocol + phone receiver unit tests (inbox insert, replay, bad input), `:wear:assembleBenchmark`. Not run on a watch: no Wear OS image installed, and emulator pairing needs the Wear OS app with a Google sign-in. QA ids only; no production watch build (needs the production key) |
+| 12 | Voice entry, interactive notifications, tablet layouts | not started | Deferred to the UI/IA overhaul (tablet layout is part of it) |
 | 13 | Mono. theme (light/dark) | Verified | AA contrast test; dark switch fixed (CP12) |
 | 13 | Mono. widget skin (flat white/black cards, ink bars, Widget Studio "Mono." style) | Verified | CP20 emulator: Wallets + Safe to Spend pinned from Widget Studio, Mono light/dark and Candy checked. Fixed: Candy header art, sparkle and coral bar were still drawn on Mono./Verde. widgets |
 | 13 | Widget Studio entry + placement | Verified | CP20: "Add to Home screen" pins through the launcher; style switch updates placed widgets |
-| 13 | BM localisation: app-language setting (Android 13+ per-app locale, older via attachBaseContext), `values-ms` | Partial | Verified on emulator: switch in Appearance, recreate in place. Translated: setup/onboarding module step, Settings main list, nav, widget names, and (CP20) Home, Transaction editor, Insights, Budgets — static labels only. Most other screens still English (see Next tasks) |
+| 13 | BM localisation: app-language setting (Android 13+ per-app locale, older via attachBaseContext), `values-ms` | Partial | CP21: 1,310 EN / 1,309 MS strings (only `app_name` untranslated), placeholders checked by `StringsParityTest`; templates use positional `%1$s`; lock-screen notifications, shortcuts, QS tile, biometric prompt and model text (onboarding, tax categories, stickers, notification categories, settings sections) via `ModelText.tr()`. Emulator: Home mostly BM at font scale 1.3. Still English: values computed outside Compose (e.g. "5 wallets", "Protected"), wallet type names, PDF/XLSX report content, Insights/LittleWins calculator text, Dev Center (owner-only) |
 | 13 | Custom accents, app icons, Lite mode | Not started | |
-| 14 | Developer Center 4.0 | not started | 3.0 untouched; Mono maps to Verde tokens there |
+| 14 | Developer Center 4.0 | Blocked (no 4.0 spec) | 3.0 re-verified CP21: console 15/15 and worker 3/3 tests. No 4.0 scope is written anywhere, so nothing new was invented; Owner Mode, Worker + D1, WIF untouched |
 | 7 | PCB/MTD (LHDN computerised formula, YTD, cat 1/2/3, children, 5-sen rounding, RM10 minimum) | Partial | Formula unit-tested against hand calculation; not yet cross-checked with LHDN e-PCB; bonus/BIK not covered |
 | 7 | Road tax (Peninsular private saloon), PTPTN payoff | Verified | Other regions/EV not covered (labelled) |
 | 3 | Provider package IDs | Verified | Checked on Google Play listings 2 Dec 2026 |
@@ -106,7 +103,12 @@ A screen existing is not "verified". Update this file at every checkpoint. Branc
 | 12 | Automatic encrypted backup to chosen folder incl. Google Drive (system picker), schedule, history, restore | Verified | Emulator: local folder; Google Drive provider not tested on emulator (needs a signed-in Drive app) |
 | 15 | Full suite green, isolation check | Verified | See below |
 
-## Last verification (CP20)
+## Last verification (CP21)
+- `:app:testDebugUnitTest` 400/400, `:app:testBetaUnitTest` 433 (4 skipped; the test JVM died twice with two emulators running, passed after closing one), `:app:assembleBeta`, `:app:verifyBetaReleaseIsolation`, `:app:assembleBenchmark`, `:wear:assembleBenchmark`; `node --test companions/web/core.test.cjs` 3/3; Dev console 15/15, worker 3/3.
+- QA APK `duit-12.0.0-qa-bench.apk` SHA-256 `9fa0e2d00b8df0b36278719da17404e2fd535faca95d1adb2dcd8c2fbaa21a57`; watch `duit-12.0.0-qa-wear-bench.apk` `bc71d21676550acf237e56c44ad1aa4a6a45780cbb172e472f53b80cd4ae8486`.
+- Shared Finance (emulators, file copy only, not real Drive): admin refresh writes checkpoints, members accept them with no warning; truncated file repaired; "Shared expense" fallback title.
+
+## Previous verification (CP20)
 - `:app:testDebugUnitTest` 394/394, `:app:testBetaUnitTest` 427 (4 skipped), `assembleBeta`, `verifyBetaReleaseIsolation`, `assembleBenchmark` (one task per run).
 - Emulators `emulator-5554` (admin) + `emulator-5556` (member), `com.diniy.duit.bench` only; shared folder copied with ADB (simulated sync, not Google Drive). No physical device connected.
 - After the device run: own-file warning hidden once the file is rewritten (unit/compile only), blank-title fallback label (compile only).
