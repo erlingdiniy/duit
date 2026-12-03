@@ -338,7 +338,7 @@ fun CommitmentDetailSheet(
                     )
                 }
                 PrismaticBadge(
-                    label = if (c.isArchived) "Archived" else summary.displayState.label,
+                    label = if (c.isArchived) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_archived) else summary.displayState.label,
                     containerColor = glass.peachContainer,
                     contentColor = glass.onPeachContainer
                 )
@@ -453,7 +453,7 @@ fun CommitmentDetailSheet(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_edit), onClick = onEdit, variant = PrismaticButtonVariant.Secondary)
                 PrismaticButton(
-                    text = if (c.isArchived) "Restore" else "Archive",
+                    text = if (c.isArchived) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_restore_3cbe) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_archive),
                     onClick = { onToggleArchive(c.id, !c.isArchived) { errorText = it } },
                     variant = PrismaticButtonVariant.Ghost
                 )
@@ -724,7 +724,7 @@ fun PayLaterDetailSheet(
                     )
                 }
                 PrismaticBadge(
-                    label = if (summary.isSettled) "Settled" else summary.progressPercentDisplay,
+                    label = if (summary.isSettled) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_settled_7fb3) else summary.progressPercentDisplay,
                     containerColor = glass.lavenderContainer,
                     contentColor = glass.onLavenderContainer
                 )
@@ -839,7 +839,7 @@ fun PayLaterDetailSheet(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_edit), onClick = onEdit, variant = PrismaticButtonVariant.Secondary)
                 PrismaticButton(
-                    text = if (plan.isArchived) "Restore" else "Archive",
+                    text = if (plan.isArchived) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_restore_3cbe) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_archive),
                     onClick = { onToggleArchive(plan.id, !plan.isArchived) { errorText = it } },
                     variant = PrismaticButtonVariant.Ghost
                 )
@@ -928,7 +928,7 @@ fun DebtEditorSheet(
         Spacer(Modifier.height(10.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PrismaticButton(
-                text = dueDateEpochDay?.let { DateTimeFormatters.formatEpochDay(it) } ?: "Set due date (optional)",
+                text = dueDateEpochDay?.let { DateTimeFormatters.formatEpochDay(it) } ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_set_due_date_optional_25c4),
                 onClick = { showDatePicker = true },
                 variant = PrismaticButtonVariant.Secondary,
                 modifier = Modifier.weight(1f)
@@ -1055,7 +1055,7 @@ fun DebtDetailSheet(
 
     PrismaticModalBottomSheet(
         title = debt.counterpartyName,
-        subtitle = "${debt.direction.displayName} · ${debt.title.ifBlank { "Personal debt" }}",
+        subtitle = "${debt.direction.displayName} · ${debt.title.ifBlank { androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_personal_debt_08f7) }}",
         onDismissRequest = onDismiss
     ) {
         if (errorText != null) {
@@ -1079,7 +1079,7 @@ fun DebtDetailSheet(
                     )
                 }
                 PrismaticBadge(
-                    label = if (summary.isSettled) "Settled" else summary.progressPercentDisplay,
+                    label = if (summary.isSettled) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_settled_7fb3) else summary.progressPercentDisplay,
                     containerColor = if (isOwe) glass.peachContainer else glass.aquaContainer,
                     contentColor = if (isOwe) glass.onPeachContainer else glass.onAquaContainer
                 )
@@ -1102,7 +1102,7 @@ fun DebtDetailSheet(
             Spacer(Modifier.height(12.dp))
             if (!showSettleForm) {
                 PrismaticButton(
-                    text = if (isOwe) "Record Repayment" else "Record Receipt",
+                    text = if (isOwe) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_record_repayment_9f99) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_record_receipt_5b90),
                     onClick = {
                         amountInput = MyrFormatter.formatInputValue(summary.outstandingSen)
                         showSettleForm = true
@@ -1111,7 +1111,7 @@ fun DebtDetailSheet(
                 )
             } else {
                 PrismaticGlassCard(modifier = Modifier.fillMaxWidth(), tier = GlassCardTier.Muted, contentPadding = PaddingValues(14.dp)) {
-                    Text(if (isOwe) "Pay from wallet" else "Deposit into wallet", style = MaterialTheme.typography.labelLarge)
+                    Text(if (isOwe) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_pay_from_wallet) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_deposit_into_wallet_5a23), style = MaterialTheme.typography.labelLarge)
                     Spacer(Modifier.height(6.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         activeWallets.forEach { w ->
@@ -1136,7 +1136,7 @@ fun DebtDetailSheet(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel), onClick = { showSettleForm = false }, variant = PrismaticButtonVariant.Secondary, enabled = !isSubmitting, modifier = Modifier.weight(1f))
                         PrismaticButton(
-                            text = if (isOwe) "Confirm Pay" else "Confirm Receipt",
+                            text = if (isOwe) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_confirm_pay) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_confirm_receipt_02c1),
                             isLoading = isSubmitting,
                             enabled = !isSubmitting,
                             onClick = {
@@ -1165,7 +1165,7 @@ fun DebtDetailSheet(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_edit), onClick = onEdit, variant = PrismaticButtonVariant.Secondary)
                 PrismaticButton(
-                    text = if (debt.isArchived) "Restore" else "Archive",
+                    text = if (debt.isArchived) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_restore_3cbe) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_archive),
                     onClick = { onToggleArchive(debt.id, !debt.isArchived) { errorText = it } },
                     variant = PrismaticButtonVariant.Ghost
                 )

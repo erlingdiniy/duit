@@ -148,7 +148,7 @@ fun MoneyPersonalityTeaserCard(state: MoneyPersonalityUiState, onOpen: () -> Uni
     val colors = SpatialTheme.colors
     val type = SpatialTheme.typography
     val assigned = state.result as? PersonalityResult.Assigned
-    CandyBubbleCard(tone = CandyTone.Peach, onClick = onOpen, onClickLabel = "Open Money Personality") {
+    CandyBubbleCard(tone = CandyTone.Peach, onClick = onOpen, onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_open_money_personality_463e)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             PersonalityMascot(assigned?.personality, 64.dp,
                 Modifier.semantics { contentDescription = assigned?.personality?.title?.let { "$it mascot" } ?: "Money buddy mascot" })
@@ -228,10 +228,10 @@ fun MoneyPersonalityScreen(
                 )
             }
             result is PersonalityResult.NoClearPattern -> {
-                PersonalityCard(null, state.month, title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_still_finding_your_style), tagline = "Your month didn't lean strongly one way, and that's perfectly fine.")
+                PersonalityCard(null, state.month, title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_still_finding_your_style), tagline = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_your_month_didn_t_lean_strongly_on_07f5))
             }
             result is PersonalityResult.NotEnoughData -> {
-                PersonalityCard(null, state.month, title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_not_enough_data_yet), tagline = "Keep logging and your personality will appear.")
+                PersonalityCard(null, state.month, title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_not_enough_data_yet), tagline = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_keep_logging_and_your_personality__8f03))
                 Spacer(Modifier.height(8.dp))
                 Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_we_need), style = type.inputLabel, color = colors.secondaryText)
                 result.missing.forEach { Text("• $it", style = type.supportingInfo, color = colors.secondaryText) }

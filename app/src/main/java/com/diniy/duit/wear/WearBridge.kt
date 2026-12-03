@@ -31,12 +31,17 @@ object WearBridge {
     }
 
     /** Puts a watch entry in the Automation Inbox for review on the phone; never writes the ledger directly. */
-    suspend fun receiveQuickAdd(context: Context, bytes: ByteArray, nowMs: Long = System.currentTimeMillis()): Boolean {
+    suspend fun receiveQuickAdd(
+        context: Context,
+        bytes: ByteArray,
+        nowMs: Long = System.currentTimeMillis(),
+        dao: com.diniy.duit.data.local.dao.AutomationDao = DuitDatabase.getInstance(context).automationDao()
+    ): Boolean {
         val q = WearProtocol.decode(bytes) ?: return false
         val fingerprint = MessageDigest.getInstance("SHA-256").digest("wear|${q.id}".toByteArray())
             .joinToString("") { "%02x".format(it) }
         // A replayed id hits the unique fingerprint and is ignored; it is still acknowledged.
-        DuitDatabase.getInstance(context).automationDao().insertIfNew(
+        dao.insertIfNew(
             AutomationInboxEntity(
                 providerKey = PROVIDER_KEY, direction = "EXPENSE", amountSen = q.amountSen,
                 merchant = q.note.ifBlank { "Watch entry" }, postedAtEpochMs = nowMs, fingerprint = fingerprint,

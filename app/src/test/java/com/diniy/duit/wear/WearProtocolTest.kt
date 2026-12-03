@@ -36,12 +36,15 @@ class WearReceiveTest {
     @Test
     fun quickAddLandsInInboxOnceAndInvalidIsIgnored() = kotlinx.coroutines.runBlocking {
         val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val db = androidx.room.Room.inMemoryDatabaseBuilder(ctx, com.diniy.duit.data.local.DuitDatabase::class.java).allowMainThreadQueries().build()
+        val dao = db.automationDao()
         val id = "fedcba9876543210fedcba9876543210"
         val bytes = WearProtocol.encode(QuickAdd(id, 1250, "Teh tarik"))
-        org.junit.Assert.assertTrue(WearBridge.receiveQuickAdd(ctx, bytes, 1_000L))
-        org.junit.Assert.assertTrue(WearBridge.receiveQuickAdd(ctx, bytes, 2_000L)) // replay: acknowledged, not duplicated
-        org.junit.Assert.assertFalse(WearBridge.receiveQuickAdd(ctx, "v1|bad".toByteArray()))
-        val pending = com.diniy.duit.data.local.DuitDatabase.getInstance(ctx).automationDao().observePending().first()
+        org.junit.Assert.assertTrue(WearBridge.receiveQuickAdd(ctx, bytes, 1_000L, dao))
+        org.junit.Assert.assertTrue(WearBridge.receiveQuickAdd(ctx, bytes, 2_000L, dao)) // replay: acknowledged, not duplicated
+        org.junit.Assert.assertFalse(WearBridge.receiveQuickAdd(ctx, "v1|bad".toByteArray(), dao = dao))
+        val pending = dao.observePending().first()
+        db.close()
         assertEquals(1, pending.size)
         assertEquals(1250L, pending.single().amountSen)
         assertEquals("Teh tarik", pending.single().merchant)

@@ -307,7 +307,7 @@ fun ReceiptVaultScreen(
                                 ) {
                                     CandyIconBlob(Icons.Rounded.ReceiptLong, CandyTone.Sunny, size = 56.dp, solid = true)
                                     Text(
-                                        text = if (state.allReceipts.isEmpty()) "No receipts saved" else "No matching receipts",
+                                        text = if (state.allReceipts.isEmpty()) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_receipts_saved_4e36) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_matching_receipts_78f0),
                                         style = type.sectionHeading,
                                         color = colors.primaryText
                                     )
@@ -792,7 +792,7 @@ fun ReceiptEditorSheet(
         val linkedTx = linkedTxId?.let { id -> linkableTransactions.firstOrNull { it.id == id } }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SpatialGlassButton(
-                text = linkedTx?.title ?: "Standalone",
+                text = linkedTx?.title ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_standalone_1d10),
                 variant = SpatialButtonVariant.SecondaryGlass,
                 onClick = { showTxPicker = true },
                 modifier = Modifier.weight(1f)
@@ -1024,7 +1024,7 @@ internal fun ReceiptDetailSheet(
         Spacer(Modifier.height(14.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SpatialGlassButton(
-                text = if (receipt.isLinked) "Change Link" else "Attach Tx",
+                text = if (receipt.isLinked) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_change_link_d940) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_attach_tx_15bc),
                 variant = SpatialButtonVariant.SecondaryGlass,
                 onClick = { showLinkPicker = true },
                 modifier = Modifier.weight(1f)
@@ -1139,7 +1139,7 @@ private fun TransactionLinkPickerDialog(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(14.dp))
-                                .clickable(onClickLabel = "Keep standalone") { onSelect(null) }
+                                .clickable(onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_keep_standalone_0df2)) { onSelect(null) }
                                 .padding(horizontal = 10.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {

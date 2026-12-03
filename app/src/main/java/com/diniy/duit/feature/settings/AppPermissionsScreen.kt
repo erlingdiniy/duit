@@ -178,7 +178,7 @@ fun AppPermissionsScreen(
                     badgeText = notifStatus,
                     badgeTone = notifTone,
                     description = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_used_to_alert_you_before_bill_due_da),
-                    actionLabel = if (hasOsNotificationPermission) "Android Notification Settings" else "Grant Notification Access",
+                    actionLabel = if (hasOsNotificationPermission) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_android_notification_settings_a1f5) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_grant_notification_access_6e4d),
                     actionIcon = if (hasOsNotificationPermission) Icons.Rounded.Settings else Icons.Rounded.CheckCircle,
                     onAction = {
                         haptic(HapticFeedbackType.TextHandleMove)

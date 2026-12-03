@@ -181,7 +181,7 @@ fun NotificationCentreScreen(
                                 )
                             }
                             PrismaticButton(
-                                text = if (permissionRequester.isPromptBlockedBySystem) "Open Notification Settings" else "Notification Settings",
+                                text = if (permissionRequester.isPromptBlockedBySystem) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_open_notification_settings_12e5) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_notification_settings_e0a9),
                                 onClick = permissionRequester.openNotificationSettings,
                                 variant = if (permissionRequester.isPromptBlockedBySystem) {
                                     PrismaticButtonVariant.Primary
@@ -246,7 +246,7 @@ fun NotificationCentreScreen(
                         } else {
                             "Notifications are currently turned off in Notification Settings."
                         },
-                        actionLabel = "Notification Settings",
+                        actionLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_notification_settings_e0a9),
                         onActionClick = onOpenSettings
                     )
                 }
@@ -447,7 +447,7 @@ private fun NotificationHistoryRowCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = if (maskAmounts) "Amounts hidden by Privacy settings · Open to review" else item.message,
+                    text = if (maskAmounts) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_amounts_hidden_by_privacy_settings_2a69) else item.message,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,

@@ -138,7 +138,7 @@ fun EditWalletSheet(
                     }
                 },
                 enabled = canEditOpeningBalance,
-                label = if (canEditOpeningBalance) "Opening balance" else "Current balance",
+                label = if (canEditOpeningBalance) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_opening_balance) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_current_balance_a234),
                 supportingText = if (canEditOpeningBalance) {
                     "Editable while this wallet has no recorded transactions."
                 } else {

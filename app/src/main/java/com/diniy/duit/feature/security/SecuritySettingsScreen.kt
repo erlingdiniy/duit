@@ -136,7 +136,7 @@ fun SecuritySettingsScreen(
                             )
                         }
                         PrismaticBadge(
-                            label = if (appLockState.isAppLockEnabled) "Protected" else "Off",
+                            label = if (appLockState.isAppLockEnabled) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_protected_2853) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_off_e3de),
                             containerColor = if (appLockState.isAppLockEnabled) glass.aquaContainer else glass.glassSurfaceMuted,
                             contentColor = if (appLockState.isAppLockEnabled) glass.onAquaContainer else MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -307,7 +307,7 @@ fun SecuritySettingsScreen(
                     tier = GlassCardTier.Standard,
                     accentTint = glass.lavenderAccent,
                     onClick = onOpenNotificationsSettings,
-                    onClickLabel = "Open Notification preferences"
+                    onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_open_notification_preferences_a6bd)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),

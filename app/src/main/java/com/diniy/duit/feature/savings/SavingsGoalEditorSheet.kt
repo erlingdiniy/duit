@@ -150,7 +150,7 @@ fun SavingsGoalEditorSheet(
             verticalAlignment = Alignment.CenterVertically
         ) {
             PrismaticButton(
-                text = targetDateEpochDay?.let { DateTimeFormatters.formatEpochDay(it) } ?: "Pick target date",
+                text = targetDateEpochDay?.let { DateTimeFormatters.formatEpochDay(it) } ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_pick_target_date_0c0b),
                 onClick = { showDatePicker = true },
                 variant = PrismaticButtonVariant.Secondary,
                 modifier = Modifier.weight(1f)

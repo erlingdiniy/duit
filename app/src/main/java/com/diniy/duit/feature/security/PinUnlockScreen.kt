@@ -211,7 +211,7 @@ fun PinUnlockScreen(
                         value = resetConfirmInput,
                         onValueChange = { resetConfirmInput = it },
                         label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_type_reset_to_confirm),
-                        placeholder = "RESET",
+                        placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_reset_995f),
                         enabled = !isResetting
                     )
                 }
@@ -229,7 +229,7 @@ fun PinUnlockScreen(
                     }
                 ) {
                     Text(
-                        text = if (isResetting) "Resetting..." else "Erase & Reset",
+                        text = if (isResetting) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_resetting_ee41) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_erase_reset_5279),
                         color = if (canConfirmReset) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }

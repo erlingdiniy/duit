@@ -112,7 +112,7 @@ internal fun LazyListScope.deviceSyncTool() = item(key = "devicesync") {
                         })
                     }
                     is SyncDecision.Conflict -> {
-                        Text(if (d.firstJoin) "Join this sync folder" else "Both devices changed", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+                        Text(if (d.firstJoin) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_join_this_sync_folder_3cf6) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_both_devices_changed_fbdd), style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
                         ResultCard("In the folder: ${d.remote.writerDeviceName}, ${when_(d.remote.writtenAtEpochMs)}", remoteRows,
                             note = if (d.firstJoin) "This device has never synced with this folder. Choose which data to keep. The other side is replaced, after a safety backup."
                             else if (ck.canMerge) "Both devices changed since the last sync. Merge keeps both; or choose one side to keep."

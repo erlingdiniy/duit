@@ -159,7 +159,7 @@ private fun HelpTopicCard(
         Column(
             Modifier
                 .fillMaxWidth()
-                .clickable(role = Role.Button, onClickLabel = if (expanded) "Collapse" else "Expand", onClick = onToggle)
+                .clickable(role = Role.Button, onClickLabel = if (expanded) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_collapse_9cf1) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_expand_9869), onClick = onToggle)
                 .semantics { stateDescription = if (expanded) "Expanded" else "Collapsed" }
                 .padding(16.dp)
         ) {
@@ -171,7 +171,7 @@ private fun HelpTopicCard(
             AnimatedVisibility(visible = expanded, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
                 Column(Modifier.padding(top = 12.dp)) {
                     Text(topic.answer, style = type.supportingInfo, color = colors.primaryText)
-                    val label = topic.link?.first ?: if (topic.opensFeedback && com.diniy.duit.BuildConfig.FEEDBACK_URL.isNotEmpty()) "Send feedback" else null
+                    val label = topic.link?.first ?: if (topic.opensFeedback && com.diniy.duit.BuildConfig.FEEDBACK_URL.isNotEmpty()) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_send_feedback_c431) else null
                     if (label != null) {
                         Spacer(Modifier.height(10.dp))
                         PrismaticButton(

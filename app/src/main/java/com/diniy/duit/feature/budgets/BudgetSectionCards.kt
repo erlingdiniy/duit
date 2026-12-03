@@ -306,7 +306,7 @@ fun BudgetWarningCalloutCard(
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = if (hasExceeded) "Budget limit exceeded" else "Budget threshold alert",
+                    text = if (hasExceeded) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_budget_limit_exceeded_e966) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_budget_threshold_alert_8718),
                     style = MaterialTheme.typography.titleSmall,
                     color = if (hasExceeded) MaterialTheme.colorScheme.error else glass.cautionText
                 )
@@ -358,7 +358,7 @@ fun BudgetOverviewCard(
             }
 
             PrismaticBadge(
-                label = if (hasBudgets) overview.overallUsedPercentDisplay else "No limit",
+                label = if (hasBudgets) overview.overallUsedPercentDisplay else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_limit_1085),
                 containerColor = if (isOver) MaterialTheme.colorScheme.errorContainer else glass.lavenderContainer,
                 contentColor = if (isOver) MaterialTheme.colorScheme.onErrorContainer else glass.onLavenderContainer
             )
@@ -390,7 +390,7 @@ fun BudgetOverviewCard(
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    text = if (isOver) "Overspent" else "Remaining",
+                    text = if (isOver) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_overspent_e152) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_remaining_cc63),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

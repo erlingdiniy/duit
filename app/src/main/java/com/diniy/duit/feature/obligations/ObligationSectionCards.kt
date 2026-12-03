@@ -300,7 +300,7 @@ fun CommitmentObligationCard(
                 Column(Modifier.weight(0.30f), horizontalAlignment = Alignment.CenterHorizontally) {
                     CandyMoneyText(maskedBalance(c.amountSen), type.transactionAmount, colors.primaryText, minorScale = 0.7f)
                     Spacer(Modifier.height(6.dp))
-                    val label = if (c.isArchived) "Archived" else summary.displayState.label
+                    val label = if (c.isArchived) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_archived) else summary.displayState.label
                     if (urgent && !c.isArchived) CandySticker(label, tone, tilt = -4f) else CandyStatusBadge(label, tone)
                 }
             }

@@ -140,7 +140,7 @@ fun NotificationSettingsScreen(
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
                         Text(
-                            text = if (uiState.hasOsPermission) "Allowed" else "Not allowed",
+                            text = if (uiState.hasOsPermission) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_allowed) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_not_allowed),
                             style = typography.caption,
                             color = if (uiState.hasOsPermission) colors.onIncomeContainer else colors.onWarningContainer
                         )

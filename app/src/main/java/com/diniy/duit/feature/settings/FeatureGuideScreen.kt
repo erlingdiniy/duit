@@ -134,7 +134,7 @@ fun FeatureGuideScreen(
                                     haptic(HapticFeedbackType.TextHandleMove)
                                     onReplayTour()
                                 },
-                                onClickLabel = "Replay Welcome Tour"
+                                onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_replay_welcome_tour)
                             )
                             .padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically,

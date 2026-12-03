@@ -104,7 +104,7 @@ fun LittleWinsTeaserCard(
     CandyBubbleCard(
         tone = CandyTone.Sunny,
         onClick = onOpen,
-        onClickLabel = "Open Little Wins Club",
+        onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_open_little_wins_club_a154),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -500,7 +500,7 @@ private fun LittleWinStickerCard(
                     )
                     Spacer(Modifier.width(8.dp))
                     CandyStatusBadge(
-                        text = if (item.isEarned) "Collected" else "${item.progressPercent}%",
+                        text = if (item.isEarned) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_collected_5b0f) else "${item.progressPercent}%",
                         tone = if (item.isEarned) CandyTone.Mint else CandyTone.Sky
                     )
                 }

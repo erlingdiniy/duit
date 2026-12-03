@@ -310,9 +310,9 @@ internal fun LazyListScope.automationTool() = item(key = "automation") {
             }
             Caption(mode.description)
             if (mode != AutomationMode.OFF) {
-                Caption(if (access) "Notification access is on." else "Notification access is off. duit. can't see payments until you allow it.")
+                Caption(if (access) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_notification_access_is_on_35b5) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_notification_access_is_off_duit_ca_c9be))
                 PrismaticButton(
-                    text = if (access) "Manage notification access" else "Allow notification access",
+                    text = if (access) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_manage_notification_access_d410) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_allow_notification_access_05f8),
                     variant = PrismaticButtonVariant.Secondary,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -333,11 +333,11 @@ internal fun LazyListScope.automationTool() = item(key = "automation") {
                 SpatialGlassCard(modifier = Modifier.fillMaxWidth()) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         val sign = if (type == TransactionType.INCOME) "+" else "-"
-                        Text("$sign${money(item.amountSen)} · ${item.merchant.ifBlank { "Unknown merchant" }}", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+                        Text("$sign${money(item.amountSen)} · ${item.merchant.ifBlank { androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_unknown_merchant_c395) }}", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
                         Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_x_confidence_x_d8ac, (com.diniy.duit.domain.automation.Kind.entries.firstOrNull { it.name == item.kind }?.label ?: "Payment"), (Providers.forKey(item.providerKey)?.displayName ?: if (item.providerKey == com.diniy.duit.wear.WearBridge.PROVIDER_KEY) "Wear OS" else item.providerKey), item.confidence))
                         val wallet = wallets.getOrNull(walletIndex)
                         PrismaticButton(
-                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_wallet_x_38ad, (wallet?.name ?: "Add a wallet first")),
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_wallet_x_38ad, (wallet?.name ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_a_wallet_first_cfc5))),
                             variant = PrismaticButtonVariant.Ghost,
                             enabled = wallets.size > 1,
                             onClick = { walletIndex = (walletIndex + 1) % wallets.size },
@@ -500,10 +500,10 @@ internal fun LazyListScope.csvImportTool() = item(key = "csv") {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         InputsCard {
             Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_pick_a_csv_excel_xlsx_or_pdf_stateme))
-            PrismaticButton(text = if (rows.isEmpty()) "Choose statement file" else "Choose another file", modifier = Modifier.fillMaxWidth(),
+            PrismaticButton(text = if (rows.isEmpty()) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_choose_statement_file_b297) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_choose_another_file_6235), modifier = Modifier.fillMaxWidth(),
                 onClick = { picker.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/pdf")) })
             val wallet = wallets.getOrNull(walletIndex)
-            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_into_wallet_x_4e79, (wallet?.name ?: "Add a wallet first")), variant = PrismaticButtonVariant.Ghost, enabled = wallets.size > 1,
+            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_into_wallet_x_4e79, (wallet?.name ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_a_wallet_first_cfc5))), variant = PrismaticButtonVariant.Ghost, enabled = wallets.size > 1,
                 modifier = Modifier.fillMaxWidth(), onClick = { walletIndex = (walletIndex + 1) % wallets.size })
             if (busy && rows.isEmpty()) Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_reading_the_file_on_this_phone))
             pdfNote?.let { Caption(it) }

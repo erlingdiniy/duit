@@ -290,7 +290,7 @@ internal fun LazyListScope.lifeTool() = item(key = "life") {
                             val spent = mine.sumOf { it.amountSen }
                             val budget = item.amountSen ?: 0
                             Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_spent_x_of_x_b24c, (money(spent)), (money(budget))) + if (spent > budget) "over by ${money(spent - budget)}" else "left ${money(budget - spent)}")
-                            mine.take(5).forEach { e -> Caption("• ${e.note.ifBlank { "Expense" }} ${money(e.amountSen)}") }
+                            mine.take(5).forEach { e -> Caption("• ${e.note.ifBlank { androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_expense) }} ${money(e.amountSen)}") }
                             LifeEntryRow(item.id, "Add expense", false)
                         }
                         LifeTab.GROUP -> {

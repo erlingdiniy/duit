@@ -112,14 +112,14 @@ fun SavingsChallengesSection(
             state.isLoading -> Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_loading_your_challenges), style = type.supportingInfo, color = colors.secondaryText)
             state.errorMessage != null -> PrismaticEmptyStateCard(
                 iconRes = R.drawable.ic_solar_planning, title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_challenges_didn_t_load), message = state.errorMessage,
-                actionLabel = "Retry", onActionClick = onRetry
+                actionLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_retry), onActionClick = onRetry
             )
             state.items.isEmpty() -> PrismaticEmptyStateCard(
                 iconRes = R.drawable.ic_solar_planning,
                 title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_grow_a_savings_garden),
-                message = if (state.activeGoals.isEmpty()) "Create a savings goal first, then turn it into a fun challenge."
+                message = if (state.activeGoals.isEmpty()) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_create_a_savings_goal_first_then_t_a7ea)
                 else "Pick a goal and save a little at a time. Every real deposit helps your garden grow.",
-                actionLabel = if (!isPreview && state.activeGoals.isNotEmpty()) "Start a Challenge" else null,
+                actionLabel = if (!isPreview && state.activeGoals.isNotEmpty()) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_start_a_challenge) else null,
                 onActionClick = if (!isPreview && state.activeGoals.isNotEmpty()) onCreate else null
             )
             else -> {
@@ -139,7 +139,7 @@ private fun ChallengeCard(item: ChallengeItem, onClick: () -> Unit) {
     val colors = SpatialTheme.colors
     val type = SpatialTheme.typography
     val p = item.progress
-    CandyBubbleCard(tone = CandyTone.Mint, onClick = onClick, onClickLabel = "Open challenge") {
+    CandyBubbleCard(tone = CandyTone.Mint, onClick = onClick, onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_open_challenge_44e1)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             CandyIconBlob(icon = item.challenge.type.icon(), tone = CandyTone.Mint, size = 44.dp,
                 modifier = Modifier.semantics { contentDescription = "${item.challenge.type.label()} challenge" })
@@ -219,7 +219,7 @@ fun ChallengeDetail(
                     contentAlignment = Alignment.Center
                 ) {
                     GardenIllustration(stage, 40.dp, muted = !earned,
-                        description = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_sticker_x_10b1, (stage.label()), (if (earned) "earned" else "not earned yet")))
+                        description = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_sticker_x_10b1, (stage.label()), (if (earned) "earned" else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_not_earned_yet_33aa))))
                 }
             }
         }
@@ -257,7 +257,7 @@ fun ChallengeDetail(
         if (!isPreview) {
             Spacer(Modifier.height(20.dp))
             SpatialGlassButton(
-                text = if (item.challenge.isPaused) "Resume Challenge" else "Pause Challenge",
+                text = if (item.challenge.isPaused) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_resume_challenge_eb74) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_pause_challenge_f574),
                 onClick = { onSetPaused(!item.challenge.isPaused) },
                 variant = SpatialButtonVariant.SecondaryGlass, modifier = Modifier.fillMaxWidth()
             )

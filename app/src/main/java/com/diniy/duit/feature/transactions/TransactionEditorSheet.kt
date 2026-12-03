@@ -166,7 +166,7 @@ fun TransactionEditorSheet(
     val displayError = localError ?: externalError
 
     PrismaticModalBottomSheet(
-        title = if (isEditMode) "Edit Transaction" else "New Transaction",
+        title = if (isEditMode) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_edit_transaction_8172) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_new_transaction_cfc6),
         subtitle = when (selectedType) {
             TransactionType.EXPENSE -> "Deducts from the selected wallet balance."
             TransactionType.INCOME -> "Adds directly to the selected wallet balance."

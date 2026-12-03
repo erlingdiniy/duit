@@ -514,7 +514,7 @@ fun BudgetDetailSheet(
                 }
 
                 PrismaticBadge(
-                    label = if (budget.isArchived) "Archived" else progress.usedPercentDisplay,
+                    label = if (budget.isArchived) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_archived) else progress.usedPercentDisplay,
                     containerColor = when (progress.warningLevel) {
                         BudgetWarningLevel.SAFE -> badgeBg
                         BudgetWarningLevel.APPROACHING_80 -> glass.peachContainer
@@ -648,7 +648,7 @@ fun BudgetDetailSheet(
                     variant = PrismaticButtonVariant.Secondary
                 )
                 PrismaticButton(
-                    text = if (budget.isArchived) "Restore" else "Archive",
+                    text = if (budget.isArchived) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_restore_3cbe) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_archive),
                     onClick = {
                         onToggleArchive(budget.id, !budget.isArchived) { err ->
                             errorText = err

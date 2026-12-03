@@ -43,7 +43,7 @@ fun HomeFinancialOverviewCard(onOpenHub: () -> Unit) {
     val now = remember { System.currentTimeMillis() }
     val health = remember(txs, liquid, monthlyDebt) { FinancialIntelligence.healthScore(txs, liquid, monthlyDebt, now) }
 
-    SpatialGlassCard(modifier = Modifier.fillMaxWidth(), onClick = onOpenHub, onClickLabel = "Open Financial Hub") {
+    SpatialGlassCard(modifier = Modifier.fillMaxWidth(), onClick = onOpenHub, onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_open_financial_hub_e3d1)) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_financial_overview), style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText, modifier = Modifier.semantics { heading() })
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

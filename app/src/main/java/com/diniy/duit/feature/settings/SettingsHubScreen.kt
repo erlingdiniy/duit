@@ -366,7 +366,7 @@ private fun SettingsHubOverviewScreen(
             }
         }
         item(key = "group_personal") {
-            com.diniy.duit.core.ui.components.SpatialGlassSection(title = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) "Preferences" else "Make it yours") {
+            com.diniy.duit.core.ui.components.SpatialGlassSection(title = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.setup_preferences) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_make_it_yours)) {
                 com.diniy.duit.core.ui.components.SpatialGlassCard(
                     modifier = Modifier.fillMaxWidth(),
                     tier = com.diniy.duit.core.ui.components.SpatialGlassTier.Standard,
@@ -437,7 +437,7 @@ private fun SettingsHubOverviewScreen(
                     SettingsGroupedSwitchItem(
                         icon = Icons.Rounded.Vibration,
                         accent = colors.peach,
-                        title = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) "Haptic Feedback" else "Haptic feedback",
+                        title = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_haptic_feedback_98d6) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_haptic_feedback_b0ba),
                         subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_gentle_vibration_on_taps),
                         checked = app.hapticFeedbackEnabled,
                         onCheckedChange = onSetHaptics
@@ -492,7 +492,7 @@ private fun SettingsHubOverviewScreen(
                                 icon = Icons.Rounded.Info,
                                 accent = colors.skyBlue,
                                 title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_usage_analytics),
-                                subtitle = if (app.usageAnalyticsEnabled) "On · Anonymous feature counts" else "Off · Anonymous feature counts",
+                                subtitle = if (app.usageAnalyticsEnabled) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_on_anonymous_feature_counts_d5e4) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_off_anonymous_feature_counts_c1a6),
                                 checked = app.usageAnalyticsEnabled,
                                 onCheckedChange = onSetUsageAnalytics
                             )
@@ -1120,7 +1120,7 @@ private fun FinancialPreferencesScreen(
                 if (settings.commissionFormulaConfig.isConfigured) {
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_saved_formula_x_x_a01c, (settings.commissionFormulaConfig.formulaName.ifBlank { "Custom rule" }), (settings.commissionFormulaConfig.rateBps / 100.0)),
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_saved_formula_x_x_a01c, (settings.commissionFormulaConfig.formulaName.ifBlank { androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_custom_rule_3bc9) }), (settings.commissionFormulaConfig.rateBps / 100.0)),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1170,7 +1170,7 @@ private fun FinancialPreferencesScreen(
     pendingAutoAdvance?.let { nextValue ->
         AlertDialog(
             onDismissRequest = { pendingAutoAdvance = null },
-            title = { Text(if (nextValue) "Enable Auto-Advance?" else "Disable Auto-Advance?") },
+            title = { Text(if (nextValue) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_enable_auto_advance_b949) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_disable_auto_advance_6830)) },
             text = {
                 Text(
                     if (nextValue) {

@@ -91,7 +91,7 @@ internal fun LazyListScope.autoBackupTool() = item(key = "autobackup") {
         if (files.isNotEmpty()) {
             ResultCard("Backup history", files.take(10).map { it.name.removePrefix("duit-auto-").removeSuffix(".duitbackup") to "${it.sizeBytes / 1024} KB" },
                 note = "Tap Restore under a backup to bring it back. Your current data is replaced only after you confirm.")
-            files.take(10).forEach { f -> HubRow(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_restore_x_7706, (f.name.removePrefix("duit-auto-").removeSuffix(".duitbackup"))), "Needs the backup password") { restoreTarget = f; restorePw = ""; confirmText = null; pending = null } }
+            files.take(10).forEach { f -> HubRow(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_restore_x_7706, (f.name.removePrefix("duit-auto-").removeSuffix(".duitbackup"))), androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_needs_the_backup_password_170f)) { restoreTarget = f; restorePw = ""; confirmText = null; pending = null } }
         }
         restoreTarget?.let { f ->
             InputsCard {

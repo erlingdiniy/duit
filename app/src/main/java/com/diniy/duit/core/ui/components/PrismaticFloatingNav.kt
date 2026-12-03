@@ -798,7 +798,7 @@ private fun LiquidGlassQuickAddFab(
                 interactionSource = interactionSource,
                 indication = null,
                 role = Role.Button,
-                onClickLabel = "Quick add transaction",
+                onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_quick_add_transaction_0a42),
                 onClick = onClick
             )
     ) {
@@ -876,7 +876,7 @@ private fun SpatialQuickAddCenterButton(
                 interactionSource = interactionSource,
                 indication = null,
                 role = Role.Button,
-                onClickLabel = "Quick add transaction",
+                onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_quick_add_transaction_0a42),
                 onClick = onClick
             ),
         contentAlignment = Alignment.Center
@@ -1201,7 +1201,7 @@ fun SpatialQuickAddSheet(
                     icon = Icons.Rounded.Category,
                     iconTint = if (colors.isDark) colors.aqua else Color(0xFF0F766E),
                     onClick = { closeThen { onOpenCategories() } },
-                    onClickLabel = "Manage categories",
+                    onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_manage_categories_eceed),
                     modifier = Modifier.fillMaxWidth(),
                     row = true
                 )
@@ -1341,7 +1341,7 @@ fun PureQuickActionSheetOverlay(
                         interactionSource = scrimInteraction,
                         indication = null,
                         role = Role.Button,
-                        onClickLabel = "Close",
+                        onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_close),
                         onClick = onDismiss
                     )
             )
@@ -1470,7 +1470,7 @@ fun PureQuickActionSheetOverlay(
                                         haptic(HapticFeedbackType.TextHandleMove)
                                         triggerAction { onSelectTransactionType(TransactionType.EXPENSE) }
                                     },
-                                    onClickLabel = "Record expense",
+                                    onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_record_expense_7db0),
                                     modifier = Modifier
                                         .weight(1f)
                                         .fillMaxHeight()
@@ -1486,7 +1486,7 @@ fun PureQuickActionSheetOverlay(
                                         haptic(HapticFeedbackType.TextHandleMove)
                                         triggerAction { onSelectTransactionType(TransactionType.INCOME) }
                                     },
-                                    onClickLabel = "Record income",
+                                    onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_record_income_385e),
                                     modifier = Modifier
                                         .weight(1f)
                                         .fillMaxHeight()
@@ -1511,7 +1511,7 @@ fun PureQuickActionSheetOverlay(
                                             haptic(HapticFeedbackType.TextHandleMove)
                                             triggerAction { onSelectTransactionType(TransactionType.TRANSFER) }
                                         },
-                                        onClickLabel = "Transfer between wallets",
+                                        onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_transfer_between_wallets_4d48),
                                         modifier = Modifier
                                             .weight(1f)
                                             .fillMaxHeight()
@@ -1527,7 +1527,7 @@ fun PureQuickActionSheetOverlay(
                                             haptic(HapticFeedbackType.TextHandleMove)
                                             triggerAction { onOpenCommissionTools() }
                                         },
-                                        onClickLabel = "Open commission tools",
+                                        onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_open_commission_tools_2721),
                                         modifier = Modifier
                                             .weight(1f)
                                             .fillMaxHeight()
@@ -1545,7 +1545,7 @@ fun PureQuickActionSheetOverlay(
                                         haptic(HapticFeedbackType.TextHandleMove)
                                         triggerAction { onSelectTransactionType(TransactionType.TRANSFER) }
                                     },
-                                    onClickLabel = "Transfer between wallets",
+                                    onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_transfer_between_wallets_4d48),
                                     modifier = Modifier.fillMaxWidth(),
                                     row = true
                                 )
@@ -1562,7 +1562,7 @@ fun PureQuickActionSheetOverlay(
                                     haptic(HapticFeedbackType.TextHandleMove)
                                     triggerAction { onOpenCategories() }
                                 },
-                                onClickLabel = "Manage categories",
+                                onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_manage_categories_eceed),
                                 modifier = Modifier.fillMaxWidth(),
                                 row = true
                             )
@@ -1981,7 +1981,7 @@ private fun PureQuickCloseOrb(
                 interactionSource = interaction,
                 indication = null,
                 role = Role.Button,
-                onClickLabel = "Close",
+                onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_close),
                 onClick = onClick
             ),
         contentAlignment = Alignment.Center

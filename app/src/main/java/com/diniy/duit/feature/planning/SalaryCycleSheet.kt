@@ -280,7 +280,7 @@ fun SalaryCycleSheet(
                         }
                         showDatePicker = false
                     }
-                ) { Text("OK") }
+                ) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_ok)) }
             },
             dismissButton = {
                 TextButton(onClick = { showDatePicker = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }

@@ -201,7 +201,7 @@ fun CommissionSourcesSheet(
                                 variant = PrismaticButtonVariant.Ghost
                             )
                             PrismaticButton(
-                                text = if (source.isArchived) "Restore" else "Archive",
+                                text = if (source.isArchived) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_restore_3cbe) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_archive),
                                 onClick = { onToggleArchive(source.id, !source.isArchived) },
                                 variant = PrismaticButtonVariant.Ghost
                             )
@@ -289,7 +289,7 @@ fun CommissionRecordEditorSheet(
                     errorMessage = null
                 },
                 label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_title),
-                placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_e_g_x_x_claim_4fb8, (selectedSource?.name ?: "Partner"), (selectedMonth.month.name.lowercase().replaceFirstChar { it.uppercase() }))
+                placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_e_g_x_x_claim_4fb8, (selectedSource?.name ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_partner_9357)), (selectedMonth.month.name.lowercase().replaceFirstChar { it.uppercase() }))
             )
 
             Text(
@@ -716,7 +716,7 @@ fun RecordCommissionPaymentSheet(
                         }
                         showDatePicker = false
                     }
-                ) { Text("OK") }
+                ) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_ok)) }
             },
             dismissButton = {
                 TextButton(onClick = { showDatePicker = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }

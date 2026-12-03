@@ -208,7 +208,7 @@ fun FinancialOverviewHeroCard(
                         }
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = if (isSamplePreview) "Sample" else resolved.preset.label,
+                            text = if (isSamplePreview) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_sample) else resolved.preset.label,
                             style = type.caption,
                             color = colors.primaryAction
                         )
@@ -378,7 +378,7 @@ fun FinancialOverviewHeroCard(
                         )
                     }
                     Spacer(Modifier.width(8.dp))
-                    CandySticker(text = if (isSamplePreview) "Sample" else resolved.preset.label, tone = CandyTone.Sunny, tilt = 4f)
+                    CandySticker(text = if (isSamplePreview) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_sample) else resolved.preset.label, tone = CandyTone.Sunny, tilt = 4f)
                 }
                 Spacer(Modifier.height(10.dp))
                 CandyMoneyText(
@@ -1399,7 +1399,7 @@ fun BudgetPerformanceCard(
                     modifier = Modifier.weight(1f)
                 )
                 MetricTile(
-                    label = if (overview.effectiveOverspentSen > 0L) "Overspent" else "Remaining",
+                    label = if (overview.effectiveOverspentSen > 0L) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_overspent_e152) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_remaining_cc63),
                     value = maskedBalance(
                         if (overview.effectiveOverspentSen > 0L) overview.effectiveOverspentSen else overview.effectiveRemainingSen
                     ),

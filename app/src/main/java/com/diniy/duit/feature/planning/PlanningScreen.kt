@@ -331,7 +331,7 @@ fun PlanningScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 com.diniy.duit.core.ui.components.SpatialGlassPill(
-                    label = uiState.activeCycle?.label ?: "Salary Cycles",
+                    label = uiState.activeCycle?.label ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_salary_cycles),
                     accentColor = com.diniy.duit.core.ui.theme.SpatialTheme.colors.aqua,
                     onClick = { showCycleSheet = true }
                 )
@@ -363,7 +363,7 @@ fun PlanningScreen(
                             .clip(RoundedCornerShape(14.dp))
                             .candyPressable(
                                 onClick = { showTaxPocket = true },
-                                onClickLabel = "Open My Tax Pocket"
+                                onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_open_my_tax_pocket_37a7)
                             )
                             .padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -414,7 +414,7 @@ fun PlanningScreen(
                         modifier = Modifier.fillMaxWidth(),
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
                         onClick = { showTaxPocket = true },
-                        onClickLabel = "Open My Tax Pocket"
+                        onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_open_my_tax_pocket_37a7)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             CandyIconBlob(
@@ -508,7 +508,7 @@ fun PlanningScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = if (uiState.isSamplePreview) "Savings & Goals · Sample" else "Savings & Goals",
+                                text = if (uiState.isSamplePreview) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_savings_goals_sample_d5f2) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_savings_goals_f9bd),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onBackground,
                                 modifier = Modifier.semantics { heading() }
@@ -554,9 +554,9 @@ fun PlanningScreen(
                             PrismaticEmptyStateCard(
                                 iconRes = R.drawable.ic_solar_planning,
                                 title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_start_your_first_savings_goal),
-                                message = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) "Save for something that matters, like a trip or an emergency fund. Money you set aside is kept out of Safe to Spend."
+                                message = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_save_for_something_that_matters_li_692e)
                                 else "Reserve funds inside spending wallets or link money held in protected savings vaults without double-counting.",
-                                actionLabel = if (!uiState.isSamplePreview) "Create Goal" else "View Sample",
+                                actionLabel = if (!uiState.isSamplePreview) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_create_goal_8327) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_view_sample_74dc),
                                 onActionClick = {
                                     if (!uiState.isSamplePreview) {
                                         editingGoalId = null
@@ -621,7 +621,7 @@ fun PlanningScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = if (uiState.isSamplePreview) "Budgets · Sample" else "Budgets",
+                                text = if (uiState.isSamplePreview) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_budgets_sample_f898) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_budgets_c13c),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onBackground,
                                 modifier = Modifier.semantics { heading() }
@@ -688,9 +688,9 @@ fun PlanningScreen(
                             PrismaticEmptyStateCard(
                                 iconRes = R.drawable.ic_solar_planning,
                                 title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_no_budgets_for_x_2487, uiState.budgetOverview.periodLabel),
-                                message = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) "Set a limit for all spending or for one category. We'll warn you at 80% and 100%. Budgets never change your balances."
+                                message = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_set_a_limit_for_all_spending_or_fo_bfc7)
                                 else "Create an overall cap or category spending limits. Budgets never modify wallet balances or Safe to Spend.",
-                                actionLabel = if (!uiState.isSamplePreview) "Create Budget" else "View Sample",
+                                actionLabel = if (!uiState.isSamplePreview) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_create_budget_3cf8) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_view_sample_74dc),
                                 onActionClick = {
                                     if (!uiState.isSamplePreview) {
                                         editingBudgetId = null
@@ -778,7 +778,7 @@ fun PlanningScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = if (uiState.isSamplePreview) "Commitments · Sample" else "Monthly Commitments",
+                                text = if (uiState.isSamplePreview) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_commitments_sample_c126) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_monthly_commitments_db8d),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onBackground,
                                 modifier = Modifier.semantics { heading() }
@@ -805,7 +805,7 @@ fun PlanningScreen(
                                 iconRes = R.drawable.ic_solar_planning,
                                 title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_recurring_or_fixed_commitments),
                                 message = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_rent_subscriptions_bills_insuran),
-                                actionLabel = if (!uiState.isSamplePreview) "Add Commitment" else "View Sample",
+                                actionLabel = if (!uiState.isSamplePreview) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_commitment_0f04) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_view_sample_74dc),
                                 onActionClick = {
                                     if (!uiState.isSamplePreview) {
                                         editingCommitmentId = null
@@ -861,7 +861,7 @@ fun PlanningScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = if (uiState.isSamplePreview) "PayLater & Instalments · Sample" else "PayLater & Instalments",
+                                text = if (uiState.isSamplePreview) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_paylater_instalments_sample_912c) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_paylater_instalments_312d),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onBackground,
                                 modifier = Modifier.semantics { heading() }
@@ -888,7 +888,7 @@ fun PlanningScreen(
                                 iconRes = R.drawable.ic_solar_planning,
                                 title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_paylater_plans),
                                 message = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_track_spaylater_atome_instalment_pla),
-                                actionLabel = if (!uiState.isSamplePreview) "Add Plan" else "View Sample",
+                                actionLabel = if (!uiState.isSamplePreview) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_plan_47b2) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_view_sample_74dc),
                                 onActionClick = {
                                     if (!uiState.isSamplePreview) {
                                         editingPayLaterId = null
@@ -944,7 +944,7 @@ fun PlanningScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = if (uiState.isSamplePreview) "Debt Tracker · Sample" else "Debt Tracker",
+                                text = if (uiState.isSamplePreview) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_debt_tracker_sample_210b) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_debt_tracker_e0ff),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onBackground,
                                 modifier = Modifier.semantics { heading() }
@@ -996,7 +996,7 @@ fun PlanningScreen(
                                 iconRes = R.drawable.ic_solar_planning,
                                 title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_active_debts_recorded),
                                 message = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_separate_money_you_owe_from_receivab),
-                                actionLabel = if (!uiState.isSamplePreview) "Add Debt" else "View Sample",
+                                actionLabel = if (!uiState.isSamplePreview) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_debt_0b99) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_view_sample_74dc),
                                 onActionClick = {
                                     if (!uiState.isSamplePreview) {
                                         editingDebtId = null
@@ -1114,7 +1114,7 @@ fun PlanningScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = if (uiState.isSamplePreview) "Commissions · Sample" else "Multi-Source Commissions",
+                                text = if (uiState.isSamplePreview) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_commissions_sample_df08) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_multi_source_commissions_8b91),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onBackground,
                                 modifier = Modifier.semantics { heading() }
@@ -1141,10 +1141,10 @@ fun PlanningScreen(
                         item(key = "commissions_empty", contentType = "empty") {
                             PrismaticEmptyStateCard(
                                 iconRes = R.drawable.ic_solar_calculator,
-                                title = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) "No commission recorded yet" else "Track Company, Lenovo, ASUS & Acer payouts",
-                                message = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) "Record commission from any source, including partial payouts. Only money you've actually received is added to your wallet."
+                                title = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_commission_recorded_yet_ead8) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_track_company_lenovo_asus_acer_pay_1a7d),
+                                message = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_record_commission_from_any_source__3a08)
                                 else "Record irregular or partial commissions from any source. Only actual net payouts received credit your wallet.",
-                                actionLabel = "Add Commission",
+                                actionLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_commission_c235),
                                 onActionClick = {
                                     editingCommissionId = null
                                     showCommissionEditor = true
@@ -1969,7 +1969,7 @@ private fun DailySalesSummaryCard(
                 )
             }
             PrismaticBadge(
-                label = if (estimate.isSalesThresholdMet) "Eligible" else "Below min",
+                label = if (estimate.isSalesThresholdMet) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_eligible_3e7a) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_below_min_7935),
                 containerColor = if (estimate.isSalesThresholdMet) glass.aquaContainer else glass.peachContainer,
                 contentColor = if (estimate.isSalesThresholdMet) glass.onAquaContainer else glass.onPeachContainer
             )
@@ -2119,7 +2119,7 @@ private fun CompanyCommissionMemoCard(
             Column {
                 Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ins_actual_gross), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
-                    text = if (actualGrossSen > 0L) maskedBalance(actualGrossSen) else "Not received",
+                    text = if (actualGrossSen > 0L) maskedBalance(actualGrossSen) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_not_received_5b03),
                     style = MaterialTheme.typography.titleSmall
                 )
             }
@@ -2217,7 +2217,7 @@ private fun MultiSourceCommissionCard(
                 Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_expected_est), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 val expected = record.estimatedGrossSen ?: record.amountSen
                 Text(
-                    text = if (expected > 0L) maskedBalance(expected) else "Variable",
+                    text = if (expected > 0L) maskedBalance(expected) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_variable_19de),
                     style = MaterialTheme.typography.titleSmall
                 )
             }

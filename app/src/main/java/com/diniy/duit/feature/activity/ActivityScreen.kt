@@ -258,13 +258,13 @@ fun ActivityScreen(
                         )
                     }
                     FilterMenuPill(
-                        label = extra.category ?: "Category",
+                        label = extra.category ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_category),
                         active = extra.category != null,
                         options = listOf<Pair<String, String?>>("All categories" to null) + uiState.categoryOptions.map { it to it },
                         onSelect = { onExtraFiltersChange(extra.copy(category = it)) }
                     )
                     FilterMenuPill(
-                        label = extra.walletId?.let { uiState.walletsById[it]?.name } ?: "Wallet",
+                        label = extra.walletId?.let { uiState.walletsById[it]?.name } ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_wallet_b608),
                         active = extra.walletId != null,
                         options = listOf<Pair<String, Long?>>("All wallets" to null) + uiState.wallets.map { it.name to it.id },
                         onSelect = { onExtraFiltersChange(extra.copy(walletId = it)) }

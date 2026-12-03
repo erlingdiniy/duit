@@ -296,7 +296,7 @@ fun CategoryManagementSheet(
                                     variant = PrismaticButtonVariant.Ghost
                                 )
                                 PrismaticButton(
-                                    text = if (category.isArchived) "Restore" else "Archive",
+                                    text = if (category.isArchived) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_restore_3cbe) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_archive),
                                     onClick = { onToggleArchive(category.id, !category.isArchived) },
                                     variant = PrismaticButtonVariant.Ghost
                                 )

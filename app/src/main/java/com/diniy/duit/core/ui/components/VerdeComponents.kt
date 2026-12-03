@@ -297,7 +297,7 @@ fun VerdeBalanceHeroCard(
                     Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_total_balance), style = typography.supportingInfo, color = colors.secondaryText)
                     SpatialAnimatedCounterText(
                         amountSen = totalBalanceSen,
-                        accessibilityLabel = "Total balance",
+                        accessibilityLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_total_balance),
                         style = typography.largeBalance,
                         color = colors.primaryText
                     )
@@ -309,7 +309,7 @@ fun VerdeBalanceHeroCard(
                 }
                 VerdeIconButton(
                     icon = if (masked) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                    contentDescription = if (masked) "Show amounts" else "Hide amounts",
+                    contentDescription = if (masked) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_show_amounts_22f1) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_hide_amounts_3ef4),
                     onClick = onToggleBalanceVisibility,
                     surface = colors.baseSurface
                 )
@@ -337,7 +337,7 @@ fun VerdeBalanceHeroCard(
                 }
                 SpatialAnimatedCounterText(
                     amountSen = safeToSpendSen,
-                    accessibilityLabel = "Safe to spend",
+                    accessibilityLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_safe_to_spend),
                     style = typography.transactionAmount,
                     color = if (safeToSpendSen < 0L) colors.expense else colors.primaryText
                 )
@@ -425,7 +425,7 @@ fun VerdeQuickActionSheet(
                     .heightIn(min = 56.dp)
                     .clip(RoundedCornerShape(50))
                     .background(colors.baseSurface)
-                    .clickable(role = Role.Button, onClickLabel = "Manage categories") {
+                    .clickable(role = Role.Button, onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_manage_categories_eceed)) {
                         haptic(HapticFeedbackType.TextHandleMove)
                         closeThen { onOpenCategories() }
                     }

@@ -268,7 +268,7 @@ fun HomeScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                                 Text(
-                                    text = remoteConfig.maintenanceBannerTitle.ifBlank { "Service Notice" },
+                                    text = remoteConfig.maintenanceBannerTitle.ifBlank { androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_service_notice_ef39) },
                                     style = SpatialTheme.typography.cardTitle,
                                     color = noticeColors.primaryText
                                 )
@@ -426,9 +426,9 @@ fun HomeScreen(
                                     PrismaticEmptyStateCard(
                                         iconRes = R.drawable.ic_solar_wallet,
                                         title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_first_wallet_ready),
-                                        message = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) "Add where you keep your money, like a bank account, e-wallet or cash. Your balances stay on this phone."
+                                        message = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_where_you_keep_your_money_like_2622)
                                         else "Add a bank account, e-wallet, or cash wallet to track your Ringgit balance privately on-device.",
-                                        actionLabel = "Add Wallet",
+                                        actionLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_wallet),
                                         onActionClick = { showAddWalletSheet = true },
                                         secondaryActionLabel = "View Sample",
                                         onSecondaryActionClick = { onToggleSamplePreview(true) }
@@ -814,7 +814,7 @@ private fun SpatialSafeToSpendHeroCard(
 
                 SpatialAnimatedCounterText(
                     amountSen = safeToSpendSen,
-                    accessibilityLabel = "Safe to Spend",
+                    accessibilityLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_safe_to_spend_b1e9),
                     style = typography.heroBalance.copy(fontSize = 50.sp, lineHeight = 56.sp, letterSpacing = (-1.5).sp),
                     color = heroInk,
                     splitMinorScale = 0.46f
@@ -823,7 +823,7 @@ private fun SpatialSafeToSpendHeroCard(
                 Spacer(Modifier.height(8.dp))
 
                 CandySticker(
-                    text = if (isTight) "Overcommitted" else "Good to go",
+                    text = if (isTight) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_overcommitted_72bd) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_good_to_go_9558),
                     tone = if (isTight) CandyTone.Sunny else CandyTone.Mint,
                     tilt = -3f,
                     leadingIcon = if (isTight) Icons.Rounded.Warning else Icons.Rounded.CheckCircle
@@ -865,7 +865,7 @@ private fun SpatialSafeToSpendHeroCard(
                             .background(heroInk)
                             .candyPressable(
                                 onClick = onToggleBalanceVisibility,
-                                onClickLabel = if (isMasked) "Show sensitive amounts" else "Hide sensitive amounts"
+                                onClickLabel = if (isMasked) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_show_sensitive_amounts_1763) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_hide_sensitive_amounts_6785)
                             )
                             .padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -878,7 +878,7 @@ private fun SpatialSafeToSpendHeroCard(
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = if (isMasked) "Show" else "Hide",
+                            text = if (isMasked) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_show_d97d) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_hide_34d8),
                             style = typography.caption,
                             color = heroFill
                         )
@@ -1046,7 +1046,7 @@ private fun LiquidGlassSafeToSpendHeroCard(
                         )
                         .candyPressable(
                             onClick = onToggleBalanceVisibility,
-                            onClickLabel = if (isMasked) "Show sensitive amounts" else "Hide sensitive amounts"
+                            onClickLabel = if (isMasked) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_show_sensitive_amounts_1763) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_hide_sensitive_amounts_6785)
                         )
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -1059,7 +1059,7 @@ private fun LiquidGlassSafeToSpendHeroCard(
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
-                        text = if (isMasked) "Show" else "Hide",
+                        text = if (isMasked) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_show_d97d) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_hide_34d8),
                         style = typography.caption.copy(fontFamily = typography.cardTitle.fontFamily),
                         color = colors.primaryAction
                     )
@@ -1070,7 +1070,7 @@ private fun LiquidGlassSafeToSpendHeroCard(
 
             SpatialAnimatedCounterText(
                 amountSen = safeToSpendSen,
-                accessibilityLabel = "Safe to Spend",
+                accessibilityLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_safe_to_spend_b1e9),
                 style = typography.heroBalance.copy(fontSize = 46.sp, lineHeight = 52.sp, letterSpacing = (-1.4).sp),
                 color = if (isTight) colors.expense else colors.primaryText,
                 splitMinorScale = 0.48f
@@ -1089,7 +1089,7 @@ private fun LiquidGlassSafeToSpendHeroCard(
                         .background(if (isTight) colors.expense else colors.income)
                 )
                 Text(
-                    text = if (isTight) "Overcommitted" else "Good to go",
+                    text = if (isTight) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_overcommitted_72bd) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_good_to_go_9558),
                     style = typography.caption.copy(fontFamily = typography.cardTitle.fontFamily),
                     color = if (isTight) colors.expense else colors.income
                 )
@@ -1328,7 +1328,7 @@ private fun SpatialSecondaryFinancialBento(
                         .weight(1f)
                         .heightIn(min = 68.dp)
                         .clip(RoundedCornerShape(14.dp))
-                        .candyPressable(onClick = onOpenAllWallets, onClickLabel = "View all wallets")
+                        .candyPressable(onClick = onOpenAllWallets, onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_view_all_wallets_06e2))
                         .padding(vertical = 6.dp, horizontal = 4.dp)
                         .privacySafeAmountSemantics("Total balance, $walletCaption", privacy.isAnyMaskActive, totalText)
                 ) {
@@ -1359,7 +1359,7 @@ private fun SpatialSecondaryFinancialBento(
                         .weight(1f)
                         .heightIn(min = 68.dp)
                         .clip(RoundedCornerShape(14.dp))
-                        .candyPressable(onClick = onOpenSavingsGoals, onClickLabel = "Open savings goals")
+                        .candyPressable(onClick = onOpenSavingsGoals, onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_open_savings_goals_1019))
                         .padding(vertical = 6.dp, horizontal = 4.dp)
                         .privacySafeAmountSemantics("Protected savings", privacy.isAnyMaskActive, savingsText)
                 ) {
@@ -1390,7 +1390,7 @@ private fun SpatialSecondaryFinancialBento(
                     .fillMaxWidth()
                     .heightIn(min = 60.dp)
                     .clip(RoundedCornerShape(14.dp))
-                    .candyPressable(onClick = onOpenCommitments, onClickLabel = "Open commitments")
+                    .candyPressable(onClick = onOpenCommitments, onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_open_commitments_ec1c))
                     .padding(vertical = 12.dp, horizontal = 2.dp)
                     .privacySafeAmountSemantics("Current cycle reserved", privacy.isAnyMaskActive, reservedText),
                 verticalAlignment = Alignment.CenterVertically
@@ -1448,7 +1448,7 @@ private fun SpatialSecondaryFinancialBento(
                     .privacySafeAmountSemantics("Total balance, $walletCaption", privacy.isAnyMaskActive, totalText),
                 shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 28.dp, bottomEnd = 12.dp),
                 onClick = onOpenAllWallets,
-                onClickLabel = "View all wallets"
+                onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_view_all_wallets_06e2)
             ) {
                 CandyIconBlob(Icons.Rounded.AccountBalanceWallet, CandyTone.Sky, size = 40.dp, tilt = -8f, solid = true)
                 Spacer(Modifier.height(12.dp))
@@ -1467,7 +1467,7 @@ private fun SpatialSecondaryFinancialBento(
                     .privacySafeAmountSemantics("Protected savings", privacy.isAnyMaskActive, savingsText),
                 shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 12.dp, bottomEnd = 28.dp),
                 onClick = onOpenSavingsGoals,
-                onClickLabel = "Open savings goals"
+                onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_open_savings_goals_1019)
             ) {
                 CandyProgressRing(fraction = goalFraction, tone = CandyTone.Sunny, size = 40.dp, stroke = 5.dp) {
                     Icon(Icons.Rounded.Savings, contentDescription = null, tint = candyTone(CandyTone.Sunny).ink, modifier = Modifier.size(18.dp))
@@ -1492,7 +1492,7 @@ private fun SpatialSecondaryFinancialBento(
             shape = CandyTicketShape(notchFraction = 0.66f),
             containerColor = peach.container,
             onClick = onOpenCommitments,
-            onClickLabel = "Open commitments"
+            onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_open_commitments_ec1c)
         ) {
             Row(
                 modifier = Modifier
@@ -1559,7 +1559,7 @@ private fun SpatialPendingCommissionsCard(
                     .fillMaxWidth()
                     .heightIn(min = 60.dp)
                     .clip(RoundedCornerShape(14.dp))
-                    .candyPressable(onClick = onClick, onClickLabel = "Open commissions")
+                    .candyPressable(onClick = onClick, onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_open_commissions_ac48))
                     .padding(vertical = 10.dp, horizontal = 2.dp)
                     .privacySafeAmountSemantics("Pending commissions, awaiting payout", privacy.isAnyMaskActive, amount),
                 verticalAlignment = Alignment.CenterVertically
@@ -1606,7 +1606,7 @@ private fun SpatialPendingCommissionsCard(
             .privacySafeAmountSemantics("Pending commissions, awaiting payout", privacy.isAnyMaskActive, amount),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
         onClick = onClick,
-        onClickLabel = "Open commissions"
+        onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_open_commissions_ac48)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             CandyIconBlob(Icons.Rounded.Payments, CandyTone.Sunny, size = 40.dp, tilt = 6f, solid = true)
@@ -1636,9 +1636,9 @@ private fun SpatialUpcomingPaymentsPreviewSection(
     val isLiquidGlass = LocalVisualTheme.current.isClean
     Column(verticalArrangement = Arrangement.spacedBy(if (isLiquidGlass) 4.dp else 10.dp)) {
         HomeSectionHeader(
-            title = if (isSamplePreview) "Coming up · Sample" else "Coming up",
+            title = if (isSamplePreview) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_coming_up_sample_5205) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_coming_up_f582),
             count = commitments.size,
-            actionLabel = "All bills",
+            actionLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_all_bills_649c),
             onAction = onViewAllCommitments
         )
         if (isLiquidGlass) {
@@ -1840,10 +1840,10 @@ private fun SpatialWalletsPreviewSection(
     val isLiquidGlass = LocalVisualTheme.current.isClean
     Column(verticalArrangement = Arrangement.spacedBy(if (isLiquidGlass) 4.dp else 10.dp)) {
         HomeSectionHeader(
-            title = if (isSamplePreview) "Wallets · Sample" else "Wallets",
+            title = if (isSamplePreview) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_wallets_sample_71d1) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_wallets_98d5),
             count = activeWallets.size,
             subtitle = if (archivedCount > 0) "$archivedCount archived" else null,
-            actionLabel = if (totalWalletsCount > 0) "View all" else null,
+            actionLabel = if (totalWalletsCount > 0) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_view_all_931e) else null,
             onAction = onViewAllWallets
         )
         if (activeWallets.isEmpty()) {
@@ -1929,7 +1929,7 @@ private fun SpatialWalletsPreviewSection(
                             .clip(tileShape)
                             .background(colors.baseSurface.copy(alpha = 0.72f))
                             .border(BorderStroke(0.75.dp, colors.divider), tileShape)
-                            .candyPressable(onClick = onAddWallet, onClickLabel = "Add wallet")
+                            .candyPressable(onClick = onAddWallet, onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_add_wallet))
                             .padding(12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
@@ -1999,7 +1999,7 @@ private fun SpatialWalletsPreviewSection(
                                     )
                                 )
                             }
-                            .candyPressable(onClick = onAddWallet, onClickLabel = "Add wallet")
+                            .candyPressable(onClick = onAddWallet, onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_add_wallet))
                             .padding(12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
@@ -2064,8 +2064,8 @@ private fun SpatialRecentTransactionsPreviewSection(
     val isLiquidGlass = LocalVisualTheme.current.isClean
     Column(verticalArrangement = Arrangement.spacedBy(if (isLiquidGlass) 4.dp else 10.dp)) {
         HomeSectionHeader(
-            title = if (isSamplePreview) "Recent activity · Sample" else "Recent activity",
-            actionLabel = "View all",
+            title = if (isSamplePreview) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_recent_activity_sample_b988) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_recent_activity_72d5),
+            actionLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_view_all_931e),
             onAction = onViewAllActivity
         )
         if (isLiquidGlass) {

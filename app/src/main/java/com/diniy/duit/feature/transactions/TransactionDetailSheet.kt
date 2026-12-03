@@ -147,7 +147,7 @@ fun TransactionDetailSheet(
                             )
                         }
                         TextButton(onClick = onOpenReceiptsForTransaction) {
-                            Text(if (linkedReceiptCount > 0) "Manage" else "Attach")
+                            Text(if (linkedReceiptCount > 0) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_manage) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_attach_1aff))
                         }
                     }
                 }

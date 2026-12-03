@@ -242,7 +242,7 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
     val active = st.members.filter { it.status == MemberStatus.APPROVED }
     if (canWrite) InputsCard {
         Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_a_shared_expense_you_paid), style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
-        PrismaticTextField(title, { title = it.take(60) }, "What for (e.g. Groceries)")
+        PrismaticTextField(title, { title = it.take(60) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_what_for_e_g_groceries_b6e8))
         PrismaticMoneyField(amount, { amount = it }, "Amount you paid")
         val chosen = split ?: active.map { it.id }.toSet()
         Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_split_equally_between))

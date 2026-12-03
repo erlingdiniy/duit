@@ -322,7 +322,7 @@ fun InsightsScreen(
                         item(key = "empty_records", contentType = "empty") {
                             PrismaticEmptyStateCard(
                                 iconRes = R.drawable.ic_solar_insights,
-                                title = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) "Nothing to chart for this period" else "Insights build from real history",
+                                title = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_nothing_to_chart_for_this_period_2c11) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_insights_build_from_real_history_7881),
                                 message = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) {
                                     "Insights appear once you record income or expenses in ${uiState.periodCashflow.periodLabel}. Try another period with the arrows above, or add a transaction."
                                 } else {
@@ -756,7 +756,7 @@ private fun SpatialDailySalesGroupSection(
     val typography = SpatialTheme.typography
 
     SpatialGlassSection(
-        title = if (isSamplePreview) "Daily Sales · Sample" else "Recent Daily Sales",
+        title = if (isSamplePreview) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_daily_sales_sample_01e0) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_recent_daily_sales_2285),
         subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ins_daily_sales_body)
     ) {
         SpatialGlassCard(
@@ -918,7 +918,7 @@ private fun CommissionHistoryRow(record: CommissionRecord) {
                 color = colors.primaryText
             )
             Text(
-                text = "${record.sourceLabel.ifBlank { "Commission" }} · ${DateTimeFormatters.formatEpochDay(record.earnedDateEpochDay)} · ${record.status.displayName}",
+                text = "${record.sourceLabel.ifBlank { androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_commission) }} · ${DateTimeFormatters.formatEpochDay(record.earnedDateEpochDay)} · ${record.status.displayName}",
                 style = typography.caption,
                 color = colors.secondaryText
             )

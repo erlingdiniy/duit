@@ -787,7 +787,7 @@ private fun TaxCategoryDetailDialog(
                                 )
                                 Spacer(Modifier.width(4.dp))
                                 Text(
-                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_receipt_x_aa04, (linkedReceipt.merchant.ifBlank { linkedReceipt.originalFileName.ifBlank { "Linked" } })),
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_receipt_x_aa04, (linkedReceipt.merchant.ifBlank { linkedReceipt.originalFileName.ifBlank { androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_linked_a089) } })),
                                     style = type.supportingInfo,
                                     color = colors.secondaryText,
                                     maxLines = 1,
@@ -856,7 +856,7 @@ private fun TaxEntryEditorSheet(
     val linkedReceipt = remember(receiptId, receipts) { receipts.firstOrNull { it.id == receiptId } }
 
     CandyFullScreenForm(
-        title = if (draft.existingId > 0L) "Edit Tax Item" else "Add Tax Item",
+        title = if (draft.existingId > 0L) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_edit_tax_item_99bf) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_tax_item_6c66),
         subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_ya_x_1d5f, draft.assessmentYear),
         onDismissRequest = onDismiss
     ) {
@@ -929,7 +929,7 @@ private fun TaxEntryEditorSheet(
             if (linkedReceipt != null) {
                 val rDate = LocalDate.ofEpochDay(linkedReceipt.dateEpochDay).format(TAX_DATE_FORMAT)
                 Text(
-                    text = linkedReceipt.merchant.ifBlank { linkedReceipt.originalFileName.ifBlank { "Linked receipt" } },
+                    text = linkedReceipt.merchant.ifBlank { linkedReceipt.originalFileName.ifBlank { androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_linked_receipt_edc1) } },
                     style = type.cardTitle,
                     color = colors.primaryText
                 )
@@ -953,7 +953,7 @@ private fun TaxEntryEditorSheet(
                 }
             } else {
                 Text(
-                    text = if (receipts.isEmpty()) "No receipts in Receipt Vault yet." else "Optional: link a receipt from Receipt Vault.",
+                    text = if (receipts.isEmpty()) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_receipts_in_receipt_vault_yet_f270) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_optional_link_a_receipt_from_recei_3c75),
                     style = type.supportingInfo,
                     color = colors.secondaryText
                 )

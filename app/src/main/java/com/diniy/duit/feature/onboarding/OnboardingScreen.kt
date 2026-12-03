@@ -140,7 +140,7 @@ fun OnboardingScreen(
                             .border(BorderStroke(1.5.dp, ink), RoundedCornerShape(14.dp))
                             .clickable(
                                 role = Role.Button,
-                                onClickLabel = "Previous page"
+                                onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_previous_page)
                             ) {
                                 haptic(HapticFeedbackType.TextHandleMove)
                                 coroutineScope.launch {
@@ -165,7 +165,7 @@ fun OnboardingScreen(
                             .border(BorderStroke(1.5.dp, ink), RoundedCornerShape(14.dp))
                             .clickable(
                                 role = Role.Button,
-                                onClickLabel = "Close tour"
+                                onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_close_tour)
                             ) {
                                 haptic(HapticFeedbackType.TextHandleMove)
                                 onFinishTour()
@@ -206,7 +206,7 @@ fun OnboardingScreen(
                             .clip(RoundedCornerShape(12.dp))
                             .clickable(
                                 role = Role.Button,
-                                onClickLabel = if (isReplayTour) "Close tour" else "Skip to setup"
+                                onClickLabel = if (isReplayTour) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_close_tour) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_skip_to_setup_80c4)
                             ) {
                                 haptic(HapticFeedbackType.TextHandleMove)
                                 if (isReplayTour) {
@@ -218,7 +218,7 @@ fun OnboardingScreen(
                             .padding(horizontal = 12.dp, vertical = 8.dp)
                     ) {
                         Text(
-                            text = if (isReplayTour) "Close" else "Skip",
+                            text = if (isReplayTour) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_close) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_skip_3da4),
                             style = typography.caption.copy(
                                 fontWeight = FontWeight.Bold,
                                 color = colors.secondaryText

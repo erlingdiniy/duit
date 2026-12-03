@@ -119,11 +119,11 @@ internal fun LazyListScope.receiptScanTool() = item(key = "scan") {
                 PrismaticMoneyField(amount, { amount = it }, "Total")
                 PrismaticTextField(date, { date = it.take(10) }, "Date (YYYY-MM-DD)", errorText = if (date.isNotBlank() && runCatching { LocalDate.parse(date) }.isFailure) "Use YYYY-MM-DD" else null)
                 val expenseCats = categories.filter { it.type == TransactionType.EXPENSE && !it.isArchived }
-                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_category_x_515e, (categoryName ?: "Other Expense")), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = expenseCats.isNotEmpty(), onClick = {
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_category_x_515e, (categoryName ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_other_expense_dac9))), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = expenseCats.isNotEmpty(), onClick = {
                     val i = expenseCats.indexOfFirst { it.name == categoryName }
                     categoryName = expenseCats.getOrNull((i + 1) % expenseCats.size)?.name
                 })
-                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_wallet_x_38ad, (wallets.getOrNull(walletIndex)?.name ?: "Add a wallet first")), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = wallets.size > 1, onClick = { walletIndex = (walletIndex + 1) % wallets.size })
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_wallet_x_38ad, (wallets.getOrNull(walletIndex)?.name ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_a_wallet_first_cfc5))), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = wallets.size > 1, onClick = { walletIndex = (walletIndex + 1) % wallets.size })
                 val total = MyrFormatter.parseToSen(amount)
                 val day = runCatching { LocalDate.parse(date) }.getOrNull()
                 fun save(record: Boolean) {

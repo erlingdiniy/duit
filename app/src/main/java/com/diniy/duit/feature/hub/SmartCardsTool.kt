@@ -82,7 +82,7 @@ private fun CardFace(card: CardEntity, subtitle: String) {
             .padding(20.dp)
     ) {
         Column(Modifier.align(Alignment.TopStart)) {
-            Text(card.bank.ifBlank { "Card" }, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text(card.bank.ifBlank { androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_card_4d4c) }, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
             Text(card.name, color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp)
         }
         Text(card.kind.lowercase().replaceFirstChar { it.uppercase() }, color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp, modifier = Modifier.align(Alignment.TopEnd))
@@ -239,7 +239,7 @@ private fun CardForm(existing: CardEntity?, wallets: List<Pair<Long, String>>, d
             }
         }
         if (kind != CardKind.CREDIT) {
-            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_spends_from_x_85ab, (wallets.getOrNull(walletIndex)?.second ?: "Choose wallet")), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = wallets.isNotEmpty(),
+            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_spends_from_x_85ab, (wallets.getOrNull(walletIndex)?.second ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_choose_wallet_01a4))), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = wallets.isNotEmpty(),
                 onClick = { walletIndex = (walletIndex + 1) % wallets.size })
             Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_the_card_uses_this_wallet_s_balance_))
         } else {
@@ -250,7 +250,7 @@ private fun CardForm(existing: CardEntity?, wallets: List<Pair<Long, String>>, d
             }
             PercentField(minPct, { minPct = it }, "Minimum payment (min RM50)")
             if (debts.isNotEmpty()) {
-                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_replaces_debt_record_x_ff76, (debts.getOrNull(debtIndex)?.second ?: "None")), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(),
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_replaces_debt_record_x_ff76, (debts.getOrNull(debtIndex)?.second ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_none_6eef))), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(),
                     onClick = { debtIndex = if (debtIndex + 1 >= debts.size) -1 else debtIndex + 1 })
                 Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_if_you_already_track_this_card_as_a_))
             }
@@ -295,11 +295,11 @@ private fun CardEntryForm(card: CardEntity, wallets: List<Pair<Long, String>>, c
         else PrismaticMoneyField(amount, { amount = it }, "Amount")
         if (k == EntryKind.PURCHASE || k == EntryKind.REFUND) {
             PrismaticTextField(merchant, { merchant = it.take(60) }, "Merchant")
-            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_category_x_515e, (categories.getOrNull(catIndex)?.second ?: "Other Expense")), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = categories.isNotEmpty(),
+            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_category_x_515e, (categories.getOrNull(catIndex)?.second ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_other_expense_dac9))), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = categories.isNotEmpty(),
                 onClick = { catIndex = if (catIndex + 1 >= categories.size) -1 else catIndex + 1 })
         }
         if (k == EntryKind.REPAYMENT) {
-            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_paid_from_x_882b, (wallets.getOrNull(walletIndex)?.second ?: "Add a wallet")), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = wallets.size > 1,
+            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_paid_from_x_882b, (wallets.getOrNull(walletIndex)?.second ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_a_wallet_2011))), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = wallets.size > 1,
                 onClick = { walletIndex = (walletIndex + 1) % wallets.size })
             Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_this_takes_the_money_out_of_that_wal))
         }

@@ -196,7 +196,7 @@ fun CalendarScreen(
                         iconRes = R.drawable.ic_candy_art_calendar,
                         title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_calendar_didn_t_load),
                         message = uiState.errorMessage,
-                        actionLabel = "Retry",
+                        actionLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_retry),
                         onActionClick = tick(onRetry)
                     )
                 }

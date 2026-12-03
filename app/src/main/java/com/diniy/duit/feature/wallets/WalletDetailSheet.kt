@@ -83,12 +83,12 @@ fun WalletDetailSheet(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     PrismaticBadge(
-                        label = if (wallet.isIncludedInTotalBalance) "In Total Balance" else "Hidden from Total",
+                        label = if (wallet.isIncludedInTotalBalance) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_in_total_balance_193c) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_hidden_from_total_2019),
                         containerColor = if (wallet.isIncludedInTotalBalance) glass.aquaContainer else glass.peachContainer,
                         contentColor = if (wallet.isIncludedInTotalBalance) glass.onAquaContainer else glass.onPeachContainer
                     )
                     PrismaticBadge(
-                        label = if (wallet.isExcludedFromSafeToSpend) "Excluded from Safe to Spend" else "In Safe to Spend",
+                        label = if (wallet.isExcludedFromSafeToSpend) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_excluded_from_safe_to_spend_6cc9) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_in_safe_to_spend_ef6a),
                         containerColor = glass.skyBlueContainer,
                         contentColor = glass.onSkyBlueContainer
                     )
@@ -122,7 +122,7 @@ fun WalletDetailSheet(
                         modifier = Modifier.weight(1f)
                     )
                     PrismaticButton(
-                        text = if (wallet.isArchived) "Restore" else "Archive",
+                        text = if (wallet.isArchived) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_restore_3cbe) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_archive),
                         onClick = { onToggleArchive(!wallet.isArchived) },
                         variant = PrismaticButtonVariant.Secondary,
                         modifier = Modifier.weight(1f)
@@ -130,7 +130,7 @@ fun WalletDetailSheet(
                 }
 
                 PrismaticButton(
-                    text = if (hasHistory) "Delete Disabled (Has History)" else "Delete Wallet",
+                    text = if (hasHistory) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_delete_disabled_has_history_bbf9) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_delete_wallet_4c98),
                     onClick = { showDeleteConfirm = true },
                     enabled = !hasHistory,
                     variant = PrismaticButtonVariant.Ghost,

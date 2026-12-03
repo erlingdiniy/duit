@@ -80,7 +80,7 @@ fun SavingsGoalDetailSheet(
 
     PrismaticModalBottomSheet(
         title = goal.name,
-        subtitle = goal.description.takeIf { it.isNotBlank() } ?: "Savings goal details & history",
+        subtitle = goal.description.takeIf { it.isNotBlank() } ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_savings_goal_details_history_1425),
         onDismissRequest = onDismiss
     ) {
         if (actionError != null) {
@@ -267,7 +267,7 @@ fun SavingsGoalDetailSheet(
                                     style = MaterialTheme.typography.titleSmall
                                 )
                                 Text(
-                                    text = if (isProtected) "Protected savings wallet" else "Reserved from spending balance",
+                                    text = if (isProtected) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_protected_savings_wallet_2205) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_reserved_from_spending_balance_7ac9),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
