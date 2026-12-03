@@ -1,5 +1,6 @@
 package com.diniy.duit.feature.activity
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -108,6 +109,7 @@ data class ActivityDateSection(
     val transactions: List<FinanceTransaction>
 )
 
+@Immutable
 data class ActivityUiState(
     val isLoading: Boolean = true,
     val isSubmitting: Boolean = false,

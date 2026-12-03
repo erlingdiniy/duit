@@ -296,7 +296,7 @@ fun FinancialHubScreen(
         contentPaddingOverride = contentPadding
     ) {
         if (onSelectSpace != null) {
-            item(key = "hub_space_switcher") {
+            item(key = "hub_space_switcher", contentType = "space_switcher") {
                 DuitStaggeredEntrance(index = 0) {
                     SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
                         Text(
@@ -357,12 +357,12 @@ fun FinancialHubScreen(
             }
         }
 
-        item(key = "hub_search") {
+        item(key = "hub_search", contentType = "search") {
             PrismaticTextField(value = query, onValueChange = { query = it }, label = stringResource(R.string.t_search_tools))
         }
 
         if (query.isBlank() && favoriteTools.isNotEmpty()) {
-            item(key = "hub_favorites") {
+            item(key = "hub_favorites", contentType = "group_card") {
                 DuitStaggeredEntrance(index = 1) {
                     SpatialGlassSection(title = stringResource(R.string.ex_favorites)) {
                         SpatialGlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp)) {
@@ -382,13 +382,13 @@ fun FinancialHubScreen(
         }
 
         if (matches.isEmpty()) {
-            item(key = "hub_empty") {
+            item(key = "hub_empty", contentType = "empty_state") {
                 Text(stringResource(R.string.f_no_tools_match_x_aeb3, query), style = typography.supportingInfo, color = colors.secondaryText)
             }
         }
 
         orderedGroups.forEachIndexed { idx, (group, tools) ->
-            item(key = "hub_group_$group") {
+            item(key = "hub_group_$group", contentType = "group_card") {
                 DuitStaggeredEntrance(index = idx + 2) {
                     SpatialGlassSection(title = com.diniy.duit.core.locale.tr(group)) {
                         SpatialGlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp)) {
@@ -406,7 +406,7 @@ fun FinancialHubScreen(
                 }
             }
         }
-        item(key = "hub_note") {
+        item(key = "hub_note", contentType = "note") {
             Text(
                 stringResource(R.string.ui_hub_statutory_note, MalaysiaStatutory.RULESET_LABEL),
                 style = typography.caption,

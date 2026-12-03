@@ -160,12 +160,12 @@ fun WalletsAndCardsScreen(
         }
 
         if (uiState.isSamplePreview) {
-            item(key = "wallets_preview_banner") {
+            item(key = "wallets_preview_banner", contentType = "banner") {
                 SamplePreviewBanner(onExitPreview = {})
             }
         }
 
-        item(key = "wallets_summary") {
+        item(key = "wallets_summary", contentType = "summary") {
             DuitStaggeredEntrance(index = 0) {
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.bentoGap)) {
                     SpatialBentoSummaryRow(
@@ -184,6 +184,7 @@ fun WalletsAndCardsScreen(
                     )
                     if (creditCards.isNotEmpty() || creditOwedSen > 0L) {
                         SpatialBentoMetricCard(
+                            modifier = Modifier.fillMaxWidth(),
                             item = SpatialBentoMetricItem(
                                 label = stringResource(R.string.ex_credit_owed),
                                 amountSen = creditOwedSen,
@@ -197,7 +198,7 @@ fun WalletsAndCardsScreen(
             }
         }
 
-        item(key = "my_bank_cards") {
+        item(key = "my_bank_cards", contentType = "cards_carousel") {
             DuitStaggeredEntrance(index = 1) {
                 SpatialGlassSection(
                     title = stringResource(R.string.ex_my_bank_cards),
@@ -223,7 +224,7 @@ fun WalletsAndCardsScreen(
             }
         }
 
-        item(key = "spending_wallets_header") {
+        item(key = "spending_wallets_header", contentType = "section_header") {
             DuitStaggeredEntrance(index = 2) {
                 SpatialGlassSection(
                     title = stringResource(R.string.nav_wallets),
@@ -234,7 +235,7 @@ fun WalletsAndCardsScreen(
         }
 
         if (liquidWallets.isEmpty() && protectedWallets.isEmpty()) {
-            item(key = "no_wallets") {
+            item(key = "no_wallets", contentType = "empty_state") {
                 PrismaticEmptyStateCard(
                     iconRes = R.drawable.ic_solar_wallet,
                     title = stringResource(R.string.home_first_wallet_ready),
@@ -248,7 +249,7 @@ fun WalletsAndCardsScreen(
                 WalletAccountRow(wallet = wallet, onClick = { onSelectWallet(wallet) })
             }
             if (protectedWallets.isNotEmpty()) {
-                item(key = "protected_wallets_header") {
+                item(key = "protected_wallets_header", contentType = "section_header") {
                     SpatialGlassSection(title = stringResource(R.string.home_protected_savings)) {}
                 }
                 items(protectedWallets, key = { "pw_${it.id}" }, contentType = { "wallet_row" }) { wallet ->
@@ -257,7 +258,7 @@ fun WalletsAndCardsScreen(
             }
         }
 
-        item(key = "wealth_link") {
+        item(key = "wealth_link", contentType = "shortcut_card") {
             SpatialGlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 tier = SpatialGlassTier.Standard,
@@ -283,7 +284,7 @@ fun WalletsAndCardsScreen(
         }
 
         if (uiState.archivedWallets.isNotEmpty()) {
-            item(key = "archived_wallets_header") {
+            item(key = "archived_wallets_header", contentType = "section_header") {
                 SpatialGlassSection(
                     title = stringResource(R.string.f_archived_wallets_x_7d39, uiState.archivedWallets.size.toString())
                 ) {}
@@ -293,7 +294,7 @@ fun WalletsAndCardsScreen(
             }
         }
 
-        item(key = "wallets_disclaimer") {
+        item(key = "wallets_disclaimer", contentType = "note") {
             Text(
                 text = stringResource(R.string.ex_wallets_local_disclaimer),
                 style = typography.caption,

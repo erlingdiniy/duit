@@ -231,10 +231,14 @@ fun DuitStaggeredEntrance(
     content: @Composable () -> Unit
 ) {
     val reducedMotion = rememberReducedMotionEnabled()
+    if (reducedMotion || index <= 0) {
+        content()
+        return
+    }
     val profile = DuitMotion.currentProfile()
     val clampedIndex = index.coerceIn(0, 6)
     val offsetPx = with(LocalDensity.current) { profile.entranceOffsetDp.dp.toPx() }
-    val progress = remember(entranceKey, reducedMotion) { Animatable(if (reducedMotion) 1f else 0f) }
+    val progress = remember(entranceKey, reducedMotion) { Animatable(0f) }
 
     LaunchedEffect(entranceKey, reducedMotion) {
         if (reducedMotion) {

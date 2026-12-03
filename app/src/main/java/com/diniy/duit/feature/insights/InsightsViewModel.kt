@@ -1,5 +1,6 @@
 package com.diniy.duit.feature.insights
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -66,6 +67,7 @@ data class SourceCommissionSummary(
     val count: Int
 )
 
+@Immutable
 data class InsightsUiState(
     val isLoading: Boolean = true,
     val errorMessage: String? = null,

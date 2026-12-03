@@ -1,5 +1,6 @@
 package com.diniy.duit.feature.planning
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -64,6 +65,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.YearMonth
 
+@Immutable
 data class PlanningUiState(
     val isLoading: Boolean = true,
     val errorMessage: String? = null,

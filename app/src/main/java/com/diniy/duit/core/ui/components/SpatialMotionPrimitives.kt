@@ -14,7 +14,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.Color
@@ -25,6 +27,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
 import com.diniy.duit.core.currency.MyrFormatter
 import com.diniy.duit.core.ui.state.LocalPrivacySettings
 import com.diniy.duit.core.ui.state.PrivacyMask
@@ -117,16 +121,26 @@ fun SpatialAnimatedCounterText(
         ),
         label = "amount_change"
     ) { shown ->
+        var fitScale by remember(shown, style.fontSize) { mutableFloatStateOf(1f) }
+        val baseFontSize = if (style.fontSize != TextUnit.Unspecified) style.fontSize else 28.sp
+        val effectiveFontSize = baseFontSize * fitScale
+        val effectiveLineHeight = if (style.lineHeight != TextUnit.Unspecified) style.lineHeight * fitScale else TextUnit.Unspecified
         Text(
             text = if (splitMinorScale != null) {
-                candyMoneyAnnotated(shown, splitMinorScale, style.fontSize)
+                candyMoneyAnnotated(shown, splitMinorScale, effectiveFontSize)
             } else {
                 androidx.compose.ui.text.AnnotatedString(shown)
             },
-            style = style,
+            style = style.copy(fontSize = effectiveFontSize, lineHeight = effectiveLineHeight),
             color = color,
+            softWrap = false,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            overflow = TextOverflow.Ellipsis,
+            onTextLayout = { result ->
+                if (result.hasVisualOverflow && fitScale > 0.55f) {
+                    fitScale = (fitScale * 0.88f).coerceAtLeast(0.55f)
+                }
+            }
         )
     }
 }

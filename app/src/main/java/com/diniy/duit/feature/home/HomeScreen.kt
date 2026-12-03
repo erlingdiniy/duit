@@ -666,11 +666,11 @@ private fun VerdeBentoTile(
             .padding(16.dp)
             .privacySafeAmountSemantics(semantics, masked, value)
     ) {
-        Text(label, style = typography.caption, color = colors.secondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, style = typography.caption, color = colors.secondaryText, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(10.dp))
         Text(value, style = typography.cardBalance, color = colors.primaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(4.dp))
-        Text(caption, style = typography.caption, color = colors.secondaryText, maxLines = 2)
+        Text(caption, style = typography.caption, color = colors.secondaryText, maxLines = 3, overflow = TextOverflow.Ellipsis)
     }
 }
 

@@ -1,5 +1,6 @@
 package com.diniy.duit.feature.calendar
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -52,6 +53,7 @@ object ReminderRules {
         if (note.trim().length > NOTE_MAX) "Keep the note under $NOTE_MAX characters." else null
 }
 
+@Immutable
 data class CalendarUiState(
     val month: YearMonth,
     val selectedEpochDay: Long,

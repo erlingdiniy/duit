@@ -1,5 +1,6 @@
 package com.diniy.duit.feature.settings
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -42,6 +43,7 @@ sealed class RestoreStage {
     ) : RestoreStage()
 }
 
+@Immutable
 data class SettingsHubUiState(
     val isLoading: Boolean = true,
     val appSettings: AppSettingsSnapshot = AppSettingsSnapshot(),

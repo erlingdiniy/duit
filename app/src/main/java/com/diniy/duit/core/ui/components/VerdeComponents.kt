@@ -206,7 +206,7 @@ fun VerdePillButton(
                 haptic(HapticFeedbackType.TextHandleMove)
                 onClick()
             }
-            .padding(horizontal = 18.dp, vertical = 12.dp),
+            .padding(horizontal = 12.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
