@@ -9,6 +9,7 @@ import com.diniy.duit.backup.BackupFormatException
 import com.diniy.duit.backup.BackupSerializer
 import com.diniy.duit.backup.PortablePreferencesBackup
 import com.diniy.duit.backup.PortablePrivacyPreferences
+import com.diniy.duit.data.local.entity.ChallengeSkippedSlotEntity
 import com.diniy.duit.data.local.entity.SyncRecordEntity
 import com.diniy.duit.data.local.entity.WalletEntity
 import com.diniy.duit.domain.model.AppSettingsSnapshot
@@ -46,7 +47,7 @@ class SyncRecordsTest {
 
     /** A new table must be either tracked or deliberately excluded here, so sync can't silently miss it. */
     @Test fun everyLedgerTableIsTracked() {
-        val tables = JSONObject(File("$schemaDir/19.json").readText()).getJSONObject("database").getJSONArray("entities")
+        val tables = JSONObject(File("$schemaDir/20.json").readText()).getJSONObject("database").getJSONArray("entities")
             .let { a -> (0 until a.length()).map { a.getJSONObject(it).getString("tableName") } }.toSet()
         assertEquals(tables - setOf("notification_history", "sync_records"), SyncRecords.TABLES.toSet())
     }
@@ -65,7 +66,7 @@ class SyncRecordsTest {
             s.execSQL("INSERT INTO wallets (id, name, type, balanceSen, isExcludedFromSafeToSpend, accentToken, createdAtEpochMs, updatedAtEpochMs, isIncludedInTotalBalance, isArchived) VALUES (1, 'Cash', 'CASH', 5000, 0, 'AQUA', 1, 1, 1, 0)")
             s.execSQL("INSERT INTO wallets (id, name, type, balanceSen, isExcludedFromSafeToSpend, accentToken, createdAtEpochMs, updatedAtEpochMs, isIncludedInTotalBalance, isArchived) VALUES (2, 'MAE', 'BANK', 9000, 0, 'AQUA', 1, 1, 1, 0)")
         }
-        val db = Room.databaseBuilder(ctx, DuitDatabase::class.java, name).addMigrations(DuitDatabase.MIGRATION_18_19)
+        val db = Room.databaseBuilder(ctx, DuitDatabase::class.java, name).addMigrations(DuitDatabase.MIGRATION_18_19, DuitDatabase.MIGRATION_19_20)
             .addCallback(DuitDatabase.SYNC_TRIGGERS_CALLBACK).allowMainThreadQueries()
         .setQueryExecutor { it.run() }.setTransactionExecutor { it.run() }.build() // inline: no Room work left running after close()
         try {
@@ -97,7 +98,7 @@ class SyncRecordsTest {
 
             val bytes = BackupCryptoEngine.encrypt(BackupSerializer.encodePayload(snapshot, prefs, createdAtEpochMs = 1), "Pass1234".toCharArray())
             val bundle = BackupSerializer.decodePayload(BackupCryptoEngine.inspectEnvelope(bytes), BackupCryptoEngine.decrypt(bytes, "Pass1234".toCharArray()))
-            assertEquals(19, bundle.header.dbSchemaVersion)
+            assertEquals(BackupCryptoEngine.CURRENT_DB_SCHEMA_VERSION, bundle.header.dbSchemaVersion)
             assertEquals(snapshot.syncRecords, bundle.ledger.syncRecords)
 
             target.walletDao().upsert(wallet("Old data on this phone"))
@@ -128,5 +129,64 @@ class SyncRecordsTest {
             ), prefs, createdAtEpochMs = 1)
         val bytes = BackupCryptoEngine.encrypt(payload, "Pass1234".toCharArray())
         BackupSerializer.decodePayload(BackupCryptoEngine.inspectEnvelope(bytes), BackupCryptoEngine.decrypt(bytes, "Pass1234".toCharArray()))
+    }
+
+    @Test fun migration19to20PreservesSkippedSlotsSyncId_andAutoincrementPreventsTombstoneRevival() = runBlocking {
+        val name = "mig_19_20_${UUID.randomUUID()}.db"
+        val file = ctx.getDatabasePath(name).also { it.parentFile?.mkdirs() }
+        val entities = JSONObject(File("$schemaDir/19.json").readText()).getJSONObject("database").getJSONArray("entities")
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { s ->
+            s.version = 19
+            for (i in 0 until entities.length()) {
+                val e = entities.getJSONObject(i); val t = e.getString("tableName")
+                s.execSQL(e.getString("createSql").replace("\${TABLE_NAME}", t))
+                e.optJSONArray("indices")?.let { ix -> for (j in 0 until ix.length()) s.execSQL(ix.getJSONObject(j).getString("createSql").replace("\${TABLE_NAME}", t)) }
+            }
+            s.execSQL("INSERT INTO savings_goals (id, name, targetAmountSen, targetDateEpochDay, description, iconKey, accentToken, status, createdAtEpochMs, updatedAtEpochMs) VALUES (1, 'Tabung', 10000, NULL, '', 'savings', 'AQUA', 'ACTIVE', 1, 1)")
+            s.execSQL("INSERT INTO savings_challenges (id, goalId, type, baseAmountSen, startEpochDay, slotCount, intervalDays, randomSeed, isPaused, createdAtEpochMs, updatedAtEpochMs) VALUES (1, 1, 'FIXED', 500, 1, 10, 7, 1, 0, 1, 1)")
+            s.execSQL("INSERT INTO challenge_skipped_slots (challengeId, slotIndex) VALUES (1, 2)")
+            s.execSQL("INSERT INTO sync_records (tableName, rowId, syncId, updatedAtMs, deleted) VALUES ('challenge_skipped_slots', 1, '11112222333344445555666677778888', 100, 0)")
+        }
+        val db = Room.databaseBuilder(ctx, DuitDatabase::class.java, name).addMigrations(DuitDatabase.MIGRATION_19_20)
+            .addCallback(DuitDatabase.SYNC_TRIGGERS_CALLBACK).allowMainThreadQueries()
+            .setQueryExecutor { it.run() }.setTransactionExecutor { it.run() }.build()
+        try {
+            val before = db.records("challenge_skipped_slots")
+            assertEquals(1, before.size)
+            assertEquals("11112222333344445555666677778888", before.single().syncId)
+            assertFalse(before.single().deleted)
+            assertEquals(1L, before.single().rowId)
+
+            // Delete newest skipped slot, then insert a new one: AUTOINCREMENT must allocate id = 2 and a brand new syncId.
+            db.savingsChallengeDao().deleteSkippedSlot(1L, 2)
+            assertTrue(db.records("challenge_skipped_slots").single { it.rowId == 1L }.deleted)
+
+            db.savingsChallengeDao().insertSkippedSlot(ChallengeSkippedSlotEntity(1L, 5))
+            val after = db.records("challenge_skipped_slots")
+            assertEquals(2, after.size)
+            val oldRec = after.first { it.rowId == 1L }
+            val newRec = after.first { it.rowId == 2L }
+            assertTrue(oldRec.deleted)
+            assertEquals("11112222333344445555666677778888", oldRec.syncId)
+            assertFalse(newRec.deleted)
+            assertNotEquals(oldRec.syncId, newRec.syncId)
+
+            // Legacy v19 backup (challengeSkippedSlots missing "id") restores cleanly into v20.
+            val legacySnapshot = db.backupDao().exportFullSnapshot().let { snap ->
+                snap.copy(challengeSkippedSlots = listOf(ChallengeSkippedSlotEntity(1L, 7, id = 0L)))
+            }
+            val legacyJson = JSONObject(BackupSerializer.encodePayload(legacySnapshot, prefs, createdAtEpochMs = 1, dbSchemaVersion = 19))
+            val legacySlots = legacyJson.getJSONObject("ledger").getJSONArray("challengeSkippedSlots")
+            legacySlots.getJSONObject(0).remove("id")
+            val bytes = BackupCryptoEngine.encrypt(legacyJson.toString(), "Pass1234".toCharArray(), dbSchemaVersion = 19)
+            val bundle = BackupSerializer.decodePayload(BackupCryptoEngine.inspectEnvelope(bytes), BackupCryptoEngine.decrypt(bytes, "Pass1234".toCharArray()))
+            assertEquals(1, bundle.ledger.challengeSkippedSlots.size)
+            assertEquals(0L, bundle.ledger.challengeSkippedSlots.single().id)
+            val target = memoryDb()
+            try {
+                target.backupDao().replaceAllLedgerDataAtomically(bundle.ledger)
+                assertEquals(7, target.backupDao().getAllChallengeSkippedSlots().single().slotIndex)
+            } finally { target.close() }
+        } finally { db.close(); file.delete() }
     }
 }

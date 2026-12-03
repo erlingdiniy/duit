@@ -624,7 +624,7 @@ object BackupSerializer {
         })
         put("challengeSkippedSlots", JSONArray().apply {
             s.challengeSkippedSlots.forEach { k ->
-                put(JSONObject().apply { put("challengeId", k.challengeId); put("slotIndex", k.slotIndex) })
+                put(JSONObject().apply { put("id", k.id); put("challengeId", k.challengeId); put("slotIndex", k.slotIndex) })
             }
         })
         put("challengeStickers", JSONArray().apply {
@@ -1038,7 +1038,7 @@ object BackupSerializer {
             )
         },
         challengeSkippedSlots = json.optArrayObjects("challengeSkippedSlots").map { o ->
-            ChallengeSkippedSlotEntity(challengeId = o.getLong("challengeId"), slotIndex = o.getInt("slotIndex"))
+            ChallengeSkippedSlotEntity(challengeId = o.getLong("challengeId"), slotIndex = o.getInt("slotIndex"), id = o.optLong("id", 0L))
         },
         challengeStickers = json.optArrayObjects("challengeStickers").map { o ->
             ChallengeStickerEntity(id = o.getLong("id"), challengeId = o.getLong("challengeId"), stage = o.getString("stage"),

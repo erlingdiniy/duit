@@ -100,7 +100,7 @@ import com.diniy.duit.data.local.entity.WalletEntity
         com.diniy.duit.data.local.entity.AssetCashflowEntity::class,
         com.diniy.duit.data.local.entity.SyncRecordEntity::class
     ],
-    version = 19,
+    version = 20,
     exportSchema = true
 )
 @TypeConverters(DuitTypeConverters::class)
@@ -697,6 +697,24 @@ abstract class DuitDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * duit. 12: give `challenge_skipped_slots` its own AUTOINCREMENT `id` so SQLite rowid reuse after deleting
+         * the newest row can never revive a tombstoned sync_records entry. Preserves existing rowid -> id & syncId.
+         */
+        val MIGRATION_19_20 = object : Migration(19, 20) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DROP TRIGGER IF EXISTS `sync_v1_ins_challenge_skipped_slots`")
+                db.execSQL("DROP TRIGGER IF EXISTS `sync_v1_upd_challenge_skipped_slots`")
+                db.execSQL("DROP TRIGGER IF EXISTS `sync_v1_del_challenge_skipped_slots`")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `challenge_skipped_slots_new` (`challengeId` INTEGER NOT NULL, `slotIndex` INTEGER NOT NULL, `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, FOREIGN KEY(`challengeId`) REFERENCES `savings_challenges`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
+                db.execSQL("INSERT INTO `challenge_skipped_slots_new` (`id`, `challengeId`, `slotIndex`) SELECT rowid, `challengeId`, `slotIndex` FROM `challenge_skipped_slots`")
+                db.execSQL("DROP TABLE `challenge_skipped_slots`")
+                db.execSQL("ALTER TABLE `challenge_skipped_slots_new` RENAME TO `challenge_skipped_slots`")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_challenge_skipped_slots_challengeId_slotIndex` ON `challenge_skipped_slots` (`challengeId`, `slotIndex`)")
+                SyncRecords.installTriggers(db)
+            }
+        }
+
         /** Triggers are not part of Room's schema, so they are (re)created on every open: fresh installs included. */
         val SYNC_TRIGGERS_CALLBACK = object : RoomDatabase.Callback() {
             override fun onOpen(db: SupportSQLiteDatabase) = SyncRecords.ensureTriggers(db)
@@ -730,7 +748,8 @@ abstract class DuitDatabase : RoomDatabase() {
                         MIGRATION_15_16,
                         MIGRATION_16_17,
                         MIGRATION_17_18,
-                        MIGRATION_18_19
+                        MIGRATION_18_19,
+                        MIGRATION_19_20
                     )
                     .addCallback(SYNC_TRIGGERS_CALLBACK)
                     .build()

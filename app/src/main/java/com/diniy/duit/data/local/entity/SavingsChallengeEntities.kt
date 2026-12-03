@@ -33,14 +33,15 @@ data class SavingsChallengeEntity(
 /** Slots the user chose to skip (done is never stored: it comes from real savings movements). */
 @Entity(
     tableName = "challenge_skipped_slots",
-    primaryKeys = ["challengeId", "slotIndex"],
+    indices = [Index(value = ["challengeId", "slotIndex"], unique = true)],
     foreignKeys = [
         ForeignKey(entity = SavingsChallengeEntity::class, parentColumns = ["id"], childColumns = ["challengeId"], onDelete = ForeignKey.CASCADE)
     ]
 )
 data class ChallengeSkippedSlotEntity(
     val challengeId: Long,
-    val slotIndex: Int
+    val slotIndex: Int,
+    @PrimaryKey(autoGenerate = true) val id: Long = 0L
 )
 
 /** Earned stickers are history: no foreign key, so they stay after a challenge is removed. */

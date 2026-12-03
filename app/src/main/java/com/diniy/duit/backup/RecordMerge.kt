@@ -141,7 +141,7 @@ object RecordMerge {
     }
 
     /** Tables whose `id` is an AUTOINCREMENT row id: it is local and never compared or copied. */
-    private val AUTO_ID = ORDER.toSet() - "challenge_skipped_slots"
+    private val AUTO_ID = ORDER.toSet()
 
     // ---------- planning ----------
 

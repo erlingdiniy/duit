@@ -145,7 +145,7 @@ class RecordMergeTest {
 
     /** Every column that holds another row's id must be known to the merge, and parents must come first. */
     @Test fun referenceMapCoversTheSchema() {
-        val entities = JSONObject(File("schemas/com.diniy.duit.data.local.DuitDatabase/19.json").readText()).getJSONObject("database").getJSONArray("entities")
+        val entities = JSONObject(File("schemas/com.diniy.duit.data.local.DuitDatabase/20.json").readText()).getJSONObject("database").getJSONArray("entities")
         val pos = RecordMerge.ORDER.withIndex().associate { it.value to it.index }
         assertEquals(com.diniy.duit.data.local.SyncRecords.TABLES.toSet(), RecordMerge.ORDER.toSet())
         for (i in 0 until entities.length()) {

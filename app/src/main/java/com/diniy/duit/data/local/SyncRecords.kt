@@ -6,8 +6,6 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  * Keeps `sync_records` in step with the ledger through SQLite triggers, so no DAO or repository has to remember it.
  * - insert: new random syncId; an existing record keeps its syncId. Room's REPLACE upsert may fire the delete
  *   trigger first (when recursive triggers are on), so a tombstone for the same row id is revived, not replaced.
- *   shortcut: challenge_skipped_slots has no AUTOINCREMENT, so a row id reused after deleting its newest row revives
- *   the old id; give that table its own id column before record-level merge touches it.
  * - update: bumps updatedAtMs.
  * - delete (including FK cascades): marks a tombstone.
  * Triggers are created with IF NOT EXISTS on every open, so fresh installs, migrations and restores all have them.
