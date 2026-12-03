@@ -1,6 +1,17 @@
 package com.diniy.duit.sharedspace
 
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.diniy.duit.data.local.DuitDatabase
+import com.diniy.duit.data.repository.OfflineFirstFinanceRepository
+import com.diniy.duit.domain.model.FinanceTransaction
+import com.diniy.duit.domain.model.PrismaticAccentToken
+import com.diniy.duit.domain.model.TransactionType
+import com.diniy.duit.domain.model.Wallet
+import com.diniy.duit.domain.model.WalletType
 import java.security.KeyPair
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -254,5 +265,58 @@ class SharedSpaceTest {
         cat.events[1] = SignedEvent.create(cat.keys.private, 2, "expense", 1L) { put("id", "petrol"); put("title", "petrol"); put("amount", 1L); put("split", JSONArray(listOf("A", "C"))); put("day", 1L) }
         s = state(mapOf(0 to k0), log(admin, 0, k0), log(cat, 0, k0))
         assertTrue(s.expenses.none { it.author == "C" }); assertTrue(s.warnings.any { it.contains("Chong") })
+    }
+
+    @Test fun shareForMatchesOddSenSplit_andPersonalWalletPostIsIdempotent() = runBlocking {
+        val exp = SharedExpense(key = "A:e1", author = "A", title = "Dinner", amountSen = 1_233L, split = listOf("B", "A"), epochDay = 20_000L)
+        assertEquals(617L, exp.shareFor("A"))
+        assertEquals(616L, exp.shareFor("B"))
+        assertEquals(0L, exp.shareFor("C"))
+
+        val subId = personalShareSubmissionId(space, exp.key, "A")
+        assertEquals("shared:sp1:A:e1:A", subId)
+
+        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), DuitDatabase::class.java)
+            .addCallback(DuitDatabase.SYNC_TRIGGERS_CALLBACK)
+            .allowMainThreadQueries()
+            .setQueryExecutor { it.run() }
+            .setTransactionExecutor { it.run() }
+            .build()
+        try {
+            val repo = OfflineFirstFinanceRepository(db)
+            val walletId = repo.upsertWallet(
+                Wallet(
+                    id = 0L,
+                    name = "MAE",
+                    type = WalletType.BANK,
+                    balanceSen = 5_000L,
+                    isExcludedFromSafeToSpend = false,
+                    accentToken = PrismaticAccentToken.AQUA,
+                    createdAtEpochMs = 1L,
+                    updatedAtEpochMs = 1L
+                )
+            )
+            val tx = FinanceTransaction(
+                id = 0L,
+                walletId = walletId,
+                targetWalletId = null,
+                type = TransactionType.EXPENSE,
+                amountSen = exp.shareFor("A"),
+                category = "Other Expense",
+                title = exp.title,
+                note = "Shared space: Rumah",
+                commitmentId = null,
+                occurredAtEpochMs = 1_728_000_000_000L,
+                createdAtEpochMs = 1_728_000_000_000L,
+                submissionId = subId
+            )
+            val id1 = repo.recordTransaction(tx)
+            val id2 = repo.recordTransaction(tx)
+            assertEquals(id1, id2)
+            assertEquals(1, repo.observeTransactions().first().size)
+            assertEquals(5_000L - 617L, repo.observeWallets().first().single().balanceSen)
+        } finally {
+            db.close()
+        }
     }
 }

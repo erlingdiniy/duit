@@ -9,10 +9,14 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,14 +37,20 @@ import com.diniy.duit.core.ui.components.PrismaticButtonVariant
 import com.diniy.duit.core.ui.components.PrismaticMoneyField
 import com.diniy.duit.core.ui.components.PrismaticTextField
 import com.diniy.duit.core.ui.theme.SpatialTheme
-import com.diniy.duit.sharedspace.ShortCode
-import com.diniy.duit.sharedspace.SignedInvite
+import com.diniy.duit.domain.model.AppSettingsSnapshot
+import com.diniy.duit.domain.model.FinanceTransaction
+import com.diniy.duit.domain.model.TransactionType
 import com.diniy.duit.sharedspace.MemberStatus
 import com.diniy.duit.sharedspace.QrCodes
+import com.diniy.duit.sharedspace.SharedExpense
+import com.diniy.duit.sharedspace.ShortCode
+import com.diniy.duit.sharedspace.SignedInvite
 import com.diniy.duit.sharedspace.SpaceState
 import com.diniy.duit.sharedspace.SpaceStore
+import com.diniy.duit.sharedspace.personalShareSubmissionId
 import java.io.File
 import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -140,8 +150,16 @@ internal fun LazyListScope.sharedFinanceTool() = item(key = "sharedfinance") {
 @androidx.compose.runtime.Composable
 private fun SpaceScreen(id: String, onBack: () -> Unit) {
     val context = LocalContext.current
+    val container = (context.applicationContext as DuitApplication).container
     val scope = rememberCoroutineScope()
     val space = remember(id) { SpaceStore.get(context, id) }
+    val allWallets by container.walletRepository.observeWallets().collectAsState(initial = emptyList())
+    val activeWallets = remember(allWallets) { allWallets.filter { !it.isArchived } }
+    val appSettings by container.userPreferencesRepository.observeAppSettings().collectAsState(initial = AppSettingsSnapshot())
+    val personalTxs by container.transactionRepository.observeTransactions().collectAsState(initial = emptyList())
+    val recordedShareIds = remember(personalTxs) {
+        personalTxs.mapNotNull { it.submissionId }.filter { it.startsWith("shared:") }.toSet()
+    }
     var state by remember { mutableStateOf<SpaceState?>(null) }
     var tick by remember { mutableStateOf(0) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -149,6 +167,8 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
     var showInvite by remember { mutableStateOf<SignedInvite?>(null) }
     var confirmRevoke by remember { mutableStateOf<String?>(null) }
     var confirmDelete by remember { mutableStateOf<String?>(null) } // entry key, or "leave"
+    var walletShareExpense by remember { mutableStateOf<SharedExpense?>(null) }
+    var selectedWalletId by remember { mutableStateOf<Long?>(null) }
     var title by rememberSaveable { mutableStateOf("") }
     var amount by rememberSaveable { mutableStateOf("") }
     var split by remember { mutableStateOf<Set<String>?>(null) }
@@ -274,16 +294,101 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
         Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_shared_history), style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
         st.expenses.sortedByDescending { it.epochDay }.take(30).forEach { x ->
             val mine = x.author == space.me && canWrite
+            val myShareSen = x.shareFor(space.me)
+            val subId = personalShareSubmissionId(id, x.key, space.me)
+            val alreadyInWallet = subId in recordedShareIds
             HubRow("${x.title.ifBlank { "Shared expense" }} · ${rm(x.amountSen)}", "${LocalDate.ofEpochDay(x.epochDay)} · paid by ${st.name(x.author)} · split ${x.split.size} ways" +
                 if (!mine) "" else if (confirmDelete == x.key) " · tap again to delete it for everyone" else " · tap to delete") {
                 if (mine) {
                     if (confirmDelete == x.key) { confirmDelete = null; act("Deleted.") { SpaceStore.delete(context, id, x.key) } } else confirmDelete = x.key
                 }
             }
+            if (myShareSen > 0L) {
+                PrismaticButton(
+                    text = if (alreadyInWallet) "Added to personal wallet (${rm(myShareSen)})" else "Add my share to my wallet (${rm(myShareSen)})",
+                    variant = PrismaticButtonVariant.Ghost,
+                    enabled = !busy && !alreadyInWallet && activeWallets.isNotEmpty(),
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        selectedWalletId = appSettings.defaultWalletId?.takeIf { def -> activeWallets.any { it.id == def } }
+                            ?: activeWallets.firstOrNull()?.id
+                        walletShareExpense = x
+                    }
+                )
+            }
         }
         st.settlements.sortedByDescending { it.epochDay }.take(30).forEach { s ->
             Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_x_paid_x_x_4a88, (LocalDate.ofEpochDay(s.epochDay)), (st.name(s.from)), (st.name(s.to)), (rm(s.amountSen))))
         }
+    }
+    walletShareExpense?.let { exp ->
+        val shareSen = exp.shareFor(space.me)
+        val pickedWallet = activeWallets.firstOrNull { it.id == selectedWalletId } ?: activeWallets.firstOrNull()
+        AlertDialog(
+            onDismissRequest = { walletShareExpense = null },
+            title = { Text("Add my share to my wallet") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "Record your ${rm(shareSen)} share for \"${exp.title.ifBlank { "Shared expense" }}\" as a personal expense. Shared space balances do not change.",
+                        style = SpatialTheme.typography.supportingInfo
+                    )
+                    if (activeWallets.isEmpty()) {
+                        Text("No active personal wallet found.", style = SpatialTheme.typography.supportingInfo)
+                    } else {
+                        activeWallets.forEach { w ->
+                            PrismaticButton(
+                                text = "${w.name} (${rm(w.balanceSen)})",
+                                variant = if (w.id == pickedWallet?.id) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost,
+                                modifier = Modifier.fillMaxWidth(),
+                                onClick = { selectedWalletId = w.id }
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !busy && pickedWallet != null && shareSen > 0L,
+                    onClick = {
+                        val target = pickedWallet ?: return@TextButton
+                        val subId = personalShareSubmissionId(id, exp.key, space.me)
+                        val whenMs = LocalDate.ofEpochDay(exp.epochDay)
+                            .atStartOfDay(ZoneId.systemDefault())
+                            .toInstant()
+                            .toEpochMilli()
+                        val nowMs = System.currentTimeMillis()
+                        val txTitle = exp.title.ifBlank { "Shared expense" }
+                        walletShareExpense = null
+                        act("Added ${rm(shareSen)} to ${target.name}.") {
+                            kotlinx.coroutines.runBlocking {
+                                container.transactionRepository.recordTransaction(
+                                    FinanceTransaction(
+                                        id = 0L,
+                                        walletId = target.id,
+                                        targetWalletId = null,
+                                        type = TransactionType.EXPENSE,
+                                        amountSen = shareSen,
+                                        category = "Other Expense",
+                                        title = txTitle,
+                                        note = "Shared space: ${space.name}",
+                                        commitmentId = null,
+                                        occurredAtEpochMs = whenMs,
+                                        createdAtEpochMs = nowMs,
+                                        submissionId = subId
+                                    )
+                                )
+                            }
+                        }
+                    }
+                ) { Text("Add expense") }
+            },
+            dismissButton = {
+                TextButton(onClick = { walletShareExpense = null }) {
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel))
+                }
+            }
+        )
     }
     if (confirmDelete == "leave") Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_this_phone_forgets_the_space_and_its))
     PrismaticButton(text = if (confirmDelete == "leave") "Yes, remove it from this phone" else "Remove this space from my phone",

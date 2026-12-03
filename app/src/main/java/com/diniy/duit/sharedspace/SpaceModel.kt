@@ -247,7 +247,15 @@ data class SpaceMember(val id: String, val name: String, val publicKey: ByteArra
     fun safetyCode(spaceId: String) = SpaceCrypto.safetyCode(spaceId, publicKey)
 }
 
-data class SharedExpense(val key: String, val author: String, val title: String, val amountSen: Long, val split: List<String>, val epochDay: Long)
+data class SharedExpense(val key: String, val author: String, val title: String, val amountSen: Long, val split: List<String>, val epochDay: Long) {
+    /** Exact share in integer sen for [memberId] (0L if not in [split]). */
+    fun shareFor(memberId: String): Long =
+        if (memberId in split) SpaceReducer.shares(amountSen, split)[memberId] ?: 0L else 0L
+}
+
+/** Deterministic idempotency token when the user explicitly posts their shared expense share to a personal wallet. */
+fun personalShareSubmissionId(spaceId: String, expenseKey: String, memberId: String): String =
+    "shared:$spaceId:$expenseKey:$memberId"
 data class Settlement(val key: String, val from: String, val to: String, val amountSen: Long, val epochDay: Long)
 data class Transfer(val from: String, val to: String, val amountSen: Long)
 
