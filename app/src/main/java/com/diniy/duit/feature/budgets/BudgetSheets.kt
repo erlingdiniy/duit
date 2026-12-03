@@ -135,7 +135,7 @@ fun BudgetEditorSheet(
     val selectedCategory = expenseCategories.firstOrNull { it.id == selectedCategoryId }
 
     PrismaticModalBottomSheet(
-        title = if (existingBudget == null) "New Budget" else "Edit Budget",
+        title = androidx.compose.ui.res.stringResource(if (existingBudget == null) com.diniy.duit.R.string.ui_new_budget else com.diniy.duit.R.string.ui_edit_budget),
         subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_subtitle),
         onDismissRequest = onDismiss
     ) {
@@ -167,7 +167,7 @@ fun BudgetEditorSheet(
                             accentToken = PrismaticAccentToken.LAVENDER
                         }
                     },
-                    label = { Text(option.displayName) },
+                    label = { Text(com.diniy.duit.core.locale.tr(option.displayName)) },
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -192,7 +192,7 @@ fun BudgetEditorSheet(
                         periodType = option
                         errorMessage = null
                     },
-                    label = { Text(option.label) },
+                    label = { Text(com.diniy.duit.core.locale.tr(option.label)) },
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -306,7 +306,7 @@ fun BudgetEditorSheet(
             value = customName,
             onValueChange = { customName = it },
             label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_label),
-            placeholder = if (scope == BudgetScope.OVERALL) "Overall Monthly Cap" else (selectedCategory?.name ?: "Category limit"),
+            placeholder = if (scope == BudgetScope.OVERALL) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_overall_monthly_cap) else (selectedCategory?.name ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_category_limit)),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Words,
                 imeAction = ImeAction.Next
@@ -376,7 +376,7 @@ fun BudgetEditorSheet(
                 modifier = Modifier.weight(1f)
             )
             PrismaticButton(
-                text = if (existingBudget == null) "Save Budget" else "Save Changes",
+                text = androidx.compose.ui.res.stringResource(if (existingBudget == null) com.diniy.duit.R.string.ui_save_budget else com.diniy.duit.R.string.ui_save_changes),
                 isLoading = isSubmitting,
                 enabled = !isSubmitting,
                 onClick = {
@@ -455,7 +455,7 @@ fun BudgetDetailSheet(
 
     PrismaticModalBottomSheet(
         title = budget.name,
-        subtitle = "${budget.periodType.label} · ${progress.periodLabel}",
+        subtitle = "${com.diniy.duit.core.locale.tr(budget.periodType.label)} · ${progress.periodLabel}",
         onDismissRequest = onDismiss
     ) {
         if (errorText != null) {

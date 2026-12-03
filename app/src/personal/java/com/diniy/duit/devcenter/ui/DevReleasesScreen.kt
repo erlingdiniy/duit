@@ -70,7 +70,7 @@ fun DevReleasesScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 DevMetricTile(
-                    title = "Stable",
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_stable_d96e),
                     value = dash.latestStable?.version ?: "—",
                     sub = "${dash.latestStable?.downloadCount ?: 0} downloads",
                     icon = Icons.Rounded.Verified,
@@ -78,7 +78,7 @@ fun DevReleasesScreen(
                     modifier = Modifier.weight(1f).fillMaxHeight()
                 )
                 DevMetricTile(
-                    title = "Private Dev",
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_private_dev_dca7),
                     value = dash.latestPrivateDev?.version ?: "—",
                     sub = "${dash.latestBeta?.version ?: "No beta"} beta",
                     icon = Icons.Rounded.Code,
@@ -99,17 +99,17 @@ fun DevReleasesScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        DevSectionTitle("Installed APK Integrity", modifier = Modifier.weight(1f).padding(end = 8.dp))
+                        DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_installed_apk_integrity_d090), modifier = Modifier.weight(1f).padding(end = 8.dp))
                         DevToneBadge(
-                            label = if (integrity.matchesOriginalCert) "Verified" else "Mismatch",
+                            label = if (integrity.matchesOriginalCert) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_verified_aed3) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_mismatch_787b),
                             tone = if (integrity.matchesOriginalCert) "verified" else "mismatch"
                         )
                     }
                     Spacer(Modifier.height(6.dp))
-                    DevKeyValueRow(label = "Package", value = integrity.packageName, monospaced = true)
-                    DevKeyValueRow(label = "Version", value = "v${integrity.versionName} (${integrity.versionCode})")
-                    DevKeyValueRow(label = "Private Meta", value = if (integrity.hasPrivateDevMeta) "Present" else "Absent")
-                    DevKeyValueRow(label = "Signer SHA-256", value = "${integrity.signerSha256.take(16)}...", monospaced = true)
+                    DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_package_7431), value = integrity.packageName, monospaced = true)
+                    DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_version_2da6), value = "v${integrity.versionName} (${integrity.versionCode})")
+                    DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_private_meta_499c), value = if (integrity.hasPrivateDevMeta) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_present_4e9f) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_absent_e924))
+                    DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_signer_sha_256_128a), value = "${integrity.signerSha256.take(16)}...", monospaced = true)
                     Spacer(Modifier.height(6.dp))
                     PrismaticButton(
                         text = "Copy Cert",
@@ -142,9 +142,9 @@ fun DevReleasesScreen(
             item(key = "releases_empty") {
                 DevEmptyStateCard(
                     icon = Icons.Rounded.NewReleases,
-                    title = "No Matching Releases",
-                    subtitle = "Switch channel filter or tap refresh to query GitHub.",
-                    actionLabel = "Refresh",
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_no_matching_releases_3aa1),
+                    subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_switch_channel_filter_or_tap_4514),
+                    actionLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_refresh_56e3),
                     onAction = viewModel::refreshAll
                 )
             }
@@ -152,9 +152,9 @@ fun DevReleasesScreen(
             items(releases, key = { "${it.repoSlug}-${it.tag}" }) { release ->
                 val isNotesExpanded = expandedNotes[release.tag] == true
                 val channelBadge = when {
-                    release.isPrivate -> "Private Dev" to "private"
+                    release.isPrivate -> androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_private_dev_dca7) to "private"
                     release.prerelease -> "Beta" to "warning"
-                    else -> "Stable" to "success"
+                    else -> androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_stable_d96e) to "success"
                 }
                 val adoptionUsers = gaSnap?.appVersions?.firstOrNull {
                     it.label.equals(release.version, ignoreCase = true)
@@ -162,7 +162,7 @@ fun DevReleasesScreen(
                 val adoptionText = if (adoptionUsers != null && gaSnap.totalUsers > 0L) {
                     val pct = ((adoptionUsers * 100L) / gaSnap.totalUsers).coerceIn(0L, 100L)
                     "$adoptionUsers users ($pct%)"
-                } else "Unavailable"
+                } else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_unavailable_2c9c)
 
                 SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
                     Row(
@@ -181,14 +181,14 @@ fun DevReleasesScreen(
                         DevToneBadge(label = channelBadge.first, tone = channelBadge.second)
                     }
                     Spacer(Modifier.height(8.dp))
-                    DevKeyValueRow(label = "Repository", value = release.repoSlug, monospaced = true)
-                    DevKeyValueRow(label = "APK File", value = release.assetName ?: "No APK attached", monospaced = true)
-                    DevKeyValueRow(label = "APK Size", value = formatApkSizeMb(release.assetSizeBytes))
-                    DevKeyValueRow(label = "Downloads", value = release.downloadCount.toString())
-                    DevKeyValueRow(label = "GA4 Adoption", value = adoptionText)
-                    release.versionCode?.let { DevKeyValueRow(label = "Version Code", value = it.toString()) }
+                    DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_repository_3123), value = release.repoSlug, monospaced = true)
+                    DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_apk_file_3a9d), value = release.assetName ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_no_apk_attached_1fa0), monospaced = true)
+                    DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_apk_size_c121), value = formatApkSizeMb(release.assetSizeBytes))
+                    DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_downloads_a862), value = release.downloadCount.toString())
+                    DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_ga4_adoption_985f), value = adoptionText)
+                    release.versionCode?.let { DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_version_code_85da), value = it.toString()) }
                     release.sha256?.let { DevKeyValueRow(label = "SHA-256", value = "${it.take(16)}...", monospaced = true) }
-                    DevKeyValueRow(label = "Broadcast Ledger", value = release.notificationStatus)
+                    DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_broadcast_ledger_72b9), value = release.notificationStatus)
 
                     if (release.changelogBullets.isNotEmpty() || release.rawBody.isNotBlank()) {
                         Spacer(Modifier.height(8.dp))
@@ -239,7 +239,7 @@ fun DevReleasesScreen(
 
         if (dash.workflowRuns.isNotEmpty()) {
             item(key = "release_workflows_header") {
-                DevSectionTitle("Actions Workflows", modifier = Modifier.padding(top = 4.dp))
+                DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_actions_workflows_1abe), modifier = Modifier.padding(top = 4.dp))
             }
             items(dash.workflowRuns.take(8), key = { "${it.repo}-${it.id}" }) { run ->
                 val jobs = uiState.inspectedWorkflowJobs[run.id].orEmpty()

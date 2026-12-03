@@ -115,9 +115,9 @@ internal fun LazyListScope.receiptScanTool() = item(key = "scan") {
             InputsCard {
                 ocrInfo?.let { Caption(it) }
                 if (lowConfidence) Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_some_details_may_be_wrong_please_che), color = SpatialTheme.colors.warning, style = SpatialTheme.typography.supportingInfo)
-                PrismaticTextField(merchant, { merchant = it.take(60) }, "Merchant")
-                PrismaticMoneyField(amount, { amount = it }, "Total")
-                PrismaticTextField(date, { date = it.take(10) }, "Date (YYYY-MM-DD)", errorText = if (date.isNotBlank() && runCatching { LocalDate.parse(date) }.isFailure) "Use YYYY-MM-DD" else null)
+                PrismaticTextField(merchant, { merchant = it.take(60) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_merchant_0ed5))
+                PrismaticMoneyField(amount, { amount = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_total_b259))
+                PrismaticTextField(date, { date = it.take(10) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_date_yyyy_mm_dd_d59d), errorText = if (date.isNotBlank() && runCatching { LocalDate.parse(date) }.isFailure) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_use_yyyy_mm_dd_8a01) else null)
                 val expenseCats = categories.filter { it.type == TransactionType.EXPENSE && !it.isArchived }
                 PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_category_x_515e, (categoryName ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_other_expense_dac9))), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = expenseCats.isNotEmpty(), onClick = {
                     val i = expenseCats.indexOfFirst { it.name == categoryName }
@@ -143,7 +143,7 @@ internal fun LazyListScope.receiptScanTool() = item(key = "scan") {
                                         merchant, "From scanned receipt", null, at, System.currentTimeMillis(), cat?.id, "scan:${att?.relativePath ?: System.nanoTime()}"))
                                 } else null
                                 c.receiptRepository.saveReceipt(ReceiptRecord(transactionId = txId, merchant = merchant.trim(), dateEpochDay = day.toEpochDay(), amountSen = total,
-                                    category = cat?.name.orEmpty(), note = "Scanned", fileRelativePath = att?.relativePath.orEmpty(), mimeType = att?.mimeType.orEmpty(),
+                                    category = cat?.name.orEmpty(), note = context.getString(com.diniy.duit.R.string.hb_scanned_78a2), fileRelativePath = att?.relativePath.orEmpty(), mimeType = att?.mimeType.orEmpty(),
                                     originalFileName = att?.originalFileName.orEmpty(), fileSizeBytes = att?.fileSizeBytes ?: 0L, createdAtEpochMs = System.currentTimeMillis(), updatedAtEpochMs = System.currentTimeMillis()))
                             }
                         }.onSuccess { message = if (record) "Expense recorded and receipt saved to Receipt Vault." else "Receipt saved to Receipt Vault."; reset() }
@@ -155,7 +155,7 @@ internal fun LazyListScope.receiptScanTool() = item(key = "scan") {
                 PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_save_receipt_only), enabled = !busy, variant = PrismaticButtonVariant.Secondary, modifier = Modifier.fillMaxWidth(), onClick = { save(false) })
                 PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_discard), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { source?.first?.delete(); reset() })
             }
-            if (ocrText.isNotBlank()) ResultCard("Recognised text", emptyList(), note = ocrText)
+            if (ocrText.isNotBlank()) ResultCard(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_recognised_text_9b56), emptyList(), note = ocrText)
         }
     }
 }

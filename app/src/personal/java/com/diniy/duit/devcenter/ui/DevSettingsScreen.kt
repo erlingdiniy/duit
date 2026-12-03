@@ -125,7 +125,7 @@ fun DevSettingsScreen(
     if (showWipeCredsDialog) {
         AlertDialog(
             onDismissRequest = { showWipeCredsDialog = false },
-            title = { Text("Clear Credentials") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_clear_credentials_56f0)) },
             text = {
                 Text(
                     "Removes saved Mission Control session tokens and optional troubleshooting overrides from Developer Center storage. Financial records stay untouched.",
@@ -140,7 +140,7 @@ fun DevSettingsScreen(
                     },
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) {
-                    Text("Clear Keys", color = colors.error)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_clear_keys_0afd), color = colors.error)
                 }
             },
             dismissButton = {
@@ -148,7 +148,7 @@ fun DevSettingsScreen(
                     onClick = { showWipeCredsDialog = false },
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) {
-                    Text("Cancel")
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_cancel_77df))
                 }
             }
         )
@@ -157,7 +157,7 @@ fun DevSettingsScreen(
     if (showUnenrollDialog) {
         AlertDialog(
             onDismissRequest = { showUnenrollDialog = false },
-            title = { Text("Disconnect Owner Device?") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_disconnect_owner_device_51eb)) },
             text = {
                 Text(
                     "Revokes this phone on Cloudflare Worker and deletes local hardware session keys. Settings will hide Developer Center until re-enrolled. Financial data stays untouched.",
@@ -172,12 +172,12 @@ fun DevSettingsScreen(
                     },
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) {
-                    Text("Disconnect", color = colors.error)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_disconnect_ed28), color = colors.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showUnenrollDialog = false }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text("Cancel")
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_cancel_77df))
                 }
             }
         )
@@ -186,7 +186,7 @@ fun DevSettingsScreen(
     revokeTargetId?.let { targetId ->
         AlertDialog(
             onDismissRequest = { revokeTargetId = null },
-            title = { Text("Revoke Device Access?") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_revoke_device_access_297d)) },
             text = {
                 Text(
                     "Immediately invalidates all active and refresh sessions for device $targetId using a fresh hardware key signature.",
@@ -201,19 +201,19 @@ fun DevSettingsScreen(
                     },
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) {
-                    Text("Revoke", color = colors.error)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_revoke_0be7), color = colors.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { revokeTargetId = null }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text("Cancel")
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_cancel_77df))
                 }
             }
         )
     }
 
     val hasPat = !vault.encryptedGithubPat.isNullOrBlank()
-    val effectiveBackend = vault.backendUrlOverride.ifBlank { BuildConfig.DEV_BACKEND_URL }.ifBlank { "Not set" }
+    val effectiveBackend = vault.backendUrlOverride.ifBlank { BuildConfig.DEV_BACKEND_URL }.ifBlank { androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_not_set_9303) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -231,20 +231,20 @@ fun DevSettingsScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    DevSectionTitle("Automatic Connection", modifier = Modifier.weight(1f).padding(end = 8.dp))
+                    DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_automatic_connection_cf56), modifier = Modifier.weight(1f).padding(end = 8.dp))
                     DevToneBadge(
-                        label = if (vault.isBackendEnrolled) "Enrolled" else "Manual",
+                        label = if (vault.isBackendEnrolled) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_enrolled_41d2) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_manual_4e83),
                         tone = if (vault.isBackendEnrolled) "healthy" else "warning"
                     )
                 }
                 Spacer(Modifier.height(6.dp))
-                DevKeyValueRow(label = "Device", value = vault.enrolledDeviceLabel.ifBlank { "Unenrolled" })
+                DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_device_a5a7), value = vault.enrolledDeviceLabel.ifBlank { androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_unenrolled_91d7) })
                 DevKeyValueRow(
-                    label = "Key Protection",
+                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_key_protection_0786),
                     value = if (vault.hardwareKeyBacked) "Hardware Keystore (Backed)" else "Hardware Keystore"
                 )
                 DevKeyValueRow(
-                    label = "Worker Endpoint",
+                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_worker_endpoint_4f94),
                     value = effectiveBackend,
                     monospaced = true,
                     stacked = true
@@ -259,7 +259,7 @@ fun DevSettingsScreen(
                             modifier = Modifier.weight(1f)
                         )
                         PrismaticButton(
-                            text = "Disconnect",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_disconnect_ed28),
                             onClick = { showUnenrollDialog = true },
                             variant = PrismaticButtonVariant.Ghost,
                             modifier = Modifier.weight(1f)
@@ -279,7 +279,7 @@ fun DevSettingsScreen(
                     ) {
                         DevSectionTitle("Enrolled Owner Devices (${uiState.enrolledDevices.size})")
                         PrismaticButton(
-                            text = "Refresh",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_refresh_56e3),
                             onClick = viewModel::refreshEnrolledDevices,
                             enabled = !uiState.isLoadingDevices,
                             variant = PrismaticButtonVariant.Ghost
@@ -287,7 +287,7 @@ fun DevSettingsScreen(
                     }
                     if (uiState.enrolledDevices.isEmpty()) {
                         Spacer(Modifier.height(4.dp))
-                        Text("No device list loaded yet.", style = MaterialTheme.typography.bodySmall, color = colors.secondaryText)
+                        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_no_device_list_loaded_yet_d4f4), style = MaterialTheme.typography.bodySmall, color = colors.secondaryText)
                     } else {
                         Spacer(Modifier.height(6.dp))
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -304,19 +304,19 @@ fun DevSettingsScreen(
                                             color = colors.primaryText
                                         )
                                         Text(
-                                            text = "${dev.keyAlgorithm}, ${if (dev.revokedAtMs != null) "Revoked" else "Active"}",
+                                            text = "${dev.keyAlgorithm}, ${if (dev.revokedAtMs != null) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_revoked_85f1) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_active_a733)}",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = if (dev.revokedAtMs != null) colors.error else colors.secondaryText
                                         )
                                     }
                                     if (dev.revokedAtMs == null) {
                                         PrismaticButton(
-                                            text = "Revoke",
+                                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_revoke_0be7),
                                             onClick = { revokeTargetId = dev.deviceId },
                                             variant = PrismaticButtonVariant.Secondary
                                         )
                                     } else {
-                                        DevToneBadge(label = "Revoked", tone = "error")
+                                        DevToneBadge(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_revoked_85f1), tone = "error")
                                     }
                                 }
                             }
@@ -335,14 +335,14 @@ fun DevSettingsScreen(
                         .clip(RoundedCornerShape(14.dp))
                         .candyPressable(
                             onClick = { showAdvancedTroubleshooting = !showAdvancedTroubleshooting },
-                            onClickLabel = "Toggle advanced manual troubleshooting"
+                            onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_toggle_advanced_manual_troub_8c10)
                         )
                         .padding(vertical = 4.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        DevSectionTitle("Advanced Troubleshooting")
+                        DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_advanced_troubleshooting_8127))
                         Text(
                             text = if (vault.isBackendEnrolled) {
                                 "Optional manual overrides (not needed for daily Zero-Config use)"
@@ -377,18 +377,18 @@ fun DevSettingsScreen(
                         .clip(RoundedCornerShape(14.dp))
                         .candyPressable(
                             onClick = { googleExpanded = !googleExpanded },
-                            onClickLabel = "Toggle Google OAuth settings"
+                            onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_toggle_google_oauth_settings_1345)
                         )
                         .padding(vertical = 4.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        DevSectionTitle("Google OAuth & GA4")
+                        DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_google_oauth_ga4_b986))
                         Text(
                             text = when {
-                                autoRefreshReady -> "Property ${vault.ga4PropertyId.ifBlank { "Unset" }}, Auto-refresh active"
-                                hasGoogleAuth -> "Property ${vault.ga4PropertyId.ifBlank { "Unset" }}, ${vault.analyticsTokenHint}"
+                                autoRefreshReady -> "Property ${vault.ga4PropertyId.ifBlank { androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_unset_1431) }}, Auto-refresh active"
+                                hasGoogleAuth -> "Property ${vault.ga4PropertyId.ifBlank { androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_unset_1431) }}, ${vault.analyticsTokenHint}"
                                 else -> "GA4, Sheets & Remote Config OAuth"
                             },
                             style = MaterialTheme.typography.bodySmall,
@@ -397,7 +397,7 @@ fun DevSettingsScreen(
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         DevToneBadge(
-                            label = if (hasGoogleAuth) "Connected" else "Unset",
+                            label = if (hasGoogleAuth) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_connected_c2f9) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_unset_1431),
                             tone = if (hasGoogleAuth) "ok" else "warning"
                         )
                         Icon(
@@ -414,25 +414,25 @@ fun DevSettingsScreen(
                         PrismaticTextField(
                             value = ga4PropertyInput,
                             onValueChange = { if (it.length <= 15 && it.all(Char::isDigit)) ga4PropertyInput = it },
-                            label = "GA4 Property ID",
+                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_ga4_property_id_ef62),
                             placeholder = "565972794"
                         )
                         Spacer(Modifier.height(8.dp))
                         PrismaticTextField(
                             value = firebaseProjectInput,
                             onValueChange = { firebaseProjectInput = it.trim().take(64) },
-                            label = "Firebase Project ID",
+                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_firebase_project_id_2aaa),
                             placeholder = "duit-beta"
                         )
                         Spacer(Modifier.height(8.dp))
                         PrismaticTextField(
                             value = ga4OAuthClientIdInput,
                             onValueChange = { ga4OAuthClientIdInput = it },
-                            label = "Android OAuth Client ID",
+                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_android_oauth_client_id_a27d),
                             placeholder = "digits-id.apps.googleusercontent.com"
                         )
                         Spacer(Modifier.height(10.dp))
-                        Text("Requested OAuth Scopes", style = MaterialTheme.typography.labelLarge, color = colors.secondaryText)
+                        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_requested_oauth_scopes_e148), style = MaterialTheme.typography.labelLarge, color = colors.secondaryText)
                         val scopeOptions = listOf(
                             DevCenterAnalyticsOAuth.ANALYTICS_READONLY_SCOPE to "GA4 Analytics (Read-Only)",
                             DevCenterAnalyticsOAuth.SHEETS_READONLY_SCOPE to "Google Sheets Feedback (Read-Only)",
@@ -496,8 +496,8 @@ fun DevSettingsScreen(
                                 SecretInputField(
                                     value = analyticsTokenInput,
                                     onValueChange = { analyticsTokenInput = it },
-                                    label = "Read-Only Access Key",
-                                    placeholder = "Optional Google OAuth token"
+                                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_read_only_access_key_4e22),
+                                    placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_optional_google_oauth_token_fa09)
                                 )
                                 Spacer(Modifier.height(8.dp))
                                 PrismaticButton(
@@ -529,18 +529,18 @@ fun DevSettingsScreen(
                         .clip(RoundedCornerShape(14.dp))
                         .candyPressable(
                             onClick = { githubExpanded = !githubExpanded },
-                            onClickLabel = "Toggle GitHub settings"
+                            onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_toggle_github_settings_0cc1)
                         )
                         .padding(vertical = 4.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        DevSectionTitle("GitHub Multi-Repo & PAT")
+                        DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_github_multi_repo_pat_c2f3))
                         Text(vault.githubPatHint, style = MaterialTheme.typography.bodySmall, color = colors.secondaryText)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        DevToneBadge(label = if (hasPat) "Saved" else "Unset", tone = if (hasPat) "ok" else "warning")
+                        DevToneBadge(label = if (hasPat) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_saved_c0ae) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_unset_1431), tone = if (hasPat) "ok" else "warning")
                         Icon(
                             imageVector = if (githubExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                             contentDescription = null,
@@ -561,41 +561,41 @@ fun DevSettingsScreen(
                         SecretInputField(
                             value = patInput,
                             onValueChange = { patInput = it },
-                            label = "GitHub PAT",
+                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_github_pat_2964),
                             placeholder = if (hasPat) "Configured (${vault.githubPatHint})" else "github_pat_..."
                         )
                         Spacer(Modifier.height(8.dp))
                         PrismaticTextField(
                             value = sourceRepoInput,
                             onValueChange = { sourceRepoInput = it },
-                            label = "Source Repo",
+                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_source_repo_5b21),
                             placeholder = "erlingdiniy/duit"
                         )
                         Spacer(Modifier.height(8.dp))
                         PrismaticTextField(
                             value = distRepoInput,
                             onValueChange = { distRepoInput = it },
-                            label = "Distribution Repo",
+                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_distribution_repo_7b37),
                             placeholder = "erlingdiniy/duit-beta"
                         )
                         Spacer(Modifier.height(8.dp))
                         PrismaticTextField(
                             value = consoleRepoInput,
                             onValueChange = { consoleRepoInput = it },
-                            label = "Console Relay Repo",
+                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_console_relay_repo_b502),
                             placeholder = "erlingdiniy/duit-developer-console"
                         )
                         Spacer(Modifier.height(8.dp))
                         PrismaticTextField(
                             value = privateUpdateRepoInput,
                             onValueChange = { privateUpdateRepoInput = it },
-                            label = "Private Updates Repo",
+                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_private_updates_repo_fd4e),
                             placeholder = "erlingdiniy/duit-developer-console"
                         )
                         Spacer(Modifier.height(10.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             PrismaticButton(
-                                text = "Save",
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_save_efc0),
                                 onClick = {
                                     viewModel.saveGithubCredentials(
                                         rawPat = patInput,
@@ -628,7 +628,7 @@ fun DevSettingsScreen(
                                     modifier = Modifier.weight(1f)
                                 )
                                 PrismaticButton(
-                                    text = "Clear Keys",
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_clear_keys_0afd),
                                     onClick = { showWipeCredsDialog = true },
                                     variant = PrismaticButtonVariant.Ghost,
                                     modifier = Modifier.weight(1f)
@@ -649,14 +649,14 @@ fun DevSettingsScreen(
                         .clip(RoundedCornerShape(14.dp))
                         .candyPressable(
                             onClick = { feedbackExpanded = !feedbackExpanded },
-                            onClickLabel = "Toggle Feedback source settings"
+                            onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_toggle_feedback_source_setti_db54)
                         )
                         .padding(vertical = 4.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        DevSectionTitle("Legacy Feedback Override")
+                        DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_legacy_feedback_override_a713))
                         Text(
                             text = if (vault.feedbackSheetId.isBlank()) "Optional CSV or legacy Sheet override (not needed with Mission Control)" else vault.sheetsTokenHint,
                             style = MaterialTheme.typography.bodySmall,
@@ -676,22 +676,22 @@ fun DevSettingsScreen(
                         PrismaticTextField(
                             value = sheetIdInput,
                             onValueChange = { sheetIdInput = it },
-                            label = "Google Sheet ID",
+                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_google_sheet_id_fc39),
                             placeholder = "1AbC..."
                         )
                         Spacer(Modifier.height(8.dp))
                         PrismaticTextField(
                             value = sheetRangeInput,
                             onValueChange = { sheetRangeInput = it },
-                            label = "Sheet Range",
+                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_sheet_range_617a),
                             placeholder = "Feedback!A1:F200"
                         )
                         Spacer(Modifier.height(8.dp))
                         SecretInputField(
                             value = sheetsTokenInput,
                             onValueChange = { sheetsTokenInput = it },
-                            label = "Optional Sheets Token Override",
-                            placeholder = "Uses Google OAuth when blank"
+                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_optional_sheets_token_overri_36ba),
+                            placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_uses_google_oauth_when_blank_33da)
                         )
                         Spacer(Modifier.height(8.dp))
                         Row(
@@ -706,7 +706,7 @@ fun DevSettingsScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("New Feedback Alerts (6h)", style = MaterialTheme.typography.bodyMedium, color = colors.primaryText)
+                            Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_new_feedback_alerts_6h_6dff), style = MaterialTheme.typography.bodyMedium, color = colors.primaryText)
                             Switch(checked = vault.feedbackAlertsEnabled, onCheckedChange = null)
                         }
                         Spacer(Modifier.height(10.dp))
@@ -742,13 +742,13 @@ fun DevSettingsScreen(
                         .clip(RoundedCornerShape(14.dp))
                         .candyPressable(
                             onClick = { showEmergencySwitches = !showEmergencySwitches },
-                            onClickLabel = "Toggle emergency switches"
+                            onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_toggle_emergency_switches_6193)
                         )
                         .padding(vertical = 2.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    DevSectionTitle("Emergency Switches", modifier = Modifier.weight(1f).padding(end = 8.dp))
+                    DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_emergency_switches_98df), modifier = Modifier.weight(1f).padding(end = 8.dp))
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -768,7 +768,7 @@ fun DevSettingsScreen(
                     Column {
                         Spacer(Modifier.height(8.dp))
                         KillSwitchRow(
-                            title = "Custom Broadcasts",
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_custom_broadcasts_993f),
                             variableName = KillSwitchTarget.CUSTOM_BROADCAST.variableName,
                             enabled = ks.customBroadcastEnabled,
                             canMutate = (vault.isBackendEnrolled || hasPat) && !uiState.isUpdatingKillSwitch,
@@ -778,7 +778,7 @@ fun DevSettingsScreen(
                         )
                         Spacer(Modifier.height(10.dp))
                         KillSwitchRow(
-                            title = "Release Automation",
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_release_automation_6637),
                             variableName = KillSwitchTarget.RELEASE_AUTOMATION.variableName,
                             enabled = ks.releaseAutomationEnabled,
                             canMutate = (vault.isBackendEnrolled || hasPat) && !uiState.isUpdatingKillSwitch,
@@ -793,7 +793,7 @@ fun DevSettingsScreen(
 
         item(key = "dev_auth_settings") {
             SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
-                DevSectionTitle("Developer Security")
+                DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_developer_security_ad2d))
                 Spacer(Modifier.height(8.dp))
                 Row(
                     modifier = Modifier
@@ -809,8 +809,8 @@ fun DevSettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text("Biometric Unlock", style = MaterialTheme.typography.titleSmall, color = colors.primaryText)
-                        Text("Quick fingerprint unlock", style = MaterialTheme.typography.bodySmall, color = colors.secondaryText)
+                        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_biometric_unlock_d916), style = MaterialTheme.typography.titleSmall, color = colors.primaryText)
+                        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_quick_fingerprint_unlock_45bb), style = MaterialTheme.typography.bodySmall, color = colors.secondaryText)
                     }
                     Switch(
                         checked = authState.isBiometricEnabled,
@@ -829,7 +829,7 @@ fun DevSettingsScreen(
                 }
 
                 Spacer(Modifier.height(8.dp))
-                Text("Inactivity Auto-Lock", style = MaterialTheme.typography.labelLarge, color = colors.secondaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_inactivity_auto_lock_3355), style = MaterialTheme.typography.labelLarge, color = colors.secondaryText)
                 Spacer(Modifier.height(4.dp))
                 DevChoiceChipRow(
                     items = DevAutoLockTimeout.entries,
@@ -851,7 +851,7 @@ fun DevSettingsScreen(
         if (showAdvancedTroubleshooting) {
             item(key = "wipe_local_keys_card") {
                 SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
-                    DevSectionTitle("Reset Local Credentials")
+                    DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_reset_local_credentials_3821))
                     Spacer(Modifier.height(6.dp))
                     PrismaticButton(
                         text = "Wipe Keys",
@@ -965,14 +965,14 @@ private fun ChangeDeveloperPinDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Change Developer PIN") },
+        title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_change_developer_pin_403f)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 errorMsg?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 OutlinedTextField(
                     value = currentPin,
                     onValueChange = { if (it.length <= 6 && it.all(Char::isDigit)) currentPin = it },
-                    label = { Text("Current 6-digit PIN") },
+                    label = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_current_6_digit_pin_ec39)) },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
@@ -980,7 +980,7 @@ private fun ChangeDeveloperPinDialog(
                 OutlinedTextField(
                     value = newPin,
                     onValueChange = { if (it.length <= 6 && it.all(Char::isDigit)) newPin = it },
-                    label = { Text("New 6-digit PIN") },
+                    label = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_new_6_digit_pin_8f8c)) },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
@@ -988,7 +988,7 @@ private fun ChangeDeveloperPinDialog(
                 OutlinedTextField(
                     value = confirmPin,
                     onValueChange = { if (it.length <= 6 && it.all(Char::isDigit)) confirmPin = it },
-                    label = { Text("Confirm new PIN") },
+                    label = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_confirm_new_pin_8560)) },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
@@ -1001,7 +1001,7 @@ private fun ChangeDeveloperPinDialog(
                 onClick = { onConfirm(currentPin, newPin, confirmPin) { errorMsg = it } },
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text("Update")
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_update_fb91))
             }
         },
         dismissButton = {
@@ -1009,7 +1009,7 @@ private fun ChangeDeveloperPinDialog(
                 onClick = onDismiss,
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text("Cancel")
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_cancel_77df))
             }
         }
     )

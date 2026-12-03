@@ -144,9 +144,9 @@ object DeveloperCenterEntryPoint {
             return null
         }
         return if (fcmEnabled) {
-            "Your wallets, transactions, plans and saved receipts are stored only on this phone with Android cloud backup disabled. duit. goes online for Firebase developer broadcasts, optional opt-in crash reports and anonymous usage analytics (both off by default, advertising IDs permanently disabled), feedback you submit, and inside your PIN-locked Developer Center."
+            "Your wallets, smart cards, business ledgers, plans and saved receipts stay locally on this phone with Android cloud backup disabled. duit. goes online for Firebase developer broadcasts, optional opt-in crash reports and anonymous analytics (both off by default, ad IDs disabled), feedback or community ideas you submit, and inside your PIN-locked Developer Center."
         } else {
-            "Your wallets, transactions, plans and saved receipts are stored only on this phone with Android cloud backup disabled. Firebase Analytics and public telemetry remain excluded; internet access is used only inside your PIN-locked Developer Center."
+            "Your wallets, smart cards, business ledgers, plans and saved receipts stay locally on this phone with Android cloud backup disabled. Firebase Analytics and public telemetry remain excluded; internet access is used only inside your PIN-locked Developer Center."
         }
     }
 
@@ -173,7 +173,7 @@ object DeveloperCenterEntryPoint {
         val isLiquidGlass = LocalVisualTheme.current.isClean
         val accent = colors.lavender
 
-        SpatialGlassSection(title = "Developer") {
+        SpatialGlassSection(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_developer_7e08)) {
             SpatialGlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 tier = SpatialGlassTier.Standard,
@@ -226,7 +226,7 @@ object DeveloperCenterEntryPoint {
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Developer Center",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_developer_center_7b7f),
                             style = typography.transactionDescription,
                             color = colors.primaryText
                         )
@@ -323,12 +323,13 @@ object DeveloperCenterEntryPoint {
             }
         }
 
+        val dcBiometricTitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_developer_center_7b7f)
         val triggerBiometric: () -> Unit = {
             val fragActivity = activity as? FragmentActivity
             if (fragActivity != null && authState.canUseBiometricNow) {
                 rt.biometricGateway.authenticate(
                     activity = fragActivity,
-                    title = "Developer Center",
+                    title = dcBiometricTitle,
                     subtitle = "Verify identity for remote controls",
                     negativeButtonText = "Use PIN",
                     onResult = { result ->

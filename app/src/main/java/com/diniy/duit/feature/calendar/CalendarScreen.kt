@@ -175,7 +175,7 @@ fun CalendarScreen(
                     CalendarLayer.entries.forEach { layer ->
                         val on = layer in visible
                         CalendarChip(
-                            label = layer.label,
+                            label = com.diniy.duit.core.locale.tr(layer.label),
                             selected = on,
                             dotColor = layer.type?.dotColor() ?: colors.sunny,
                             onClick = tick { hidden = if (on) hidden + layer.name else hidden - layer.name }

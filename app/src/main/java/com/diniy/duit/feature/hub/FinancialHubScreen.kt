@@ -103,12 +103,18 @@ fun FinancialHubScreen(onBack: () -> Unit, initialTool: HubTool? = null) {
         HubToolScreen(open, onBack = { if (initialTool != null) onBack() else tool = null })
         return
     }
+    val context = androidx.compose.ui.platform.LocalContext.current
     SettingsPageScaffold(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_financial_hub), subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_calculators_and_malaysian_money_tool), onBack = onBack) {
         item(key = "hub_search") {
             PrismaticTextField(value = query, onValueChange = { query = it }, label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_search_tools))
         }
         val matches = HubTool.entries.filter {
-            query.isBlank() || it.title.contains(query.trim(), true) || it.subtitle.contains(query.trim(), true) || it.group.contains(query.trim(), true)
+            val q = query.trim()
+            q.isBlank() ||
+                it.title.contains(q, true) || it.subtitle.contains(q, true) || it.group.contains(q, true) ||
+                com.diniy.duit.core.locale.ModelText.get(context, it.title).contains(q, true) ||
+                com.diniy.duit.core.locale.ModelText.get(context, it.subtitle).contains(q, true) ||
+                com.diniy.duit.core.locale.ModelText.get(context, it.group).contains(q, true)
         }
         if (matches.isEmpty()) {
             item(key = "hub_empty") {
@@ -117,16 +123,16 @@ fun FinancialHubScreen(onBack: () -> Unit, initialTool: HubTool? = null) {
         }
         matches.groupBy { it.group }.forEach { (group, tools) ->
             item(key = "hub_group_$group") {
-                SpatialGlassSection(title = group) {
+                SpatialGlassSection(title = com.diniy.duit.core.locale.tr(group)) {
                     SpatialGlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp)) {
-                        tools.forEach { t -> HubRow(t.title, t.subtitle) { tool = t } }
+                        tools.forEach { t -> HubRow(com.diniy.duit.core.locale.tr(t.title), com.diniy.duit.core.locale.tr(t.subtitle)) { tool = t } }
                     }
                 }
             }
         }
         item(key = "hub_note") {
             Text(
-                "Results are estimates from ${MalaysiaStatutory.RULESET_LABEL}. Check KWSP, PERKESO and LHDN for official figures.",
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_hub_statutory_note, MalaysiaStatutory.RULESET_LABEL),
                 style = SpatialTheme.typography.caption,
                 color = SpatialTheme.colors.secondaryText
             )
@@ -136,11 +142,12 @@ fun FinancialHubScreen(onBack: () -> Unit, initialTool: HubTool? = null) {
 
 @Composable
 internal fun HubRow(title: String, subtitle: String, onClick: () -> Unit) {
+    val openLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_open_x, title)
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .candyPressable(onClick = onClick, onClickLabel = "Open $title")
+            .candyPressable(onClick = onClick, onClickLabel = openLabel)
             .padding(horizontal = 14.dp, vertical = 11.dp)
     ) {
         Text(title, style = SpatialTheme.typography.transactionDescription, color = SpatialTheme.colors.primaryText)
@@ -152,7 +159,11 @@ internal fun HubRow(title: String, subtitle: String, onClick: () -> Unit) {
 
 @Composable
 private fun HubToolScreen(tool: HubTool, onBack: () -> Unit) {
-    SettingsPageScaffold(title = tool.title, subtitle = tool.subtitle, onBack = onBack) {
+    SettingsPageScaffold(
+        title = com.diniy.duit.core.locale.tr(tool.title),
+        subtitle = com.diniy.duit.core.locale.tr(tool.subtitle),
+        onBack = onBack
+    ) {
         when (tool) {
             HubTool.HEALTH -> healthTool()
             HubTool.NET_WORTH -> netWorthTool()
@@ -266,7 +277,7 @@ private fun LazyListScope.salaryTool() = item(key = "salary") {
     var gross by rememberSaveable { mutableStateOf("") }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         InputsCard {
-            PrismaticMoneyField(gross, { gross = it }, "Monthly gross salary")
+            PrismaticMoneyField(gross, { gross = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_monthly_gross_salary_71cd))
             Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_pcb_uses_lhdn_s_computerised_mtd_for))
         }
         val g = sen(gross)
@@ -284,7 +295,7 @@ private fun LazyListScope.salaryTool() = item(key = "salary") {
                     "Employer SOCSO + EIS" to rm(s.perkeso.socsoEmployerSen + s.perkeso.eisEmployerSen),
                     "Total employer cost" to rm(s.employerCostSen)
                 ),
-                note = "Malaysian employee under 60. EPF and PERKESO follow the published bands approximately; your payslip may differ by a few sen."
+                note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_malaysian_employee_under_60_ep_0002)
             )
         }
     }
@@ -296,9 +307,9 @@ private fun LazyListScope.incomeTaxTool() = item(key = "tax") {
     var reliefs by rememberSaveable { mutableStateOf("") }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         InputsCard {
-            PrismaticMoneyField(income, { income = it }, "Yearly income")
-            PrismaticMoneyField(epf, { epf = it }, "Your EPF contributions this year", supportingText = "Relief capped at RM4,000")
-            PrismaticMoneyField(reliefs, { reliefs = it }, "Other reliefs you qualify for")
+            PrismaticMoneyField(income, { income = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_yearly_income_941a))
+            PrismaticMoneyField(epf, { epf = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_your_epf_contributions_this_ye_a2f0), supportingText = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_relief_capped_at_rm4_000_df95))
+            PrismaticMoneyField(reliefs, { reliefs = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_other_reliefs_you_qualify_for_b1c9))
         }
         val i = sen(income)
         if (i == null) NeedInput() else {
@@ -312,7 +323,7 @@ private fun LazyListScope.incomeTaxTool() = item(key = "tax") {
                     "Budget per month (÷12)" to rm(t.monthlyPcbEstimateSen),
                     "Effective rate" to pct(t.effectiveRateBps)
                 ),
-                note = "Resident individual, YA 2025 rates. Non-residents pay a flat 30% and get no reliefs."
+                note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_resident_individual_ya_2025_ra_4792)
             )
         }
     }
@@ -323,8 +334,8 @@ private fun LazyListScope.zakatTool() = item(key = "zakat") {
     var gold by rememberSaveable { mutableStateOf("") }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         InputsCard {
-            PrismaticMoneyField(amount, { amount = it }, "Zakatable savings or income")
-            PrismaticMoneyField(gold, { gold = it }, "Gold price per gram", supportingText = "Use the price your state zakat office announces")
+            PrismaticMoneyField(amount, { amount = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_zakatable_savings_or_income_2eaf))
+            PrismaticMoneyField(gold, { gold = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_gold_price_per_gram_bed8), supportingText = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_use_the_price_your_state_zakat_2bfe))
         }
         val a = sen(amount)
         val g = sen(gold)
@@ -333,7 +344,7 @@ private fun LazyListScope.zakatTool() = item(key = "zakat") {
             ResultCard(
                 if (z.reachesNisab) "Zakat due ${rm(z.zakatSen)}" else "Below nisab",
                 listOf("Nisab (85 g gold)" to rm(z.nisabSen), "Your amount" to rm(a), "Zakat (2.5%)" to rm(z.zakatSen)),
-                note = "Rulings differ by state and type of zakat. Confirm with your state zakat body."
+                note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_rulings_differ_by_state_and_ty_ffb8)
             )
         }
     }
@@ -345,7 +356,7 @@ private fun LazyListScope.loanTool(flat: Boolean) = item(key = "loan_$flat") {
     var years by rememberSaveable { mutableStateOf(if (flat) "9" else "35") }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         InputsCard {
-            PrismaticMoneyField(principal, { principal = it }, "Loan amount")
+            PrismaticMoneyField(principal, { principal = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_loan_amount_61b3))
             PercentField(rate, { rate = it }, if (flat) "Flat rate per year" else "Interest / profit rate per year")
             CountField(years, { years = it }, "Tenure", "years")
         }
@@ -357,11 +368,11 @@ private fun LazyListScope.loanTool(flat: Boolean) = item(key = "loan_$flat") {
             ResultCard(
                 "Monthly ${rm(res.monthlyPaymentSen)}",
                 listOf("Loan" to rm(p), "Total interest" to rm(res.totalInterestSen), "Total paid" to rm(res.totalPaidSen), "Payments" to "${y * 12}"),
-                note = if (flat) "Flat rate charges interest on the original amount for the whole tenure." else "Reducing balance: interest is charged on what you still owe."
+                note = if (flat) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_flat_rate_charges_interest_on__8b55) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_reducing_balance_interest_is_c_2ad1)
             )
             if (!flat) {
                 val first = LoanCalculator.schedule(p, r, y * 12).take(1).firstOrNull()
-                if (first != null) ResultCard("First payment split", listOf("Interest" to rm(first.interestSen), "Principal" to rm(first.principalSen)))
+                if (first != null) ResultCard(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_first_payment_split_3267), listOf(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_interest_3a12) to rm(first.interestSen), androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_principal_f3b8) to rm(first.principalSen)))
             }
         }
     }
@@ -375,8 +386,8 @@ private fun LazyListScope.affordabilityTool() = item(key = "afford") {
     var years by rememberSaveable { mutableStateOf("35") }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         InputsCard {
-            PrismaticMoneyField(income, { income = it }, "Monthly net income")
-            PrismaticMoneyField(commitments, { commitments = it }, "Existing monthly commitments")
+            PrismaticMoneyField(income, { income = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_monthly_net_income_e5c4))
+            PrismaticMoneyField(commitments, { commitments = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_existing_monthly_commitments_c988))
             PercentField(dsr, { dsr = it }, "Max debt service ratio (DSR)")
             PercentField(rate, { rate = it }, "Interest / profit rate per year")
             CountField(years, { years = it }, "Tenure", "years")
@@ -390,7 +401,7 @@ private fun LazyListScope.affordabilityTool() = item(key = "afford") {
             ResultCard(
                 "Up to ${rm(principal)}",
                 listOf("Max new instalment" to rm(instalment), "DSR used" to pct(d)),
-                note = "Banks set their own DSR limits and also check credit history."
+                note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_banks_set_their_own_dsr_limits_c299)
             )
         }
     }
@@ -406,12 +417,12 @@ private fun LazyListScope.debtTool() = item(key = "debt") {
         for (i in 0 until 3) {
             InputsCard {
                 PrismaticTextField(names[i].value, { names[i].value = it.take(24) }, "Debt ${i + 1} name")
-                PrismaticMoneyField(balances[i].value, { balances[i].value = it }, "Balance")
+                PrismaticMoneyField(balances[i].value, { balances[i].value = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_balance_90ee))
                 PercentField(rates[i].value, { rates[i].value = it }, "Rate per year")
-                PrismaticMoneyField(mins[i].value, { mins[i].value = it }, "Minimum monthly payment")
+                PrismaticMoneyField(mins[i].value, { mins[i].value = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_minimum_monthly_payment_283f))
             }
         }
-        InputsCard { PrismaticMoneyField(budget, { budget = it }, "Total you can pay each month") }
+        InputsCard { PrismaticMoneyField(budget, { budget = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_total_you_can_pay_each_month_a06a)) }
         val debts = (0 until 3).mapNotNull { i ->
             val b = sen(balances[i].value) ?: return@mapNotNull null
             if (b == 0L) return@mapNotNull null
@@ -423,9 +434,9 @@ private fun LazyListScope.debtTool() = item(key = "debt") {
         } else {
             DebtPayoffPlanner.Strategy.entries.forEach { s ->
                 val plan = DebtPayoffPlanner.plan(debts, total, s)
-                val label = if (s == DebtPayoffPlanner.Strategy.SNOWBALL) "Snowball (smallest first)" else "Avalanche (highest rate first)"
+                val label = if (s == DebtPayoffPlanner.Strategy.SNOWBALL) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_snowball_smallest_first_36f7) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_avalanche_highest_rate_first_1137)
                 if (!plan.feasible) {
-                    ResultCard(label, listOf("Result" to "Not paid off in 50 years"), note = "Interest grows faster than your payments.")
+                    ResultCard(label, listOf(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_result_5faa) to androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_not_paid_off_in_50_years_f24e)), note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_interest_grows_faster_than_you_5abb))
                 } else {
                     ResultCard(
                         label,
@@ -445,7 +456,7 @@ private fun LazyListScope.emergencyTool() = item(key = "emergency") {
     var saving by rememberSaveable { mutableStateOf("") }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         InputsCard {
-            PrismaticMoneyField(essentials, { essentials = it }, "Monthly essential spending")
+            PrismaticMoneyField(essentials, { essentials = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_monthly_essential_spending_446c))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("3", "6", "12").forEach { m ->
                     PrismaticButton(
@@ -456,8 +467,8 @@ private fun LazyListScope.emergencyTool() = item(key = "emergency") {
                     )
                 }
             }
-            PrismaticMoneyField(current, { current = it }, "Already saved")
-            PrismaticMoneyField(saving, { saving = it }, "You can save each month")
+            PrismaticMoneyField(current, { current = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_already_saved_328b))
+            PrismaticMoneyField(saving, { saving = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_you_can_save_each_month_4f3a))
         }
         val e = sen(essentials)
         if (e == null || e == 0L) NeedInput() else {
@@ -481,10 +492,10 @@ private fun LazyListScope.freedomTool() = item(key = "freedom") {
     var ret by rememberSaveable { mutableStateOf("5") }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         InputsCard {
-            PrismaticMoneyField(expenses, { expenses = it }, "Yearly spending in retirement")
+            PrismaticMoneyField(expenses, { expenses = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_yearly_spending_in_retirement_95a4))
             PercentField(swr, { swr = it }, "Safe withdrawal rate")
-            PrismaticMoneyField(current, { current = it }, "Invested today")
-            PrismaticMoneyField(monthly, { monthly = it }, "Monthly investing")
+            PrismaticMoneyField(current, { current = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_invested_today_c260))
+            PrismaticMoneyField(monthly, { monthly = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_monthly_investing_44d8))
             PercentField(ret, { ret = it }, "Expected yearly return")
         }
         val e = sen(expenses)
@@ -495,7 +506,7 @@ private fun LazyListScope.freedomTool() = item(key = "freedom") {
             ResultCard(
                 "FI number ${rm(fi.targetSen)}",
                 listOf("Projected time" to (fi.monthsToTarget?.let { duration(it) } ?: "Over 100 years")),
-                note = "Projection based on the return you entered. Real returns vary and are not guaranteed."
+                note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_projection_based_on_the_return_35d1)
             )
         }
     }

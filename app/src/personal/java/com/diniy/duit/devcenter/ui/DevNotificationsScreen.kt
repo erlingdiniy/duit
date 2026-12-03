@@ -182,7 +182,7 @@ fun DevNotificationsScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    DevSectionTitle("Connection Required")
+                                    DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_connection_required_bde1))
                                     Spacer(Modifier.height(2.dp))
                                     Text(
                                         text = "Enroll or add a PAT in Settings to broadcast.",
@@ -191,7 +191,7 @@ fun DevNotificationsScreen(
                                     )
                                 }
                                 PrismaticButton(
-                                    text = "Settings",
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_settings_c7f7),
                                     onClick = onOpenSettings,
                                     variant = PrismaticButtonVariant.Primary
                                 )
@@ -207,7 +207,7 @@ fun DevNotificationsScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            DevSectionTitle("Compose Broadcast")
+                            DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_compose_broadcast_9fc4))
                             val badgeLabel = when (customKillEnabled) {
                                 true -> "Live Ready"
                                 false -> "Live Paused"
@@ -225,18 +225,18 @@ fun DevNotificationsScreen(
                             value = composer.title,
                             onValueChange = viewModel::updateComposerTitle,
                             label = "Title (${composer.title.length}/100)",
-                            placeholder = "Maintenance or release update"
+                            placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_maintenance_or_release_updat_5b1d)
                         )
                         Spacer(Modifier.height(10.dp))
                         PrismaticTextField(
                             value = composer.body,
                             onValueChange = viewModel::updateComposerBody,
                             label = "Message (${composer.body.length}/220)",
-                            placeholder = "Offline budgets & receipts stay available locally.",
+                            placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_offline_budgets_receipts_sta_992b),
                             singleLine = false
                         )
                         Spacer(Modifier.height(10.dp))
-                        Text("Category", style = MaterialTheme.typography.labelLarge, color = colors.secondaryText)
+                        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_category_a3c6), style = MaterialTheme.typography.labelLarge, color = colors.secondaryText)
                         Spacer(Modifier.height(4.dp))
                         DevChoiceChipRow(
                             items = BroadcastCategory.entries,
@@ -245,7 +245,7 @@ fun DevNotificationsScreen(
                             onSelect = viewModel::updateComposerCategory
                         )
                         Spacer(Modifier.height(10.dp))
-                        Text("Audience", style = MaterialTheme.typography.labelLarge, color = colors.secondaryText)
+                        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_audience_51d9), style = MaterialTheme.typography.labelLarge, color = colors.secondaryText)
                         Spacer(Modifier.height(4.dp))
                         DevChoiceChipRow(
                             items = BroadcastAudience.entries,
@@ -262,7 +262,7 @@ fun DevNotificationsScreen(
                                 .clip(RoundedCornerShape(14.dp))
                                 .candyPressable(
                                     onClick = { showDeliveryOptions = !showDeliveryOptions },
-                                    onClickLabel = "Toggle delivery options"
+                                    onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_toggle_delivery_options_4b82)
                                 )
                                 .padding(vertical = 2.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -309,7 +309,7 @@ fun DevNotificationsScreen(
                                     PrismaticTextField(
                                         value = composer.broadcastId,
                                         onValueChange = viewModel::updateComposerBroadcastId,
-                                        label = "Broadcast ID",
+                                        label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_broadcast_id_9e9c),
                                         modifier = Modifier.weight(1f)
                                     )
                                     IconButton(
@@ -318,7 +318,7 @@ fun DevNotificationsScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Rounded.Refresh,
-                                            contentDescription = "Generate new ID",
+                                            contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_generate_new_id_fc57),
                                             tint = colors.primaryAction
                                         )
                                     }
@@ -339,21 +339,21 @@ fun DevNotificationsScreen(
                                 onDismissRequest = { showComposeMenu = false }
                             ) {
                                 DropdownMenuItem(
-                                    text = { Text("Save Draft") },
+                                    text = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_save_draft_cc13)) },
                                     onClick = {
                                         showComposeMenu = false
                                         viewModel.saveCurrentAsDraft()
                                     }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Save Template") },
+                                    text = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_save_template_2d7e)) },
                                     onClick = {
                                         showComposeMenu = false
                                         showSaveTemplateDialog = true
                                     }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Schedule Reminder") },
+                                    text = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_schedule_reminder_6e49)) },
                                     onClick = {
                                         showComposeMenu = false
                                         showScheduleDialog = true
@@ -361,7 +361,7 @@ fun DevNotificationsScreen(
                                 )
                                 if (isBackendEnrolled) {
                                     DropdownMenuItem(
-                                        text = { Text("Auto-Schedule (Cloud Cron)") },
+                                        text = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_auto_schedule_cloud_cron_b38c)) },
                                         onClick = {
                                             showComposeMenu = false
                                             showCloudAutoScheduleDialog = true
@@ -379,7 +379,7 @@ fun DevNotificationsScreen(
                         tier = SpatialGlassTier.Elevated,
                         accentTint = colors.aqua
                     ) {
-                        DevSectionTitle("Notification Preview")
+                        DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_notification_preview_deb3))
                         Spacer(Modifier.height(8.dp))
                         DevSegmentedBar(
                             items = PreviewSurfaceMode.entries,
@@ -451,7 +451,7 @@ fun DevNotificationsScreen(
                                         )
                                     }
                                     Text(
-                                        text = composer.title.ifBlank { "Notification title preview" },
+                                        text = composer.title.ifBlank { androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_notification_title_preview_411c) },
                                         style = MaterialTheme.typography.titleSmall,
                                         color = colors.primaryText
                                     )
@@ -469,7 +469,7 @@ fun DevNotificationsScreen(
                         }
                         Spacer(Modifier.height(6.dp))
                         DevKeyValueRow(
-                            label = "Channel",
+                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_channel_879f),
                             value = ANDROID_BROADCAST_CHANNEL_ID,
                             monospaced = true
                         )
@@ -480,7 +480,7 @@ fun DevNotificationsScreen(
                     SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
                         if (uiState.cooldownRemainingSeconds > 0) {
                             DevKeyValueRow(
-                                label = "Live Cooldown",
+                                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_live_cooldown_663d),
                                 value = "${uiState.cooldownRemainingSeconds}s remaining",
                                 valueColor = colors.warning
                             )
@@ -521,13 +521,13 @@ fun DevNotificationsScreen(
                                 .clip(RoundedCornerShape(14.dp))
                                 .candyPressable(
                                     onClick = { showEmergencySwitches = !showEmergencySwitches },
-                                    onClickLabel = "Toggle emergency switches"
+                                    onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_toggle_emergency_switches_6193)
                                 )
                                 .padding(vertical = 2.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            DevSectionTitle("Emergency Switches", modifier = Modifier.weight(1f).padding(end = 8.dp))
+                            DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_emergency_switches_98df), modifier = Modifier.weight(1f).padding(end = 8.dp))
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -547,7 +547,7 @@ fun DevNotificationsScreen(
                             Column {
                                 Spacer(Modifier.height(8.dp))
                                 NotifyKillSwitchRow(
-                                    title = "Custom Broadcasts",
+                                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_custom_broadcasts_993f),
                                     variableName = KillSwitchTarget.CUSTOM_BROADCAST.variableName,
                                     enabled = customKillEnabled,
                                     canMutate = hasPat && customKillEnabled != null && !uiState.isUpdatingKillSwitch,
@@ -560,7 +560,7 @@ fun DevNotificationsScreen(
                                 )
                                 Spacer(Modifier.height(10.dp))
                                 NotifyKillSwitchRow(
-                                    title = "Release Automation",
+                                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_release_automation_6637),
                                     variableName = KillSwitchTarget.RELEASE_AUTOMATION.variableName,
                                     enabled = releaseKillEnabled,
                                     canMutate = hasPat && releaseKillEnabled != null && !uiState.isUpdatingKillSwitch,
@@ -580,7 +580,7 @@ fun DevNotificationsScreen(
             NotificationsTab.SCHEDULED -> {
                 item(key = "sched_actions") {
                     SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
-                        DevSectionTitle("Schedule From Composer")
+                        DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_schedule_from_composer_cc17))
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             PrismaticButton(
@@ -624,7 +624,7 @@ fun DevNotificationsScreen(
                             }
                             Spacer(Modifier.height(4.dp))
                             Text(sched.body, style = MaterialTheme.typography.bodySmall, color = colors.secondaryText)
-                            DevKeyValueRow(label = "Audience", value = sched.audience.label)
+                            DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_audience_51d9), value = sched.audience.label)
                             if (sched.status == "scheduled") {
                                 Spacer(Modifier.height(6.dp))
                                 PrismaticButton(
@@ -645,8 +645,8 @@ fun DevNotificationsScreen(
                     item(key = "sched_empty") {
                         DevEmptyStateCard(
                             icon = Icons.Rounded.Schedule,
-                            title = "No Scheduled Broadcasts",
-                            subtitle = "Local reminders and Worker cron sends appear here."
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_no_scheduled_broadcasts_316c),
+                            subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_local_reminders_and_worker_c_a938)
                         )
                     }
                 } else if (uiState.vault.scheduledBroadcasts.isNotEmpty()) {
@@ -675,7 +675,7 @@ fun DevNotificationsScreen(
                                 )
                                 if (sched.status == "scheduled") {
                                     PrismaticButton(
-                                        text = "Cancel",
+                                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_cancel_77df),
                                         onClick = { viewModel.cancelScheduledAnnouncement(sched.id) },
                                         variant = PrismaticButtonVariant.Ghost,
                                         modifier = Modifier.weight(1f)
@@ -695,8 +695,8 @@ fun DevNotificationsScreen(
                     item(key = "library_empty") {
                         DevEmptyStateCard(
                             icon = Icons.Rounded.BookmarkBorder,
-                            title = "Library Empty",
-                            subtitle = "Save drafts or reusable broadcast templates from Compose."
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_library_empty_2683),
+                            subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_save_drafts_or_reusable_broa_cba1)
                         )
                     }
                 } else {
@@ -706,13 +706,13 @@ fun DevNotificationsScreen(
                     if (uiState.vault.broadcastDrafts.isEmpty()) {
                         item(key = "lib_drafts_empty") {
                             SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
-                                Text("No saved drafts.", style = MaterialTheme.typography.bodySmall, color = colors.secondaryText)
+                                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_no_saved_drafts_c728), style = MaterialTheme.typography.bodySmall, color = colors.secondaryText)
                             }
                         }
                     } else {
                         items(uiState.vault.broadcastDrafts, key = { it.id }) { draft ->
                             SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
-                                Text(draft.title.ifBlank { "(Untitled)" }, style = MaterialTheme.typography.titleSmall, color = colors.primaryText)
+                                Text(draft.title.ifBlank { androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_untitled_65dc) }, style = MaterialTheme.typography.titleSmall, color = colors.primaryText)
                                 Text(draft.body, style = MaterialTheme.typography.bodySmall, color = colors.secondaryText)
                                 Spacer(Modifier.height(6.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -742,7 +742,7 @@ fun DevNotificationsScreen(
                     if (uiState.vault.broadcastTemplates.isEmpty()) {
                         item(key = "lib_tpl_empty") {
                             SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
-                                Text("No saved templates.", style = MaterialTheme.typography.bodySmall, color = colors.secondaryText)
+                                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_no_saved_templates_ff03), style = MaterialTheme.typography.bodySmall, color = colors.secondaryText)
                             }
                         }
                     } else {
@@ -793,14 +793,14 @@ fun DevNotificationsScreen(
                                 .clip(RoundedCornerShape(14.dp))
                                 .candyPressable(
                                     onClick = { showSingleDeviceTest = !showSingleDeviceTest },
-                                    onClickLabel = "Toggle single-device FCM test"
+                                    onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_toggle_single_device_fcm_tes_d3b8)
                                 )
                                 .padding(vertical = 2.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                                DevSectionTitle("Single-Device Test")
+                                DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_single_device_test_a6e7))
                                 Text(
                                     text = "Send QA push to one device token",
                                     style = MaterialTheme.typography.bodySmall,
@@ -829,7 +829,7 @@ fun DevNotificationsScreen(
                                 OutlinedTextField(
                                     value = testDeviceToken,
                                     onValueChange = { testDeviceToken = it },
-                                    label = { Text("Device FCM Token") },
+                                    label = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_device_fcm_token_9d80)) },
                                     singleLine = true,
                                     visualTransformation = PasswordVisualTransformation(),
                                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
@@ -839,7 +839,7 @@ fun DevNotificationsScreen(
                                     OutlinedTextField(
                                         value = testEphemeralBearer,
                                         onValueChange = { testEphemeralBearer = it },
-                                        label = { Text("Ephemeral Messaging Bearer Token") },
+                                        label = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_ephemeral_messaging_bearer_t_7e4f)) },
                                         singleLine = true,
                                         visualTransformation = PasswordVisualTransformation(),
                                         modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
@@ -935,8 +935,8 @@ fun DevNotificationsScreen(
                     item(key = "hist_empty") {
                         DevEmptyStateCard(
                             icon = Icons.Rounded.History,
-                            title = "No Broadcast History",
-                            subtitle = "Dry-run and live notification dispatches appear here."
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_no_broadcast_history_0a05),
+                            subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_dry_run_and_live_notificatio_a330)
                         )
                     }
                 } else {
@@ -957,9 +957,9 @@ fun DevNotificationsScreen(
                             Text(item.title, style = MaterialTheme.typography.titleSmall, color = colors.primaryText)
                             Text(item.body, style = MaterialTheme.typography.bodySmall, color = colors.secondaryText)
                             Spacer(Modifier.height(6.dp))
-                            DevKeyValueRow(label = "Broadcast ID", value = item.broadcastId, monospaced = true)
+                            DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_broadcast_id_9e9c), value = item.broadcastId, monospaced = true)
                             DevKeyValueRow(label = "Route", value = "${item.route} (${item.topics.joinToString(", ")})")
-                            DevKeyValueRow(label = "Sent", value = formatIsoShort(item.timestampIso))
+                            DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_sent_35f4), value = formatIsoShort(item.timestampIso))
                             Spacer(Modifier.height(8.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 PrismaticButton(
@@ -1066,7 +1066,7 @@ private fun LiveBroadcastConfirmDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Confirm Public Broadcast") },
+        title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_confirm_public_broadcast_bc20)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
@@ -1082,8 +1082,8 @@ private fun LiveBroadcastConfirmDialog(
                 PrismaticTextField(
                     value = reasonInput,
                     onValueChange = { reasonInput = it },
-                    label = "Operator reason",
-                    placeholder = "Scheduled announcement"
+                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_operator_reason_67eb),
+                    placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_scheduled_announcement_6862)
                 )
             }
         },
@@ -1093,7 +1093,7 @@ private fun LiveBroadcastConfirmDialog(
                 onClick = { onConfirm(phraseInput, reasonInput) },
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text("Send Now")
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_send_now_3b17))
             }
         },
         dismissButton = {
@@ -1101,7 +1101,7 @@ private fun LiveBroadcastConfirmDialog(
                 onClick = onDismiss,
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text("Cancel")
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_cancel_77df))
             }
         }
     )
@@ -1112,13 +1112,13 @@ private fun SaveTemplateDialog(onDismiss: () -> Unit, onSave: (String) -> Unit) 
     var name by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Save Broadcast Template") },
+        title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_save_broadcast_template_0829)) },
         text = {
             PrismaticTextField(
                 value = name,
                 onValueChange = { name = it.take(40) },
-                label = "Template Name",
-                placeholder = "Hotfix Notice"
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_template_name_48c5),
+                placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_hotfix_notice_f6c0)
             )
         },
         confirmButton = {
@@ -1127,12 +1127,12 @@ private fun SaveTemplateDialog(onDismiss: () -> Unit, onSave: (String) -> Unit) 
                 onClick = { onSave(name) },
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text("Save")
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_save_efc0))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text("Cancel")
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_cancel_77df))
             }
         }
     )
@@ -1144,7 +1144,7 @@ private fun ScheduleDelayDialog(onDismiss: () -> Unit, onSchedule: (Int) -> Unit
     var selectedMins by remember { mutableStateOf(60) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Schedule Reminder") },
+        title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_schedule_reminder_6e49)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -1161,12 +1161,12 @@ private fun ScheduleDelayDialog(onDismiss: () -> Unit, onSchedule: (Int) -> Unit
         },
         confirmButton = {
             TextButton(onClick = { onSchedule(selectedMins) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text("Schedule")
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_schedule_0a8a))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text("Cancel")
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_cancel_77df))
             }
         }
     )
@@ -1188,7 +1188,7 @@ private fun CloudAutoScheduleDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Schedule Cloud Broadcast") },
+        title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_schedule_cloud_broadcast_a397)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -1210,8 +1210,8 @@ private fun CloudAutoScheduleDialog(
                 PrismaticTextField(
                     value = reasonInput,
                     onValueChange = { reasonInput = it },
-                    label = "Operator reason",
-                    placeholder = "Timed release announcement"
+                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_operator_reason_67eb),
+                    placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_timed_release_announcement_8081)
                 )
             }
         },
@@ -1221,12 +1221,12 @@ private fun CloudAutoScheduleDialog(
                 onClick = { onSchedule(selectedMins, phraseInput, reasonInput) },
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text("Schedule Auto-Send")
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_schedule_auto_send_e983))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text("Cancel")
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_cancel_77df))
             }
         }
     )

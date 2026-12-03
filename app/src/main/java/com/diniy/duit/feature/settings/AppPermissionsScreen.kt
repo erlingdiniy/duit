@@ -168,7 +168,9 @@ fun AppPermissionsScreen(
 
             // 1. Notifications Permission
             item(key = "permission_notifications") {
-                val notifStatus = if (hasOsNotificationPermission) "Allowed" else "Not Allowed"
+                val notifStatus = androidx.compose.ui.res.stringResource(
+                    if (hasOsNotificationPermission) com.diniy.duit.R.string.pr_perm_allowed else com.diniy.duit.R.string.pr_perm_not_allowed
+                )
                 val notifTone = if (hasOsNotificationPermission) CandyTone.Mint else CandyTone.Coral
 
                 PermissionItemCard(
@@ -196,19 +198,44 @@ fun AppPermissionsScreen(
                 val (bioStatus, bioTone, bioDescription, bioActionLabel) = when (biometricAvailability) {
                     BiometricAvailability.AVAILABLE -> {
                         if (isBiometricAuthEnabled) {
-                            Quadruple("Available", CandyTone.Mint, "Fingerprint authentication is configured and active for app unlock.", "Manage Security Settings")
+                            Quadruple(
+                                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_perm_available),
+                                CandyTone.Mint,
+                                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_perm_bio_active),
+                                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_perm_action_manage_sec)
+                            )
                         } else {
-                            Quadruple("Available", CandyTone.Mint, "Device sensor ready. You can enable biometric unlock in Security settings.", "Configure Biometric Unlock")
+                            Quadruple(
+                                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_perm_available),
+                                CandyTone.Mint,
+                                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_perm_bio_ready),
+                                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_perm_action_cfg_bio)
+                            )
                         }
                     }
                     BiometricAvailability.NONE_ENROLLED -> {
-                        Quadruple("Not set up", CandyTone.Sunny, "Device supports biometrics, but no fingerprints are registered in Android settings.", "Add Fingerprint in Android")
+                        Quadruple(
+                            androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_perm_not_set_up),
+                            CandyTone.Sunny,
+                            androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_perm_bio_none),
+                            androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_perm_action_add_fp)
+                        )
                     }
                     BiometricAvailability.UNAVAILABLE -> {
-                        Quadruple("Unavailable", CandyTone.Neutral, "This device does not have biometric authentication hardware. PIN unlock is used instead.", "Manage PIN Settings")
+                        Quadruple(
+                            androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_perm_unavailable),
+                            CandyTone.Neutral,
+                            androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_perm_bio_unavail),
+                            androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_perm_action_manage_pin)
+                        )
                     }
                     BiometricAvailability.CHANGED_OR_INVALIDATED -> {
-                        Quadruple("Needs update", CandyTone.Coral, "Biometric enrollment changed. Please re-verify your PIN to update biometric access.", "Manage Security Settings")
+                        Quadruple(
+                            androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_perm_needs_update),
+                            CandyTone.Coral,
+                            androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_perm_bio_invalid),
+                            androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_perm_action_manage_sec)
+                        )
                     }
                 }
 
@@ -244,7 +271,7 @@ fun AppPermissionsScreen(
                     icon = Icons.Rounded.FolderShared,
                     tone = CandyTone.Mint,
                     title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_storage_document_picker),
-                    badgeText = "Not needed",
+                    badgeText = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_perm_not_needed),
                     badgeTone = CandyTone.Mint,
                     description = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_uses_android_s_official_storage_acce),
                     actionLabel = null,
@@ -259,12 +286,38 @@ fun AppPermissionsScreen(
                     icon = Icons.Rounded.Schedule,
                     tone = CandyTone.Sky,
                     title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_background_reminders),
-                    badgeText = "Not needed",
+                    badgeText = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_perm_not_needed),
                     badgeTone = CandyTone.Sky,
                     description = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_reminders_use_android_s_workmanager_),
                     actionLabel = null,
                     actionIcon = null,
                     onAction = null
+                )
+            }
+
+            // 5. Smart Automation (Optional Notification Listener)
+            item(key = "permission_automation") {
+                val flat = android.provider.Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners").orEmpty()
+                val me = android.content.ComponentName(context, com.diniy.duit.notifications.DuitNotificationListener::class.java)
+                val listenerEnabled = flat.split(":").any { android.content.ComponentName.unflattenFromString(it) == me }
+                PermissionItemCard(
+                    icon = Icons.Rounded.Notifications,
+                    tone = if (listenerEnabled) CandyTone.Mint else CandyTone.Neutral,
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_perm_auto_title),
+                    badgeText = androidx.compose.ui.res.stringResource(if (listenerEnabled) com.diniy.duit.R.string.pr_perm_allowed else com.diniy.duit.R.string.pr_perm_auto_off),
+                    badgeTone = if (listenerEnabled) CandyTone.Mint else CandyTone.Neutral,
+                    description = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_perm_auto_desc),
+                    actionLabel = androidx.compose.ui.res.stringResource(if (listenerEnabled) com.diniy.duit.R.string.pr_perm_auto_btn_manage else com.diniy.duit.R.string.pr_perm_auto_btn_grant),
+                    actionIcon = Icons.Rounded.Settings,
+                    onAction = {
+                        haptic(HapticFeedbackType.TextHandleMove)
+                        runCatching {
+                            context.startActivity(
+                                android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+                                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                            )
+                        }
+                    }
                 )
             }
         }

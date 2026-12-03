@@ -78,7 +78,7 @@ fun TransactionDetailSheet(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     PrismaticBadge(
-                        label = transaction.type.displayName,
+                        label = com.diniy.duit.core.locale.tr(transaction.type.displayName),
                         containerColor = badgeBg,
                         contentColor = badgeFg
                     )
@@ -119,7 +119,7 @@ fun TransactionDetailSheet(
                     DetailLine("To wallet", targetName ?: "Destination wallet")
                 } else {
                     DetailLine(
-                        label = if (transaction.type == TransactionType.INCOME) "Credited wallet" else "Paid from",
+                        label = androidx.compose.ui.res.stringResource(if (transaction.type == TransactionType.INCOME) com.diniy.duit.R.string.ui_credited_wallet else com.diniy.duit.R.string.ui_paid_from),
                         value = sourceName
                     )
                 }
@@ -141,7 +141,7 @@ fun TransactionDetailSheet(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                text = if (linkedReceiptCount > 0) "$linkedReceiptCount attached" else "None attached",
+                                text = if (linkedReceiptCount > 0) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_attached_count, linkedReceiptCount) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_none_attached),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onSurface
                             )

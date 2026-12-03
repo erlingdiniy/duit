@@ -240,9 +240,9 @@ fun InsightsScreen(
                                         uiState.customStartEpochDay != null &&
                                         uiState.customEndEpochDay != null
                                     ) {
-                                        "${uiState.periodPreset.label} · ${DateTimeFormatters.formatEpochDay(uiState.customStartEpochDay)} – ${DateTimeFormatters.formatEpochDay(uiState.customEndEpochDay)}"
+                                        "${com.diniy.duit.core.locale.tr(uiState.periodPreset.label)} · ${DateTimeFormatters.formatEpochDay(uiState.customStartEpochDay)} – ${DateTimeFormatters.formatEpochDay(uiState.customEndEpochDay)}"
                                     } else {
-                                        uiState.periodPreset.label
+                                        com.diniy.duit.core.locale.tr(uiState.periodPreset.label)
                                     },
                                     style = typography.caption,
                                     color = if (isLiquidGlass) colors.primaryAction else colors.coral
@@ -516,7 +516,7 @@ fun InsightsScreen(
                     )
                     Spacer(Modifier.width(12.dp))
                     Text(
-                        preset.label,
+                        com.diniy.duit.core.locale.tr(preset.label),
                         style = typography.transactionDescription,
                         color = colors.primaryText,
                         modifier = Modifier.weight(1f)
@@ -638,7 +638,7 @@ private fun InsightsSectionPillBar(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = tab.label,
+                    text = com.diniy.duit.core.locale.tr(tab.label),
                     style = typography.caption,
                     color = textColor,
                     maxLines = 1,
@@ -918,7 +918,7 @@ private fun CommissionHistoryRow(record: CommissionRecord) {
                 color = colors.primaryText
             )
             Text(
-                text = "${record.sourceLabel.ifBlank { androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_commission) }} · ${DateTimeFormatters.formatEpochDay(record.earnedDateEpochDay)} · ${record.status.displayName}",
+                text = "${record.sourceLabel.ifBlank { androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_commission) }} · ${DateTimeFormatters.formatEpochDay(record.earnedDateEpochDay)} · ${com.diniy.duit.core.locale.tr(record.status.displayName)}",
                 style = typography.caption,
                 color = colors.secondaryText
             )

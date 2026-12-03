@@ -79,7 +79,7 @@ fun SalaryCycleSheet(
                 contentPadding = PaddingValues(14.dp)
             ) {
                 Text(
-                    text = if (editingCycleId == null) "Add or Backdate Cycle" else "Correct Cycle Dates",
+                    text = androidx.compose.ui.res.stringResource(if (editingCycleId == null) com.diniy.duit.R.string.ui_add_backdate_cycle else com.diniy.duit.R.string.ui_correct_cycle_dates),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -137,7 +137,7 @@ fun SalaryCycleSheet(
                         )
                     }
                     PrismaticButton(
-                        text = if (editingCycleId == null) "Save Cycle" else "Update Cycle",
+                        text = androidx.compose.ui.res.stringResource(if (editingCycleId == null) com.diniy.duit.R.string.ui_save_cycle else com.diniy.duit.R.string.ui_update_cycle),
                         onClick = {
                             val trimmed = labelInput.trim()
                             if (trimmed.isEmpty()) {

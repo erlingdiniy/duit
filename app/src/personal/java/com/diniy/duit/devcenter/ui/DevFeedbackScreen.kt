@@ -163,13 +163,13 @@ fun DevFeedbackScreen(
                         tier = SpatialGlassTier.Elevated,
                         accentTint = colors.skyBlue
                     ) {
-                        DevSectionTitle("Feedback Inbox")
+                        DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_feedback_inbox_ebfb))
                         Spacer(Modifier.height(6.dp))
                         Text(fb.guideMessage, style = MaterialTheme.typography.bodySmall, color = colors.secondaryText)
                         Spacer(Modifier.height(12.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             PrismaticButton(
-                                text = "Refresh",
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_refresh_56e3),
                                 onClick = viewModel::refreshAll,
                                 variant = PrismaticButtonVariant.Primary,
                                 modifier = Modifier.weight(1f)
@@ -188,11 +188,11 @@ fun DevFeedbackScreen(
             is FeedbackSourceState.Error -> {
                 item(key = "fb_error") {
                     DevErrorStateCard(
-                        title = "Inbox Unavailable",
+                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_inbox_unavailable_07d0),
                         message = fb.message,
                         primaryLabel = "Import CSV",
                         onPrimary = launchCsvPicker,
-                        secondaryLabel = "Settings",
+                        secondaryLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_settings_c7f7),
                         onSecondary = onOpenSettings
                     )
                 }
@@ -226,7 +226,7 @@ fun DevFeedbackScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             DevMetricTile(
-                                title = "Unread",
+                                title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_unread_07b0),
                                 value = uiState.unreadFeedbackCount.toString(),
                                 sub = "${triaged.size} total, ${uiState.openFeatureRequestCount} ideas",
                                 accentTint = if (uiState.unreadFeedbackCount > 0) tokens.warningTint else null,
@@ -234,7 +234,7 @@ fun DevFeedbackScreen(
                                 modifier = Modifier.weight(1f).fillMaxHeight()
                             )
                             DevMetricTile(
-                                title = "Open Bugs",
+                                title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_open_bugs_eaa5),
                                 value = uiState.openBugReportCount.toString(),
                                 sub = "$dupCount similar, ${uiState.spamFeedbackCount} rejected",
                                 accentTint = if (uiState.openBugReportCount > 0) tokens.dangerTint else tokens.healthyTint,
@@ -272,7 +272,7 @@ fun DevFeedbackScreen(
                             ) {
                                 if (uiState.unreadFeedbackCount > 0) {
                                     PrismaticButton(
-                                        text = "Mark Read",
+                                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_mark_read_928e),
                                         onClick = viewModel::markAllFeedbackRead,
                                         variant = PrismaticButtonVariant.Ghost,
                                         modifier = Modifier.weight(1f)
@@ -289,7 +289,7 @@ fun DevFeedbackScreen(
                             DevSearchField(
                                 value = uiState.feedbackSearchQuery,
                                 onValueChange = viewModel::updateFeedbackSearch,
-                                placeholder = "Search messages, versions or issues"
+                                placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_search_messages_versions_or__a2cc)
                             )
                             Spacer(Modifier.height(8.dp))
                             val extraActiveCount = (if (uiState.feedbackStatusFilter != null) 1 else 0) +
@@ -302,7 +302,7 @@ fun DevFeedbackScreen(
                                 FilterChip(
                                     selected = uiState.feedbackUnreadOnly,
                                     onClick = { viewModel.toggleFeedbackUnreadOnly(!uiState.feedbackUnreadOnly) },
-                                    label = { Text("Unread", maxLines = 1) },
+                                    label = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_unread_07b0), maxLines = 1) },
                                     modifier = Modifier.heightIn(min = 48.dp)
                                 )
                                 FilterChip(
@@ -336,13 +336,14 @@ fun DevFeedbackScreen(
                                     Spacer(Modifier.height(8.dp))
                                     HorizontalDivider(color = colors.divider.copy(alpha = 0.65f))
                                     Spacer(Modifier.height(8.dp))
-                                    Text("Triage Status", style = MaterialTheme.typography.labelLarge, color = colors.secondaryText)
+                                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_triage_status_68a2), style = MaterialTheme.typography.labelLarge, color = colors.secondaryText)
                                     Spacer(Modifier.height(4.dp))
                                     val statusOptions: List<FeedbackTriageStatus?> = listOf(null) + FeedbackTriageStatus.entries
+                                    val allStatusLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_all_status_6b30)
                                     DevChoiceChipRow(
                                         items = statusOptions,
                                         selected = uiState.feedbackStatusFilter,
-                                        labelOf = { it?.label ?: "All Status" },
+                                        labelOf = { it?.label ?: allStatusLabel },
                                         onSelect = viewModel::updateFeedbackStatusFilter
                                     )
                                     Row(
@@ -357,11 +358,11 @@ fun DevFeedbackScreen(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text("Show archive", style = MaterialTheme.typography.bodyMedium, color = colors.primaryText)
+                                        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_show_archive_555b), style = MaterialTheme.typography.bodyMedium, color = colors.primaryText)
                                         Switch(checked = uiState.feedbackShowArchived, onCheckedChange = null)
                                     }
                                     Spacer(Modifier.height(6.dp))
-                                    Text("Sort By", style = MaterialTheme.typography.labelLarge, color = colors.secondaryText)
+                                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_sort_by_3111), style = MaterialTheme.typography.labelLarge, color = colors.secondaryText)
                                     Spacer(Modifier.height(4.dp))
                                     DevChoiceChipRow(
                                         items = FeedbackSortOrder.entries,
@@ -399,13 +400,13 @@ fun DevFeedbackScreen(
                     item(key = "fb_empty") {
                         DevEmptyStateCard(
                             icon = Icons.Rounded.Inbox,
-                            title = if (triaged.isEmpty()) "Inbox Empty" else "No Matching Items",
+                            title = if (triaged.isEmpty()) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_inbox_empty_cf5d) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_no_matching_items_18e9),
                             subtitle = if (triaged.isEmpty()) {
                                 "User feedback, bug reports and ideas appear here once synced."
                             } else {
                                 "Adjust your category tab, search text or status filter."
                             },
-                            actionLabel = if (triaged.isNotEmpty()) "Clear Filters" else null,
+                            actionLabel = if (triaged.isNotEmpty()) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_clear_filters_381c) else null,
                             onAction = if (triaged.isNotEmpty()) {
                                 {
                                     viewModel.updateFeedbackSearch("")
@@ -426,7 +427,7 @@ fun DevFeedbackScreen(
                                 .clip(RoundedCornerShape(tokens.cardCornerDp.dp))
                                 .candyPressable(
                                     onClick = { selectedItemId = entry.id },
-                                    onClickLabel = "Inspect feedback item"
+                                    onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_inspect_feedback_item_10ff)
                                 ),
                             tier = SpatialGlassTier.Standard,
                             accentTint = if (item.isUnread) tokens.primaryAccent else null
@@ -575,14 +576,14 @@ private fun FeedbackDetailDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Archived", style = MaterialTheme.typography.bodySmall)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_archived_eddc), style = MaterialTheme.typography.bodySmall)
                     Switch(checked = archived, onCheckedChange = null)
                 }
                 PrismaticTextField(
                     value = notes,
                     onValueChange = { notes = it.take(600) },
-                    label = "Owner notes (private)",
-                    placeholder = "Repro status, root cause, target release",
+                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_owner_notes_private_1a2b),
+                    placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_repro_status_root_cause_targ_c6d4),
                     singleLine = false
                 )
                 if (canSyncSheet) {
@@ -594,7 +595,7 @@ private fun FeedbackDetailDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Sync status to Sheet", style = MaterialTheme.typography.bodySmall)
+                        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_sync_status_to_sheet_ea83), style = MaterialTheme.typography.bodySmall)
                         Switch(checked = syncSheet, onCheckedChange = null)
                     }
                 }
@@ -641,7 +642,7 @@ private fun FeedbackDetailDialog(
                 },
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text("Save Triage")
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_save_triage_d136))
             }
         },
         dismissButton = {
@@ -653,7 +654,7 @@ private fun FeedbackDetailDialog(
                 },
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text(if (item.isUnread) "Mark Read" else "Mark Unread")
+                Text(if (item.isUnread) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_mark_read_928e) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_mark_unread_4b38))
             }
         }
     )

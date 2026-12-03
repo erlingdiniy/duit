@@ -28,8 +28,8 @@ internal fun LazyListScope.mtdTool() = item(key = "mtd") {
     var category by rememberSaveable { mutableStateOf(MalaysiaStatutory.MtdCategory.SINGLE_OR_SPOUSE_WORKING.name) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         InputsCard {
-            PrismaticMoneyField(gross, { gross = it }, "This month's gross pay")
-            PrismaticMoneyField(epf, { epf = it }, "This month's EPF (your share)", supportingText = "Leave empty to use 11%")
+            PrismaticMoneyField(gross, { gross = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_this_month_s_gross_pay_1ea0))
+            PrismaticMoneyField(epf, { epf = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_this_month_s_epf_your_share_f543), supportingText = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_leave_empty_to_use_11_64c7))
             CountField(month, { month = it }, "Month of the year (1-12)", "")
             MalaysiaStatutory.MtdCategory.entries.forEach { c ->
                 PrismaticButton(text = c.label, onClick = { category = c.name }, modifier = Modifier.fillMaxWidth(),
@@ -40,10 +40,10 @@ internal fun LazyListScope.mtdTool() = item(key = "mtd") {
         val m = int(month, 1..12)
         if (m != null && m > 1) InputsCard {
             Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_year_to_date_before_this_month_from_))
-            PrismaticMoneyField(ytdGross, { ytdGross = it }, "Gross pay so far")
-            PrismaticMoneyField(ytdEpf, { ytdEpf = it }, "EPF so far")
-            PrismaticMoneyField(ytdPaid, { ytdPaid = it }, "PCB already deducted")
-            PrismaticMoneyField(ytdZakat, { ytdZakat = it }, "Zakat paid through payroll")
+            PrismaticMoneyField(ytdGross, { ytdGross = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_gross_pay_so_far_417a))
+            PrismaticMoneyField(ytdEpf, { ytdEpf = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_epf_so_far_3e23))
+            PrismaticMoneyField(ytdPaid, { ytdPaid = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_pcb_already_deducted_6868))
+            PrismaticMoneyField(ytdZakat, { ytdZakat = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_zakat_paid_through_payroll_2f93))
         }
         val g = sen(gross)
         val kids = int(children, 0..20)
@@ -72,7 +72,7 @@ internal fun LazyListScope.roadTaxTool() = item(key = "roadtax") {
             ResultCard(
                 "Road tax ${rm(MalaysiaStatutory.roadTaxPeninsularSaloon(c))} / year",
                 listOf("Engine" to "$c cc", "Region" to "Peninsular Malaysia"),
-                note = "Private petrol/diesel saloon owned by an individual. Sabah, Sarawak, company cars, MPV/SUV and EVs use other rates; check JPJ or MyJPJ."
+                note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_private_petrol_diesel_saloon_o_36f6)
             )
         }
     }
@@ -84,9 +84,9 @@ internal fun LazyListScope.ptptnTool() = item(key = "ptptn") {
     var monthly by rememberSaveable { mutableStateOf("") }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         InputsCard {
-            PrismaticMoneyField(balance, { balance = it }, "Outstanding balance")
+            PrismaticMoneyField(balance, { balance = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_outstanding_balance_e9fd))
             PercentField(ujrah, { ujrah = it }, "Ujrah per year")
-            PrismaticMoneyField(monthly, { monthly = it }, "Monthly repayment")
+            PrismaticMoneyField(monthly, { monthly = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_monthly_repayment_f874))
         }
         val b = sen(balance)
         val u = bps(ujrah)
@@ -96,7 +96,7 @@ internal fun LazyListScope.ptptnTool() = item(key = "ptptn") {
             ResultCard(
                 r.months?.let { "Settled in ${duration(it)}" } ?: "Not settled in 50 years",
                 listOf("Ujrah paid" to rm(r.totalUjrahSen)),
-                note = "Ujrah is applied once a year on the balance. Check myPTPTN for your exact statement and any discounts."
+                note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_ujrah_is_applied_once_a_year_o_f1fb)
             )
         }
     }

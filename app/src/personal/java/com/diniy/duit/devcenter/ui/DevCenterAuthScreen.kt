@@ -98,7 +98,7 @@ fun DevCenterAuthScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_back_b52b),
                         tint = colors.primaryText
                     )
                 }
@@ -132,7 +132,7 @@ fun DevCenterAuthScreen(
                     val title = when {
                         isSetup && firstSetupPin == null -> "Set Developer PIN"
                         isSetup -> "Confirm Developer PIN"
-                        else -> "Developer Center"
+                        else -> androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_developer_center_7b7f)
                     }
                     val subtitle = when {
                         isSetup && firstSetupPin == null -> "Separate 6-digit PIN from your app lock"
@@ -204,7 +204,7 @@ fun DevCenterAuthScreen(
 
                 if (!isSetup && authState.canUseBiometricNow) {
                     PrismaticButton(
-                        text = "Biometric Unlock",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_biometric_unlock_d916),
                         onClick = onTriggerBiometric,
                         variant = PrismaticButtonVariant.Ghost,
                         enabled = inputsEnabled,

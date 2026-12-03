@@ -88,13 +88,13 @@ fun DevCrashReportsScreen(
             item(key = "crash_ga_unavailable") {
                 val enrolled = uiState.vault.isBackendEnrolled
                 DevUnavailableCard(
-                    title = "Exception Telemetry",
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_exception_telemetry_4bcb),
                     summary = if (enrolled) {
                         "Awaiting first scheduled keyless WIF analytics sync for crash-free metrics."
                     } else {
                         "Connect Mission Control or Analytics access in Settings for crash-free metrics."
                     },
-                    actionLabel = "Settings",
+                    actionLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_settings_c7f7),
                     onAction = onOpenSettings
                 )
             }
@@ -105,7 +105,7 @@ fun DevCrashReportsScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     DevMetricTile(
-                        title = "Crash-Free Users",
+                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_crash_free_users_3c30),
                         value = readySnap.crashFreeUsersPercent?.let {
                             String.format(Locale.US, "%.2f%%", it)
                         } ?: "—",
@@ -115,7 +115,7 @@ fun DevCrashReportsScreen(
                         modifier = Modifier.weight(1f).fillMaxHeight()
                     )
                     DevMetricTile(
-                        title = "Crash-Free Visits",
+                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_crash_free_visits_3f71),
                         value = readySnap.crashFreeSessionsPercent?.let {
                             String.format(Locale.US, "%.2f%%", it)
                         } ?: "—",
@@ -133,7 +133,7 @@ fun DevCrashReportsScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     DevMetricTile(
-                        title = "Affected Users",
+                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_affected_users_2bca),
                         value = readySnap.crashAffectedUsers.toString(),
                         sub = "Opted-in app_exception",
                         accentTint = if (readySnap.crashAffectedUsers > 0L) tokens.warningTint else tokens.healthyTint,
@@ -141,7 +141,7 @@ fun DevCrashReportsScreen(
                         modifier = Modifier.weight(1f).fillMaxHeight()
                     )
                     DevMetricTile(
-                        title = "Exception Events",
+                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_exception_events_4d2a),
                         value = readySnap.crashEventCount.toString(),
                         sub = if (readySnap.isCached) "Cached snapshot" else "Live signal",
                         icon = Icons.Rounded.BugReport,
@@ -152,7 +152,7 @@ fun DevCrashReportsScreen(
 
             item(key = "crash_breakdowns") {
                 SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
-                    DevSectionTitle("Exception Breakdown")
+                    DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_exception_breakdown_cbaa))
                     Spacer(Modifier.height(8.dp))
                     DevSegmentedBar(
                         items = CrashBreakdownTab.entries,
@@ -179,16 +179,16 @@ fun DevCrashReportsScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    DevSectionTitle("Crashlytics Local Diagnostics")
+                    DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_crashlytics_local_diagnostic_8e78))
                     DevToneBadge(
-                        label = if (optIn) "Opted In" else "Opted Out",
+                        label = if (optIn) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_opted_in_0789) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_opted_out_594b),
                         tone = if (optIn) "healthy" else "paused"
                     )
                 }
                 Spacer(Modifier.height(6.dp))
-                DevKeyValueRow(label = "Channel", value = BuildConfig.RELEASE_CHANNEL)
-                DevKeyValueRow(label = "Version", value = "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
-                DevKeyValueRow(label = "Firebase Project", value = projectId)
+                DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_channel_879f), value = BuildConfig.RELEASE_CHANNEL)
+                DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_version_2da6), value = "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+                DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_firebase_project_c01b), value = projectId)
             }
         }
 
@@ -203,8 +203,8 @@ fun DevCrashReportsScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    DevSectionTitle("Crashlytics Console")
-                    DevToneBadge(label = "Free Plan", tone = "neutral")
+                    DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_crashlytics_console_8dec))
+                    DevToneBadge(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_free_plan_46bb), tone = "neutral")
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(

@@ -57,7 +57,7 @@ fun DevInfrastructureScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    DevSectionTitle("System Health", modifier = Modifier.weight(1f).padding(end = 8.dp))
+                    DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_system_health_bd51), modifier = Modifier.weight(1f).padding(end = 8.dp))
                     PrismaticButton(
                         text = "Run Checks",
                         onClick = viewModel::runConnectionHealthCheck,
@@ -72,13 +72,13 @@ fun DevInfrastructureScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     DevMetricTile(
-                        title = "Healthy Services",
+                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_healthy_services_cece),
                         value = "$healthyCount / ${services.size}",
                         sub = if (issueCount == 0) "No active alerts" else "$issueCount attention needed",
                         modifier = Modifier.weight(1f).fillMaxHeight()
                     )
                     DevMetricTile(
-                        title = "Last Full Sync",
+                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_last_full_sync_07c1),
                         value = formatIsoCompact(infra.lastSyncIso ?: uiState.vault.lastFullSyncIso),
                         sub = "${services.count { it.probeKind == InfraProbeKind.VERIFIED_REMOTE }} remote verified",
                         modifier = Modifier.weight(1f).fillMaxHeight()
@@ -95,9 +95,9 @@ fun DevInfrastructureScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    DevSectionTitle(if (v.isBackendEnrolled) "Hardware Auth & Session" else "Sign-In & Keys")
+                    DevSectionTitle(if (v.isBackendEnrolled) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_hardware_auth_session_93ab) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_sign_in_keys_b4fe))
                     PrismaticButton(
-                        text = if (v.isBackendEnrolled) "Sync Cloud" else "Settings",
+                        text = if (v.isBackendEnrolled) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_sync_cloud_0980) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_settings_c7f7),
                         onClick = {
                             if (v.isBackendEnrolled) viewModel.triggerBackendSync() else onOpenSettings()
                         },
@@ -106,13 +106,13 @@ fun DevInfrastructureScreen(
                 }
                 Spacer(Modifier.height(6.dp))
                 if (v.isBackendEnrolled) {
-                    DevKeyValueRow(label = "Device Label", value = v.enrolledDeviceLabel.ifBlank { "Owner Device" })
+                    DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_device_label_8bf3), value = v.enrolledDeviceLabel.ifBlank { androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_owner_device_4ab9) })
                     DevKeyValueRow(
-                        label = "Hardware Key",
+                        label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_hardware_key_039f),
                         value = if (v.hardwareKeyBacked) "AndroidKeyStore ECDSA P-256 (Hardware)" else "AndroidKeyStore ECDSA P-256"
                     )
-                    DevKeyValueRow(label = "Session Renewal", value = "Auto JWT + Silent PoP Ready")
-                    DevKeyValueRow(label = "Worker Auth", value = "GitHub & WIF Server-Managed")
+                    DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_session_renewal_3218), value = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_auto_jwt_silent_pop_ready_df2d))
+                    DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_worker_auth_db5e), value = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_github_wif_server_managed_30f8))
                 } else {
                     val now = System.currentTimeMillis()
                     val expiryStatus = when {
@@ -121,16 +121,16 @@ fun DevInfrastructureScreen(
                         infra.oauthExpiresAtMs <= now -> if (infra.oauthAutoRefreshReady) "Expired (auto-refresh ready)" else "Expired"
                         else -> "${((infra.oauthExpiresAtMs - now) / 60_000L).coerceAtLeast(1L)}m left"
                     }
-                    DevKeyValueRow(label = "GitHub PAT", value = v.githubPatHint)
-                    DevKeyValueRow(label = "Google OAuth Token", value = expiryStatus)
-                    DevKeyValueRow(label = "Silent Refresh", value = if (infra.oauthAutoRefreshReady) "Ready" else "Unavailable")
+                    DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_github_pat_2964), value = v.githubPatHint)
+                    DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_google_oauth_token_48a9), value = expiryStatus)
+                    DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_silent_refresh_f7be), value = if (infra.oauthAutoRefreshReady) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_ready_20c7) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_unavailable_2c9c))
                 }
             }
         }
 
         if (services.isNotEmpty()) {
             item(key = "infra_services_header") {
-                DevSectionTitle("Live Probe Matrix", modifier = Modifier.padding(top = 4.dp))
+                DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_live_probe_matrix_8f0d), modifier = Modifier.padding(top = 4.dp))
             }
             items(services, key = { it.id }) { svc ->
                 val kindTone = when (svc.probeKind) {
@@ -163,7 +163,7 @@ fun DevInfrastructureScreen(
                     }
                     svc.quotaText?.let { q ->
                         Spacer(Modifier.height(6.dp))
-                        DevKeyValueRow(label = "Quota", value = q)
+                        DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_quota_c6ec), value = q)
                     }
                 }
             }
@@ -171,22 +171,22 @@ fun DevInfrastructureScreen(
 
         item(key = "infra_free_tier_quotas") {
             SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
-                DevSectionTitle("Free-Tier Limits")
+                DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_free_tier_limits_fb3f))
                 Spacer(Modifier.height(6.dp))
                 DevKeyValueRow(
-                    label = "GitHub Core Limit",
+                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_github_core_limit_2377),
                     value = infra.githubRateRemaining?.let { "$it / ${infra.githubRateLimit ?: 5000}" } ?: "Unverified"
                 )
-                infra.githubRateResetIso?.let { DevKeyValueRow(label = "GitHub Reset", value = formatIsoShort(it)) }
+                infra.githubRateResetIso?.let { DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_github_reset_a9e3), value = formatIsoShort(it)) }
                 DevKeyValueRow(
-                    label = "Analytics Hourly",
+                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_analytics_hourly_8607),
                     value = infra.ga4HourlyQuotaRemaining?.toString() ?: "40,000 / hr tier"
                 )
                 DevKeyValueRow(
-                    label = "Analytics Daily",
+                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_analytics_daily_10d4),
                     value = infra.ga4DailyQuotaRemaining?.toString() ?: "200,000 / day tier"
                 )
-                DevKeyValueRow(label = "Remote Flags (Free)", value = "100k fetches / day, \$0 billing")
+                DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_remote_flags_free_cd0c), value = "100k fetches / day, \$0 billing")
             }
         }
     }

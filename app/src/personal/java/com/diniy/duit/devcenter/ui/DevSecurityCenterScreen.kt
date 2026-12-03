@@ -44,31 +44,31 @@ fun DevSecurityCenterScreen(
         item(key = "sec_device") {
             SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    DevSectionTitle("This owner device")
+                    DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_this_owner_device_1611))
                     DevToneBadge(
-                        label = if (v.isBackendEnrolled) "Enrolled" else "Not enrolled",
+                        label = if (v.isBackendEnrolled) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_enrolled_41d2) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_not_enrolled_1268),
                         tone = if (v.isBackendEnrolled) "healthy" else "warning"
                     )
                 }
                 Spacer(Modifier.height(6.dp))
-                DevKeyValueRow(label = "Device", value = v.enrolledDeviceLabel.ifBlank { "Not set" })
-                DevKeyValueRow(label = "Signing key", value = if (v.hardwareKeyBacked) "Android Keystore, hardware-backed" else "Android Keystore")
-                DevKeyValueRow(label = "Sessions", value = "Renew automatically with a signed proof; no passwords or tokens to type")
+                DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_device_a5a7), value = v.enrolledDeviceLabel.ifBlank { androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_not_set_9303) })
+                DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_signing_key_6a99), value = if (v.hardwareKeyBacked) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_android_keystore_hardware_ba_8a8c) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_android_keystore_0f91))
+                DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_sessions_e11e), value = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_renew_automatically_with_a_s_a132))
             }
         }
         item(key = "sec_devices") {
             SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
-                DevSectionTitle("Enrolled devices")
+                DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_enrolled_devices_f6bd))
                 Spacer(Modifier.height(6.dp))
                 if (uiState.enrolledDevices.isEmpty()) {
-                    Text("Open Settings to load the device list.", style = MaterialTheme.typography.bodySmall, color = colors.secondaryText)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_open_settings_to_load_the_de_baf8), style = MaterialTheme.typography.bodySmall, color = colors.secondaryText)
                 } else {
-                    DevKeyValueRow(label = "Active", value = active.toString())
-                    DevKeyValueRow(label = "Revoked", value = revoked.toString())
+                    DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_active_a733), value = active.toString())
+                    DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_revoked_85f1), value = revoked.toString())
                 }
                 Spacer(Modifier.height(8.dp))
                 PrismaticButton(
-                    text = "Manage devices",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_manage_devices_e5c2),
                     onClick = onOpenSettings,
                     variant = PrismaticButtonVariant.Secondary,
                     modifier = Modifier.fillMaxWidth()
@@ -77,14 +77,14 @@ fun DevSecurityCenterScreen(
         }
         item(key = "sec_server") {
             SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
-                DevSectionTitle("Server-side protection")
+                DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_server_side_protection_a728))
                 Spacer(Modifier.height(6.dp))
                 listOf(
-                    "Every admin request is checked by the Worker: short-lived token plus an unrevoked device.",
-                    "Live broadcasts, scheduled broadcasts, Remote Config publish and rollback, kill switches and device revoke need a fresh signature from this device.",
-                    "Public endpoints are rate limited and keep only hashed identifiers.",
-                    "The APK holds no admin secrets. The hidden entry and local unlock never grant server access on their own.",
-                    "Screens here block screenshots and Recents previews (FLAG_SECURE)."
+                    androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_every_admin_request_is_check_ba27),
+                    androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_live_broadcasts_scheduled_br_7313),
+                    androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_public_endpoints_are_rate_li_686a),
+                    androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_the_apk_holds_no_admin_secre_1e99),
+                    androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_screens_here_block_screensho_c70f)
                 ).forEach { line ->
                     Text("• $line", style = MaterialTheme.typography.bodySmall, color = colors.primaryText)
                     Spacer(Modifier.height(4.dp))

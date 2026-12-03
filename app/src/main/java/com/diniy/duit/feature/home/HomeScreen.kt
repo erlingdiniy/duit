@@ -1274,7 +1274,8 @@ private fun SpatialSecondaryFinancialBento(
     val typography = SpatialTheme.typography
     val isLiquidGlass = LocalVisualTheme.current.isClean
     val privacy = LocalPrivacySettings.current
-    val walletCaption = if (walletCount == 1) "1 wallet" else "$walletCount wallets"
+    val walletCaption = if (walletCount == 1) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_wallet_count_one)
+    else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_wallet_count_many, walletCount)
     val goalFraction = if (savingsBalanceSen > 0L) {
         (goalAllocatedSen.toFloat() / savingsBalanceSen.toFloat()).coerceIn(0f, 1f)
     } else 0f
@@ -1349,10 +1350,9 @@ private fun SpatialSecondaryFinancialBento(
                 }
 
                 val savingsCaption = if (activeGoalsCount > 0) {
-                    val unit = if (activeGoalsCount == 1) "goal" else "goals"
-                    "$activeGoalsCount $unit · ${(goalFraction * 100).toInt()}% set"
+                    androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_goals_set_summary, activeGoalsCount, (goalFraction * 100).toInt())
                 } else {
-                    "Protected"
+                    androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_protected)
                 }
                 Column(
                     modifier = Modifier
@@ -1477,7 +1477,8 @@ private fun SpatialSecondaryFinancialBento(
                 CandyMoneyText(savingsText, typography.cardBalance, colors.primaryText)
                 Spacer(Modifier.height(8.dp))
                 CandyStatusBadge(
-                    if (activeGoalsCount > 0) "$activeGoalsCount goal(s) · ${(goalFraction * 100).toInt()}% set" else "Protected",
+                    if (activeGoalsCount > 0) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_goals_set_summary, activeGoalsCount, (goalFraction * 100).toInt())
+                    else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_protected),
                     CandyTone.Sunny
                 )
             }
@@ -1513,7 +1514,8 @@ private fun SpatialSecondaryFinancialBento(
                     Spacer(Modifier.height(6.dp))
                     CandyMoneyText(reservedText, typography.largeBalance.copy(fontSize = 26.sp), colors.primaryText)
                     Text(
-                        text = if (upcomingCount > 0) "$upcomingCount bill(s) due this cycle" else "No unpaid bills this cycle",
+                        text = if (upcomingCount > 0) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_bill_due_cycle, upcomingCount)
+                        else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_no_unpaid_bills_cycle),
                         style = typography.caption,
                         color = peach.ink
                     )
@@ -1531,7 +1533,8 @@ private fun SpatialSecondaryFinancialBento(
                     Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_next_cycle), style = typography.caption, color = colors.secondaryText)
                     CandyMoneyText(futureText, typography.transactionAmount, colors.primaryText, minorScale = 0.72f)
                     Text(
-                        text = if (upcomingFutureCount > 0) "$upcomingFutureCount not reserved" else "Nothing yet",
+                        text = if (upcomingFutureCount > 0) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_not_reserved_count, upcomingFutureCount)
+                        else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_nothing_yet),
                         style = typography.caption,
                         color = colors.secondaryText,
                         maxLines = 2
@@ -1816,11 +1819,12 @@ private fun walletIcon(type: WalletType): ImageVector = when (type) {
     WalletType.SAVINGS -> Icons.Rounded.Savings
 }
 
+@Composable
 private fun walletTags(wallet: Wallet): List<String> = buildList {
-    add(wallet.type.displayName)
-    if (!wallet.isIncludedInTotalBalance) add("Hidden")
-    else if (wallet.isExcludedFromSafeToSpend) add("Protected")
-    if (wallet.isArchived) add("Archived")
+    add(com.diniy.duit.core.locale.tr(wallet.type.displayName))
+    if (!wallet.isIncludedInTotalBalance) add(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_hidden))
+    else if (wallet.isExcludedFromSafeToSpend) add(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_protected))
+    if (wallet.isArchived) add(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_archived))
 }
 
 @Composable

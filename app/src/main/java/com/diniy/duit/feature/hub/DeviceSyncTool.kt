@@ -56,12 +56,12 @@ internal fun LazyListScope.deviceSyncTool() = item(key = "devicesync") {
         InputsCard {
             Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_keep_your_own_phones_in_step_through))
             Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_beta_not_real_time_and_not_for_shari))
-            PrismaticButton(text = if (s.folderUri == null) "Choose sync folder" else "Change folder", variant = PrismaticButtonVariant.Secondary, modifier = Modifier.fillMaxWidth(), onClick = { folderPicker.launch(null) })
+            PrismaticButton(text = if (s.folderUri == null) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_choose_sync_folder_c4cd) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_change_folder_2de7), variant = PrismaticButtonVariant.Secondary, modifier = Modifier.fillMaxWidth(), onClick = { folderPicker.launch(null) })
             s.folderUri?.let { Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_folder_x_e294, (it.lastPathSegment?.substringAfterLast(':') ?: it))) }
             if (!s.enabled) {
-                PrismaticTextField(name, { name = it.take(40) }, "This device's name")
-                PrismaticTextField(pw, { pw = it.take(64) }, "Sync password (12+ characters)", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false), visualTransformation = PasswordVisualTransformation())
-                PrismaticTextField(pw2, { pw2 = it.take(64) }, "Repeat password", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false), visualTransformation = PasswordVisualTransformation(),
+                PrismaticTextField(name, { name = it.take(40) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_this_device_s_name_082b))
+                PrismaticTextField(pw, { pw = it.take(64) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_sync_password_12_characters_a5d9), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false), visualTransformation = PasswordVisualTransformation())
+                PrismaticTextField(pw2, { pw2 = it.take(64) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_repeat_password_366c), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false), visualTransformation = PasswordVisualTransformation(),
                     errorText = if (pw2.isNotEmpty() && pw2 != pw) "Passwords don't match" else null)
                 Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_use_the_same_password_on_every_devic))
                 PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_turn_on_device_sync), enabled = s.folderUri != null && pw.length >= 12 && pw == pw2, modifier = Modifier.fillMaxWidth(), onClick = {
@@ -77,7 +77,7 @@ internal fun LazyListScope.deviceSyncTool() = item(key = "devicesync") {
                 })
                 PrismaticButton(text = context.getString(com.diniy.duit.R.string.t_turn_off_8807), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { DeviceSync.disable(context); check = null; tick++; message = context.getString(com.diniy.duit.R.string.t_device_sync_is_off_files_in_the_fo_b789) })
             }
-            ResultCard("Status", listOf(
+            ResultCard(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_status_bae7), listOf(
                 "Device sync" to if (s.enabled) "On as ${s.deviceName}" else "Off",
                 "Last sync" to if (s.lastSyncMs > 0) "${when_(s.lastSyncMs)} (version ${s.lastGeneration})" else "Never"
             ), note = s.lastError?.let { "Last attempt failed: $it" })
@@ -114,7 +114,7 @@ internal fun LazyListScope.deviceSyncTool() = item(key = "devicesync") {
                     is SyncDecision.Conflict -> {
                         Text(if (d.firstJoin) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_join_this_sync_folder_3cf6) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_both_devices_changed_fbdd), style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
                         ResultCard("In the folder: ${d.remote.writerDeviceName}, ${when_(d.remote.writtenAtEpochMs)}", remoteRows,
-                            note = if (d.firstJoin) "This device has never synced with this folder. Choose which data to keep. The other side is replaced, after a safety backup."
+                            note = if (d.firstJoin) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_this_device_has_never_synced_w_b4a6)
                             else if (ck.canMerge) "Both devices changed since the last sync. Merge keeps both; or choose one side to keep."
                             else "These changes can't be merged this time. Choose which to keep; the other side's changes since the last sync are replaced (a safety backup is saved when this device is replaced).")
                         if (ck.duplicateFiles > 0) Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_the_folder_holds_x_sync_files_prob_b80f, (ck.duplicateFiles + 1)))
@@ -125,12 +125,12 @@ internal fun LazyListScope.deviceSyncTool() = item(key = "devicesync") {
                                 plan = runCatching { DeviceSync.previewMerge(context, remote) }.onFailure { message = it.message }.getOrNull()
                             }
                             plan?.let { p ->
-                                ResultCard("Merge both (recommended)", p.countsByTable().map { (t, n) ->
+                                ResultCard(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_merge_both_recommended_3215), p.countsByTable().map { (t, n) ->
                                     t.replace('_', ' ').replaceFirstChar { it.uppercase() } to listOfNotNull(
                                         n.first.takeIf { it > 0 }?.let { "+$it new" }, n.second.takeIf { it > 0 }?.let { "$it updated" }, n.third.takeIf { it > 0 }?.let { "$it removed" }
                                     ).joinToString(", ")
                                 }.ifEmpty { listOf("Changes from the other device" to "none") },
-                                    note = "Keeps the changes from both devices. Balances add up both sides' spending. A safety backup is saved first." +
+                                    note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_keeps_the_changes_from_both_de_d7c6) +
                                         if (p.conflicts.isEmpty()) "" else " ${p.conflicts.size} item(s) were edited on both devices; the newer edit is kept:")
                                 p.conflicts.take(5).forEach { Caption(it) }
                                 if (p.conflicts.size > 5) Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_and_x_more_af71, (p.conflicts.size - 5)))

@@ -302,7 +302,8 @@ fun VerdeBalanceHeroCard(
                         color = colors.primaryText
                     )
                     Text(
-                        text = if (walletCount == 1) "Across 1 wallet" else "Across $walletCount wallets",
+                        text = if (walletCount == 1) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_across_one_wallet)
+                        else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_across_many_wallets, walletCount),
                         style = typography.caption,
                         color = colors.secondaryText
                     )

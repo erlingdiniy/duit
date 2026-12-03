@@ -120,13 +120,13 @@ fun DevGitHubScreen(
                     tier = SpatialGlassTier.Standard,
                     accentTint = colors.error
                 ) {
-                    DevSectionTitle("Repository Access")
+                    DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_repository_access_67d5))
                     Spacer(Modifier.height(4.dp))
                     Text(err, style = MaterialTheme.typography.bodySmall, color = colors.error)
                     if (!uiState.vault.isBackendEnrolled && uiState.vault.encryptedGithubPat.isNullOrBlank()) {
                         Spacer(Modifier.height(8.dp))
                         PrismaticButton(
-                            text = "Open Settings",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_open_settings_1346),
                             onClick = onOpenSettings,
                             variant = PrismaticButtonVariant.Secondary,
                             modifier = Modifier.fillMaxWidth()
@@ -149,8 +149,8 @@ fun DevGitHubScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            DevSectionTitle("Privacy Alert")
-                            DevToneBadge(label = "Exposed", tone = "error")
+                            DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_privacy_alert_b670))
+                            DevToneBadge(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_exposed_a4dd), tone = "error")
                         }
                         Spacer(Modifier.height(6.dp))
                         Text(alert, style = MaterialTheme.typography.bodySmall, color = colors.error)
@@ -178,7 +178,7 @@ fun DevGitHubScreen(
                             )
                         }
                         DevToneBadge(
-                            label = if (ov.isPrivate) "Private" else "Public",
+                            label = if (ov.isPrivate) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_private_237d) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_public_dc5e),
                             tone = if (ov.isPrivate) "private" else "neutral"
                         )
                     }
@@ -188,13 +188,13 @@ fun DevGitHubScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         DevMetricTile(
-                            title = "Stars",
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_stars_adb0),
                             value = ov.stars.toString(),
                             sub = "${ov.forks} forks",
                             modifier = Modifier.weight(1f)
                         )
                         DevMetricTile(
-                            title = "Open Issues",
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_open_issues_6c60),
                             value = ov.openIssuesCount.toString(),
                             sub = "${ov.watchers} watchers",
                             modifier = Modifier.weight(1f)
@@ -203,7 +203,7 @@ fun DevGitHubScreen(
                     snap.rateLimitRemaining?.let { rem ->
                         Spacer(Modifier.height(8.dp))
                         DevKeyValueRow(
-                            label = "Limit Remaining",
+                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_limit_remaining_e269),
                             value = "$rem / ${snap.rateLimitLimit ?: "?"}"
                         )
                     }
@@ -262,7 +262,7 @@ fun DevGitHubScreen(
                     item(key = "gh_issues_empty") {
                         DevEmptyStateCard(
                             icon = Icons.Rounded.Code,
-                            title = "No Issues Found",
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_no_issues_found_2a99),
                             subtitle = "No issues in ${snap.repoSlug.substringAfter('/')} match this filter."
                         )
                     }
@@ -322,7 +322,7 @@ fun DevGitHubScreen(
                                     modifier = Modifier.weight(1f)
                                 )
                                 PrismaticButton(
-                                    text = "Comment",
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_comment_153d),
                                     onClick = { commentTargetIssue = issue },
                                     enabled = !uiState.vault.encryptedGithubPat.isNullOrBlank() && !uiState.isGitHubMutating,
                                     variant = PrismaticButtonVariant.Ghost,
@@ -338,7 +338,7 @@ fun DevGitHubScreen(
                 if (snap.pullRequests.isEmpty()) {
                     item(key = "gh_prs_empty") {
                         SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
-                            Text("No pull requests observed.", style = MaterialTheme.typography.bodySmall, color = colors.secondaryText)
+                            Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_no_pull_requests_observed_9448), style = MaterialTheme.typography.bodySmall, color = colors.secondaryText)
                         }
                     }
                 } else {
@@ -356,7 +356,7 @@ fun DevGitHubScreen(
                                     modifier = Modifier.weight(1f).padding(end = 8.dp)
                                 )
                                 DevToneBadge(
-                                    label = if (pr.draft) "Draft" else pr.state.replaceFirstChar { it.uppercase() },
+                                    label = if (pr.draft) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_draft_23d3) else pr.state.replaceFirstChar { it.uppercase() },
                                     tone = pr.state
                                 )
                             }
@@ -381,7 +381,7 @@ fun DevGitHubScreen(
                 if (snap.commits.isEmpty()) {
                     item(key = "gh_commits_empty") {
                         SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
-                            Text("No commits loaded.", style = MaterialTheme.typography.bodySmall, color = colors.secondaryText)
+                            Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_no_commits_loaded_b7e3), style = MaterialTheme.typography.bodySmall, color = colors.secondaryText)
                         }
                     }
                 } else {
@@ -421,7 +421,7 @@ fun DevGitHubScreen(
                 if (snap.workflowRuns.isEmpty()) {
                     item(key = "gh_wf_empty") {
                         SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
-                            Text("No Actions workflow runs loaded.", style = MaterialTheme.typography.bodySmall, color = colors.secondaryText)
+                            Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_no_actions_workflow_runs_loa_949f), style = MaterialTheme.typography.bodySmall, color = colors.secondaryText)
                         }
                     }
                 } else {
@@ -498,20 +498,20 @@ private fun CreateGitHubIssueDialog(
                 PrismaticTextField(
                     value = title,
                     onValueChange = { title = it.take(120) },
-                    label = "Title",
-                    placeholder = "Short issue summary"
+                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_title_768e),
+                    placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_short_issue_summary_17b7)
                 )
                 PrismaticTextField(
                     value = body,
                     onValueChange = { body = it.take(2000) },
-                    label = "Details",
-                    placeholder = "Steps, version, expected behavior",
+                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_details_dc3d),
+                    placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_steps_version_expected_behav_8d61),
                     singleLine = false
                 )
                 PrismaticTextField(
                     value = labelsInput,
                     onValueChange = { labelsInput = it },
-                    label = "Labels (comma separated)",
+                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_labels_comma_separated_30af),
                     placeholder = "bug, triage"
                 )
             }
@@ -525,7 +525,7 @@ private fun CreateGitHubIssueDialog(
                 },
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text("Create")
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_create_6e15))
             }
         },
         dismissButton = {
@@ -533,7 +533,7 @@ private fun CreateGitHubIssueDialog(
                 onClick = onDismiss,
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text("Cancel")
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_cancel_77df))
             }
         }
     )
@@ -554,8 +554,8 @@ private fun AddIssueCommentDialog(
             PrismaticTextField(
                 value = body,
                 onValueChange = { body = it.take(1500) },
-                label = "Comment",
-                placeholder = "Triage update or verification note",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_comment_153d),
+                placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_triage_update_or_verificatio_4ca7),
                 singleLine = false
             )
         },
@@ -565,7 +565,7 @@ private fun AddIssueCommentDialog(
                 onClick = { onSubmit(body.trim()) },
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text("Post")
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_post_7858))
             }
         },
         dismissButton = {
@@ -573,7 +573,7 @@ private fun AddIssueCommentDialog(
                 onClick = onDismiss,
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text("Cancel")
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_cancel_77df))
             }
         }
     )

@@ -88,7 +88,7 @@ fun AddWalletSheet(
                         FilterChip(
                             selected = selectedType == walletType,
                             onClick = { selectedType = walletType },
-                            label = { Text(walletType.displayName) },
+                            label = { Text(com.diniy.duit.core.locale.tr(walletType.displayName)) },
                             modifier = Modifier.heightIn(min = 48.dp)
                         )
                     }

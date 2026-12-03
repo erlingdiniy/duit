@@ -93,7 +93,7 @@ internal fun LazyListScope.healthTool() = item(key = "health") {
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (!score.hasEnoughData) {
-            ResultCard("Health Score", listOf("Status" to "Not enough history"), note = "Record at least 30 days of income and spending to see your score.")
+            ResultCard(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_health_score_6036), listOf(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_status_bae7) to androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_not_enough_history_7917)), note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_record_at_least_30_days_of_inc_1d8c))
         } else {
             ResultCard(
                 "Health Score ${score.score} / 100",
@@ -109,22 +109,22 @@ internal fun LazyListScope.healthTool() = item(key = "health") {
                 "Known repayments" to money(monthlyDebt),
                 "Projected in 30 days" to money(forecast.endSen)
             ),
-            note = "A trend projection from your last 90 days, not a promise. Transfers between wallets are ignored."
+            note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_a_trend_projection_from_your_l_f51a)
         )
         if (anomalies.isEmpty()) {
-            ResultCard("Unusual spending", listOf("This month" to "Nothing unusual"))
+            ResultCard(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_unusual_spending_33c1), listOf(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_this_month_1b47) to androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_nothing_unusual_93ef)))
         } else {
             ResultCard(
-                "Unusual spending",
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_unusual_spending_33c1),
                 anomalies.take(5).map { it.category to "${money(it.thisMonthSen)} vs ${money(it.usualSen)}" },
-                note = "Categories over 150% of your 3-month average."
+                note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_categories_over_150_of_your_3__a28f)
             )
         }
         if (recurring.isEmpty()) {
-            ResultCard("Recurring & subscriptions", listOf("Found" to "None yet"), note = "Payments with the same name seen 3+ times about a month apart show here.")
+            ResultCard(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_recurring_subscriptions_81ec), listOf(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_found_bbba) to androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_none_yet_80e9)), note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_payments_with_the_same_name_se_8733))
         } else {
             ResultCard(
-                "Recurring & subscriptions",
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_recurring_subscriptions_81ec),
                 recurring.take(8).map { (if (it.isSubscription) "${it.title} · subscription" else it.title) to "${money(it.typicalSen)}/mo" },
                 note = "Monthly total ${money(recurring.sumOf { it.typicalSen })}. Next dates are estimates."
             )
@@ -172,7 +172,7 @@ internal fun LazyListScope.netWorthTool() = item(key = "networth") {
                 "Debts & PayLater" to (if (nw.liabilitiesSen > 0) "-" else "") + money(nw.liabilitiesSen),
                 "Unrealised gain" to money(nw.unrealisedGainSen)
             ),
-            note = "Assets are values you enter. Wallets and debts come from your records, each counted once."
+            note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_assets_are_values_you_enter_wa_8825)
         )
         val valuations by c.wealthRepository.observeValuations().collectAsState(initial = emptyList())
         val history = remember(valuations, assets) { com.diniy.duit.domain.wealth.AssetHistory.series(valuations, assets.map { it.id }.toSet()) }
@@ -206,8 +206,8 @@ internal fun LazyListScope.netWorthTool() = item(key = "networth") {
             PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_asset), onClick = { edit(null) }, modifier = Modifier.fillMaxWidth())
         } else {
             InputsCard {
-                Text(if (editingId == null) "New asset" else "Update asset", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
-                PrismaticTextField(name, { name = it.take(60) }, "Name (e.g. KWSP Akaun 1)")
+                Text(if (editingId == null) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_new_asset_002f) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_update_asset_8e75), style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+                PrismaticTextField(name, { name = it.take(60) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_name_e_g_kwsp_akaun_1_9d8a))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     AssetType.entries.forEach { t ->
                         PrismaticButton(
@@ -217,8 +217,8 @@ internal fun LazyListScope.netWorthTool() = item(key = "networth") {
                         )
                     }
                 }
-                PrismaticMoneyField(value, { value = it }, "Current value")
-                PrismaticMoneyField(invested, { invested = it }, "Total put in (optional)", supportingText = "Used to show gain or loss")
+                PrismaticMoneyField(value, { value = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_current_value_ed27))
+                PrismaticMoneyField(invested, { invested = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_total_put_in_optional_543a), supportingText = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_used_to_show_gain_or_loss_1230))
                 error?.let { Text(it, color = SpatialTheme.colors.coral, style = SpatialTheme.typography.caption) }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_save), modifier = Modifier.weight(1f), onClick = {
@@ -248,7 +248,7 @@ internal fun LazyListScope.netWorthTool() = item(key = "networth") {
                 "Put in" to money(r.contributedSen), "Taken out" to money(r.withdrawnSen), "Dividends" to money(r.dividendsSen),
                 "Gain" to money(r.gainSen), "Total return" to (r.totalReturnBps?.let { pct(it) } ?: "—"),
                 "Yearly return (XIRR)" to (r.xirrBps?.let { pct(it) } ?: "—"), "Dividend yield (12 months)" to (r.yieldBps?.let { pct(it) } ?: "—")
-            ), note = "From the money you record below and the current value above. Past returns are not a forecast.")
+            ), note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_from_the_money_you_record_belo_d62e))
             var flowKind by rememberSaveable(focus.id) { mutableStateOf("CONTRIBUTION") }
             var flowAmount by rememberSaveable(focus.id) { mutableStateOf("") }
             var flowDate by rememberSaveable(focus.id) { mutableStateOf(java.time.LocalDate.now().toString()) }
@@ -258,8 +258,8 @@ internal fun LazyListScope.netWorthTool() = item(key = "networth") {
                         PrismaticButton(text = l, modifier = Modifier.weight(1f), onClick = { flowKind = k }, variant = if (flowKind == k) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost)
                     }
                 }
-                PrismaticMoneyField(flowAmount, { flowAmount = it }, "Amount")
-                PrismaticTextField(flowDate, { flowDate = it.take(10) }, "Date (YYYY-MM-DD)")
+                PrismaticMoneyField(flowAmount, { flowAmount = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_amount_43dc))
+                PrismaticTextField(flowDate, { flowDate = it.take(10) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_date_yyyy_mm_dd_d59d))
                 PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add), modifier = Modifier.fillMaxWidth(), onClick = {
                     val amt = sen(flowAmount); val d = runCatching { java.time.LocalDate.parse(flowDate) }.getOrNull()
                     if (amt == null || d == null) { error = "Enter an amount and a valid date."; return@PrismaticButton }
@@ -403,12 +403,12 @@ internal fun LazyListScope.billSplitTool() = item(key = "split") {
     val n = people.toIntOrNull()?.coerceIn(1, 20) ?: 0
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         InputsCard {
-            PrismaticMoneyField(subtotal, { subtotal = it }, "Bill before charges")
+            PrismaticMoneyField(subtotal, { subtotal = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_bill_before_charges_91af))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(1f)) { PrismaticTextField(service, { v -> if (Regex("""\d{0,2}(\.\d{0,2})?""").matches(v)) service = v }, "Service %") }
                 Column(Modifier.weight(1f)) { PrismaticTextField(sst, { v -> if (Regex("""\d{0,2}(\.\d{0,2})?""").matches(v)) sst = v }, "SST %") }
             }
-            PrismaticTextField(people, { v -> if (v.length <= 2 && v.all { it.isDigit() }) people = v }, "People (1-20)")
+            PrismaticTextField(people, { v -> if (v.length <= 2 && v.all { it.isDigit() }) people = v }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_people_1_20_859c))
             Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_shares_1_each_splits_equally_give_so))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 (0 until minOf(n, 6)).forEach { i ->
@@ -426,7 +426,7 @@ internal fun LazyListScope.billSplitTool() = item(key = "split") {
                 "Total ${MyrFormatter.format(r.totalSen)}",
                 listOf("Service charge" to MyrFormatter.format(r.serviceSen), "SST" to MyrFormatter.format(r.taxSen)) +
                     r.sharesSen.mapIndexed { i, v -> "Person ${i + 1}" to MyrFormatter.format(v) },
-                note = "SST is charged on the bill plus service charge. Shares add up to the exact total."
+                note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_sst_is_charged_on_the_bill_plu_08ac)
             )
         }
     }
@@ -514,11 +514,12 @@ internal fun LazyListScope.csvImportTool() = item(key = "csv") {
         if (header != null && m != null) {
             InputsCard {
                 Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_columns), style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
-                fun label(i: Int) = if (i < 0) "None" else header.getOrNull(i)?.ifBlank { "Column ${i + 1}" } ?: "None"
+                val noneLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_none_6eef)
+                fun label(i: Int) = if (i < 0) noneLabel else header.getOrNull(i)?.ifBlank { "Column ${i + 1}" } ?: "None"
                 fun next(i: Int) = if (i + 1 >= header.size) -1 else i + 1
                 listOf<Triple<String, Int, (Int) -> com.diniy.duit.domain.importer.CsvImport.Mapping>>(
                     Triple("Date", m.dateCol) { v -> m.copy(dateCol = v) },
-                    Triple("Description", m.descriptionCol) { v -> m.copy(descriptionCol = v) },
+                    Triple(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_description_55f8), m.descriptionCol) { v -> m.copy(descriptionCol = v) },
                     Triple("Amount (+/-)", m.amountCol) { v -> m.copy(amountCol = v) },
                     Triple("Money out", m.debitCol) { v -> m.copy(debitCol = v) },
                     Triple("Money in", m.creditCol) { v -> m.copy(creditCol = v) }
@@ -547,6 +548,7 @@ internal fun LazyListScope.csvImportTool() = item(key = "csv") {
                         "#${r.index} ${r.date ?: "?"} ${r.description.take(24)}$amt" + if (r.reason.isNotEmpty()) " · ${r.reason}" else ""
                     }
                 )
+                val importedNote = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_imported_from_csv_c3af)
                 PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_import_x_transactions_e6b7, ok.size), enabled = ok.isNotEmpty() && !busy, isLoading = busy, modifier = Modifier.fillMaxWidth(), onClick = {
                     busy = true
                     scope.launch {
@@ -561,7 +563,7 @@ internal fun LazyListScope.csvImportTool() = item(key = "csv") {
                                     com.diniy.duit.domain.model.FinanceTransaction(
                                         id = 0L, walletId = wallet.id, targetWalletId = null, type = type, amountSen = r.amountSen,
                                         category = cat?.name ?: if (type == TransactionType.INCOME) "Other Income" else "Other Expense",
-                                        title = r.description, note = "Imported from CSV", commitmentId = null, occurredAtEpochMs = at,
+                                        title = r.description, note = importedNote, commitmentId = null, occurredAtEpochMs = at,
                                         createdAtEpochMs = System.currentTimeMillis(), categoryId = cat?.id, submissionId = "csv:${r.key}"
                                     )
                                 )
@@ -598,9 +600,9 @@ internal fun LazyListScope.lifeGoalsTool() = item(key = "lifegoals") {
                 }
             }
             Caption(notes[preset].orEmpty())
-            PrismaticMoneyField(target, { target = it }, "Total you'll need")
-            PrismaticMoneyField(saved, { saved = it }, "Already saved")
-            PrismaticTextField(months, { v -> if (v.length <= 3 && v.all { it.isDigit() }) months = v }, "Months until then")
+            PrismaticMoneyField(target, { target = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_total_you_ll_need_0441))
+            PrismaticMoneyField(saved, { saved = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_already_saved_328b))
+            PrismaticTextField(months, { v -> if (v.length <= 3 && v.all { it.isDigit() }) months = v }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_months_until_then_c892))
         }
         val t = sen(target)
         val m = months.toIntOrNull()?.takeIf { it in 1..240 }
@@ -609,7 +611,7 @@ internal fun LazyListScope.lifeGoalsTool() = item(key = "lifegoals") {
             ResultCard(
                 "Save ${MyrFormatter.format(monthly)} a month",
                 listOf("Goal" to MyrFormatter.format(t), "Still needed" to MyrFormatter.format((t - (sen(saved) ?: 0)).coerceAtLeast(0)), "Months" to m.toString()),
-                note = "Tip: create a Savings Goal in Planning to set this money aside so Safe to Spend leaves it alone."
+                note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_tip_create_a_savings_goal_in_p_0f3b)
             )
         }
     }

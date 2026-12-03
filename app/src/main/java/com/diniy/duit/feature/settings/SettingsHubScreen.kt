@@ -1412,31 +1412,39 @@ private fun AboutPrivacyPage(onBack: () -> Unit) {
     ) {
         item(key = "on_device") {
             AboutInfoCard(
-                Icons.Rounded.Storage, colors.aqua, "Stays on your device",
+                Icons.Rounded.Storage,
+                colors.aqua,
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_card_on_device_title),
                 com.diniy.duit.devcenter.DeveloperCenterEntryPoint.privacySummaryOrNull(com.diniy.duit.BuildConfig.FCM_ENABLED)
                     ?: if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) {
-                        "Your wallets, transactions, plans and saved receipts are stored only on this phone. duit. goes online only to check for app updates, receive developer broadcast announcements, send feedback you choose to submit, and send optional crash reports or anonymous feature counts only if you opt in. Advertising IDs are disabled and your financial records are never sent."
+                        androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_summary_public)
                     } else {
-                        "Your wallets, transactions, plans and saved receipts are stored only on this phone. duit. doesn't ask for internet access, so your records aren't sent anywhere."
+                        androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_summary_offline)
                     }
             )
         }
         item(key = "lock") {
             AboutInfoCard(
-                Icons.Rounded.Shield, colors.coral, "Lock the app",
-                "Turn on a PIN in Settings → Security, and use your fingerprint where your phone supports it. While App Lock is on, duit. also hides its screen in the recent-apps view."
+                Icons.Rounded.Shield,
+                colors.coral,
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_card_lock_title),
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_card_lock_body)
             )
         }
         item(key = "mask") {
             AboutInfoCard(
-                Icons.Rounded.Palette, colors.sunny, "Hide amounts",
-                "Privacy Mode hides balances and amounts on screen when you want a little discretion."
+                Icons.Rounded.Palette,
+                colors.sunny,
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_card_mask_title),
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_card_mask_body)
             )
         }
         item(key = "backup") {
             AboutInfoCard(
-                Icons.Rounded.Backup, colors.skyBlue, "Encrypted backups",
-                "Backups you create are encrypted (AES-256) with a password you choose. Keep that password safe — duit. can't recover it for you."
+                Icons.Rounded.Backup,
+                colors.skyBlue,
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_card_backup_title),
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_card_backup_body)
             )
         }
     }
@@ -1848,49 +1856,50 @@ internal fun PrivacyDataScreen(
     ) {
         item(key = "where") {
             AboutInfoCard(
-                Icons.Rounded.Storage, colors.aqua, "Where your data lives",
-                "Wallets, transactions, budgets, goals, settings and Receipt Vault files are saved in duit.'s private storage on this phone. " +
-                    "There's no account and no cloud sync. On a standard phone, Android keeps this storage private from other apps. " +
-                    "Android's automatic cloud backup is turned off for duit., so your records don't leave your phone that way."
+                Icons.Rounded.Storage,
+                colors.aqua,
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_data_where_title),
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_data_where_body)
             )
         }
         item(key = "backup") {
             AboutInfoCard(
-                Icons.Rounded.Backup, colors.skyBlue, "Backup & restore",
-                "Backups are files you create and save wherever you choose. Each one is encrypted (AES-256-GCM) with a password you set " +
-                    "and can include saved Receipt Vault attachments (up to 10 MB per file, 12 MB total per backup). " +
-                    "duit. can't recover a lost password. Restoring validates the password and staged data first, so if anything fails your current records stay untouched. " +
-                    "Restoring doesn't change your PIN. CSV exports are plain spreadsheets and are not encrypted."
+                Icons.Rounded.Backup,
+                colors.skyBlue,
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_data_backup_sync_title),
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_data_backup_sync_body)
             )
         }
         item(key = "lock") {
             AboutInfoCard(
-                Icons.Rounded.Shield, colors.coral, "PIN & fingerprint",
-                "With App Lock on, duit. asks for your 6-digit PIN or fingerprint when you open it. Your PIN is never stored as plain text; " +
-                    "only a salted, scrambled value is kept, protected by Android's secure keystore. While App Lock is on, duit. also hides its screen " +
-                    "in recent apps, blocks screenshots, and hides amounts in widgets and notifications."
+                Icons.Rounded.Shield,
+                colors.coral,
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_data_lock_title),
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_data_lock_body)
             )
         }
         item(key = "feedback") {
             AboutInfoCard(
-                Icons.Rounded.Forum, colors.peach, "When you send feedback",
-                "Only what you choose to send: your message, the category, the app version, your email if you add one, and a random ID made for this install " +
-                    "to limit spam (it isn't saved with your message). It goes to the developer through Google Apps Script and is kept in a private Google Sheet, " +
-                    "so Google's own terms apply. Your balances, transactions and backups are never included."
+                Icons.Rounded.Forum,
+                colors.peach,
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_data_feedback_title),
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_data_feedback_body)
             )
         }
         item(key = "updates") {
             AboutInfoCard(
-                Icons.Rounded.SystemUpdate, colors.aqua, "Update checks",
-                "duit. checks GitHub for new versions. Like visiting any website, GitHub can see your phone's internet address, " +
-                    "but duit. sends no personal or financial information."
+                Icons.Rounded.SystemUpdate,
+                colors.aqua,
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_data_updates_title),
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_data_updates_body)
             )
         }
         item(key = "broadcasts") {
             AboutInfoCard(
-                Icons.Rounded.Notifications, colors.skyBlue, "Developer broadcasts",
-                "Optional release and maintenance announcements use Firebase Cloud Messaging topic subscriptions with advertising IDs disabled. " +
-                    "Public builds listen only to duit.'s active announcement channel without sending personal or financial records."
+                Icons.Rounded.Notifications,
+                colors.skyBlue,
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_data_broadcasts_title),
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_data_broadcasts_body)
             )
         }
         if (com.diniy.duit.BuildConfig.CRASHLYTICS_ENABLED) {
@@ -1904,11 +1913,7 @@ internal fun PrivacyDataScreen(
                     Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_crash_reports), style = typography.cardTitle, color = colors.primaryText)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = if (crashReportingEnabled) {
-                            "Status: On — sends crash traces after restart."
-                        } else {
-                            "Status: Off — no reports collected."
-                        },
+                        text = androidx.compose.ui.res.stringResource(if (crashReportingEnabled) com.diniy.duit.R.string.pr_crash_on else com.diniy.duit.R.string.pr_crash_off),
                         style = typography.caption,
                         color = if (crashReportingEnabled) colors.readableOn(colors.aqua) else colors.secondaryText
                     )
@@ -1927,13 +1932,13 @@ internal fun PrivacyDataScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                             Text(
-                                "Crash reporting",
+                                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_crash_toggle_title),
                                 style = typography.transactionDescription,
                                 color = colors.primaryText
                             )
                             Spacer(Modifier.height(2.dp))
                             Text(
-                                "Shares stack traces and app version via Firebase Crashlytics (Google). Never includes balances, transactions, receipts, names, emails, or PINs. Turning off deletes unsent reports.",
+                                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_crash_toggle_desc),
                                 style = typography.caption,
                                 color = colors.secondaryText
                             )
@@ -1967,11 +1972,7 @@ internal fun PrivacyDataScreen(
                     Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_usage_analytics), style = typography.cardTitle, color = colors.primaryText)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = if (usageAnalyticsEnabled) {
-                            "Status: On — anonymous feature counts."
-                        } else {
-                            "Status: Off — no analytics collected."
-                        },
+                        text = androidx.compose.ui.res.stringResource(if (usageAnalyticsEnabled) com.diniy.duit.R.string.pr_analytics_on else com.diniy.duit.R.string.pr_analytics_off),
                         style = typography.caption,
                         color = if (usageAnalyticsEnabled) colors.readableOn(colors.aqua) else colors.secondaryText
                     )
@@ -1990,13 +1991,13 @@ internal fun PrivacyDataScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                             Text(
-                                "Usage Analytics",
+                                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_analytics_toggle_title),
                                 style = typography.transactionDescription,
                                 color = colors.primaryText
                             )
                             Spacer(Modifier.height(2.dp))
                             Text(
-                                "Shares anonymous feature counts via Firebase Analytics (Google). Never collects balances, transactions, receipts, names, emails, or ad IDs. Turning off clears analytics data.",
+                                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_analytics_toggle_desc),
                                 style = typography.caption,
                                 color = colors.secondaryText
                             )
@@ -2021,17 +2022,18 @@ internal fun PrivacyDataScreen(
         }
         item(key = "support") {
             AboutInfoCard(
-                Icons.Rounded.LocalCafe, colors.sunny, "Supporting duit.",
-                "Donations in Support duit. are temporarily unavailable. No payment code or payment details are included, " +
-                    "and duit. stays completely free with zero payment tracking."
+                Icons.Rounded.LocalCafe,
+                colors.sunny,
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_data_support_title),
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_data_support_body)
             )
         }
         item(key = "delete") {
             AboutInfoCard(
-                Icons.Rounded.DeleteSweep, colors.lavender, "Managing & deleting your data",
-                "Export or delete your records in Data Management. Deleting all financial data clears your records and private Receipt Vault files after you confirm and can't be undone; " +
-                    "your PIN and app settings are kept. Uninstalling duit. removes everything it stored on this phone. Backups and CSV files you saved elsewhere " +
-                    "stay until you delete them. To remove feedback you've sent, ask through Help & Feedback."
+                Icons.Rounded.DeleteSweep,
+                colors.lavender,
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_data_delete_title),
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_data_delete_body)
             )
         }
         item(key = "links") {

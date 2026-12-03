@@ -120,13 +120,13 @@ fun DevOverviewScreen(
                         )
                     }
                     if (isEnrolled) {
-                        DevToneBadge(label = "Hardware Key", tone = "healthy")
+                        DevToneBadge(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_hardware_key_039f), tone = "healthy")
                     }
                     if (gaReady?.isCached == true) {
-                        DevToneBadge(label = "Cached", tone = "cached")
+                        DevToneBadge(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_cached_b169), tone = "cached")
                     }
                     if (gaReady?.freshnessStatus == "stale") {
-                        DevToneBadge(label = "Analytics stale", tone = "warning")
+                        DevToneBadge(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_analytics_stale_85eb), tone = "warning")
                     }
                     if (uiState.community.pendingReview > 0) {
                         DevToneBadge(label = "${uiState.community.pendingReview} requests to review", tone = "planned")
@@ -134,7 +134,7 @@ fun DevOverviewScreen(
                 }
                 Spacer(Modifier.height(6.dp))
                 DevKeyValueRow(
-                    label = "Last Sync",
+                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_last_sync_2072),
                     value = formatIsoShort(uiState.vault.lastFullSyncIso ?: health.checkedAtIso)
                 )
                 Spacer(Modifier.height(8.dp))
@@ -156,7 +156,7 @@ fun DevOverviewScreen(
                         )
                         if (!hasOAuth) {
                             PrismaticButton(
-                                text = "Settings",
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_settings_c7f7),
                                 onClick = { onSelectSection(DevCenterSection.SETTINGS) },
                                 variant = PrismaticButtonVariant.Primary,
                                 modifier = Modifier.weight(1f)
@@ -173,7 +173,7 @@ fun DevOverviewScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 DevMetricTile(
-                    title = "Observed Users",
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_observed_users_b5a3),
                     value = gaReady?.totalUsers?.toString() ?: "—",
                     sub = gaReady?.takeIf { it.activeCountsAvailable }?.let { "DAU ${it.dau}, WAU ${it.wau}" } ?: "Opted-in telemetry",
                     icon = Icons.Rounded.People,
@@ -183,11 +183,11 @@ fun DevOverviewScreen(
                         .clip(RoundedCornerShape(tokens.cardCornerDp.dp))
                         .candyPressable(
                             onClick = { onSelectSection(DevCenterSection.ANALYTICS) },
-                            onClickLabel = "Open Analytics"
+                            onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_open_analytics_1bd3)
                         )
                 )
                 DevMetricTile(
-                    title = "New Users",
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_new_users_3a6d),
                     value = gaReady?.newUsers?.toString() ?: "—",
                     sub = gaReady?.let { "${it.returningRatePercent}% returning" }
                         ?: if (isEnrolled) "Awaiting cloud sync" else "Enroll owner device",
@@ -199,7 +199,7 @@ fun DevOverviewScreen(
                         .clip(RoundedCornerShape(tokens.cardCornerDp.dp))
                         .candyPressable(
                             onClick = { onSelectSection(DevCenterSection.ANALYTICS) },
-                            onClickLabel = "Open Analytics"
+                            onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_open_analytics_1bd3)
                         )
                 )
             }
@@ -214,7 +214,7 @@ fun DevOverviewScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 DevMetricTile(
-                    title = "Crash-Free",
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_crash_free_4b11),
                     value = gaReady?.crashFreeUsersPercent?.let {
                         String.format(Locale.US, "%.2f%%", it)
                     } ?: "—",
@@ -227,11 +227,11 @@ fun DevOverviewScreen(
                         .clip(RoundedCornerShape(tokens.cardCornerDp.dp))
                         .candyPressable(
                             onClick = { onSelectSection(DevCenterSection.CRASH_REPORTS) },
-                            onClickLabel = "Open Crash Reports"
+                            onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_open_crash_reports_4e89)
                         )
                 )
                 DevMetricTile(
-                    title = "Unread Inbox",
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_unread_inbox_0030),
                     value = unread.toString(),
                     sub = "$openBugs bugs, $openFeatures ideas",
                     accentTint = if (unread > 0) tokens.warningTint else null,
@@ -242,7 +242,7 @@ fun DevOverviewScreen(
                         .clip(RoundedCornerShape(tokens.cardCornerDp.dp))
                         .candyPressable(
                             onClick = { onSelectSection(DevCenterSection.FEEDBACK) },
-                            onClickLabel = "Open Inbox"
+                            onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_open_inbox_f95c)
                         )
                 )
             }
@@ -255,9 +255,9 @@ fun DevOverviewScreen(
                 }
                 is AnalyticsSourceState.Error -> {
                     DevErrorStateCard(
-                        title = "Activity Unavailable",
+                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_activity_unavailable_b405),
                         message = aState.message,
-                        primaryLabel = "Retry",
+                        primaryLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_retry_9f5c),
                         onPrimary = onTriggerSync,
                         secondaryLabel = "Analytics",
                         onSecondary = { onSelectSection(DevCenterSection.ANALYTICS) }
@@ -270,7 +270,7 @@ fun DevOverviewScreen(
                             .clip(RoundedCornerShape(tokens.cardCornerDp.dp))
                             .candyPressable(
                                 onClick = { onSelectSection(DevCenterSection.ANALYTICS) },
-                                onClickLabel = "Open Analytics"
+                                onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_open_analytics_1bd3)
                             ),
                         tier = SpatialGlassTier.Standard
                     ) {
@@ -290,13 +290,13 @@ fun DevOverviewScreen(
                 else -> {
                     DevEmptyStateCard(
                         icon = Icons.Rounded.QueryStats,
-                        title = "No Activity Trend Yet",
+                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_no_activity_trend_yet_2f3c),
                         subtitle = if (isEnrolled) {
                             "Awaiting scheduled keyless WIF analytics sync."
                         } else {
                             "Connect Google Analytics in Settings."
                         },
-                        actionLabel = if (isEnrolled) "Sync Cloud" else "Open Settings",
+                        actionLabel = if (isEnrolled) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_sync_cloud_0980) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_open_settings_1346),
                         onAction = {
                             if (isEnrolled) onTriggerSync() else onSelectSection(DevCenterSection.SETTINGS)
                         }
@@ -308,7 +308,7 @@ fun DevOverviewScreen(
         item(key = "ov_quick_actions") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 DevSectionTitle(
-                    title = "Quick Access",
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_quick_access_8525),
                     modifier = Modifier.padding(horizontal = 2.dp)
                 )
                 Row(
@@ -317,15 +317,15 @@ fun DevOverviewScreen(
                 ) {
                     DevQuickActionTile(
                         icon = Icons.Rounded.Campaign,
-                        label = "Broadcast",
-                        subtitle = "Send or schedule",
+                        label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_broadcast_77ca),
+                        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_send_or_schedule_96b4),
                         accentTint = tokens.primaryAccent,
                         onClick = { onSelectSection(DevCenterSection.NOTIFICATIONS) },
                         modifier = Modifier.weight(1f).fillMaxHeight()
                     )
                     DevQuickActionTile(
                         icon = Icons.Rounded.NewReleases,
-                        label = "Releases",
+                        label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_releases_8fa4),
                         subtitle = dash.latestStable?.version?.let { "Stable $it" }
                             ?: dash.latestBeta?.version?.let { "Beta $it" }
                             ?: "Build ledger",
@@ -340,7 +340,7 @@ fun DevOverviewScreen(
                 ) {
                     DevQuickActionTile(
                         icon = Icons.Rounded.MonitorHeart,
-                        label = "System Health",
+                        label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_system_health_bd51),
                         subtitle = if (services.isNotEmpty()) "$healthyCount/${services.size} healthy" else "Run checks",
                         accentTint = if (issueCount == 0) tokens.healthyTint else tokens.warningTint,
                         onClick = { onSelectSection(DevCenterSection.INFRASTRUCTURE) },
@@ -348,8 +348,8 @@ fun DevOverviewScreen(
                     )
                     DevQuickActionTile(
                         icon = Icons.Rounded.Sync,
-                        label = "Sync Cloud",
-                        subtitle = if (uiState.isRefreshing) "Refreshing..." else "Update snapshot",
+                        label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_sync_cloud_0980),
+                        subtitle = if (uiState.isRefreshing) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_refreshing_5b7b) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_update_snapshot_7e2a),
                         accentTint = tokens.healthyTint,
                         onClick = onTriggerSync,
                         modifier = Modifier.weight(1f).fillMaxHeight()
@@ -365,24 +365,24 @@ fun DevOverviewScreen(
                     .clip(RoundedCornerShape(tokens.cardCornerDp.dp))
                     .candyPressable(
                         onClick = { onSelectSection(DevCenterSection.RELEASES) },
-                        onClickLabel = "Open Releases"
+                        onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_open_releases_80d7)
                     ),
                 tier = SpatialGlassTier.Standard
             ) {
                 DevSectionHeader(
-                    title = "Releases",
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_releases_8fa4),
                     trailingLabel = "View All",
                     onTrailingClick = { onSelectSection(DevCenterSection.RELEASES) }
                 )
                 Spacer(Modifier.height(4.dp))
-                DevKeyValueRow(label = "Latest Stable", value = dash.latestStable?.version ?: "—")
-                DevKeyValueRow(label = "Latest Beta", value = dash.latestBeta?.version ?: "—")
-                DevKeyValueRow(label = "Private Build", value = dash.latestPrivateDev?.version ?: "—")
-                DevKeyValueRow(label = "Total Downloads", value = dash.totalApkDownloads.toString())
+                DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_latest_stable_65c1), value = dash.latestStable?.version ?: "—")
+                DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_latest_beta_af26), value = dash.latestBeta?.version ?: "—")
+                DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_private_build_296c), value = dash.latestPrivateDev?.version ?: "—")
+                DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_total_downloads_85b6), value = dash.totalApkDownloads.toString())
                 val topVer = gaReady?.appVersions?.firstOrNull()
                 if (topVer != null && gaReady.totalUsers > 0L) {
                     val share = ((topVer.users * 100L) / gaReady.totalUsers).coerceIn(0L, 100L)
-                    DevKeyValueRow(label = "Top Version", value = "v${topVer.label} ($share%)")
+                    DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_top_version_f977), value = "v${topVer.label} ($share%)")
                 }
             }
         }
@@ -394,13 +394,13 @@ fun DevOverviewScreen(
                     .clip(RoundedCornerShape(tokens.cardCornerDp.dp))
                     .candyPressable(
                         onClick = { onSelectSection(DevCenterSection.AUDIT_LOGS) },
-                        onClickLabel = "Open Audit Logs"
+                        onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_open_audit_logs_78c1)
                     ),
                 tier = SpatialGlassTier.Standard
             ) {
                 DevSectionHeader(
-                    title = "Recent Activity",
-                    trailingLabel = "Audit Logs",
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_recent_activity_8aeb),
+                    trailingLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_audit_logs_344c),
                     onTrailingClick = { onSelectSection(DevCenterSection.AUDIT_LOGS) }
                 )
                 Spacer(Modifier.height(6.dp))

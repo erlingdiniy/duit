@@ -59,24 +59,24 @@ fun DevPerformanceScreen(
         when {
             !uiState.vault.isBackendEnrolled -> item(key = "pf_unenrolled") {
                 DevUnavailableCard(
-                    title = "Performance",
-                    summary = "Connect Mission Control on this owner device to see startup and stability data.",
-                    actionLabel = "Settings",
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_performance_63c9),
+                    summary = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_connect_mission_control_on_t_6de1),
+                    actionLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_settings_c7f7),
                     onAction = onOpenSettings
                 )
             }
             perf.isLoading && !perf.loadedOnce -> item(key = "pf_loading") { DevLoadingSkeletonCard(lines = 4) }
             perf.error != null -> item(key = "pf_error") {
-                DevUnavailableCard(title = "Could not load", summary = perf.error, actionLabel = "Retry", onAction = viewModel::loadPerformance)
+                DevUnavailableCard(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_could_not_load_c735), summary = perf.error, actionLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_retry_9f5c), onAction = viewModel::loadPerformance)
             }
             else -> {
                 item(key = "pf_startup") {
                     SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
-                        DevSectionTitle("App start by version")
+                        DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_app_start_by_version_610a))
                         Spacer(Modifier.height(6.dp))
                         if (!perf.available) {
                             Text(
-                                "No startup data yet. It comes only from users who allow usage analytics, from v12 onwards.",
+                                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_no_startup_data_yet_it_comes_1611),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = colors.secondaryText
                             )
@@ -90,7 +90,7 @@ fun DevPerformanceScreen(
                             }
                             Spacer(Modifier.height(4.dp))
                             Text(
-                                "Fast: under 1 s. OK: 1 to 2.5 s. Slow: over 2.5 s (first screen drawn).",
+                                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_fast_under_1_s_ok_1_to_2_5_s_9b24),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colors.secondaryText
                             )
@@ -99,13 +99,13 @@ fun DevPerformanceScreen(
                 }
                 item(key = "pf_stability") {
                     SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
-                        DevSectionTitle("Stability (GA4 exceptions)")
+                        DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_stability_ga4_exceptions_5a7f))
                         Spacer(Modifier.height(6.dp))
                         DevKeyValueRow(
-                            label = "Crash-free users",
-                            value = perf.crashFreePercent?.let { String.format(Locale.US, "%.2f%%", it) } ?: "Not reported"
+                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_crash_free_users_8713),
+                            value = perf.crashFreePercent?.let { String.format(Locale.US, "%.2f%%", it) } ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_not_reported_98e8)
                         )
-                        DevKeyValueRow(label = "Exception events", value = perf.exceptionEvents?.toString() ?: "Not reported")
+                        DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_exception_events_5d57), value = perf.exceptionEvents?.toString() ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_not_reported_98e8))
                         if (perf.freshness.isNotBlank() && perf.freshness != "fresh") {
                             Spacer(Modifier.height(4.dp))
                             DevToneBadge(label = "Data ${perf.freshness.replace('_', ' ')}", tone = "warning")
@@ -114,16 +114,16 @@ fun DevPerformanceScreen(
                 }
                 item(key = "pf_console") {
                     SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
-                        DevSectionTitle("Rendering, slow screens and ANRs")
+                        DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_rendering_slow_screens_and_a_0d1e))
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            perf.limitation.ifBlank { "These have no public read API. Open them in Firebase Console." },
+                            perf.limitation.ifBlank { androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_these_have_no_public_read_ap_7677) },
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.secondaryText
                         )
                         Spacer(Modifier.height(8.dp))
                         PrismaticButton(
-                            text = "Open Firebase Performance",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_open_firebase_performance_dcec),
                             onClick = { context.openHttpsUrl("https://console.firebase.google.com/project/$projectId/performance") },
                             variant = PrismaticButtonVariant.Secondary,
                             modifier = Modifier.fillMaxWidth()

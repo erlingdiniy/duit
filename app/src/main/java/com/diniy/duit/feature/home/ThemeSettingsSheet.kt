@@ -42,6 +42,8 @@ fun ThemeSettingsSheet(
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             ThemeMode.entries.forEach { mode ->
                 val isSelected = mode == currentTheme
+                val translatedMode = com.diniy.duit.core.locale.tr(mode.label)
+                val useThemeDesc = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.m_4633130a, translatedMode)
                 PrismaticGlassCard(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -50,7 +52,7 @@ fun ThemeSettingsSheet(
                     accentTint = if (isSelected) glass.lavenderAccent else null,
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
                     onClick = { onSelectTheme(mode) },
-                    onClickLabel = "Use ${mode.label} theme"
+                    onClickLabel = useThemeDesc
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -64,7 +66,7 @@ fun ThemeSettingsSheet(
                         Spacer(Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = mode.label,
+                                text = com.diniy.duit.core.locale.tr(mode.label),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )

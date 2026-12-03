@@ -108,7 +108,7 @@ fun DevMoreHubScreen(
     val deliveryRows = listOf(
         MoreModuleRowData(
             section = DevCenterSection.RELEASES,
-            title = "Releases",
+            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_releases_8fa4),
             detail = releasesDetail,
             icon = Icons.Rounded.NewReleases,
             tint = tokens.primaryAccent,
@@ -117,14 +117,14 @@ fun DevMoreHubScreen(
         ),
         MoreModuleRowData(
             section = DevCenterSection.REMOTE_CONFIG,
-            title = "Remote Config",
+            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_remote_config_6456),
             detail = rcDetail,
             icon = Icons.Rounded.Tune,
             tint = tokens.secondaryAccent
         ),
         MoreModuleRowData(
             section = DevCenterSection.GITHUB,
-            title = "GitHub",
+            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_github_5442),
             detail = repoShort,
             icon = Icons.Rounded.Code,
             tint = tokens.primaryAccent
@@ -135,7 +135,7 @@ fun DevMoreHubScreen(
     val communityRows = listOf(
         MoreModuleRowData(
             section = DevCenterSection.COMMUNITY,
-            title = "Feature Requests & Roadmap",
+            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_feature_requests_roadmap_bc70),
             detail = if (community.loadedOnce) "${community.requests.size} requests, ${community.roadmap.size} roadmap items" else "Moderate votes and the public roadmap",
             icon = Icons.Rounded.Lightbulb,
             tint = tokens.secondaryAccent,
@@ -147,21 +147,21 @@ fun DevMoreHubScreen(
     val reliabilityRows = listOf(
         MoreModuleRowData(
             section = DevCenterSection.PERFORMANCE,
-            title = "Performance",
-            detail = "App start by version, stability",
+            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_performance_63c9),
+            detail = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_app_start_by_version_stabili_101e),
             icon = Icons.Rounded.Speed,
             tint = tokens.primaryAccent
         ),
         MoreModuleRowData(
             section = DevCenterSection.CRASH_REPORTS,
-            title = "Crash Reports",
+            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_crash_reports_b31c),
             detail = crashDetail,
             icon = Icons.Rounded.BugReport,
             tint = tokens.warningTint
         ),
         MoreModuleRowData(
             section = DevCenterSection.INFRASTRUCTURE,
-            title = "Infrastructure",
+            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_infrastructure_951d),
             detail = infraDetail,
             icon = Icons.Rounded.MonitorHeart,
             tint = if (issueCount == 0) tokens.healthyTint else tokens.warningTint,
@@ -170,7 +170,7 @@ fun DevMoreHubScreen(
         ),
         MoreModuleRowData(
             section = DevCenterSection.AUDIT_LOGS,
-            title = "Audit Logs",
+            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_audit_logs_344c),
             detail = "${uiState.combinedAuditLog.size} recorded events",
             icon = Icons.Rounded.History,
             tint = tokens.secondaryAccent
@@ -180,18 +180,18 @@ fun DevMoreHubScreen(
     val adminRows = listOf(
         MoreModuleRowData(
             section = DevCenterSection.SECURITY,
-            title = "Security Center",
-            detail = "Owner device, sessions, protections",
+            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_security_center_fd1b),
+            detail = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_owner_device_sessions_protec_6278),
             icon = Icons.Rounded.Shield,
             tint = tokens.healthyTint
         ),
         MoreModuleRowData(
             section = DevCenterSection.SETTINGS,
-            title = "Settings",
+            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_settings_c7f7),
             detail = settingsDetail,
             icon = Icons.Rounded.Settings,
             tint = if (uiState.vault.isBackendEnrolled) tokens.healthyTint else tokens.warningTint,
-            badgeLabel = if (uiState.vault.isBackendEnrolled) "Enrolled" else "Manual",
+            badgeLabel = if (uiState.vault.isBackendEnrolled) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_enrolled_41d2) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_manual_4e83),
             badgeTone = if (uiState.vault.isBackendEnrolled) "healthy" else "warning"
         )
     )
@@ -203,28 +203,28 @@ fun DevMoreHubScreen(
     ) {
         item(key = "more_delivery") {
             MoreModuleGroupCard(
-                title = "Delivery",
+                title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_delivery_9631),
                 rows = deliveryRows,
                 onOpenSection = onOpenSection
             )
         }
         item(key = "more_community") {
             MoreModuleGroupCard(
-                title = "Community",
+                title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_community_bfd5),
                 rows = communityRows,
                 onOpenSection = onOpenSection
             )
         }
         item(key = "more_reliability") {
             MoreModuleGroupCard(
-                title = "Reliability",
+                title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_reliability_6780),
                 rows = reliabilityRows,
                 onOpenSection = onOpenSection
             )
         }
         item(key = "more_admin") {
             MoreModuleGroupCard(
-                title = "Administration",
+                title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_administration_b8be),
                 rows = adminRows,
                 onOpenSection = onOpenSection
             )

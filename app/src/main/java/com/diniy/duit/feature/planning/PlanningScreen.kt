@@ -760,7 +760,7 @@ fun PlanningScreen(
                         ) {
                             BillsSection.entries.forEach { section ->
                                 com.diniy.duit.core.ui.components.SpatialGlassPill(
-                                    label = if (section == BillsSection.INCOME && !commissionEnabled) "Salary" else section.label,
+                                    label = if (section == BillsSection.INCOME && !commissionEnabled) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_salary_only) else com.diniy.duit.core.locale.tr(section.label),
                                     selected = billsSection == section,
                                     onClick = { billsSection = section }
                                 )
@@ -830,7 +830,7 @@ fun PlanningScreen(
                     if (archivedCommitments.isNotEmpty()) {
                         item(key = "archived_commitments_toggle", contentType = "toggle") {
                             PrismaticButton(
-                                text = if (showArchivedCommitments) "Hide Archived Commitments (${archivedCommitments.size})"
+                                text = if (showArchivedCommitments) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_hide_archived_commitments, archivedCommitments.size)
                                 else "Show Archived Commitments (${archivedCommitments.size})",
                                 onClick = { showArchivedCommitments = !showArchivedCommitments },
                                 variant = PrismaticButtonVariant.Ghost
@@ -913,7 +913,7 @@ fun PlanningScreen(
                     if (archivedPayLater.isNotEmpty()) {
                         item(key = "archived_paylater_toggle", contentType = "toggle") {
                             PrismaticButton(
-                                text = if (showArchivedPayLater) "Hide Archived PayLater (${archivedPayLater.size})"
+                                text = if (showArchivedPayLater) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_hide_archived_paylater, archivedPayLater.size)
                                 else "Show Archived PayLater (${archivedPayLater.size})",
                                 onClick = { showArchivedPayLater = !showArchivedPayLater },
                                 variant = PrismaticButtonVariant.Ghost
@@ -1021,7 +1021,7 @@ fun PlanningScreen(
                     if (archivedDebts.isNotEmpty()) {
                         item(key = "archived_debts_toggle", contentType = "toggle") {
                             PrismaticButton(
-                                text = if (showArchivedDebts) "Hide Archived Debts (${archivedDebts.size})"
+                                text = if (showArchivedDebts) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_hide_archived_debts, archivedDebts.size)
                                 else "Show Archived Debts (${archivedDebts.size})",
                                 onClick = { showArchivedDebts = !showArchivedDebts },
                                 variant = PrismaticButtonVariant.Ghost
@@ -1921,7 +1921,7 @@ private fun SmartSalaryCycleCard(
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    text = if (periodMode == ReportingPeriodMode.SALARY_CYCLE) "Cycle Spending" else "Month Spending",
+                    text = androidx.compose.ui.res.stringResource(if (periodMode == ReportingPeriodMode.SALARY_CYCLE) com.diniy.duit.R.string.ui_cycle_spending else com.diniy.duit.R.string.ui_month_spending),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

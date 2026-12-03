@@ -362,7 +362,7 @@ fun DeveloperCenterShell(
                                 ) {
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                        contentDescription = if (isInMoreSubModule) "Back to More" else "Back",
+                                        contentDescription = if (isInMoreSubModule) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_back_to_more_2863) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_back_b52b),
                                         tint = colors.primaryText
                                     )
                                 }
@@ -408,7 +408,7 @@ fun DeveloperCenterShell(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Rounded.Refresh,
-                                            contentDescription = "Refresh status",
+                                            contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_refresh_status_ade1),
                                             tint = colors.primaryText
                                         )
                                     }
@@ -419,7 +419,7 @@ fun DeveloperCenterShell(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Lock,
-                                        contentDescription = "Lock Developer Center",
+                                        contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_lock_developer_center_66e7),
                                         tint = colors.primaryText
                                     )
                                 }

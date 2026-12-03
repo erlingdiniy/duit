@@ -61,9 +61,9 @@ fun DevRemoteConfigScreen(
 
     if (showPublishDialog) {
         RemoteConfigConfirmDialog(
-            title = "Publish Remote Config",
+            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_publish_remote_config_c3f5),
             expectedPhrase = DevCenterValidators.REMOTE_CONFIG_PUBLISH_PHRASE,
-            detail = "Publishes allowlisted UI flags with If-Match ETag verification.",
+            detail = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_publishes_allowlisted_ui_fla_4efe),
             requireReason = true,
             confirmLabel = "Publish",
             onDismiss = { showPublishDialog = false },
@@ -76,9 +76,9 @@ fun DevRemoteConfigScreen(
 
     if (showEmergencyDialog) {
         RemoteConfigConfirmDialog(
-            title = "Emergency Disable Flags",
+            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_emergency_disable_flags_76f5),
             expectedPhrase = DevCenterValidators.REMOTE_CONFIG_PUBLISH_PHRASE,
-            detail = "Turns off maintenance banner, experimental tips, and rollout notices immediately.",
+            detail = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_turns_off_maintenance_banner_1ba6),
             requireReason = false,
             confirmLabel = "Disable Flags",
             onDismiss = { showEmergencyDialog = false },
@@ -120,8 +120,8 @@ fun DevRemoteConfigScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    DevSectionTitle("Remote Flags")
-                    DevToneBadge(label = "Safety Guard", tone = "healthy")
+                    DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_remote_flags_5dfd))
+                    DevToneBadge(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_safety_guard_6d67), tone = "healthy")
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(
@@ -143,9 +143,9 @@ fun DevRemoteConfigScreen(
                 item(key = "rc_unavailable") {
                     val enrolled = uiState.vault.isBackendEnrolled
                     DevUnavailableCard(
-                        title = "Remote Config Unavailable",
+                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_remote_config_unavailable_32fc),
                         summary = state.reason,
-                        actionLabel = if (enrolled) "Run Cloud Sync" else "Open Settings",
+                        actionLabel = if (enrolled) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_run_cloud_sync_ebd9) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_open_settings_1346),
                         onAction = if (enrolled) viewModel::triggerBackendSync else onOpenSettings
                     )
                 }
@@ -154,11 +154,11 @@ fun DevRemoteConfigScreen(
             is RemoteConfigSourceState.Error -> {
                 item(key = "rc_error") {
                     DevErrorStateCard(
-                        title = "Remote Config Error",
+                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_remote_config_error_81fd),
                         message = state.message,
-                        primaryLabel = "Retry",
+                        primaryLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_retry_9f5c),
                         onPrimary = viewModel::refreshRemoteConfig,
-                        secondaryLabel = "Settings",
+                        secondaryLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_settings_c7f7),
                         onSecondary = onOpenSettings
                     )
                 }
@@ -185,17 +185,17 @@ fun DevRemoteConfigScreen(
                         DevSectionTitle("Template v${state.versionNumber.ifBlank { "1" }}")
                         Spacer(Modifier.height(4.dp))
                         DevKeyValueRow(label = "ETag", value = state.etag.take(22), monospaced = true)
-                        DevKeyValueRow(label = "Updated", value = formatIsoShort(state.syncedAtIso))
+                        DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_updated_f2f8), value = formatIsoShort(state.syncedAtIso))
                     }
                 }
 
                 item(key = "rc_controls") {
                     SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
-                        DevSectionTitle("Safe Product Flags")
+                        DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_safe_product_flags_7ec7))
                         Spacer(Modifier.height(8.dp))
 
                         RemoteSwitchRow(
-                            title = "Maintenance Banner",
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_maintenance_banner_3331),
                             subtitle = RemoteAppConfigPolicy.KEY_MAINTENANCE_BANNER_ENABLED,
                             checked = bannerOn,
                             onCheckedChange = {
@@ -215,7 +215,7 @@ fun DevRemoteConfigScreen(
                                 )
                             },
                             label = "Banner Title (${bannerTitle.length}/80)",
-                            placeholder = "Service Notice"
+                            placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_service_notice_ef39)
                         )
                         Spacer(Modifier.height(8.dp))
                         PrismaticTextField(
@@ -227,13 +227,13 @@ fun DevRemoteConfigScreen(
                                 )
                             },
                             label = "Banner Message (${bannerMsg.length}/240)",
-                            placeholder = "Wallets work normally offline.",
+                            placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_wallets_work_normally_offlin_fe9e),
                             singleLine = false
                         )
 
                         Spacer(Modifier.height(10.dp))
                         RemoteSwitchRow(
-                            title = "Experimental Insights Tips",
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_experimental_insights_tips_57f9),
                             subtitle = RemoteAppConfigPolicy.KEY_EXPERIMENTAL_INSIGHTS_TIPS,
                             checked = tipsOn,
                             onCheckedChange = {
@@ -246,7 +246,7 @@ fun DevRemoteConfigScreen(
 
                         Spacer(Modifier.height(8.dp))
                         RemoteSwitchRow(
-                            title = "Gradual Rollout Notice",
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_gradual_rollout_notice_d94d),
                             subtitle = RemoteAppConfigPolicy.KEY_GRADUAL_ROLLOUT_NOTICE_ENABLED,
                             checked = rolloutOn,
                             onCheckedChange = {
@@ -282,7 +282,7 @@ fun DevRemoteConfigScreen(
                                     raw.filter(Char::isDigit).take(12)
                                 )
                             },
-                            label = "Min Recommended Version Code",
+                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_min_recommended_version_code_302e),
                             placeholder = "1004000"
                         )
                     }
@@ -297,7 +297,7 @@ fun DevRemoteConfigScreen(
 
                 item(key = "rc_preview_publish") {
                     SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
-                        DevSectionTitle("Pending Changes & Preview")
+                        DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_pending_changes_preview_07a7))
                         Spacer(Modifier.height(6.dp))
                         if (diffs.isEmpty()) {
                             Text(
@@ -322,7 +322,7 @@ fun DevRemoteConfigScreen(
                                 contentPadding = PaddingValues(12.dp)
                             ) {
                                 Text(
-                                    text = bannerTitle.ifBlank { "Service Notice" },
+                                    text = bannerTitle.ifBlank { androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_service_notice_ef39) },
                                     style = MaterialTheme.typography.labelLarge,
                                     color = colors.primaryText
                                 )
@@ -356,7 +356,7 @@ fun DevRemoteConfigScreen(
 
                 if (state.versions.isNotEmpty()) {
                     item(key = "rc_versions_header") {
-                        DevSectionTitle("Version History", modifier = Modifier.padding(top = 4.dp))
+                        DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_version_history_6974), modifier = Modifier.padding(top = 4.dp))
                     }
                     items(state.versions.take(10), key = { it.versionNumber }) { ver ->
                         val canRollback = ver.versionNumber != state.versionNumber
@@ -394,7 +394,7 @@ fun DevRemoteConfigScreen(
                                     )
                                 }
                                 DevToneBadge(
-                                    label = if (canRollback) "Tap to Restore" else "Active",
+                                    label = if (canRollback) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_tap_to_restore_0d99) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_active_a733),
                                     tone = if (canRollback) "neutral" else "healthy"
                                 )
                             }
@@ -472,8 +472,8 @@ private fun RemoteConfigConfirmDialog(
                     PrismaticTextField(
                         value = reasonInput,
                         onValueChange = { reasonInput = it },
-                        label = "Change summary",
-                        placeholder = "Maintenance window update"
+                        label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_change_summary_6c41),
+                        placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_maintenance_window_update_c520)
                     )
                 }
             }
@@ -492,7 +492,7 @@ private fun RemoteConfigConfirmDialog(
                 onClick = onDismiss,
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text("Cancel")
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_cancel_77df))
             }
         }
     )

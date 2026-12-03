@@ -657,7 +657,7 @@ internal fun DevUnavailableCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             DevSectionTitle(title, modifier = Modifier.weight(1f).padding(end = 8.dp))
-            DevToneBadge(label = "Unavailable", tone = "warning")
+            DevToneBadge(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_unavailable_2c9c), tone = "warning")
         }
         Spacer(Modifier.height(6.dp))
         Text(

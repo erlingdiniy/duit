@@ -78,24 +78,24 @@ fun DevAnalyticsScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    DevSectionTitle("Usage Analytics")
+                    DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_usage_analytics_6e0d))
                     DevToneBadge(
-                        label = if (optInEnabled) "Opted in" else "Opted out",
+                        label = if (optInEnabled) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_opted_in_ed77) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_opted_out_87e2),
                         tone = if (optInEnabled) "healthy" else "paused"
                     )
                 }
                 Spacer(Modifier.height(6.dp))
-                DevKeyValueRow(label = "Scope", value = "Opted-in users only")
-                DevKeyValueRow(label = "App Downloads", value = uiState.dashboard.totalApkDownloads.toString())
-                DevKeyValueRow(label = "Channel", value = "$channel, ${trafficType ?: "public"}")
-                DevKeyValueRow(label = "Ad Tracking", value = "Disabled")
+                DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_scope_4651), value = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_opted_in_users_only_f978))
+                DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_app_downloads_f1e3), value = uiState.dashboard.totalApkDownloads.toString())
+                DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_channel_879f), value = "$channel, ${trafficType ?: "public"}")
+                DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_ad_tracking_7e27), value = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_disabled_f4f4))
                 val checkedIso = when (val s = uiState.analyticsState) {
                     is AnalyticsSourceState.Ready -> s.snapshot.syncedAtIso
                     is AnalyticsSourceState.Empty -> s.syncedAtIso
                     is AnalyticsSourceState.Error -> s.syncedAtIso
                     else -> null
                 }
-                DevKeyValueRow(label = "Updated", value = formatIsoShort(checkedIso))
+                DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_updated_f2f8), value = formatIsoShort(checkedIso))
             }
         }
 
@@ -110,12 +110,12 @@ fun DevAnalyticsScreen(
                 item(key = "an_unavailable") {
                     val enrolled = uiState.vault.isBackendEnrolled
                     DevUnavailableCard(
-                        title = "Analytics Report",
+                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_analytics_report_3697),
                         summary = state.summary,
                         actionLabel = when {
-                            enrolled && onTriggerSync != null -> "Run Cloud Sync"
+                            enrolled && onTriggerSync != null -> androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_run_cloud_sync_ebd9)
                             state.canSignInWithGoogle -> "Sign In"
-                            else -> "Settings"
+                            else -> androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_settings_c7f7)
                         },
                         onAction = {
                             when {
@@ -132,9 +132,9 @@ fun DevAnalyticsScreen(
                 item(key = "an_empty") {
                     DevEmptyStateCard(
                         icon = Icons.Rounded.Analytics,
-                        title = "No Observed Events",
+                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_no_observed_events_eac6),
                         subtitle = "No analytics activity recorded in the last ${state.dateRange.days} days.",
-                        actionLabel = "Refresh",
+                        actionLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_refresh_56e3),
                         onAction = onRefresh
                     )
                 }
@@ -143,11 +143,11 @@ fun DevAnalyticsScreen(
             is AnalyticsSourceState.Error -> {
                 item(key = "an_error") {
                     DevErrorStateCard(
-                        title = "Analytics Error",
+                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_analytics_error_8061),
                         message = state.message,
-                        primaryLabel = "Retry",
+                        primaryLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_retry_9f5c),
                         onPrimary = onRefresh,
-                        secondaryLabel = "Settings",
+                        secondaryLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_settings_c7f7),
                         onSecondary = onOpenSettings
                     )
                 }
@@ -167,12 +167,12 @@ fun DevAnalyticsScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                DevSectionTitle("Live (30 min)")
-                                DevToneBadge(label = "Realtime", tone = "healthy")
+                                DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_live_30_min_a895))
+                                DevToneBadge(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_realtime_5973), tone = "healthy")
                             }
                             Spacer(Modifier.height(6.dp))
-                            DevKeyValueRow(label = "Active Users", value = snap.realtimeActiveUsers.toString())
-                            DevKeyValueRow(label = "Events", value = snap.realtimeEventCount.toString())
+                            DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_active_users_8f7c), value = snap.realtimeActiveUsers.toString())
+                            DevKeyValueRow(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_events_c549), value = snap.realtimeEventCount.toString())
                             snap.realtimeEvents.take(6).forEach { ev ->
                                 DevKeyValueRow(label = ev.label, value = "${ev.count} events")
                             }
@@ -186,14 +186,14 @@ fun DevAnalyticsScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         DevMetricTile(
-                            title = "Total Observed",
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_total_observed_68f8),
                             value = snap.totalUsers.toString(),
                             sub = "${snap.sessions} visits",
                             icon = Icons.Rounded.Group,
                             modifier = Modifier.weight(1f).fillMaxHeight()
                         )
                         DevMetricTile(
-                            title = "New / Returning",
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_new_returning_e960),
                             value = "${snap.newUsers} / ${snap.returningUsers}",
                             sub = "${snap.returningRatePercent}% returning",
                             icon = Icons.Rounded.PersonAdd,
@@ -218,7 +218,7 @@ fun DevAnalyticsScreen(
                             modifier = Modifier.weight(1f).fillMaxHeight()
                         )
                         DevMetricTile(
-                            title = "Avg Visit",
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_avg_visit_5f53),
                             value = "${snap.avgEngagementSeconds}s",
                             sub = "Updates ${snap.updateAdoptions}",
                             icon = Icons.Rounded.Schedule,
@@ -234,8 +234,8 @@ fun DevAnalyticsScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            DevSectionTitle("User Growth")
-                            if (snap.isCached) DevToneBadge(label = "Cached", tone = "cached")
+                            DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_user_growth_351a))
+                            if (snap.isCached) DevToneBadge(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_cached_b169), tone = "cached")
                         }
                         Spacer(Modifier.height(8.dp))
                         DevSparklineChart(
@@ -248,7 +248,7 @@ fun DevAnalyticsScreen(
 
                 item(key = "an_features") {
                     SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
-                        DevSectionTitle(if (snap.featureAdoption.isNotEmpty()) "Feature Adoption" else "Feature Usage")
+                        DevSectionTitle(if (snap.featureAdoption.isNotEmpty()) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_feature_adoption_4420) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_feature_usage_12c3))
                         Spacer(Modifier.height(8.dp))
                         if (snap.featureAdoption.isNotEmpty()) {
                             DevRankedBarList(
@@ -278,10 +278,10 @@ fun DevAnalyticsScreen(
 
                 item(key = "an_themes_widgets") {
                     SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
-                        DevSectionTitle("Themes & Widgets")
+                        DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_themes_widgets_a8f0))
                         Spacer(Modifier.height(6.dp))
                         DevKeyValueRow(
-                            label = "Home Widget Opens",
+                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_home_widget_opens_e614),
                             value = "${snap.widgetUsageCount} (${snap.widgetUsers} users)"
                         )
                         Spacer(Modifier.height(8.dp))
@@ -294,7 +294,7 @@ fun DevAnalyticsScreen(
 
                 item(key = "an_versions_channels") {
                     SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
-                        DevSectionTitle("App Versions & Channels")
+                        DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_app_versions_channels_9245))
                         Spacer(Modifier.height(8.dp))
                         DevRankedBarList(
                             rows = snap.appVersions.map { Triple("v${it.label}", it.users, "${it.users} users") },
@@ -312,7 +312,7 @@ fun DevAnalyticsScreen(
 
                 item(key = "an_geo_device") {
                     SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
-                        DevSectionTitle("Countries, Android & Devices")
+                        DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_countries_android_devices_0a62))
                         Spacer(Modifier.height(8.dp))
                         DevRankedBarList(
                             rows = snap.countries.map { Triple(it.label, it.users, "${it.users} users") },
@@ -345,10 +345,10 @@ fun DevAnalyticsScreen(
                 if (snap.quotaHourlyRemaining != null || snap.quotaDailyRemaining != null) {
                     item(key = "an_quota") {
                         SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
-                            DevSectionTitle("GA4 Limits")
+                            DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_ga4_limits_8f2f))
                             Spacer(Modifier.height(6.dp))
-                            snap.quotaHourlyRemaining?.let { DevKeyValueRow("Hourly Remaining", it.toString()) }
-                            snap.quotaDailyRemaining?.let { DevKeyValueRow("Daily Remaining", it.toString()) }
+                            snap.quotaHourlyRemaining?.let { DevKeyValueRow(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_hourly_remaining_5576), it.toString()) }
+                            snap.quotaDailyRemaining?.let { DevKeyValueRow(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_daily_remaining_fc11), it.toString()) }
                         }
                     }
                 }
@@ -357,11 +357,11 @@ fun DevAnalyticsScreen(
 
         item(key = "an_console_links") {
             SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
-                DevSectionTitle("Firebase Console")
+                DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_firebase_console_3dfd))
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PrismaticButton(
-                        text = "Open Analytics",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_open_analytics_1bd3),
                         onClick = { context.openHttpsUrl(overviewUrl) },
                         variant = PrismaticButtonVariant.Secondary,
                         modifier = Modifier.weight(1f)

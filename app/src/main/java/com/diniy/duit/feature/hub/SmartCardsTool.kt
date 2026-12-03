@@ -126,7 +126,7 @@ internal fun LazyListScope.smartCardsTool() = item(key = "cards") {
                 exp?.takeIf { it < 0 }?.let { "${card.name} has expired" }
             )
         }.flatten()
-        if (reminders.isNotEmpty()) ResultCard("Reminders", emptyList(), note = reminders.joinToString("\n") { "• $it" })
+        if (reminders.isNotEmpty()) ResultCard(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_reminders_ae8c), emptyList(), note = reminders.joinToString("\n") { "• $it" })
 
         if (editing != null) {
             CardForm(cards.firstOrNull { it.id == editing }, wallets.map { it.id to it.name }, debts.filter { !it.isArchived && it.direction == DebtDirection.I_OWE }.map { it.id to it.title.ifBlank { it.counterpartyName } },
@@ -137,12 +137,12 @@ internal fun LazyListScope.smartCardsTool() = item(key = "cards") {
         }
 
         if (cards.isNotEmpty()) {
-            ResultCard("This month by card", cards.map { card ->
+            ResultCard(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_this_month_by_card_9c9b), cards.map { card ->
                 val es = entries.filter { it.cardId == card.id }
                 val now = CardLedger.spendingSen(es, monthStart, today)
                 val last = CardLedger.spendingSen(es, monthStart.minusMonths(1), monthStart.minusDays(1))
                 "${card.name} •••• ${card.last4}" to "${money(now)}" + if (last > 0) " (last month ${money(last)})" else ""
-            }, note = "Spending = purchases minus refunds. Repayments and transfers are not spending.")
+            }, note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_spending_purchases_minus_refun_f0b3))
         }
 
         cards.forEach { card ->
@@ -173,7 +173,7 @@ internal fun LazyListScope.smartCardsTool() = item(key = "cards") {
                 CardLedger.points(es).takeIf { it > 0 }?.let { rows += "Reward points" to it.toString() }
                 ResultCard("${card.name} •••• ${card.last4}", rows, note = if ((CardLedger.limitUsageBps(card, es, today) ?: 0) >= 10_000) "You've reached your own monthly limit for this card." else null)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PrismaticButton(text = if (openCard == card.id) "Close" else "Add / history", variant = PrismaticButtonVariant.Secondary, modifier = Modifier.weight(1f), onClick = { openCard = if (openCard == card.id) null else card.id })
+                    PrismaticButton(text = if (openCard == card.id) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_close_bbfa) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_add_history_e6ea), variant = PrismaticButtonVariant.Secondary, modifier = Modifier.weight(1f), onClick = { openCard = if (openCard == card.id) null else card.id })
                     PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_edit), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = { editing = card.id; error = null })
                 }
                 if (openCard == card.id) {
@@ -216,20 +216,20 @@ private fun CardForm(existing: CardEntity?, wallets: List<Pair<Long, String>>, d
     var monthly by rememberSaveable { mutableStateOf(existing?.monthlyLimitSen?.let { MyrFormatter.formatInputValue(it) } ?: "") }
     var cashback by rememberSaveable { mutableStateOf(pct(existing?.cashbackBps ?: 0).removeSuffix("%")) }
     InputsCard {
-        Text(if (existing == null) "New card" else "Edit card", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+        Text(if (existing == null) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_new_card_cf9c) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_edit_card_2077), style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(CardKind.CREDIT to "Credit", CardKind.DEBIT to "Debit", CardKind.PREPAID to "Prepaid").forEach { (k, l) ->
                 PrismaticButton(text = l, modifier = Modifier.weight(1f), onClick = { kind = k }, variant = if (kind == k) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost)
             }
         }
-        PrismaticTextField(name, { name = it.take(40) }, "Card name (e.g. Travel card)")
-        PrismaticTextField(bank, { bank = it.take(40) }, "Bank or issuer")
+        PrismaticTextField(name, { name = it.take(40) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_card_name_e_g_travel_card_a440))
+        PrismaticTextField(bank, { bank = it.take(40) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_bank_or_issuer_b545))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Networks.forEach { n -> PrismaticButton(text = n.lowercase().replaceFirstChar { it.uppercase() }, onClick = { network = n }, variant = if (network == n) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Column(Modifier.weight(1f)) { PrismaticTextField(last4, { v -> if (v.length <= 4 && v.all { it.isDigit() }) last4 = v }, "Last 4 digits", keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword)) }
-            Column(Modifier.weight(1f)) { PrismaticTextField(expiry, { v -> if (v.length <= 5 && v.all { it.isDigit() || it == '/' }) expiry = v }, "Expiry MM/YY") }
+            Column(Modifier.weight(1f)) { PrismaticTextField(last4, { v -> if (v.length <= 4 && v.all { it.isDigit() }) last4 = v }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_last_4_digits_fa05), keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword)) }
+            Column(Modifier.weight(1f)) { PrismaticTextField(expiry, { v -> if (v.length <= 5 && v.all { it.isDigit() || it == '/' }) expiry = v }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_expiry_mm_yy_a335)) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CardColors.forEach { col ->
@@ -243,10 +243,10 @@ private fun CardForm(existing: CardEntity?, wallets: List<Pair<Long, String>>, d
                 onClick = { walletIndex = (walletIndex + 1) % wallets.size })
             Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_the_card_uses_this_wallet_s_balance_))
         } else {
-            PrismaticMoneyField(limit, { limit = it }, "Credit limit")
+            PrismaticMoneyField(limit, { limit = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_credit_limit_8240))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(1f)) { CountField(stmtDay, { stmtDay = it }, "Statement day", "") }
-                Column(Modifier.weight(1f)) { CountField(dueDays, { dueDays = it }, "Due after", "days") }
+                Column(Modifier.weight(1f)) { CountField(dueDays, { dueDays = it }, "Due after", androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_days_5548)) }
             }
             PercentField(minPct, { minPct = it }, "Minimum payment (min RM50)")
             if (debts.isNotEmpty()) {
@@ -255,7 +255,7 @@ private fun CardForm(existing: CardEntity?, wallets: List<Pair<Long, String>>, d
                 Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_if_you_already_track_this_card_as_a_))
             }
         }
-        PrismaticMoneyField(monthly, { monthly = it }, "My monthly limit (optional, tracking only)")
+        PrismaticMoneyField(monthly, { monthly = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_my_monthly_limit_optional_trac_efd6))
         PercentField(cashback, { cashback = it }, "Cashback rate (optional)")
         error?.let { Text(it, color = SpatialTheme.colors.expense, style = SpatialTheme.typography.caption) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -291,10 +291,10 @@ private fun CardEntryForm(card: CardEntity, wallets: List<Pair<Long, String>>, c
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             kinds.forEach { x -> PrismaticButton(text = x.label, onClick = { kind = x.name }, variant = if (kind == x.name) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost) }
         }
-        if (k == EntryKind.POINTS) PrismaticTextField(amount, { v -> if (v.length <= 9 && v.all { it.isDigit() }) amount = v }, "Points earned")
-        else PrismaticMoneyField(amount, { amount = it }, "Amount")
+        if (k == EntryKind.POINTS) PrismaticTextField(amount, { v -> if (v.length <= 9 && v.all { it.isDigit() }) amount = v }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_points_earned_0569))
+        else PrismaticMoneyField(amount, { amount = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_amount_43dc))
         if (k == EntryKind.PURCHASE || k == EntryKind.REFUND) {
-            PrismaticTextField(merchant, { merchant = it.take(60) }, "Merchant")
+            PrismaticTextField(merchant, { merchant = it.take(60) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_merchant_0ed5))
             PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_category_x_515e, (categories.getOrNull(catIndex)?.second ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_other_expense_dac9))), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = categories.isNotEmpty(),
                 onClick = { catIndex = if (catIndex + 1 >= categories.size) -1 else catIndex + 1 })
         }

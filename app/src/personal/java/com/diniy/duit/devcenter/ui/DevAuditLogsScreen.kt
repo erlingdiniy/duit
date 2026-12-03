@@ -97,7 +97,7 @@ fun DevAuditLogsScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    DevSectionTitle("Security & Action Logs", modifier = Modifier.weight(1f).padding(end = 8.dp))
+                    DevSectionTitle(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_security_action_logs_08d3), modifier = Modifier.weight(1f).padding(end = 8.dp))
                     PrismaticButton(
                         text = "Copy Logs",
                         onClick = {
@@ -114,7 +114,7 @@ fun DevAuditLogsScreen(
                 DevSearchField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = "Action, target, actor or summary"
+                    placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_action_target_actor_or_summa_b92c)
                 )
                 Spacer(Modifier.height(8.dp))
                 DevChoiceChipRow(
@@ -143,8 +143,8 @@ fun DevAuditLogsScreen(
             item(key = "audit_empty") {
                 DevEmptyStateCard(
                     icon = Icons.Rounded.History,
-                    title = "No Audit Events",
-                    subtitle = "No recorded security or administrative events match this filter."
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_no_audit_events_801f),
+                    subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_no_recorded_security_or_admi_b27b)
                 )
             }
         } else {

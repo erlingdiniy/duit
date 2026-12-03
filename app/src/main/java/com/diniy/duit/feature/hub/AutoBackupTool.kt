@@ -57,16 +57,16 @@ internal fun LazyListScope.autoBackupTool() = item(key = "autobackup") {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         InputsCard {
             Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_backups_are_encrypted_on_this_phone_))
-            PrismaticButton(text = if (s.folderUri == null) "Choose backup folder" else "Change folder", variant = PrismaticButtonVariant.Secondary, modifier = Modifier.fillMaxWidth(), onClick = { folderPicker.launch(null) })
+            PrismaticButton(text = if (s.folderUri == null) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_choose_backup_folder_0001) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_change_folder_2de7), variant = PrismaticButtonVariant.Secondary, modifier = Modifier.fillMaxWidth(), onClick = { folderPicker.launch(null) })
             s.folderUri?.let { Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_folder_x_e294, (it.lastPathSegment?.substringAfterLast(':') ?: it))) }
             if (!s.enabled) {
-                PrismaticTextField(pw, { pw = it.take(64) }, "Backup password (8+ characters)", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false), visualTransformation = PasswordVisualTransformation())
-                PrismaticTextField(pw2, { pw2 = it.take(64) }, "Repeat password", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false), visualTransformation = PasswordVisualTransformation(),
+                PrismaticTextField(pw, { pw = it.take(64) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_backup_password_8_characters_fa38), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false), visualTransformation = PasswordVisualTransformation())
+                PrismaticTextField(pw2, { pw2 = it.take(64) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_repeat_password_366c), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false), visualTransformation = PasswordVisualTransformation(),
                     errorText = if (pw2.isNotEmpty() && pw2 != pw) "Passwords don't match" else null)
                 Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_keep_this_password_safe_duit_can_t_r))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(1 to "Daily", 7 to "Weekly").forEach { (d, l) ->
+                listOf(1 to "Daily", 7 to androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_weekly_158f)).forEach { (d, l) ->
                     PrismaticButton(text = l, modifier = Modifier.weight(1f), onClick = { every = d }, variant = if (every == d) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost)
                 }
             }
@@ -82,22 +82,22 @@ internal fun LazyListScope.autoBackupTool() = item(key = "autobackup") {
                 })
                 PrismaticButton(text = context.getString(com.diniy.duit.R.string.t_turn_off_8807), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { AutoBackup.disable(context); tick++; message = context.getString(com.diniy.duit.R.string.t_automatic_backup_is_off_existing_f_5bd8) })
             }
-            ResultCard("Status", listOf(
+            ResultCard(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_status_bae7), listOf(
                 "Automatic backup" to if (s.enabled) "On, every ${if (s.everyDays == 1) "day" else "${s.everyDays} days"}" else "Off",
                 "Last successful backup" to if (s.lastSuccessMs > 0) when_(s.lastSuccessMs) else "Never"
             ), note = s.lastError?.let { "Last attempt failed: $it. It will retry when the phone is online and charged enough." })
             message?.let { Text(it, style = SpatialTheme.typography.supportingInfo, color = SpatialTheme.colors.primaryText) }
         }
         if (files.isNotEmpty()) {
-            ResultCard("Backup history", files.take(10).map { it.name.removePrefix("duit-auto-").removeSuffix(".duitbackup") to "${it.sizeBytes / 1024} KB" },
-                note = "Tap Restore under a backup to bring it back. Your current data is replaced only after you confirm.")
+            ResultCard(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_backup_history_a98a), files.take(10).map { it.name.removePrefix("duit-auto-").removeSuffix(".duitbackup") to "${it.sizeBytes / 1024} KB" },
+                note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_tap_restore_under_a_backup_to__3627))
             files.take(10).forEach { f -> HubRow(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_restore_x_7706, (f.name.removePrefix("duit-auto-").removeSuffix(".duitbackup"))), androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_needs_the_backup_password_170f)) { restoreTarget = f; restorePw = ""; confirmText = null; pending = null } }
         }
         restoreTarget?.let { f ->
             InputsCard {
                 Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_restore_x_7706, f.name), style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
                 if (pending == null) {
-                    PrismaticTextField(restorePw, { restorePw = it.take(64) }, "Backup password", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false), visualTransformation = PasswordVisualTransformation())
+                    PrismaticTextField(restorePw, { restorePw = it.take(64) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_backup_password_d96a), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false), visualTransformation = PasswordVisualTransformation())
                     PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_check_backup), enabled = restorePw.isNotEmpty() && !busy, modifier = Modifier.fillMaxWidth(), onClick = {
                         busy = true
                         scope.launch {

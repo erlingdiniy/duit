@@ -87,7 +87,7 @@ fun CommissionSourcesSheet(
                 contentPadding = PaddingValues(14.dp)
             ) {
                 Text(
-                    text = if (editingId == null) "Add Commission Source" else "Rename Source",
+                    text = androidx.compose.ui.res.stringResource(if (editingId == null) com.diniy.duit.R.string.ui_add_commission_source else com.diniy.duit.R.string.ui_rename_source),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -136,7 +136,7 @@ fun CommissionSourcesSheet(
                         )
                     }
                     PrismaticButton(
-                        text = if (editingId == null) "Add Source" else "Save Name",
+                        text = androidx.compose.ui.res.stringResource(if (editingId == null) com.diniy.duit.R.string.ui_add_source else com.diniy.duit.R.string.ui_save_name),
                         onClick = {
                             val currentId = editingId
                             if (currentId == null) {
@@ -251,7 +251,7 @@ fun CommissionRecordEditorSheet(
     val selectedSource = activeSources.firstOrNull { it.id == selectedSourceId }
 
     PrismaticModalBottomSheet(
-        title = if (existingRecord == null) "Track Commission" else "Edit Commission",
+        title = androidx.compose.ui.res.stringResource(if (existingRecord == null) com.diniy.duit.R.string.ui_track_commission else com.diniy.duit.R.string.ui_edit_commission),
         subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_pending_or_unknown_commissions_never),
         onDismissRequest = onDismiss
     ) {
@@ -349,7 +349,7 @@ fun CommissionRecordEditorSheet(
                     )
                 }
                 PrismaticButton(
-                    text = if (existingRecord == null) "Save Commission" else "Update",
+                    text = androidx.compose.ui.res.stringResource(if (existingRecord == null) com.diniy.duit.R.string.ui_save_commission else com.diniy.duit.R.string.ui_update),
                     onClick = {
                         val expectedSen = if (expectedInput.isBlank()) {
                             0L

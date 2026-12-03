@@ -158,7 +158,7 @@ internal fun DevStatusBanner(
                 onClick = onDismiss,
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text("Dismiss", maxLines = 1)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_dismiss_70af), maxLines = 1)
             }
         }
     }
@@ -291,7 +291,7 @@ internal fun DevSearchField(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
-                        contentDescription = "Clear search",
+                        contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_clear_search_6730),
                         tint = colors.secondaryText,
                         modifier = Modifier.size(18.dp)
                     )
@@ -538,14 +538,14 @@ internal fun KillSwitchConfirmDialog(
                 PrismaticTextField(
                     value = phraseInput,
                     onValueChange = { phraseInput = it },
-                    label = "Confirmation phrase",
+                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_confirmation_phrase_90d9),
                     placeholder = expectedPhrase
                 )
                 PrismaticTextField(
                     value = reasonInput,
                     onValueChange = { reasonInput = it },
-                    label = "Operator reason",
-                    placeholder = "Scheduled check"
+                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_operator_reason_67eb),
+                    placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_scheduled_check_47f8)
                 )
             }
         },
@@ -555,7 +555,7 @@ internal fun KillSwitchConfirmDialog(
                 onClick = { onConfirm(phraseInput, reasonInput) },
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text(if (pending.nextEnabled) "Enable" else "Pause")
+                Text(if (pending.nextEnabled) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_enable_2006) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_pause_7819))
             }
         },
         dismissButton = {
@@ -563,7 +563,7 @@ internal fun KillSwitchConfirmDialog(
                 onClick = onDismiss,
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text("Cancel")
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_cancel_77df))
             }
         }
     )

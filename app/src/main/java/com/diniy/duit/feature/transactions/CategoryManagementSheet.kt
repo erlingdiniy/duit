@@ -100,7 +100,7 @@ fun CategoryManagementSheet(
                             nameInput = ""
                             errorMessage = null
                         },
-                        label = { Text(type.displayName) },
+                        label = { Text(com.diniy.duit.core.locale.tr(type.displayName)) },
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = 48.dp)
@@ -114,7 +114,7 @@ fun CategoryManagementSheet(
                 contentPadding = PaddingValues(14.dp)
             ) {
                 Text(
-                    text = if (editingCategoryId == null) "New ${selectedType.displayName} Category" else "Rename Category",
+                    text = if (editingCategoryId == null) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_new_category, com.diniy.duit.core.locale.tr(selectedType.displayName)) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_rename_category),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -188,7 +188,7 @@ fun CategoryManagementSheet(
                         )
                     }
                     PrismaticButton(
-                        text = if (editingCategoryId == null) "Add Category" else "Save Name",
+                        text = androidx.compose.ui.res.stringResource(if (editingCategoryId == null) com.diniy.duit.R.string.ui_add_category else com.diniy.duit.R.string.ui_save_name),
                         onClick = {
                             val currentEditId = editingCategoryId
                             if (currentEditId == null) {
@@ -227,7 +227,7 @@ fun CategoryManagementSheet(
             HorizontalDivider(color = glass.glassBorderSubtle)
 
             Text(
-                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_categories_x_c6ae, selectedType.displayName, filteredCategories.size),
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_categories_x_c6ae, com.diniy.duit.core.locale.tr(selectedType.displayName), filteredCategories.size),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface
             )

@@ -52,13 +52,14 @@ fun DevEnrollmentScreen(
     val colors = SpatialTheme.colors
     val typography = SpatialTheme.typography
     val initialBackend = uiState.vault.backendUrlOverride.ifBlank { BuildConfig.DEV_BACKEND_URL }
-    val defaultDeviceLabel = remember {
+    val fallbackOwnerDevice = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_owner_device_4ab9)
+    val defaultDeviceLabel = remember(fallbackOwnerDevice) {
         val model = Build.MODEL.orEmpty().trim()
         val mfr = Build.MANUFACTURER.orEmpty().trim()
         when {
             model.isNotBlank() && mfr.isNotBlank() && !model.startsWith(mfr, ignoreCase = true) -> "$mfr $model"
             model.isNotBlank() -> model
-            else -> "Owner Device"
+            else -> fallbackOwnerDevice
         }.take(48)
     }
 
@@ -97,7 +98,7 @@ fun DevEnrollmentScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_back_b52b),
                         tint = colors.primaryText
                     )
                 }
@@ -115,7 +116,7 @@ fun DevEnrollmentScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Lock,
-                        contentDescription = "Lock",
+                        contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_lock_891e),
                         tint = colors.primaryText
                     )
                 }
@@ -160,22 +161,22 @@ fun DevEnrollmentScreen(
                         PrismaticTextField(
                             value = backendUrl,
                             onValueChange = { backendUrl = it },
-                            label = "Mission Control Worker URL",
+                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_mission_control_worker_url_554c),
                             placeholder = "https://duit-mission-control.<account>.workers.dev"
                         )
                         Spacer(Modifier.height(10.dp))
                         PrismaticTextField(
                             value = enrollmentInput,
                             onValueChange = applyInput,
-                            label = "One-Time Enrollment Code or Setup Link",
+                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_one_time_enrollment_code_or__a83b),
                             placeholder = "DUIT-XXXX-XXXX or duit-dev-enroll://..."
                         )
                         Spacer(Modifier.height(10.dp))
                         PrismaticTextField(
                             value = deviceLabel,
                             onValueChange = { deviceLabel = it.take(48) },
-                            label = "Device Label",
-                            placeholder = "Owner Phone"
+                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_device_label_8bf3),
+                            placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_owner_phone_379a)
                         )
                     }
 

@@ -232,7 +232,7 @@ fun ActivityScreen(
                         ActivityFilter.TRANSFER -> colors.skyBlue
                     }
                     SpatialGlassPill(
-                        label = filter.label,
+                        label = com.diniy.duit.core.locale.tr(filter.label),
                         selected = selected,
                         accentColor = accent,
                         onClick = { onSelectFilter(filter) }
@@ -266,13 +266,13 @@ fun ActivityScreen(
                     FilterMenuPill(
                         label = extra.walletId?.let { uiState.walletsById[it]?.name } ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_wallet_b608),
                         active = extra.walletId != null,
-                        options = listOf<Pair<String, Long?>>("All wallets" to null) + uiState.wallets.map { it.name to it.id },
+                        options = listOf<Pair<String, Long?>>(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_all_wallets) to null) + uiState.wallets.map { it.name to it.id },
                         onSelect = { onExtraFiltersChange(extra.copy(walletId = it)) }
                     )
                     FilterMenuPill(
-                        label = if (extra.dateRange == ActivityDateRange.ALL_TIME) "Date" else extra.dateRange.label,
+                        label = if (extra.dateRange == ActivityDateRange.ALL_TIME) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_date_label) else com.diniy.duit.core.locale.tr(extra.dateRange.label),
                         active = extra.dateRange != ActivityDateRange.ALL_TIME,
-                        options = ActivityDateRange.entries.map { it.label to it },
+                        options = ActivityDateRange.entries.map { com.diniy.duit.core.locale.tr(it.label) to it },
                         onSelect = { onExtraFiltersChange(extra.copy(dateRange = it)) }
                     )
                     if (extra.isActive) {
@@ -558,7 +558,7 @@ private fun SpatialCompactTransactionRow(
                     minorScale = 0.72f
                 )
                 Text(
-                    text = if (transaction.type == TransactionType.TRANSFER) "Transfer · $timeLabel" else timeLabel,
+                    text = if (transaction.type == TransactionType.TRANSFER) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_transfer_time, timeLabel) else timeLabel,
                     style = typography.caption,
                     color = colors.secondaryText,
                     maxLines = 1

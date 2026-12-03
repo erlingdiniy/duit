@@ -135,7 +135,7 @@ fun LittleWinsTeaserCard(
             }
             if (newCount > 0 && !state.isSamplePreview) {
                 Spacer(Modifier.width(8.dp))
-                CandyStatusBadge(text = if (newCount == 1) "New win" else "$newCount new", tone = CandyTone.Mint)
+                CandyStatusBadge(text = if (newCount == 1) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_new_win) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_new_wins_many, newCount), tone = CandyTone.Mint)
             }
         }
     }
@@ -289,7 +289,7 @@ fun LittleWinsClubScreen(
                                             Spacer(Modifier.width(12.dp))
                                             Column(Modifier.weight(1f)) {
                                                 Text(
-                                                    text = if (celebratingItems.size == 1) "New Sticker Unlocked" else "${celebratingItems.size} New Stickers",
+                                                    text = if (celebratingItems.size == 1) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_new_sticker_one) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_new_sticker_many, celebratingItems.size),
                                                     style = type.cardTitle,
                                                     color = colors.primaryText
                                                 )

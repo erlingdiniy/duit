@@ -301,7 +301,7 @@ fun ChallengeEditor(
     var error by rememberSaveable { mutableStateOf<String?>(null) }
 
     CandyFullScreenForm(
-        title = if (existing == null) "New Challenge" else "Edit Challenge",
+        title = androidx.compose.ui.res.stringResource(if (existing == null) com.diniy.duit.R.string.ui_new_challenge else com.diniy.duit.R.string.ui_edit_challenge),
         subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_a_fun_plan_for_a_goal_only_real_depo),
         onDismissRequest = onClose
     ) {
@@ -329,7 +329,7 @@ fun ChallengeEditor(
         Spacer(Modifier.height(16.dp))
         PrismaticTextField(
             value = amount, onValueChange = { amount = it; error = null },
-            label = if (kind == ChallengeType.WEEK_52 || kind == ChallengeType.RANDOM) "Starting amount" else "Amount each round",
+            label = androidx.compose.ui.res.stringResource(if (kind == ChallengeType.WEEK_52 || kind == ChallengeType.RANDOM) com.diniy.duit.R.string.ui_starting_amount else com.diniy.duit.R.string.ui_amount_each_round),
             prefixText = "RM ", placeholder = "1.00",
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
         )
@@ -349,7 +349,7 @@ fun ChallengeEditor(
         }
         Spacer(Modifier.height(24.dp))
         SpatialGlassButton(
-            text = if (existing == null) "Start Challenge" else "Save Changes",
+            text = androidx.compose.ui.res.stringResource(if (existing == null) com.diniy.duit.R.string.ui_start_challenge else com.diniy.duit.R.string.ui_save_changes),
             onClick = {
                 error = onSave(existing, goalId, kind, MyrFormatter.parseToSen(amount), rounds.toIntOrNull(), every.toIntOrNull(), onClose)
             },

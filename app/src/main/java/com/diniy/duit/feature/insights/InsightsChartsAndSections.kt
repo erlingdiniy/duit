@@ -208,7 +208,7 @@ fun FinancialOverviewHeroCard(
                         }
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = if (isSamplePreview) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_sample) else resolved.preset.label,
+                            text = if (isSamplePreview) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_sample) else com.diniy.duit.core.locale.tr(resolved.preset.label),
                             style = type.caption,
                             color = colors.primaryAction
                         )
@@ -378,7 +378,7 @@ fun FinancialOverviewHeroCard(
                         )
                     }
                     Spacer(Modifier.width(8.dp))
-                    CandySticker(text = if (isSamplePreview) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_sample) else resolved.preset.label, tone = CandyTone.Sunny, tilt = 4f)
+                    CandySticker(text = if (isSamplePreview) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_sample) else com.diniy.duit.core.locale.tr(resolved.preset.label), tone = CandyTone.Sunny, tilt = 4f)
                 }
                 Spacer(Modifier.height(10.dp))
                 CandyMoneyText(

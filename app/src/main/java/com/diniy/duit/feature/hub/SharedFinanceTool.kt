@@ -109,24 +109,24 @@ internal fun LazyListScope.sharedFinanceTool() = item(key = "sharedfinance") {
             open != null -> SpaceScreen(open.id, onBack = { openId = null; tick++ })
             mode == "create" -> InputsCard {
                 Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_new_shared_space), style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
-                PrismaticTextField(spaceName, { spaceName = it.take(40) }, "Space name (e.g. Rumah, Trip Langkawi)")
-                PrismaticTextField(myName, { myName = it.take(40) }, "Your name in this space")
+                PrismaticTextField(spaceName, { spaceName = it.take(40) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_space_name_e_g_rumah_trip_lang_2a79))
+                PrismaticTextField(myName, { myName = it.take(40) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_your_name_in_this_space_b61f))
                 Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_next_choose_a_folder_everyone_can_re))
                 PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_choose_shared_folder), enabled = spaceName.isNotBlank() && myName.isNotBlank() && !busy, modifier = Modifier.fillMaxWidth(), onClick = { createFolder.launch(null) })
                 PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { mode = "list" })
             }
             mode == "join" -> InputsCard {
                 val inv = invite
-                Text(if (inv == null) "Join a shared space" else "Join \"${inv.invite.spaceName}\"", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+                Text(if (inv == null) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_join_a_shared_space_b02d) else "Join \"${inv.invite.spaceName}\"", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
                 if (inv == null) {
                     Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_stand_with_the_person_who_invited_yo))
                     PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_scan_qr_with_camera), enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
                         runCatching { (context.applicationContext as DuitApplication).container.receiptFileStorage.createTempCameraTarget(context) }
                             .onSuccess { cameraFile = it.first; camera.launch(it.second) }.onFailure { message = context.getString(com.diniy.duit.R.string.t_camera_isn_t_available_7c0e) }
                     })
-                    PrismaticTextField(code, { code = it.take(20) }, "Or type the invite code (e.g. ABCD-EFGH-JKMN)")
+                    PrismaticTextField(code, { code = it.take(20) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_or_type_the_invite_code_e_g_ab_5387))
                 }
-                PrismaticTextField(myName, { myName = it.take(40) }, "Your name in this space")
+                PrismaticTextField(myName, { myName = it.take(40) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_your_name_in_this_space_b61f))
                 Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_then_choose_the_same_shared_folder_t))
                 PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_choose_shared_folder_and_join),
                     enabled = !busy && myName.isNotBlank() && (inv != null || ShortCode.normalize(code).length == ShortCode.LENGTH),
@@ -139,7 +139,13 @@ internal fun LazyListScope.sharedFinanceTool() = item(key = "sharedfinance") {
                     PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_create_a_shared_space), modifier = Modifier.fillMaxWidth(), onClick = { mode = "create" })
                     PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_join_with_an_invite), variant = PrismaticButtonVariant.Secondary, modifier = Modifier.fillMaxWidth(), onClick = { mode = "join" })
                 }
-                spaces.forEach { s -> HubRow(s.name, if (s.isAdmin) "You manage this space" else "Member as ${s.myName}") { openId = s.id } }
+                spaces.forEach { s ->
+                    HubRow(
+                        s.name,
+                        if (s.isAdmin) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.sf_space_manage)
+                        else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.sf_space_member_as, s.myName)
+                    ) { openId = s.id }
+                }
             }
         }
         message?.let { Text(it, style = SpatialTheme.typography.supportingInfo, color = SpatialTheme.colors.primaryText) }
@@ -192,7 +198,7 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
             PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_refresh), enabled = !busy, modifier = Modifier.weight(1f), onClick = { tick++ })
             PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_back), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = onBack)
         }
-        if (st == null) Caption(if (busy) "Reading the shared folder…" else "Couldn't read the shared folder.")
+        if (st == null) Caption(androidx.compose.ui.res.stringResource(if (busy) com.diniy.duit.R.string.hub_reading_folder else com.diniy.duit.R.string.hub_cant_read_folder))
         st?.warnings?.forEach { Caption(it) }
         if (!space.isAdmin && st != null && meMember?.status != MemberStatus.APPROVED) {
             if (!st.awaitingApproval && (meMember?.status == MemberStatus.REVOKED || st.lockedFiles > 0)) Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_your_access_to_this_space_was_remove))
@@ -210,13 +216,16 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
     InputsCard {
         Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_members), style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
         st.members.forEach { m ->
-            val label = m.name + (if (m.id == space.me) " (you)" else "") + (if (m.isAdmin) " · admin" else "")
-            Caption("$label · " + when (m.status) {
-                MemberStatus.PENDING -> "Waiting for approval"
-                MemberStatus.APPROVED -> "Approved"
-                MemberStatus.APPROVED_SYNCING -> "Approved, waiting for their phone to sync"
-                MemberStatus.REVOKED -> "Access removed"
+            val label = m.name +
+                (if (m.id == space.me) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.sf_you_suffix) else "") +
+                (if (m.isAdmin) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.sf_admin_suffix) else "")
+            val statusStr = androidx.compose.ui.res.stringResource(when (m.status) {
+                MemberStatus.PENDING -> com.diniy.duit.R.string.sf_status_pending
+                MemberStatus.APPROVED -> com.diniy.duit.R.string.sf_status_approved
+                MemberStatus.APPROVED_SYNCING -> com.diniy.duit.R.string.sf_status_syncing
+                MemberStatus.REVOKED -> com.diniy.duit.R.string.sf_status_revoked
             })
+            Caption("$label · $statusStr")
             if (space.isAdmin && m.status == MemberStatus.PENDING) {
                 Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_ask_x_to_show_their_safety_code_ap_930a, m.name))
                 Text(m.safetyCode(space.id), fontSize = 28.sp, fontWeight = FontWeight.Black, color = SpatialTheme.colors.primaryText)
@@ -263,7 +272,7 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
     if (canWrite) InputsCard {
         Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_a_shared_expense_you_paid), style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
         PrismaticTextField(title, { title = it.take(60) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_what_for_e_g_groceries_b6e8))
-        PrismaticMoneyField(amount, { amount = it }, "Amount you paid")
+        PrismaticMoneyField(amount, { amount = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_amount_you_paid_b0eb))
         val chosen = split ?: active.map { it.id }.toSet()
         Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_split_equally_between))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -280,16 +289,17 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
         })
     }
 
-    ResultCard("Who owes whom", st.members.filter { it.status == MemberStatus.APPROVED || it.status == MemberStatus.REVOKED }.map { m ->
+    ResultCard(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_who_owes_whom_b415), st.members.filter { it.status == MemberStatus.APPROVED || it.status == MemberStatus.REVOKED }.map { m ->
         val b = st.balances[m.id] ?: 0L
         m.name to when { b > 0 -> "is owed ${rm(b)}"; b < 0 -> "owes ${rm(-b)}"; else -> "square" }
-    }, note = if (st.suggested.isEmpty()) "Everyone is square." else "Simplest way to settle: " + st.suggested.joinToString("; ") { "${st.name(it.from)} pays ${st.name(it.to)} ${rm(it.amountSen)}" } + ".")
+    }, note = if (st.suggested.isEmpty()) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_everyone_is_square_0751) else "Simplest way to settle: " + st.suggested.joinToString("; ") { "${st.name(it.from)} pays ${st.name(it.to)} ${rm(it.amountSen)}" } + ".")
     if (canWrite) st.suggested.filter { it.from == space.me }.forEach { t ->
         PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_i_paid_x_x_d48c, (st.name(t.to)), (rm(t.amountSen))), variant = PrismaticButtonVariant.Secondary, enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
             act("Payment recorded.") { SpaceStore.settle(context, id, t.to, t.amountSen, LocalDate.now().toEpochDay()) }
         })
     }
 
+    val defaultExpenseTitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.sf_shared_expense_default)
     if (st.expenses.isNotEmpty() || st.settlements.isNotEmpty()) InputsCard {
         Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_shared_history), style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
         st.expenses.sortedByDescending { it.epochDay }.take(30).forEach { x ->
@@ -297,7 +307,7 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
             val myShareSen = x.shareFor(space.me)
             val subId = personalShareSubmissionId(id, x.key, space.me)
             val alreadyInWallet = subId in recordedShareIds
-            HubRow("${x.title.ifBlank { "Shared expense" }} · ${rm(x.amountSen)}", "${LocalDate.ofEpochDay(x.epochDay)} · paid by ${st.name(x.author)} · split ${x.split.size} ways" +
+            HubRow("${x.title.ifBlank { defaultExpenseTitle }} · ${rm(x.amountSen)}", "${LocalDate.ofEpochDay(x.epochDay)} · paid by ${st.name(x.author)} · split ${x.split.size} ways" +
                 if (!mine) "" else if (confirmDelete == x.key) " · tap again to delete it for everyone" else " · tap to delete") {
                 if (mine) {
                     if (confirmDelete == x.key) { confirmDelete = null; act("Deleted.") { SpaceStore.delete(context, id, x.key) } } else confirmDelete = x.key
@@ -305,7 +315,8 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
             }
             if (myShareSen > 0L) {
                 PrismaticButton(
-                    text = if (alreadyInWallet) "Added to personal wallet (${rm(myShareSen)})" else "Add my share to my wallet (${rm(myShareSen)})",
+                    text = if (alreadyInWallet) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.sf_added_share_btn, rm(myShareSen))
+                    else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.sf_add_share_btn, rm(myShareSen)),
                     variant = PrismaticButtonVariant.Ghost,
                     enabled = !busy && !alreadyInWallet && activeWallets.isNotEmpty(),
                     modifier = Modifier.fillMaxWidth(),
@@ -324,17 +335,18 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
     walletShareExpense?.let { exp ->
         val shareSen = exp.shareFor(space.me)
         val pickedWallet = activeWallets.firstOrNull { it.id == selectedWalletId } ?: activeWallets.firstOrNull()
+        val expTitleDisplay = exp.title.ifBlank { defaultExpenseTitle }
         AlertDialog(
             onDismissRequest = { walletShareExpense = null },
-            title = { Text("Add my share to my wallet") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.sf_add_share_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "Record your ${rm(shareSen)} share for \"${exp.title.ifBlank { "Shared expense" }}\" as a personal expense. Shared space balances do not change.",
+                        androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.sf_add_share_desc, rm(shareSen), expTitleDisplay),
                         style = SpatialTheme.typography.supportingInfo
                     )
                     if (activeWallets.isEmpty()) {
-                        Text("No active personal wallet found.", style = SpatialTheme.typography.supportingInfo)
+                        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.sf_no_active_wallet), style = SpatialTheme.typography.supportingInfo)
                     } else {
                         activeWallets.forEach { w ->
                             PrismaticButton(
@@ -358,9 +370,10 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
                             .toInstant()
                             .toEpochMilli()
                         val nowMs = System.currentTimeMillis()
-                        val txTitle = exp.title.ifBlank { "Shared expense" }
+                        val txTitle = exp.title.ifBlank { defaultExpenseTitle }
+                        val doneMsg = context.getString(com.diniy.duit.R.string.sf_added_wallet_toast, rm(shareSen), target.name)
                         walletShareExpense = null
-                        act("Added ${rm(shareSen)} to ${target.name}.") {
+                        act(doneMsg) {
                             kotlinx.coroutines.runBlocking {
                                 container.transactionRepository.recordTransaction(
                                     FinanceTransaction(
@@ -381,7 +394,7 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
                             }
                         }
                     }
-                ) { Text("Add expense") }
+                ) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.sf_add_expense_confirm)) }
             },
             dismissButton = {
                 TextButton(onClick = { walletShareExpense = null }) {
@@ -391,7 +404,8 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
         )
     }
     if (confirmDelete == "leave") Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_this_phone_forgets_the_space_and_its))
-    PrismaticButton(text = if (confirmDelete == "leave") "Yes, remove it from this phone" else "Remove this space from my phone",
+    PrismaticButton(
+        text = androidx.compose.ui.res.stringResource(if (confirmDelete == "leave") com.diniy.duit.R.string.sf_leave_confirm else com.diniy.duit.R.string.sf_leave_btn),
         variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = {
             if (confirmDelete == "leave") { SpaceStore.leave(context, id); onBack() } else confirmDelete = "leave"
         })

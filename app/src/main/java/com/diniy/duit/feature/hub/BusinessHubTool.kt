@@ -86,8 +86,8 @@ private fun NewSpaceForm(onCreate: (String, String, Int) -> Unit) {
     var sst by rememberSaveable { mutableStateOf("") }
     InputsCard {
         Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_new_business_space), style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
-        PrismaticTextField(name, { name = it.take(60) }, "Business name")
-        PrismaticTextField(reg, { reg = it.take(40) }, "SSM / registration no. (optional)")
+        PrismaticTextField(name, { name = it.take(60) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_business_name_a8e3))
+        PrismaticTextField(reg, { reg = it.take(40) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_ssm_registration_no_optional_b022))
         PercentField(sst, { sst = it }, "SST on invoices (leave empty if not registered)")
         PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_create_space), enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth(), onClick = { onCreate(name, reg, bps(sst) ?: 0) })
     }
@@ -131,11 +131,11 @@ private fun BizOverview(spaceId: Long, spaceName: String) {
     )
     ResultCard("Profit & Loss · $label", pl, note = "Accrual basis: invoices and bills count on their date. Cost of sales uses each stock item's cost.")
     ResultCard("Cash flow · $label", cash, note = "Cash basis: money actually received and paid.")
-    ResultCard("Balances today", balances)
+    ResultCard(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_balances_today_1e46), balances)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         val doc = ReportDoc("$spaceName — $label", listOf("Business report", "Generated ${LocalDate.now()}"), listOf("Profit & Loss" to pl, "Cash flow" to cash, "Balances" to balances))
-        PrismaticButton(text = "PDF", variant = PrismaticButtonVariant.Secondary, modifier = Modifier.weight(1f), onClick = { ReportFiles.exportAndShare(context, doc, "duit-business-$month", pdf = true) })
-        PrismaticButton(text = "Excel", variant = PrismaticButtonVariant.Secondary, modifier = Modifier.weight(1f), onClick = { ReportFiles.exportAndShare(context, doc, "duit-business-$month", pdf = false) })
+        PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_pdf_d613), variant = PrismaticButtonVariant.Secondary, modifier = Modifier.weight(1f), onClick = { ReportFiles.exportAndShare(context, doc, "duit-business-$month", pdf = true) })
+        PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_excel_a08e), variant = PrismaticButtonVariant.Secondary, modifier = Modifier.weight(1f), onClick = { ReportFiles.exportAndShare(context, doc, "duit-business-$month", pdf = false) })
     }
 }
 
@@ -166,14 +166,14 @@ private fun BizDocuments(spaceId: Long, spaceName: String, defaultTaxBps: Int, o
     } else {
         InputsCard {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf(DocKind.INVOICE to "Invoice", DocKind.QUOTATION to "Quotation", DocKind.BILL to "Supplier bill", DocKind.CLAIM to "Expense claim").forEach { (k, l) ->
+                listOf(DocKind.INVOICE to androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_invoice_f9f3), DocKind.QUOTATION to androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_quotation_5a23), DocKind.BILL to androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_supplier_bill_5899), DocKind.CLAIM to androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_expense_claim_afee)).forEach { (k, l) ->
                     PrismaticButton(text = l, onClick = { kind = k }, variant = if (kind == k) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost)
                 }
             }
             val wanted = if (kind == DocKind.BILL) "SUPPLIER" else "CUSTOMER"
             val choices = parties.filter { it.kind == wanted }
             PrismaticButton(
-                text = (if (wanted == "SUPPLIER") "Supplier: " else "Customer: ") + (choices.getOrNull(partyIndex)?.name ?: "None"),
+                text = (if (wanted == "SUPPLIER") "Supplier: " else "Customer: ") + (choices.getOrNull(partyIndex)?.name ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_none_6eef)),
                 variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = choices.isNotEmpty(),
                 onClick = { partyIndex = if (partyIndex + 1 >= choices.size) -1 else partyIndex + 1 }
             )
@@ -188,14 +188,14 @@ private fun BizDocuments(spaceId: Long, spaceName: String, defaultTaxBps: Int, o
                         if (next != null) { descs[i] = next.name; prices[i] = MyrFormatter.formatInputValue(next.priceSen) }
                     })
                 }
-                PrismaticTextField(descs[i], { descs[i] = it.take(120) }, "Description")
+                PrismaticTextField(descs[i], { descs[i] = it.take(120) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_description_55f8))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Column(Modifier.weight(1f)) { PrismaticTextField(qtys[i], { v -> if (Regex("""\d{0,5}(\.\d{0,3})?""").matches(v)) qtys[i] = v }, "Qty") }
-                    Column(Modifier.weight(2f)) { PrismaticMoneyField(prices[i], { prices[i] = it }, "Unit price") }
+                    Column(Modifier.weight(2f)) { PrismaticMoneyField(prices[i], { prices[i] = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_unit_price_3c6c)) }
                 }
             }
             if (kind == DocKind.INVOICE || kind == DocKind.QUOTATION) PercentField(tax, { tax = it }, "SST")
-            if (kind != DocKind.QUOTATION) CountField(dueDays, { dueDays = it }, "Due in", "days")
+            if (kind != DocKind.QUOTATION) CountField(dueDays, { dueDays = it }, "Due in", androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_days_5548))
             val lines = (0 until 3).mapNotNull { i ->
                 val p = sen(prices[i]) ?: return@mapNotNull null
                 val q = qtys[i].toBigDecimalOrNull()?.movePointRight(3)?.toLong()?.takeIf { it > 0 } ?: return@mapNotNull null
@@ -230,21 +230,27 @@ private fun BizDocuments(spaceId: Long, spaceName: String, defaultTaxBps: Int, o
                 Caption(listOfNotNull(party.ifBlank { null }, LocalDate.ofEpochDay(d.issueEpochDay).toString(), d.status.lowercase().replaceFirstChar { it.uppercase() },
                     if (d.kind != DocKind.QUOTATION && d.status == DocStatus.OPEN) "owed ${MyrFormatter.format(owed)}" else null).joinToString(" · "))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    PrismaticButton(text = "PDF", variant = PrismaticButtonVariant.Ghost, onClick = {
+                    val pdfTotalLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_total_b259)
+                    val pdfDocTitle = when (d.kind) {
+                        DocKind.INVOICE -> androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_invoice_f9f3)
+                        DocKind.QUOTATION -> androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_quotation_5a23)
+                        DocKind.BILL -> androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_supplier_bill_5899)
+                        else -> androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_expense_claim_afee)
+                    }
+                    PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_pdf_d613), variant = PrismaticButtonVariant.Ghost, onClick = {
                         scope.launch {
                             val lines = repo.dao.linesFor(d.id)
                             val rows = lines.map { l -> "${l.description} × ${l.quantityMilli.toBigDecimal().movePointLeft(3).stripTrailingZeros().toPlainString()} @ ${MyrFormatter.format(l.unitPriceSen)}" to MyrFormatter.format(l.lineTotalSen) }
-                            val totals = listOf("Subtotal" to MyrFormatter.format(d.subtotalSen), "SST" to MyrFormatter.format(d.taxSen), "Total" to MyrFormatter.format(d.totalSen), "Paid" to MyrFormatter.format(d.paidSen), "Balance due" to MyrFormatter.format(d.totalSen - d.paidSen))
-                            val title = when (d.kind) { DocKind.INVOICE -> "Invoice"; DocKind.QUOTATION -> "Quotation"; DocKind.BILL -> "Supplier bill"; else -> "Expense claim" }
-                            ReportFiles.exportAndShare(context, ReportDoc("$title ${d.number}", listOfNotNull(spaceName, party.ifBlank { null }?.let { "To: $it" }, "Date: ${LocalDate.ofEpochDay(d.issueEpochDay)}", d.dueEpochDay?.let { "Due: ${LocalDate.ofEpochDay(it)}" }), listOf("Items" to rows, "Totals" to totals)), d.number, pdf = true)
+                            val totals = listOf("Subtotal" to MyrFormatter.format(d.subtotalSen), "SST" to MyrFormatter.format(d.taxSen), pdfTotalLabel to MyrFormatter.format(d.totalSen), "Paid" to MyrFormatter.format(d.paidSen), "Balance due" to MyrFormatter.format(d.totalSen - d.paidSen))
+                            ReportFiles.exportAndShare(context, ReportDoc("$pdfDocTitle ${d.number}", listOfNotNull(spaceName, party.ifBlank { null }?.let { "To: $it" }, "Date: ${LocalDate.ofEpochDay(d.issueEpochDay)}", d.dueEpochDay?.let { "Due: ${LocalDate.ofEpochDay(it)}" }), listOf("Items" to rows, "Totals" to totals)), d.number, pdf = true)
                         }
                     })
-                    if (d.kind != DocKind.QUOTATION && d.status == DocStatus.OPEN) PrismaticButton(text = if (d.kind == DocKind.INVOICE) "Record payment" else "Pay", variant = PrismaticButtonVariant.Secondary, onClick = { payFor = d.id; payAmount = MyrFormatter.formatInputValue(d.totalSen - d.paidSen) })
+                    if (d.kind != DocKind.QUOTATION && d.status == DocStatus.OPEN) PrismaticButton(text = if (d.kind == DocKind.INVOICE) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_record_payment_86e5) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_pay_80c3), variant = PrismaticButtonVariant.Secondary, onClick = { payFor = d.id; payAmount = MyrFormatter.formatInputValue(d.totalSen - d.paidSen) })
                     if (d.kind == DocKind.QUOTATION && d.status == DocStatus.OPEN) PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_convert_to_invoice), variant = PrismaticButtonVariant.Secondary, onClick = { scope.launch { runCatching { repo.convertQuotation(d.id, today(), today() + 14) }.onFailure(onError) } })
                     if (d.status != DocStatus.VOID && d.paidSen == 0L) PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_void), variant = PrismaticButtonVariant.Ghost, onClick = { scope.launch { runCatching { repo.voidDocument(d.id) }.onFailure(onError) } })
                 }
                 if (payFor == d.id) {
-                    PrismaticMoneyField(payAmount, { payAmount = it }, "Amount")
+                    PrismaticMoneyField(payAmount, { payAmount = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_amount_43dc))
                     PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_confirm), modifier = Modifier.fillMaxWidth(), onClick = {
                         val a = sen(payAmount) ?: return@PrismaticButton
                         scope.launch { runCatching { repo.recordPayment(d.id, a, today()) }.onSuccess { payFor = null }.onFailure(onError) }
@@ -268,13 +274,13 @@ private fun BizContacts(spaceId: Long, onError: (Throwable) -> Unit) {
             PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_customer), modifier = Modifier.weight(1f), onClick = { supplier = false }, variant = if (!supplier) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost)
             PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_supplier), modifier = Modifier.weight(1f), onClick = { supplier = true }, variant = if (supplier) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost)
         }
-        PrismaticTextField(name, { name = it.take(80) }, "Name")
-        PrismaticTextField(contact, { contact = it.take(120) }, "Phone or email (optional)")
+        PrismaticTextField(name, { name = it.take(80) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_name_709a))
+        PrismaticTextField(contact, { contact = it.take(120) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_phone_or_email_optional_7e96))
         PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add), enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth(), onClick = {
             scope.launch { runCatching { repo.saveParty(spaceId, null, if (supplier) "SUPPLIER" else "CUSTOMER", name, contact) }.onSuccess { name = ""; contact = "" }.onFailure(onError) }
         })
     }
-    listOf("CUSTOMER" to "Customers", "SUPPLIER" to "Suppliers").forEach { (k, title) ->
+    listOf("CUSTOMER" to androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_customers_035e), "SUPPLIER" to androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_suppliers_6f76)).forEach { (k, title) ->
         val list = parties.filter { it.kind == k }
         if (list.isNotEmpty()) SpatialGlassSection(title = title) {
             SpatialGlassCard(modifier = Modifier.fillMaxWidth()) { list.forEach { p -> HubRow(p.name, p.contact.ifBlank { "—" }) {} } }
@@ -293,11 +299,11 @@ private fun BizItems(spaceId: Long, onError: (Throwable) -> Unit) {
     var stock by rememberSaveable { mutableStateOf("") }
     var editId by rememberSaveable { mutableStateOf<Long?>(null) }
     InputsCard {
-        PrismaticTextField(name, { name = it.take(80) }, "Item name")
-        PrismaticMoneyField(cost, { cost = it }, "Cost per unit")
-        PrismaticMoneyField(price, { price = it }, "Selling price")
+        PrismaticTextField(name, { name = it.take(80) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_item_name_b56b))
+        PrismaticMoneyField(cost, { cost = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_cost_per_unit_4f9a))
+        PrismaticMoneyField(price, { price = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_selling_price_7657))
         PrismaticTextField(stock, { v -> if (Regex("""\d{0,6}(\.\d{0,3})?""").matches(v)) stock = v }, "Stock on hand")
-        PrismaticButton(text = if (editId == null) "Add item" else "Save item", enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth(), onClick = {
+        PrismaticButton(text = if (editId == null) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_add_item_5bcf) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_save_item_3748), enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth(), onClick = {
             scope.launch {
                 runCatching { repo.saveItem(spaceId, editId, name, sen(cost) ?: 0, sen(price) ?: 0, stock.toBigDecimalOrNull()?.movePointRight(3)?.toLong() ?: 0) }
                     .onSuccess { name = ""; cost = ""; price = ""; stock = ""; editId = null }.onFailure(onError)
@@ -334,9 +340,9 @@ private fun BizCash(spaceId: Long, onError: (Throwable) -> Unit) {
                 onClick = { itemIndex = if (itemIndex + 1 >= items.size) -1 else itemIndex + 1; items.getOrNull(itemIndex)?.let { amount = MyrFormatter.formatInputValue(it.priceSen) } })
             if (itemIndex >= 0) PrismaticTextField(qty, { v -> if (Regex("""\d{0,5}(\.\d{0,3})?""").matches(v)) qty = v }, "Quantity")
         } else {
-            PrismaticTextField(category, { category = it.take(40) }, "Category (e.g. Rent, Supplies, Fuel)")
+            PrismaticTextField(category, { category = it.take(40) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_category_e_g_rent_supplies_fue_31be))
         }
-        PrismaticMoneyField(amount, { amount = it }, "Amount")
+        PrismaticMoneyField(amount, { amount = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_amount_43dc))
         PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_record), modifier = Modifier.fillMaxWidth(), onClick = {
             val a = sen(amount) ?: return@PrismaticButton
             scope.launch {

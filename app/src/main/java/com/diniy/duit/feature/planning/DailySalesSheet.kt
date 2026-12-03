@@ -98,7 +98,7 @@ fun DailySalesSheet(
                 contentPadding = PaddingValues(14.dp)
             ) {
                 Text(
-                    text = if (editingId == null) "Log Daily Sales & GP" else "Edit Daily Record",
+                    text = androidx.compose.ui.res.stringResource(if (editingId == null) com.diniy.duit.R.string.ui_log_daily_sales else com.diniy.duit.R.string.ui_edit_daily_record),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -163,7 +163,7 @@ fun DailySalesSheet(
                         )
                     }
                     PrismaticButton(
-                        text = if (editingId == null) "Save Day" else "Update Day",
+                        text = androidx.compose.ui.res.stringResource(if (editingId == null) com.diniy.duit.R.string.ui_save_day else com.diniy.duit.R.string.ui_update_day),
                         onClick = {
                             val salesSen = MyrFormatter.parseToSen(salesInput) ?: run {
                                 errorMessage = "Enter a valid daily sales RM amount."

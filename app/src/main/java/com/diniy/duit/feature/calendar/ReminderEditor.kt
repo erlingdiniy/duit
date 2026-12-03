@@ -68,7 +68,7 @@ internal fun ReminderEditor(
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
 
     CandyFullScreenForm(
-        title = if (existing == null) "New Reminder" else "Edit Reminder",
+        title = androidx.compose.ui.res.stringResource(if (existing == null) com.diniy.duit.R.string.ui_new_reminder else com.diniy.duit.R.string.ui_edit_reminder),
         subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_just_a_nudge_it_never_adds_a_transac),
         onDismissRequest = onClose
     ) {
@@ -108,7 +108,7 @@ internal fun ReminderEditor(
         )
         Spacer(Modifier.height(24.dp))
         SpatialGlassButton(
-            text = if (existing == null) "Save Reminder" else "Save Changes",
+            text = androidx.compose.ui.res.stringResource(if (existing == null) com.diniy.duit.R.string.ui_save_reminder else com.diniy.duit.R.string.ui_save_changes),
             onClick = { error = onSave(existing, title, day, repeat, note, onClose) },
             modifier = Modifier.fillMaxWidth()
         )

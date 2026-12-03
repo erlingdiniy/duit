@@ -158,7 +158,7 @@ fun PlanningSectionPillBar(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = tab.label,
+                    text = com.diniy.duit.core.locale.tr(tab.label),
                     style = typography.buttonLabel,
                     color = textColor,
                     maxLines = 1,
@@ -195,7 +195,7 @@ fun BudgetPeriodNavigator(
                 FilterChip(
                     selected = periodType == mode,
                     onClick = { onSelectPeriodType(mode) },
-                    label = { Text(mode.label) },
+                    label = { Text(com.diniy.duit.core.locale.tr(mode.label)) },
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 48.dp)

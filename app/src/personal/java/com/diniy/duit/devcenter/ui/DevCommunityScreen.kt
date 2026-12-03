@@ -94,27 +94,27 @@ fun DevCommunityScreen(
         when {
             !uiState.vault.isBackendEnrolled -> item(key = "cm_unenrolled") {
                 DevUnavailableCard(
-                    title = "Community",
-                    summary = "Feature requests and the roadmap live on Mission Control. Connect this owner device first.",
-                    actionLabel = "Settings",
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_community_bfd5),
+                    summary = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_feature_requests_and_the_roa_e260),
+                    actionLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_settings_c7f7),
                     onAction = onOpenSettings
                 )
             }
             state.isLoading && !state.loadedOnce -> item(key = "cm_loading") { DevLoadingSkeletonCard(lines = 4) }
             state.error != null -> item(key = "cm_error") {
-                DevUnavailableCard(title = "Could not load", summary = state.error, actionLabel = "Retry", onAction = viewModel::loadCommunity)
+                DevUnavailableCard(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_could_not_load_c735), summary = state.error, actionLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_retry_9f5c), onAction = viewModel::loadCommunity)
             }
             tab == CommunityTab.REQUESTS -> {
                 item(key = "cm_req_note") {
                     Text(
-                        text = "New requests stay hidden until you publish them. Voters are anonymous; owner notes never appear here.",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_new_requests_stay_hidden_unt_f665),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.secondaryText
                     )
                 }
                 if (state.requests.isEmpty()) {
                     item(key = "cm_req_empty") {
-                        DevEmptyStateCard(icon = Icons.Rounded.Lightbulb, title = "No feature requests yet", subtitle = "Requests sent from the app appear here for review.")
+                        DevEmptyStateCard(icon = Icons.Rounded.Lightbulb, title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_no_feature_requests_yet_727e), subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_requests_sent_from_the_app_a_4ece))
                     }
                 }
                 items(state.requests.filter { it.status != "merged" }, key = { "req_${it.id}" }) { req ->
@@ -140,7 +140,7 @@ fun DevCommunityScreen(
                 }
                 if (state.roadmap.isEmpty()) {
                     item(key = "cm_rm_empty") {
-                        DevEmptyStateCard(icon = Icons.Rounded.Map, title = "Roadmap is empty", subtitle = "Items are hidden from the public until you mark them visible.")
+                        DevEmptyStateCard(icon = Icons.Rounded.Map, title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_roadmap_is_empty_5dda), subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_items_are_hidden_from_the_pu_afb9))
                     }
                 }
                 items(state.roadmap, key = { "rm_${it.id}" }) { rm ->
@@ -149,7 +149,7 @@ fun DevCommunityScreen(
                         detail = listOfNotNull(
                             rm.plannedVersion.takeIf { it.isNotBlank() }?.let { "v$it" },
                             rm.targetDate.takeIf { it.isNotBlank() },
-                            if (rm.visible) "Public" else "Hidden"
+                            if (rm.visible) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_public_dc5e) else "Hidden"
                         ).joinToString(", "),
                         badge = statusLabel(rm.stage),
                         badgeTone = if (rm.stage == "completed") "ok" else "planned",
@@ -224,20 +224,21 @@ private fun RequestDialog(
                 PrismaticTextField(
                     value = version,
                     onValueChange = { version = it.take(12) },
-                    label = "Planned version",
+                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_planned_version_c21a),
                     placeholder = "12.1",
                     errorText = if (versionOk) null else "Use a version like 12.1 or 12.1.0"
                 )
                 if (mergeTargets.isNotEmpty()) {
-                    Text("Merge as duplicate of", style = MaterialTheme.typography.labelLarge)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_merge_as_duplicate_of_82e1), style = MaterialTheme.typography.labelLarge)
+                    val notDupLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_not_a_duplicate_f9ae)
                     DevChoiceChipRow(
                         items = listOf<FeatureRequestItem?>(null) + mergeTargets,
                         selected = mergeTarget,
-                        labelOf = { it?.title?.take(28) ?: "Not a duplicate" },
+                        labelOf = { it?.title?.take(28) ?: notDupLabel },
                         onSelect = { mergeTarget = it }
                     )
                     if (mergeTarget != null) {
-                        Text("Votes move to the kept request; people who voted on both count once.", style = MaterialTheme.typography.labelSmall)
+                        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_votes_move_to_the_kept_reque_b926), style = MaterialTheme.typography.labelSmall)
                     }
                 }
             }
@@ -251,7 +252,7 @@ private fun RequestDialog(
                 },
                 enabled = versionOk,
                 modifier = Modifier.heightIn(min = 48.dp)
-            ) { Text(if (mergeTarget != null) "Merge" else "Save") }
+            ) { Text(if (mergeTarget != null) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_merge_ea8f) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_save_efc0)) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text("Cancel") }
@@ -281,23 +282,24 @@ private fun RoadmapDialog(
         title = { Text(if (item == null) "New roadmap item" else "Edit roadmap item") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                PrismaticTextField(value = title, onValueChange = { title = it.take(90) }, label = "Public title")
+                PrismaticTextField(value = title, onValueChange = { title = it.take(90) }, label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_public_title_6650))
                 PrismaticTextField(
                     value = description,
                     onValueChange = { description = it.take(600) },
-                    label = "Public description",
+                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_public_description_2f5c),
                     singleLine = false,
                     supportingText = "Visible to everyone. No internal notes."
                 )
                 DevChoiceChipRow(items = ROADMAP_STAGES, selected = stage, labelOf = ::statusLabel, onSelect = { stage = it })
-                PrismaticTextField(value = version, onValueChange = { version = it.take(12) }, label = "Planned version", placeholder = "12.1")
-                PrismaticTextField(value = date, onValueChange = { date = it.take(10) }, label = "Target date (optional)", placeholder = "2027-01")
+                PrismaticTextField(value = version, onValueChange = { version = it.take(12) }, label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_planned_version_c21a), placeholder = "12.1")
+                PrismaticTextField(value = date, onValueChange = { date = it.take(10) }, label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_target_date_optional_bb33), placeholder = "2027-01")
                 if (requests.isNotEmpty()) {
-                    Text("Linked feature request", style = MaterialTheme.typography.labelLarge)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_linked_feature_request_f789), style = MaterialTheme.typography.labelLarge)
+                    val noneChoiceLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_none_6eef)
                     DevChoiceChipRow(
                         items = listOf<FeatureRequestItem?>(null) + requests,
                         selected = linked,
-                        labelOf = { it?.title?.take(28) ?: "None" },
+                        labelOf = { it?.title?.take(28) ?: noneChoiceLabel },
                         onSelect = { linked = it }
                     )
                 }
@@ -309,7 +311,7 @@ private fun RoadmapDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Show on public roadmap", style = MaterialTheme.typography.bodyMedium)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_show_on_public_roadmap_e842), style = MaterialTheme.typography.bodyMedium)
                     Switch(checked = visible, onCheckedChange = null)
                 }
                 if (onDelete != null) {
@@ -333,7 +335,7 @@ private fun RoadmapDialog(
                 },
                 enabled = valid,
                 modifier = Modifier.heightIn(min = 48.dp)
-            ) { Text("Save") }
+            ) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.dc_save_efc0)) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text("Cancel") }

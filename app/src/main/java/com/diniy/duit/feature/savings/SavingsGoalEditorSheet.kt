@@ -87,7 +87,7 @@ fun SavingsGoalEditorSheet(
     var isSubmitting by rememberSaveable { mutableStateOf(false) }
 
     // Public edition: a multi-field form gets a full screen; the personal edition keeps its sheet.
-    val title = if (existingGoal == null) "New Savings Goal" else "Edit Savings Goal"
+    val title = androidx.compose.ui.res.stringResource(if (existingGoal == null) com.diniy.duit.R.string.ui_new_savings_goal else com.diniy.duit.R.string.ui_edit_savings_goal)
     val subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_set_a_ringgit_target_with_an_optiona)
     val container: @Composable (@Composable ColumnScope.() -> Unit) -> Unit = { body ->
         if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) {
@@ -280,7 +280,7 @@ fun SavingsGoalEditorSheet(
                 modifier = Modifier.weight(1f)
             )
             PrismaticButton(
-                text = if (existingGoal == null) "Create Goal" else "Save Changes",
+                text = androidx.compose.ui.res.stringResource(if (existingGoal == null) com.diniy.duit.R.string.ui_create_goal else com.diniy.duit.R.string.ui_save_changes),
                 isLoading = isSubmitting,
                 enabled = !isSubmitting,
                 onClick = {

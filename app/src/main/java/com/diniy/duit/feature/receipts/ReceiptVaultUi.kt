@@ -495,7 +495,7 @@ private fun ReceiptListCard(
                 tone = if (receipt.isLinked) CandyTone.Mint else CandyTone.Sky
             )
             if (receipt.isTaxTagged) {
-                CandyStatusBadge(text = receipt.taxTag.label, tone = CandyTone.Sunny)
+                CandyStatusBadge(text = com.diniy.duit.core.locale.tr(receipt.taxTag.label), tone = CandyTone.Sunny)
             }
         }
     }
@@ -625,7 +625,7 @@ fun ReceiptEditorSheet(
     }
 
     CandyFullScreenForm(
-        title = if (existing == null) "Add Receipt" else "Edit Receipt",
+        title = androidx.compose.ui.res.stringResource(if (existing == null) com.diniy.duit.R.string.ui_add_receipt else com.diniy.duit.R.string.ui_edit_receipt),
         onDismissRequest = cancelAndCleanup
     ) {
         if (formError != null) {
@@ -817,7 +817,7 @@ fun ReceiptEditorSheet(
         ) {
             ReceiptTaxTag.entries.forEach { tag ->
                 SpatialGlassPill(
-                    label = tag.label,
+                    label = com.diniy.duit.core.locale.tr(tag.label),
                     selected = taxTagName == tag.name,
                     onClick = { taxTagName = tag.name }
                 )
@@ -843,7 +843,7 @@ fun ReceiptEditorSheet(
 
         Spacer(Modifier.height(18.dp))
         SpatialGlassButton(
-            text = if (existing == null) "Save Receipt" else "Update Receipt",
+            text = androidx.compose.ui.res.stringResource(if (existing == null) com.diniy.duit.R.string.ui_save_receipt else com.diniy.duit.R.string.ui_update_receipt),
             enabled = !isImporting,
             onClick = {
                 val parsedSen = parseOptionalRinggitToSen(amountInput)
@@ -1005,7 +1005,7 @@ internal fun ReceiptDetailSheet(
                 value = linkedTransaction?.title?.let { "Linked · $it" }
                     ?: if (receipt.isLinked) "Linked" else "Standalone"
             )
-            ReceiptDetailRow("Tax tag", receipt.taxTag.label)
+            ReceiptDetailRow("Tax tag", com.diniy.duit.core.locale.tr(receipt.taxTag.label))
             if (receipt.note.isNotBlank()) {
                 Spacer(Modifier.height(6.dp))
                 Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_notes), style = type.caption, color = colors.secondaryText)
