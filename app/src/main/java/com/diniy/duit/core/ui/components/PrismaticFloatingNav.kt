@@ -1042,10 +1042,13 @@ fun PrismaticNavigationRail(
             Spacer(Modifier.height(4.dp))
         }
 
+        val useLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
+            com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
         items.forEach { item ->
             val isSelected = item.route == currentRoute
+            val activePill = if (useLiquidGlass) colors.floatingNavActivePill else colors.coral
             val pillTint by animateColorAsState(
-                targetValue = if (isSelected) colors.floatingNavActivePill else Color.Transparent,
+                targetValue = if (isSelected) activePill else Color.Transparent,
                 animationSpec = prismaticTween(reducedMotion = reducedMotion, durationMillis = 180),
                 label = "rail_pill"
             )
@@ -1059,6 +1062,7 @@ fun PrismaticNavigationRail(
                     item = item,
                     isSelected = isSelected,
                     reducedMotion = reducedMotion,
+                    useLiquidGlass = useLiquidGlass,
                     onClick = {
                         if (!isSelected) {
                             performHaptic(HapticFeedbackType.TextHandleMove)

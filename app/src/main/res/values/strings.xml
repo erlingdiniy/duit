@@ -2138,5 +2138,14 @@
     <string name="dc_wallets_work_normally_offlin_fe9e">Wallets work normally offline.</string>
     <string name="dc_worker_auth_db5e">Worker Auth</string>
     <string name="dc_worker_endpoint_4f94">Worker Endpoint</string>
+    <string name="ui_good_afternoon">Good afternoon</string>
+    <string name="ui_good_evening">Good evening</string>
+    <string name="ui_good_morning">Good morning</string>
     <string name="ui_hidden">Hidden</string>
+    <string name="ui_kept_out_of_safe_to_spend">Kept out of Safe to Spend</string>
+    <string name="ui_next_x">· Next %1$s</string>
+    <string name="ui_no_unpaid_bills">No unpaid bills</string>
+    <string name="ui_weekly_spending_chart">Weekly spending chart</string>
+    <string name="ui_weekly_spending_chart_hidden">Weekly spending chart, hidden for privacy</string>
+    <string name="ui_x_due">%1$d due</string>
 </resources>

@@ -1654,10 +1654,10 @@ private fun SavingsOverviewDashboardCard(
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_total_protected_savings),
                     style = MaterialTheme.typography.labelLarge,
@@ -1692,22 +1692,56 @@ private fun SavingsOverviewDashboardCard(
 
         Spacer(Modifier.height(10.dp))
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            // Equal columns wrap their labels instead of overlapping at large font sizes.
-            Column(Modifier.weight(1f)) {
-                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_allocated_to_goals), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(maskedBalance(overview.totalAllocatedToGoalsSen), style = MaterialTheme.typography.titleSmall)
+        val isLargeFontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
+        if (isLargeFontScale) {
+            // Avoid mid-word wrapping in tight 3-column metrics at >=1.5x font scale.
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_allocated_to_goals), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                    Text(maskedBalance(overview.totalAllocatedToGoalsSen), style = MaterialTheme.typography.titleSmall)
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_unlinked_vaults), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                    Text(maskedBalance(overview.unallocatedProtectedWalletSen), style = MaterialTheme.typography.titleSmall)
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_goal_progress), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                    Text(overview.overallProgressPercentDisplay, style = MaterialTheme.typography.titleSmall, color = glass.positiveText)
+                }
             }
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_unlinked_vaults), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(maskedBalance(overview.unallocatedProtectedWalletSen), style = MaterialTheme.typography.titleSmall)
-            }
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_goal_progress), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(overview.overallProgressPercentDisplay, style = MaterialTheme.typography.titleSmall, color = glass.positiveText)
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                // Equal columns wrap their labels instead of overlapping at large font sizes.
+                Column(Modifier.weight(1f)) {
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_allocated_to_goals), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(maskedBalance(overview.totalAllocatedToGoalsSen), style = MaterialTheme.typography.titleSmall)
+                }
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_unlinked_vaults), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(maskedBalance(overview.unallocatedProtectedWalletSen), style = MaterialTheme.typography.titleSmall)
+                }
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_goal_progress), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(overview.overallProgressPercentDisplay, style = MaterialTheme.typography.titleSmall, color = glass.positiveText)
+                }
             }
         }
     }

@@ -122,11 +122,15 @@ fun VerdeWeeklyBars(
     val track = if (colors.isDark) Color.White.copy(alpha = 0.10f) else matte.track.copy(alpha = 0.55f)
     val strong = if (colors.isDark) matte.accent else matte.inkFill
     val soft = if (colors.isDark) matte.softBarDark.copy(alpha = 0.75f) else matte.softBarLight
+    val chartSemantics = androidx.compose.ui.res.stringResource(
+        if (masked) com.diniy.duit.R.string.ui_weekly_spending_chart_hidden
+        else com.diniy.duit.R.string.ui_weekly_spending_chart
+    )
     Row(
         modifier = modifier
             .fillMaxWidth()
             // Values are private: TalkBack gets a summary, never per-day amounts when masked.
-            .clearAndSetSemantics { contentDescription = if (masked) "Weekly spending chart, hidden for privacy" else "Weekly spending chart" },
+            .clearAndSetSemantics { contentDescription = chartSemantics },
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Bottom
     ) {

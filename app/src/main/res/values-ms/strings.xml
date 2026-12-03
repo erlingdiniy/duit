@@ -2139,5 +2139,14 @@
     <string name="dc_wallets_work_normally_offlin_fe9e">Dompet berfungsi seperti biasa luar talian.</string>
     <string name="dc_worker_auth_db5e">Pengesahan Worker</string>
     <string name="dc_worker_endpoint_4f94">Titik Akhir Worker</string>
+    <string name="ui_good_afternoon">Selamat tengah hari</string>
+    <string name="ui_good_evening">Selamat petang</string>
+    <string name="ui_good_morning">Selamat pagi</string>
     <string name="ui_hidden">Tersembunyi</string>
+    <string name="ui_kept_out_of_safe_to_spend">Diasingkan daripada Selamat dibelanja</string>
+    <string name="ui_next_x">· Seterusnya %1$s</string>
+    <string name="ui_no_unpaid_bills">Tiada bil belum dibayar</string>
+    <string name="ui_weekly_spending_chart">Carta perbelanjaan mingguan</string>
+    <string name="ui_weekly_spending_chart_hidden">Carta perbelanjaan mingguan, disembunyikan untuk privasi</string>
+    <string name="ui_x_due">%1$d perlu dibayar</string>
 </resources>

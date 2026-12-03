@@ -620,13 +620,14 @@ private fun VerdeHomeHeader(
 ) {
     val colors = SpatialTheme.colors
     val typography = SpatialTheme.typography
-    val greeting = remember {
+    val greetingRes = remember {
         when (java.time.LocalTime.now().hour) {
-            in 5..11 -> "Good morning"
-            in 12..17 -> "Good afternoon"
-            else -> "Good evening"
+            in 5..11 -> com.diniy.duit.R.string.ui_good_morning
+            in 12..17 -> com.diniy.duit.R.string.ui_good_afternoon
+            else -> com.diniy.duit.R.string.ui_good_evening
         }
     }
+    val greeting = androidx.compose.ui.res.stringResource(greetingRes)
     Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1286,24 +1287,36 @@ private fun SpatialSecondaryFinancialBento(
 
     if (LocalVisualTheme.current.isMatte) {
         // Verde. bento: two matte tiles, big tabular figures, no nested cards. Total balance lives in the hero.
+        val protectedLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_protected_savings)
+        val reservedLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_reserved_cycle)
+        val goalsCaption = if (activeGoalsCount > 0) {
+            androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_goals_set_summary, activeGoalsCount, (goalFraction * 100).toInt())
+        } else {
+            androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_kept_out_of_safe_to_spend)
+        }
+        val billsCaption = if (upcomingCount > 0) {
+            androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_x_due, upcomingCount)
+        } else {
+            androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_no_unpaid_bills)
+        }
         Row(
             modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             VerdeBentoTile(
-                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_protected_savings),
+                label = protectedLabel,
                 value = savingsText,
-                caption = if (activeGoalsCount > 0) "$activeGoalsCount ${if (activeGoalsCount == 1) "goal" else "goals"} · ${(goalFraction * 100).toInt()}% set" else "Kept out of Safe to Spend",
-                semantics = "Protected savings",
+                caption = goalsCaption,
+                semantics = protectedLabel,
                 masked = privacy.isAnyMaskActive,
                 onClick = onOpenSavingsGoals,
                 modifier = Modifier.weight(1f)
             )
             VerdeBentoTile(
-                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_reserved_cycle),
+                label = reservedLabel,
                 value = reservedText,
-                caption = if (upcomingCount > 0) "$upcomingCount due" else "No unpaid bills",
-                semantics = "Reserved this cycle",
+                caption = billsCaption,
+                semantics = reservedLabel,
                 masked = privacy.isAnyMaskActive,
                 onClick = onOpenCommitments,
                 modifier = Modifier.weight(1f)
@@ -1313,6 +1326,9 @@ private fun SpatialSecondaryFinancialBento(
     }
 
     if (isLiquidGlass) {
+        val totalBalanceSemanticsPrefix = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_total_balance)
+        val protectedSavingsSemantics = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_protected_savings)
+        val reservedSemantics = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_reserved_cycle)
         Column(modifier = Modifier.fillMaxWidth().candyEntrance("home_summary")) {
             // Simple, well-spaced metrics: Total Balance & Protected Savings
             Row(
@@ -1331,9 +1347,9 @@ private fun SpatialSecondaryFinancialBento(
                         .clip(RoundedCornerShape(14.dp))
                         .candyPressable(onClick = onOpenAllWallets, onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_view_all_wallets_06e2))
                         .padding(vertical = 6.dp, horizontal = 4.dp)
-                        .privacySafeAmountSemantics("Total balance, $walletCaption", privacy.isAnyMaskActive, totalText)
+                        .privacySafeAmountSemantics("$totalBalanceSemanticsPrefix, $walletCaption", privacy.isAnyMaskActive, totalText)
                 ) {
-                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_total_balance), style = typography.caption, color = colors.secondaryText)
+                    Text(totalBalanceSemanticsPrefix, style = typography.caption, color = colors.secondaryText)
                     Spacer(Modifier.height(4.dp))
                     CandyMoneyText(totalText, typography.cardBalance.copy(fontSize = 22.sp), colors.primaryText)
                     Spacer(Modifier.height(3.dp))
@@ -1361,9 +1377,9 @@ private fun SpatialSecondaryFinancialBento(
                         .clip(RoundedCornerShape(14.dp))
                         .candyPressable(onClick = onOpenSavingsGoals, onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_open_savings_goals_1019))
                         .padding(vertical = 6.dp, horizontal = 4.dp)
-                        .privacySafeAmountSemantics("Protected savings", privacy.isAnyMaskActive, savingsText)
+                        .privacySafeAmountSemantics(protectedSavingsSemantics, privacy.isAnyMaskActive, savingsText)
                 ) {
-                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_protected_savings), style = typography.caption, color = colors.secondaryText)
+                    Text(protectedSavingsSemantics, style = typography.caption, color = colors.secondaryText)
                     Spacer(Modifier.height(4.dp))
                     CandyMoneyText(savingsText, typography.cardBalance.copy(fontSize = 22.sp), colors.primaryText)
                     Spacer(Modifier.height(3.dp))
@@ -1375,14 +1391,17 @@ private fun SpatialSecondaryFinancialBento(
             HorizontalDivider(color = colors.divider, thickness = 0.75.dp)
 
             // Clean Bills Reserve row (no pastel ticket card)
+            val dueText = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_x_due, upcomingCount)
+            val noUnpaidText = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_no_unpaid_bills)
+            val nextText = if (upcomingFutureCount > 0) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_next_x, futureText) else ""
             val billsSub = buildString {
                 if (upcomingCount > 0) {
-                    append("$upcomingCount due")
+                    append(dueText)
                 } else {
-                    append("No unpaid bills")
+                    append(noUnpaidText)
                 }
                 if (upcomingFutureCount > 0) {
-                    append(" · Next $futureText")
+                    append(" $nextText")
                 }
             }
             Row(
@@ -1392,7 +1411,7 @@ private fun SpatialSecondaryFinancialBento(
                     .clip(RoundedCornerShape(14.dp))
                     .candyPressable(onClick = onOpenCommitments, onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_open_commitments_ec1c))
                     .padding(vertical = 12.dp, horizontal = 2.dp)
-                    .privacySafeAmountSemantics("Current cycle reserved", privacy.isAnyMaskActive, reservedText),
+                    .privacySafeAmountSemantics(reservedSemantics, privacy.isAnyMaskActive, reservedText),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
@@ -1429,6 +1448,8 @@ private fun SpatialSecondaryFinancialBento(
         return
     }
 
+    val totalBalanceSemanticsPrefix = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_total_balance)
+    val protectedSavingsSemantics = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_protected_savings)
     Column(
         modifier = Modifier.candyEntrance("home_summary"),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -1445,14 +1466,14 @@ private fun SpatialSecondaryFinancialBento(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .privacySafeAmountSemantics("Total balance, $walletCaption", privacy.isAnyMaskActive, totalText),
+                    .privacySafeAmountSemantics("$totalBalanceSemanticsPrefix, $walletCaption", privacy.isAnyMaskActive, totalText),
                 shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 28.dp, bottomEnd = 12.dp),
                 onClick = onOpenAllWallets,
                 onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_view_all_wallets_06e2)
             ) {
                 CandyIconBlob(Icons.Rounded.AccountBalanceWallet, CandyTone.Sky, size = 40.dp, tilt = -8f, solid = true)
                 Spacer(Modifier.height(12.dp))
-                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_total_balance), style = typography.caption, color = colors.secondaryText)
+                Text(totalBalanceSemanticsPrefix, style = typography.caption, color = colors.secondaryText)
                 CandyMoneyText(totalText, typography.cardBalance, colors.primaryText)
                 Spacer(Modifier.height(8.dp))
                 CandyStatusBadge(walletCaption, CandyTone.Sky)
@@ -1464,7 +1485,7 @@ private fun SpatialSecondaryFinancialBento(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .privacySafeAmountSemantics("Protected savings", privacy.isAnyMaskActive, savingsText),
+                    .privacySafeAmountSemantics(protectedSavingsSemantics, privacy.isAnyMaskActive, savingsText),
                 shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 12.dp, bottomEnd = 28.dp),
                 onClick = onOpenSavingsGoals,
                 onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_open_savings_goals_1019)
@@ -1473,7 +1494,7 @@ private fun SpatialSecondaryFinancialBento(
                     Icon(Icons.Rounded.Savings, contentDescription = null, tint = candyTone(CandyTone.Sunny).ink, modifier = Modifier.size(18.dp))
                 }
                 Spacer(Modifier.height(12.dp))
-                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_protected_savings), style = typography.caption, color = colors.secondaryText)
+                Text(protectedSavingsSemantics, style = typography.caption, color = colors.secondaryText)
                 CandyMoneyText(savingsText, typography.cardBalance, colors.primaryText)
                 Spacer(Modifier.height(8.dp))
                 CandyStatusBadge(
