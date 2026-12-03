@@ -111,17 +111,17 @@ fun NotificationSettingsScreen(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_back))
                     }
                     Column {
                         Text(
-                            text = "Notifications",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_notifications),
                             style = MaterialTheme.typography.headlineSmall,
                             color = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.semantics { heading() }
                         )
                         Text(
-                            text = "Offline reminders for bills, instalments, savings & payday",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_offline_reminders_for_bills_instalme),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -132,7 +132,7 @@ fun NotificationSettingsScreen(
             // A. Notifications: master switch, permission state, centre, Android settings, lock-screen privacy
             item(key = "section_notifications") {
                 NotifCard {
-                    NotifSectionHeader(icon = Icons.Rounded.NotificationsActive, accent = colors.aqua, title = "Notifications") {
+                    NotifSectionHeader(icon = Icons.Rounded.NotificationsActive, accent = colors.aqua, title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_notifications)) {
                     Box(
                         Modifier
                             .clip(RoundedCornerShape(50))
@@ -147,8 +147,8 @@ fun NotificationSettingsScreen(
                     }
                     }
                         NotifSwitchRow(
-                            title = "Enable notifications",
-                            subtitle = "Reminders are scheduled on this phone",
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_enable_notifications),
+                            subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_reminders_are_scheduled_on_this_phon),
                             checked = uiState.settings.masterEnabled,
                             onCheckedChange = { enabled ->
                                 onSetMasterEnabled(enabled)
@@ -170,7 +170,7 @@ fun NotificationSettingsScreen(
                             )
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !permissionRequester.isPromptBlockedBySystem) {
                                 PrismaticButton(
-                                    text = "Allow notifications",
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_allow_notifications_3ad3c),
                                     onClick = permissionRequester.requestOrOpenSettings,
                                     modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
                                 )
@@ -181,7 +181,7 @@ fun NotificationSettingsScreen(
                         }
                         NotifNavRow("Android notification settings", "Sound, pop-ups and channels", permissionRequester.openNotificationSettings)
                         NotifSwitchRow(
-                            title = "Hide amounts on lock screen",
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_hide_amounts_on_lock_screen),
                             subtitle = if (uiState.isAppLockOrPrivacyActive) {
                                 "On automatically while App Lock or Privacy Mode is active"
                             } else {
@@ -196,9 +196,9 @@ fun NotificationSettingsScreen(
             // B. Reminder schedule: time, offsets, overdue, and what to be reminded about
             item(key = "section_schedule") {
                 NotifCard {
-                    NotifSectionHeader(icon = Icons.Rounded.Schedule, accent = colors.coral, title = "Reminder schedule")
+                    NotifSectionHeader(icon = Icons.Rounded.Schedule, accent = colors.coral, title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_reminder_schedule))
                     NotifNavRow("Reminder time", uiState.settings.formattedReminderTime, { showTimePicker = true })
-                    Text("Remind me before due date", style = typography.caption, color = colors.secondaryText, modifier = Modifier.padding(top = 6.dp, bottom = 6.dp))
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_remind_me_before_due_date), style = typography.caption, color = colors.secondaryText, modifier = Modifier.padding(top = 6.dp, bottom = 6.dp))
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -215,13 +215,13 @@ fun NotificationSettingsScreen(
                     }
                     Spacer(Modifier.height(4.dp))
                     NotifSwitchRow(
-                        title = "Overdue reminders",
-                        subtitle = "When a bill passes its due date unpaid",
+                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_overdue_reminders),
+                        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_when_a_bill_passes_its_due_date_unpa),
                         checked = uiState.settings.overdueEnabled,
                         onCheckedChange = onSetOverdueEnabled
                     )
                     HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp), color = colors.divider)
-                    Text("Remind me about", style = typography.caption, color = colors.secondaryText, modifier = Modifier.padding(bottom = 2.dp))
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_remind_me_about), style = typography.caption, color = colors.secondaryText, modifier = Modifier.padding(bottom = 2.dp))
                     NotificationCategory.forThisEdition.forEach { category ->
                         NotifSwitchRow(
                             title = category.displayName,
@@ -255,7 +255,7 @@ fun NotificationSettingsScreen(
                     NotifSectionHeader(
                         icon = if (uiState.hasOsPermission) Icons.Rounded.NotificationsActive else Icons.Rounded.NotificationsPaused,
                         accent = colors.sunny,
-                        title = "Test notification"
+                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_test_notification)
                     )
                     Text(
                         "Sends one notification now. Nothing is saved.",
@@ -264,7 +264,7 @@ fun NotificationSettingsScreen(
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
                     PrismaticButton(
-                        text = "Send test notification",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_send_test_notification),
                         onClick = onSendTestNotification,
                         enabled = !uiState.isTestNotificationCoolingDown,
                         variant = PrismaticButtonVariant.Secondary,
@@ -272,7 +272,7 @@ fun NotificationSettingsScreen(
                     )
                     if (!uiState.hasOsPermission || uiState.testNotificationStatus == TestNotificationStatus.PERMISSION_DENIED) {
                         PrismaticButton(
-                            text = "Open notification settings",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_open_notification_settings),
                             onClick = permissionRequester.openNotificationSettings,
                             modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
                         )
@@ -308,7 +308,7 @@ fun NotificationSettingsScreen(
         )
         AlertDialog(
             onDismissRequest = { showTimePicker = false },
-            title = { Text("Select Reminder Time") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_select_reminder_time)) },
             text = { TimePicker(state = timeState) },
             confirmButton = {
                 TextButton(
@@ -316,10 +316,10 @@ fun NotificationSettingsScreen(
                         onSetReminderTime(timeState.hour, timeState.minute)
                         showTimePicker = false
                     }
-                ) { Text("Save") }
+                ) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_save)) }
             },
             dismissButton = {
-                TextButton(onClick = { showTimePicker = false }) { Text("Cancel") }
+                TextButton(onClick = { showTimePicker = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
             }
         )
     }

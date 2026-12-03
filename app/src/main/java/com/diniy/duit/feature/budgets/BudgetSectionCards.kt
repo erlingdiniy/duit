@@ -219,7 +219,7 @@ fun BudgetPeriodNavigator(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.ChevronLeft,
-                        contentDescription = "Previous budget period"
+                        contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_previous_budget_period)
                     )
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -252,7 +252,7 @@ fun BudgetPeriodNavigator(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.ChevronRight,
-                        contentDescription = "Next budget period"
+                        contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_next_budget_period)
                     )
                 }
             }
@@ -385,7 +385,7 @@ fun BudgetOverviewCard(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column {
-                Text("Period Expenses", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ins_period_expenses), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(maskedBalance(overview.totalPeriodExpenseSen), style = MaterialTheme.typography.titleSmall)
             }
             Column(horizontalAlignment = Alignment.End) {

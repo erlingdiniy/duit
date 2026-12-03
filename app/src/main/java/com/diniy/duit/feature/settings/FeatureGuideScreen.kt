@@ -100,19 +100,19 @@ fun FeatureGuideScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_back),
                             tint = colors.primaryText
                         )
                     }
                     Column {
                         Text(
-                            text = "Feature Guide",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_feature_guide),
                             style = typography.screenHeading.copy(fontFamily = CandyDisplayFamily),
                             color = colors.primaryText,
                             modifier = Modifier.semantics { heading() }
                         )
                         Text(
-                            text = "Learn how to use duit.",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_learn_how_to_use_duit),
                             style = typography.caption,
                             color = colors.secondaryText
                         )
@@ -165,7 +165,7 @@ fun FeatureGuideScreen(
 
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Replay Welcome Tour",
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_replay_welcome_tour),
                                 style = typography.cardTitle.copy(
                                     fontFamily = CandyDisplayFamily,
                                     fontSize = 17.sp
@@ -174,7 +174,7 @@ fun FeatureGuideScreen(
                             )
                             Spacer(Modifier.height(2.dp))
                             Text(
-                                text = "Review the 5-screen interactive intro without touching your data.",
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_review_the_5_screen_interactive_intr),
                                 style = typography.supportingInfo.copy(fontSize = 13.sp),
                                 color = colors.secondaryText
                             )
@@ -289,7 +289,7 @@ private fun FeatureGuideSectionCard(
                             .padding(12.dp)
                     ) {
                         Text(
-                            text = "WHAT IT DOES",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_what_it_does),
                             style = typography.caption.copy(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 11.sp,
@@ -314,7 +314,7 @@ private fun FeatureGuideSectionCard(
                             .padding(12.dp)
                     ) {
                         Text(
-                            text = "WHY IT IS USEFUL",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_why_it_is_useful),
                             style = typography.caption.copy(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 11.sp,
@@ -340,7 +340,7 @@ private fun FeatureGuideSectionCard(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = "HOW TO USE IT",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_how_to_use_it),
                             style = typography.caption.copy(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 11.sp,

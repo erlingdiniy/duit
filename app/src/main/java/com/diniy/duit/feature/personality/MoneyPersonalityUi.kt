@@ -154,7 +154,7 @@ fun MoneyPersonalityTeaserCard(state: MoneyPersonalityUiState, onOpen: () -> Uni
                 Modifier.semantics { contentDescription = assigned?.personality?.title?.let { "$it mascot" } ?: "Money buddy mascot" })
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("Money Personality", style = type.cardTitle, color = colors.primaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_money_personality), style = type.cardTitle, color = colors.primaryText)
                 Text(
                     when {
                         state.isLoading -> "Looking at your month…"
@@ -182,33 +182,33 @@ fun MoneyPersonalityScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var isSharing by remember { mutableStateOf(false) }
-    CandyFullScreenForm(title = "Money Personality", subtitle = "Worked out on your phone from your own records", onDismissRequest = onClose) {
+    CandyFullScreenForm(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_money_personality), subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_worked_out_on_your_phone_from_your_o), onDismissRequest = onClose) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            CandyMintIconButton(icon = Icons.Rounded.ChevronLeft, contentDescription = "Previous month", onClick = onPreviousMonth)
+            CandyMintIconButton(icon = Icons.Rounded.ChevronLeft, contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_previous_month), onClick = onPreviousMonth)
             Text(state.month.format(MONTH), style = type.sectionHeading, color = colors.primaryText, textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f))
-            if (state.canGoForward) CandyMintIconButton(icon = Icons.Rounded.ChevronRight, contentDescription = "Next month", onClick = onNextMonth)
+            if (state.canGoForward) CandyMintIconButton(icon = Icons.Rounded.ChevronRight, contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_next_month), onClick = onNextMonth)
             else Spacer(Modifier.width(48.dp))
         }
         Spacer(Modifier.height(16.dp))
         val result = state.result
         when {
-            state.isLoading -> Text("Looking at your month…", style = type.supportingInfo, color = colors.secondaryText)
+            state.isLoading -> Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_looking_at_your_month), style = type.supportingInfo, color = colors.secondaryText)
             state.errorMessage != null -> {
                 Text(state.errorMessage, style = type.supportingInfo, color = colors.error)
                 Spacer(Modifier.height(8.dp))
-                SpatialGlassButton(text = "Retry", onClick = onRetry, variant = SpatialButtonVariant.SecondaryGlass, modifier = Modifier.fillMaxWidth())
+                SpatialGlassButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_retry), onClick = onRetry, variant = SpatialButtonVariant.SecondaryGlass, modifier = Modifier.fillMaxWidth())
             }
-            state.isSamplePreview -> Text("Money Personality uses your real records, so it's hidden in Sample Preview.",
+            state.isSamplePreview -> Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_money_personality_uses_your_real_rec),
                 style = type.supportingInfo, color = colors.secondaryText)
             result is PersonalityResult.Assigned -> {
                 PersonalityCard(result.personality, state.month)
                 Spacer(Modifier.height(16.dp))
-                Text("Why this fits", style = type.sectionHeading, color = colors.primaryText, modifier = Modifier.semantics { heading() })
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_why_this_fits), style = type.sectionHeading, color = colors.primaryText, modifier = Modifier.semantics { heading() })
                 result.reasons.forEach { Text("• $it", style = type.supportingInfo, color = colors.secondaryText) }
                 Spacer(Modifier.height(12.dp))
                 SpatialGlassButton(
-                    text = "Share My Card",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_share_my_card),
                     enabled = !isSharing,
                     onClick = {
                         if (isSharing) return@SpatialGlassButton
@@ -228,18 +228,18 @@ fun MoneyPersonalityScreen(
                 )
             }
             result is PersonalityResult.NoClearPattern -> {
-                PersonalityCard(null, state.month, title = "Still Finding Your Style", tagline = "Your month didn't lean strongly one way, and that's perfectly fine.")
+                PersonalityCard(null, state.month, title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_still_finding_your_style), tagline = "Your month didn't lean strongly one way, and that's perfectly fine.")
             }
             result is PersonalityResult.NotEnoughData -> {
-                PersonalityCard(null, state.month, title = "Not Enough Data Yet", tagline = "Keep logging and your personality will appear.")
+                PersonalityCard(null, state.month, title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_not_enough_data_yet), tagline = "Keep logging and your personality will appear.")
                 Spacer(Modifier.height(8.dp))
-                Text("We need:", style = type.inputLabel, color = colors.secondaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_we_need), style = type.inputLabel, color = colors.secondaryText)
                 result.missing.forEach { Text("• $it", style = type.supportingInfo, color = colors.secondaryText) }
             }
         }
         result?.habits?.takeIf { !state.isLoading && state.errorMessage == null && !state.isSamplePreview }?.let { h ->
             Spacer(Modifier.height(16.dp))
-            Text("Your habits", style = type.sectionHeading, color = colors.primaryText, modifier = Modifier.semantics { heading() })
+            Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_your_habits), style = type.sectionHeading, color = colors.primaryText, modifier = Modifier.semantics { heading() })
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 HabitChip("Spending days", h.activeDays.toString(), Modifier.weight(1f))
@@ -253,8 +253,8 @@ fun MoneyPersonalityScreen(
         }
         if (!state.isSamplePreview) {
             Spacer(Modifier.height(20.dp))
-            Text("Sticker Collection", style = type.sectionHeading, color = colors.primaryText, modifier = Modifier.semantics { heading() })
-            Text("Personalities from the last 12 months", style = type.caption, color = colors.secondaryText)
+            Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_sticker_collection), style = type.sectionHeading, color = colors.primaryText, modifier = Modifier.semantics { heading() })
+            Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_personalities_from_the_last_12_month), style = type.caption, color = colors.secondaryText)
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 MoneyPersonality.entries.forEach { p ->
@@ -269,7 +269,7 @@ fun MoneyPersonalityScreen(
             }
         }
         Spacer(Modifier.height(12.dp))
-        Text("This is a playful summary of your records, not financial advice. Refunds logged as income can make savings look a little lower.",
+        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_this_is_a_playful_summary_of_your_re),
             style = type.caption, color = colors.secondaryText)
     }
 }

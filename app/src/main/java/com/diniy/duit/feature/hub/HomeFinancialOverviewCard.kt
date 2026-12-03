@@ -45,13 +45,13 @@ fun HomeFinancialOverviewCard(onOpenHub: () -> Unit) {
 
     SpatialGlassCard(modifier = Modifier.fillMaxWidth(), onClick = onOpenHub, onClickLabel = "Open Financial Hub") {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Financial overview", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText, modifier = Modifier.semantics { heading() })
+        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_financial_overview), style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText, modifier = Modifier.semantics { heading() })
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Metric("Net worth", PrivacyMask.formatBalance(netWorth, privacy), Modifier.weight(1.6f))
             Metric("Health", if (health.hasEnoughData) "${health.score}/100" else "—", Modifier.weight(1f))
             Metric("Inbox", pending.size.toString(), Modifier.weight(1f))
         }
-        Text("Open Financial Hub for tools and calculators", style = SpatialTheme.typography.caption, color = SpatialTheme.colors.secondaryText)
+        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_open_financial_hub_for_tools_and_cal), style = SpatialTheme.typography.caption, color = SpatialTheme.colors.secondaryText)
         }
     }
 }

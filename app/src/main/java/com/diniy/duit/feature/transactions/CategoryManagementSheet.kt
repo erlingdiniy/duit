@@ -82,8 +82,8 @@ fun CategoryManagementSheet(
     val filteredCategories = categories.filter { it.type == selectedType }
 
     PrismaticModalBottomSheet(
-        title = "Categories",
-        subtitle = "Create, rename, or archive categories without altering past transactions.",
+        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_categories),
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_create_rename_or_archive_categories_),
         onDismissRequest = onDismiss
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -125,13 +125,13 @@ fun CategoryManagementSheet(
                         nameInput = it
                         errorMessage = null
                     },
-                    label = "Category name",
+                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_category_name),
                     placeholder = if (selectedType == TransactionType.EXPENSE) "e.g. Coffee & Snacks" else "e.g. Side Project",
                     errorText = errorMessage
                 )
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    text = "Icon",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_icon),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -177,7 +177,7 @@ fun CategoryManagementSheet(
                 ) {
                     if (editingCategoryId != null) {
                         PrismaticButton(
-                            text = "Cancel Edit",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_cancel_edit),
                             onClick = {
                                 editingCategoryId = null
                                 nameInput = ""
@@ -276,7 +276,7 @@ fun CategoryManagementSheet(
                                     )
                                     if (category.isArchived) {
                                         PrismaticBadge(
-                                            label = "Archived",
+                                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_archived),
                                             containerColor = glass.peachContainer,
                                             contentColor = glass.onPeachContainer
                                         )
@@ -285,7 +285,7 @@ fun CategoryManagementSheet(
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 PrismaticButton(
-                                    text = "Rename",
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_rename),
                                     onClick = {
                                         editingCategoryId = category.id
                                         nameInput = category.name

@@ -136,8 +136,8 @@ internal fun BackupAndRestoreScreen(
     }
 
     SettingsPageScaffold(
-        title = "Backup & Restore",
-        subtitle = "Encrypted local backups (.duitbackup) & plaintext CSV export",
+        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_backup_restore),
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_encrypted_local_backups_duitbackup_p),
         onBack = onBack,
         statusMessage = uiState.statusMessage,
         errorMessage = uiState.errorMessage,
@@ -145,7 +145,7 @@ internal fun BackupAndRestoreScreen(
     ) {
         item(key = "encrypted_backup_card") {
             PrismaticGlassCard(modifier = Modifier.fillMaxWidth(), tier = GlassCardTier.Elevated, accentTint = glass.aquaAccent) {
-                Text("Encrypted Local Backup", style = MaterialTheme.typography.titleMedium)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_encrypted_local_backup), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = "Uses PBKDF2WithHmacSHA256 (${BackupCryptoEngine.DEFAULT_ITERATIONS} iterations, unique random salt) + AES-256-GCM authenticated encryption. Portable across reinstalls and devices.",
@@ -154,7 +154,7 @@ internal fun BackupAndRestoreScreen(
                 )
                 Spacer(Modifier.height(10.dp))
                 PrismaticButton(
-                    text = "Create Encrypted Backup",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_create_encrypted_backup),
                     onClick = { gateOrExecute(ProtectedAction.CREATE_BACKUP) },
                     enabled = !uiState.isBusy,
                     variant = PrismaticButtonVariant.Primary
@@ -164,16 +164,16 @@ internal fun BackupAndRestoreScreen(
 
         item(key = "restore_card") {
             PrismaticGlassCard(modifier = Modifier.fillMaxWidth(), tier = GlassCardTier.Standard, accentTint = glass.lavenderAccent) {
-                Text("Restore from Backup", style = MaterialTheme.typography.titleMedium)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_restore_from_backup), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "Validates file structure, decrypts with your backup password, previews record counts, and replaces ledger records atomically inside a Room transaction. Your device PIN and biometrics stay untouched.",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_validates_file_structure_decrypts_wi),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(10.dp))
                 PrismaticButton(
-                    text = "Select Backup File",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_select_backup_file),
                     onClick = { openBackupLauncher.launch(arrayOf("*/*")) },
                     enabled = !uiState.isBusy,
                     variant = PrismaticButtonVariant.Secondary
@@ -183,23 +183,23 @@ internal fun BackupAndRestoreScreen(
 
         item(key = "csv_export_card") {
             PrismaticGlassCard(modifier = Modifier.fillMaxWidth(), tier = GlassCardTier.Standard, accentTint = glass.peachAccent) {
-                Text("CSV Export (Unencrypted)", style = MaterialTheme.typography.titleMedium)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_csv_export_unencrypted), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "Warning: CSV exports are saved as unencrypted plaintext spreadsheets with exact MYR formatting and timestamps.",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_warning_csv_exports_are_saved_as_une),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PrismaticButton(
-                        text = "Transactions CSV",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_transactions_csv),
                         onClick = { pendingCsvWarningFull = false },
                         enabled = !uiState.isBusy,
                         variant = PrismaticButtonVariant.Secondary
                     )
                     PrismaticButton(
-                        text = "Full Ledger CSV",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_full_ledger_csv),
                         onClick = { pendingCsvWarningFull = true },
                         enabled = !uiState.isBusy,
                         variant = PrismaticButtonVariant.Ghost
@@ -238,7 +238,7 @@ internal fun BackupAndRestoreScreen(
             val preview = stage.bundle.preview
             AlertDialog(
                 onDismissRequest = viewModel::cancelRestoreFlow,
-                title = { Text("Confirm Backup Restore") },
+                title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_confirm_backup_restore)) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
@@ -266,11 +266,11 @@ internal fun BackupAndRestoreScreen(
                 },
                 confirmButton = {
                     TextButton(onClick = { gateOrExecute(ProtectedAction.RESTORE_CONFIRM) }) {
-                        Text("Restore & Replace", color = MaterialTheme.colorScheme.error)
+                        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_restore_replace), color = MaterialTheme.colorScheme.error)
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = viewModel::cancelRestoreFlow) { Text("Cancel") }
+                    TextButton(onClick = viewModel::cancelRestoreFlow) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
                 }
             )
         }
@@ -279,26 +279,26 @@ internal fun BackupAndRestoreScreen(
     pendingCsvWarningFull?.let { fullExport ->
         AlertDialog(
             onDismissRequest = { pendingCsvWarningFull = null },
-            title = { Text("Unencrypted CSV Export Warning") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_unencrypted_csv_export_warning)) },
             text = {
-                Text("CSV files are NOT encrypted or password-protected. Anyone with access to the exported file can read your financial records.")
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_csv_files_are_not_encrypted_or_passw))
             },
             confirmButton = {
                 TextButton(onClick = {
                     pendingCsvWarningFull = null
                     gateOrExecute(if (fullExport) ProtectedAction.EXPORT_ALL_CSV else ProtectedAction.EXPORT_TRANSACTIONS_CSV)
-                }) { Text("Continue Export") }
+                }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_continue_export)) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingCsvWarningFull = null }) { Text("Cancel") }
+                TextButton(onClick = { pendingCsvWarningFull = null }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
             }
         )
     }
 
     authChallengeAction?.let { action ->
         PinChallengeDialog(
-            title = "Confirm Your App PIN",
-            subtitle = "Enter your 6-digit App Lock PIN before accessing sensitive backup or export data.",
+            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_confirm_your_app_pin),
+            subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_enter_your_6_digit_app_lock_pin_befo),
             onVerifyPin = onVerifyPin,
             onVerified = {
                 authChallengeAction = null
@@ -324,8 +324,8 @@ internal fun DataManagementScreen(
     var showPinForDelete by rememberSaveable { mutableStateOf(false) }
 
     SettingsPageScaffold(
-        title = "Data Management",
-        subtitle = "Local storage summary, preference resets & permanent ledger wipe",
+        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_data_management),
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_local_storage_summary_preference_res),
         onBack = onBack,
         statusMessage = uiState.statusMessage,
         errorMessage = uiState.errorMessage,
@@ -333,7 +333,7 @@ internal fun DataManagementScreen(
     ) {
         item(key = "storage_info") {
             PrismaticGlassCard(modifier = Modifier.fillMaxWidth(), tier = GlassCardTier.Elevated, accentTint = glass.skyBlueAccent) {
-                Text("Local Storage Summary", style = MaterialTheme.typography.titleMedium)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_local_storage_summary), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = "• Wallets: ${summary.walletCount}\n" +
@@ -351,23 +351,23 @@ internal fun DataManagementScreen(
 
         item(key = "preferences_reset_card") {
             PrismaticGlassCard(modifier = Modifier.fillMaxWidth(), tier = GlassCardTier.Standard, accentTint = glass.aquaAccent) {
-                Text("Non-Destructive Resets", style = MaterialTheme.typography.titleMedium)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_non_destructive_resets), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "Reset visual, dashboard, financial, and notification preferences or clear notification history without touching wallets or transactions.",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_reset_visual_dashboard_financial_and),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PrismaticButton(
-                        text = "Restore Default Preferences",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_restore_default_preferences),
                         onClick = { showConfirmResetPrefs = true },
                         enabled = !uiState.isBusy,
                         variant = PrismaticButtonVariant.Secondary
                     )
                     PrismaticButton(
-                        text = "Clear History Cache",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_clear_history_cache),
                         onClick = { showConfirmClearTemp = true },
                         enabled = !uiState.isBusy,
                         variant = PrismaticButtonVariant.Ghost
@@ -378,16 +378,16 @@ internal fun DataManagementScreen(
 
         item(key = "delete_financial_card") {
             PrismaticGlassCard(modifier = Modifier.fillMaxWidth(), tier = GlassCardTier.Standard, accentTint = glass.peachAccent) {
-                Text("Delete All Financial Data", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_delete_all_financial_data), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error)
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "Permanently erases all wallets, transactions, commitments, PayLater plans, debts, savings goals, budgets, salary cycles, and commissions. Requires explicit confirmation.",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_permanently_erases_all_wallets_trans),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(10.dp))
                 PrismaticButton(
-                    text = "Delete All Financial Data",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_delete_all_financial_data),
                     onClick = { showConfirmDeleteAll = true },
                     enabled = !uiState.isBusy,
                     variant = PrismaticButtonVariant.Secondary
@@ -399,16 +399,16 @@ internal fun DataManagementScreen(
     if (showConfirmResetPrefs) {
         AlertDialog(
             onDismissRequest = { showConfirmResetPrefs = false },
-            title = { Text("Restore Default Preferences?") },
-            text = { Text("Resets theme, glass, motion, dashboard layout, notification, and non-credential privacy preferences to defaults. Financial records and your App PIN will NOT be deleted.") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_restore_default_preferences_f6f10)) },
+            text = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_resets_theme_glass_motion_dashboard_)) },
             confirmButton = {
                 TextButton(onClick = {
                     showConfirmResetPrefs = false
                     viewModel.restoreDefaultPreferences()
-                }) { Text("Restore Defaults") }
+                }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_restore_defaults)) }
             },
             dismissButton = {
-                TextButton(onClick = { showConfirmResetPrefs = false }) { Text("Cancel") }
+                TextButton(onClick = { showConfirmResetPrefs = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
             }
         )
     }
@@ -416,16 +416,16 @@ internal fun DataManagementScreen(
     if (showConfirmClearTemp) {
         AlertDialog(
             onDismissRequest = { showConfirmClearTemp = false },
-            title = { Text("Clear Notification History?") },
-            text = { Text("Removes delivered reminder logs from Notification Centre. Financial records and schedules remain intact.") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_clear_notification_history)) },
+            text = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_removes_delivered_reminder_logs_from)) },
             confirmButton = {
                 TextButton(onClick = {
                     showConfirmClearTemp = false
                     viewModel.clearNonEssentialData()
-                }) { Text("Clear") }
+                }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_clear)) }
             },
             dismissButton = {
-                TextButton(onClick = { showConfirmClearTemp = false }) { Text("Cancel") }
+                TextButton(onClick = { showConfirmClearTemp = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
             }
         )
     }
@@ -434,13 +434,13 @@ internal fun DataManagementScreen(
         var acknowledged by remember { mutableStateOf(false) }
         AlertDialog(
             onDismissRequest = { showConfirmDeleteAll = false },
-            title = { Text("Delete All Financial Data?") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_delete_all_financial_data_67d1b)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("This permanently wipes all wallets, transactions, budgets, commitments, savings goals, PayLater plans, debts, and commissions. This cannot be undone unless you have an encrypted backup.")
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_this_permanently_wipes_all_wallets_t))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = acknowledged, onCheckedChange = { acknowledged = it })
-                        Text("I understand all financial data will be permanently erased.", style = MaterialTheme.typography.bodySmall)
+                        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_i_understand_all_financial_data_will), style = MaterialTheme.typography.bodySmall)
                     }
                 }
             },
@@ -455,18 +455,18 @@ internal fun DataManagementScreen(
                             viewModel.deleteAllFinancialData()
                         }
                     }
-                ) { Text("Delete Everything", color = MaterialTheme.colorScheme.error) }
+                ) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_delete_everything), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { showConfirmDeleteAll = false }) { Text("Cancel") }
+                TextButton(onClick = { showConfirmDeleteAll = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
             }
         )
     }
 
     if (showPinForDelete) {
         PinChallengeDialog(
-            title = "Authorize Financial Data Wipe",
-            subtitle = "Enter your 6-digit App Lock PIN to confirm deleting all financial records.",
+            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_authorize_financial_data_wipe),
+            subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_enter_your_6_digit_app_lock_pin_to_c),
             onVerifyPin = onVerifyPin,
             onVerified = {
                 showPinForDelete = false
@@ -488,7 +488,7 @@ private fun BackupPasswordCreateDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Encrypt Backup") },
+        title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_encrypt_backup)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -498,14 +498,14 @@ private fun BackupPasswordCreateDialog(
                 OutlinedTextField(
                     value = pwd,
                     onValueChange = { pwd = it; error = null },
-                    label = { Text("Backup Password") },
+                    label = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_backup_password)) },
                     visualTransformation = PasswordVisualTransformation(),
                     singleLine = true
                 )
                 OutlinedTextField(
                     value = confirm,
                     onValueChange = { confirm = it; error = null },
-                    label = { Text("Confirm Password") },
+                    label = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_confirm_password)) },
                     visualTransformation = PasswordVisualTransformation(),
                     singleLine = true
                 )
@@ -523,10 +523,10 @@ private fun BackupPasswordCreateDialog(
                         error = "Passwords do not match."
                     else -> onConfirm(pwd.toCharArray())
                 }
-            }) { Text("Choose Destination") }
+            }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_choose_destination)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
         }
     )
 }
@@ -543,7 +543,7 @@ private fun BackupPasswordUnlockDialog(
     var pwd by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Decrypt Backup") },
+        title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_decrypt_backup)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -554,7 +554,7 @@ private fun BackupPasswordUnlockDialog(
                 OutlinedTextField(
                     value = pwd,
                     onValueChange = { pwd = it },
-                    label = { Text("Backup Password") },
+                    label = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_backup_password)) },
                     visualTransformation = PasswordVisualTransformation(),
                     singleLine = true
                 )
@@ -565,11 +565,11 @@ private fun BackupPasswordUnlockDialog(
         },
         confirmButton = {
             TextButton(onClick = { onDecrypt(pwd.toCharArray()) }, enabled = pwd.isNotEmpty()) {
-                Text("Unlock & Preview")
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_unlock_preview))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
         }
     )
 }
@@ -601,7 +601,7 @@ private fun PinChallengeDialog(
                             error = null
                         }
                     },
-                    label = { Text("6-digit App PIN") },
+                    label = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_6_digit_app_pin)) },
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                     singleLine = true
@@ -622,10 +622,10 @@ private fun PinChallengeDialog(
                         if (ok) onVerified() else error = "Incorrect PIN. Try again."
                     }
                 }
-            ) { Text("Verify") }
+            ) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_verify)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
         }
     )
 }

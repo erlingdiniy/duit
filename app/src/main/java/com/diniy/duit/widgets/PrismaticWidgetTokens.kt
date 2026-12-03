@@ -265,7 +265,7 @@ internal fun WidgetHeaderBar(
             Spacer(GlanceModifier.width(5.dp))
             Image(
                 provider = ImageProvider(R.drawable.ic_solar_lock),
-                contentDescription = "Protected by App Lock",
+                contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_protected_by_app_lock),
                 colorFilter = ColorFilter.tint(theme.textSecondary),
                 modifier = GlanceModifier.size(12.dp)
             )

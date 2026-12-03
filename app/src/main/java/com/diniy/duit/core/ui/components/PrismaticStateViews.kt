@@ -212,7 +212,7 @@ fun PrismaticErrorBanner(
         contentPadding = PaddingValues(16.dp)
     ) {
         Text(
-            text = "Unable to complete action",
+            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_unable_to_complete_action),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.error
         )
@@ -227,14 +227,14 @@ fun PrismaticErrorBanner(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (onRetry != null) {
                     PrismaticButton(
-                        text = "Retry",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_retry),
                         onClick = onRetry,
                         variant = PrismaticButtonVariant.Secondary
                     )
                 }
                 if (onDismiss != null) {
                     PrismaticButton(
-                        text = "Dismiss",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_dismiss),
                         onClick = onDismiss,
                         variant = PrismaticButtonVariant.Ghost
                     )
@@ -267,19 +267,19 @@ fun SamplePreviewBanner(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Preview Mode",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_preview_mode),
                     style = MaterialTheme.typography.titleSmall,
                     color = glass.cautionText
                 )
                 Text(
-                    text = "Showing sample figures only. Your saved data stays untouched.",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_showing_sample_figures_only_your_sav),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Spacer(Modifier.width(12.dp))
             PrismaticButton(
-                text = "Exit",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_exit),
                 onClick = onExitPreview,
                 variant = PrismaticButtonVariant.Secondary
             )

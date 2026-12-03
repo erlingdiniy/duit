@@ -59,8 +59,8 @@ fun AddWalletSheet(
     val effectiveExcludedFromSafe = excludeFromSafe || selectedType == WalletType.SAVINGS || !includeInTotal
 
     PrismaticModalBottomSheet(
-        title = "Add Wallet",
-        subtitle = "Track balances in Malaysian Ringgit (MYR) offline on your device.",
+        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_wallet),
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_track_balances_in_malaysian_ringgit_),
         onDismissRequest = onDismiss
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -70,13 +70,13 @@ fun AddWalletSheet(
                     name = it
                     errorMessage = null
                 },
-                label = "Wallet name",
-                placeholder = "e.g. Maybank Savings, Cash, TNG"
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_wallet_name),
+                placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_e_g_maybank_savings_cash_tng)
             )
 
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "Wallet type",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_wallet_type),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -101,7 +101,7 @@ fun AddWalletSheet(
                     openingBalance = it
                     errorMessage = null
                 },
-                label = "Opening balance",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_opening_balance),
                 supportingText = "Optional starting balance. Leave blank to start at RM 0.00.",
                 errorText = errorMessage
             )
@@ -123,12 +123,12 @@ fun AddWalletSheet(
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Include in Total Balance",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_include_in_total_balance),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Uncheck to keep this wallet hidden from your overall balance.",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_uncheck_to_keep_this_wallet_hidden_f),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -157,12 +157,12 @@ fun AddWalletSheet(
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Exclude from Safe to Spend",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_exclude_from_safe_to_spend),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Savings vaults are automatically held separate from spendable cash.",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_savings_vaults_are_automatically_hel),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -176,13 +176,13 @@ fun AddWalletSheet(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 PrismaticButton(
-                    text = "Cancel",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel),
                     onClick = onDismiss,
                     variant = PrismaticButtonVariant.Secondary,
                     modifier = Modifier.weight(1f)
                 )
                 PrismaticButton(
-                    text = "Save Wallet",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_save_wallet),
                     onClick = {
                         val accent = when (selectedType) {
                             WalletType.BANK -> PrismaticAccentToken.AQUA

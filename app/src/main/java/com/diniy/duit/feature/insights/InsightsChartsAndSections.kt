@@ -197,7 +197,7 @@ fun FinancialOverviewHeroCard(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text("Net cash flow", style = type.cardTitle.copy(fontSize = 15.sp), color = colors.secondaryText)
+                            Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_net_cash_flow), style = type.cardTitle.copy(fontSize = 15.sp), color = colors.secondaryText)
                             Text(
                                 text = "${DateTimeFormatters.formatEpochDay(resolved.startEpochDay)} – ${DateTimeFormatters.formatEpochDay(resolved.endEpochDayInclusive)}",
                                 style = type.caption,
@@ -275,7 +275,7 @@ fun FinancialOverviewHeroCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Income", style = type.caption, color = colors.secondaryText)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_income), style = type.caption, color = colors.secondaryText)
                     Spacer(Modifier.height(4.dp))
                     CandyMoneyText(maskedBalance(overview.totalIncomeSen), type.cardBalance.copy(fontSize = 22.sp), colors.income)
                 }
@@ -287,7 +287,7 @@ fun FinancialOverviewHeroCard(
                         .background(colors.divider)
                 )
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Expenses", style = type.caption, color = colors.secondaryText)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_expenses), style = type.caption, color = colors.secondaryText)
                     Spacer(Modifier.height(4.dp))
                     CandyMoneyText(maskedBalance(overview.totalExpenseSen), type.cardBalance.copy(fontSize = 22.sp), colors.primaryText)
                 }
@@ -304,19 +304,19 @@ fun FinancialOverviewHeroCard(
                     modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
                     horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
-                    InsightMetric(label = "Savings rate", modifier = Modifier.weight(1f)) {
+                    InsightMetric(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_savings_rate), modifier = Modifier.weight(1f)) {
                         CandyProgressRing(fraction = savingsFraction, tone = CandyTone.Sunny, size = 44.dp, stroke = 5.dp) {
                             Text(if (masked) "••" else overview.savingsRateDisplay, style = type.caption.copy(fontSize = 11.sp), color = colors.primaryText, maxLines = 1)
                         }
                     }
                     InsightMiniStat(
-                        label = "Avg / day",
+                        label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_avg_day),
                         value = if (resolved.elapsedDays > 0L) maskedBalance(overview.avgDailySpendingSen) else "—",
                         color = colors.primaryText,
                         modifier = Modifier.weight(1f)
                     )
                     InsightMiniStat(
-                        label = "Safe to spend",
+                        label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_safe_to_spend),
                         value = maskedBalance(overview.safeToSpendSen),
                         color = if (overview.safeToSpendSen < 0L) colors.warning else colors.income,
                         modifier = Modifier.weight(1f)
@@ -368,7 +368,7 @@ fun FinancialOverviewHeroCard(
             Column(Modifier.padding(18.dp)) {
                 Row(verticalAlignment = Alignment.Top) {
                     Column(Modifier.weight(1f)) {
-                        Text("Net cash flow", style = type.cardTitle.copy(fontSize = 18.sp), color = heroInk)
+                        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_net_cash_flow), style = type.cardTitle.copy(fontSize = 18.sp), color = heroInk)
                         Text(
                             text = "${DateTimeFormatters.formatEpochDay(resolved.startEpochDay)} – ${DateTimeFormatters.formatEpochDay(resolved.endEpochDayInclusive)}",
                             style = type.caption,
@@ -427,7 +427,7 @@ fun FinancialOverviewHeroCard(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             InsightStatBubble(
-                label = "Income",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_income),
                 value = maskedBalance(overview.totalIncomeSen),
                 valueColor = colors.income,
                 icon = Icons.Rounded.ArrowDownward,
@@ -436,7 +436,7 @@ fun FinancialOverviewHeroCard(
                 modifier = Modifier.weight(1f).fillMaxHeight()
             )
             InsightStatBubble(
-                label = "Expenses",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_expenses),
                 value = maskedBalance(overview.totalExpenseSen),
                 valueColor = colors.primaryText,
                 icon = Icons.Rounded.ArrowUpward,
@@ -455,19 +455,19 @@ fun FinancialOverviewHeroCard(
                 .height(IntrinsicSize.Max),
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
-            InsightMetric(label = "Savings rate", modifier = Modifier.weight(1f)) {
+            InsightMetric(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_savings_rate), modifier = Modifier.weight(1f)) {
                 CandyProgressRing(fraction = savingsFraction, tone = CandyTone.Sunny, size = 46.dp, stroke = 6.dp) {
                     Text(if (masked) "••" else overview.savingsRateDisplay, style = type.caption.copy(fontSize = 12.sp), color = colors.primaryText, maxLines = 1)
                 }
             }
             InsightMiniStat(
-                label = "Avg / day",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_avg_day),
                 value = if (resolved.elapsedDays > 0L) maskedBalance(overview.avgDailySpendingSen) else "—",
                 color = colors.primaryText,
                 modifier = Modifier.weight(1f)
             )
             InsightMiniStat(
-                label = "Safe to spend",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_safe_to_spend),
                 value = maskedBalance(overview.safeToSpendSen),
                 color = if (overview.safeToSpendSen < 0L) colors.warning else colors.income,
                 modifier = Modifier.weight(1f)
@@ -601,13 +601,13 @@ fun SmartInsightsCard(
                     modifier = Modifier.size(18.dp)
                 )
                 Text(
-                    text = "Smart Insights",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_smart_insights),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
             PrismaticBadge(
-                label = "On-device rules",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_on_device_rules),
                 containerColor = glass.lavenderContainer,
                 contentColor = glass.onLavenderContainer
             )
@@ -617,7 +617,7 @@ fun SmartInsightsCard(
 
         if (insights.isEmpty()) {
             Text(
-                text = "Observations will appear here once transactions, savings movements, budgets, or obligations are recorded.",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_observations_will_appear_here_once_t),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -699,8 +699,8 @@ fun IncomeVsExpensesChartCard(
         shape = RoundedCornerShape(30.dp),
         contentPadding = PaddingValues(18.dp)
     ) {
-        Text("Income vs expenses", style = type.sectionHeading, color = colors.primaryText)
-        Text("Monthly cashflow · transfers excluded", style = type.caption, color = colors.secondaryText)
+        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_income_vs_expenses), style = type.sectionHeading, color = colors.primaryText)
+        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_monthly_cashflow_transfers_excluded), style = type.caption, color = colors.secondaryText)
 
         Spacer(Modifier.height(12.dp))
 
@@ -917,7 +917,7 @@ fun SpendingBreakdownDonutCard(
         shape = RoundedCornerShape(30.dp),
         contentPadding = PaddingValues(18.dp)
     ) {
-        Text("Spending breakdown", style = type.sectionHeading, color = colors.primaryText)
+        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_spending_breakdown), style = type.sectionHeading, color = colors.primaryText)
         Text("$periodLabel · tap a category for its transactions", style = type.caption, color = colors.secondaryText)
 
         Spacer(Modifier.height(14.dp))
@@ -969,7 +969,7 @@ fun SpendingBreakdownDonutCard(
                     }
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(120.dp)) {
-                    Text("Spent", style = type.caption, color = colors.secondaryText)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_spent), style = type.caption, color = colors.secondaryText)
                     CandyMoneyText(maskedBalance(totalExpenseSen), type.cardBalance, colors.primaryText, minorScale = 0.55f)
                     Text(
                         "${categories.size} categor${if (categories.size == 1) "y" else "ies"}",
@@ -1124,7 +1124,7 @@ fun CategoryTransactionsSheet(
         }
         Spacer(Modifier.height(14.dp))
         PrismaticButton(
-            text = "Close",
+            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_close),
             onClick = onDismiss,
             variant = PrismaticButtonVariant.Secondary,
             modifier = Modifier.fillMaxWidth()
@@ -1151,12 +1151,12 @@ fun SavingsAnalyticsCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Savings Analytics",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_savings_analytics),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "Protected savings, goal allocations & growth",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_protected_savings_goal_allocations_g),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1177,7 +1177,7 @@ fun SavingsAnalyticsCard(
         ) {
             Column {
                 Text(
-                    text = "Total Protected Savings",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_total_protected_savings),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1216,7 +1216,7 @@ fun SavingsAnalyticsCard(
                 modifier = Modifier.weight(1f)
             )
             MetricTile(
-                label = "Net Period Change",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_net_period_change),
                 value = maskedBalance(savingsAnalytics.periodNetSavingsSen, includePlusSign = true),
                 valueColor = if (savingsAnalytics.periodNetSavingsSen >= 0L) glass.positiveText else glass.cautionText,
                 modifier = Modifier.weight(1f)
@@ -1227,7 +1227,7 @@ fun SavingsAnalyticsCard(
 
         if (savingsAnalytics.hasMovementHistory && savingsAnalytics.monthlyTrend.isNotEmpty()) {
             Text(
-                text = "Protected Savings Balance Trend (6M)",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_protected_savings_balance_trend_6m),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -1235,7 +1235,7 @@ fun SavingsAnalyticsCard(
             SavingsSparkline(points = savingsAnalytics.monthlyTrend)
         } else {
             Text(
-                text = "Savings growth trends appear as you transfer or allocate funds into protected savings over time.",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_savings_growth_trends_appear_as_you_),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -1360,7 +1360,7 @@ fun BudgetPerformanceCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Budget Performance",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_budget_performance),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -1393,7 +1393,7 @@ fun BudgetPerformanceCard(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 MetricTile(
-                    label = "Budget vs Actual",
+                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_budget_vs_actual),
                     value = "${maskedBalance(overview.effectiveCoveredSpentSen)} / ${maskedBalance(overview.effectiveLimitSen)}",
                     valueColor = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f)
@@ -1539,7 +1539,7 @@ fun CommitmentsAndDebtAnalyticsCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Commitments & Debt Analytics",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_commitments_debt_analytics),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -1563,13 +1563,13 @@ fun CommitmentsAndDebtAnalyticsCard(
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             MetricTile(
-                label = "Current Cycle Reserved",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_current_cycle_reserved),
                 value = maskedBalance(overview.currentCycleReservedSen),
                 valueColor = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
             )
             MetricTile(
-                label = "Upcoming Future Bills",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_upcoming_future_bills),
                 value = maskedBalance(overview.upcomingFutureBillsSen),
                 valueColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f)
@@ -1583,13 +1583,13 @@ fun CommitmentsAndDebtAnalyticsCard(
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             MetricTile(
-                label = "Total PayLater Outstanding",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_total_paylater_outstanding),
                 value = maskedBalance(overview.payLaterOutstandingSen),
                 valueColor = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
             )
             MetricTile(
-                label = "Next PayLater Instalment",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_next_paylater_instalment),
                 value = maskedBalance(overview.nextPayLaterInstalmentSen),
                 valueColor = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
@@ -1618,7 +1618,7 @@ fun CommitmentsAndDebtAnalyticsCard(
 
         Spacer(Modifier.height(10.dp))
         Text(
-            text = "Outstanding debt and PayLater balances become expenses only when an actual payment transaction is recorded.",
+            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_outstanding_debt_and_paylater_balanc),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

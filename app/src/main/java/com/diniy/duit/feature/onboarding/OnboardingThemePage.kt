@@ -66,14 +66,14 @@ fun OnboardingThemePage(
             .verticalScroll(rememberScrollState())
             .padding(vertical = 8.dp)
     ) {
-        Text("Make it yours", style = typography.screenHeading, color = colors.primaryText)
+        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_make_it_yours), style = typography.screenHeading, color = colors.primaryText)
         Text(
             "Pick a look. You can change it any time in Settings › Appearance.",
             style = typography.supportingInfo,
             color = colors.secondaryText
         )
         Spacer(Modifier.height(16.dp))
-        Text("Appearance", style = typography.cardTitle, color = colors.primaryText)
+        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_appearance), style = typography.cardTitle, color = colors.primaryText)
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             listOf(ThemeMode.SYSTEM to "Follow system", ThemeMode.LIGHT to "Light", ThemeMode.DARK to "Dark").forEach { (mode, label) ->
@@ -168,14 +168,14 @@ private fun ThemePreview(theme: VisualTheme, dark: Boolean) {
                             .clip(RoundedCornerShape(50))
                             .background(c.primaryAction)
                             .padding(horizontal = 14.dp, vertical = 5.dp)
-                    ) { Text("Income", style = t.caption, color = c.onPrimaryAction) }
+                    ) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_income), style = t.caption, color = c.onPrimaryAction) }
                     Box(
                         Modifier
                             .heightIn(min = 26.dp)
                             .clip(RoundedCornerShape(50))
                             .background(c.coral)
                             .padding(horizontal = 14.dp, vertical = 5.dp)
-                    ) { Text("Expense", style = t.caption, color = c.onCoral) }
+                    ) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_expense), style = t.caption, color = c.onCoral) }
                 }
             }
         }

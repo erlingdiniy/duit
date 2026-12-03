@@ -732,25 +732,25 @@ fun DuitAppShell(
             route = DuitRoute.HOME,
             label = stringResource(R.string.nav_home),
             iconRes = R.drawable.ic_solar_home,
-            contentDescription = "Home dashboard"
+            contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_home_dashboard)
         ),
         PrismaticNavItem(
             route = DuitRoute.ACTIVITY,
             label = stringResource(R.string.nav_activity),
             iconRes = R.drawable.ic_solar_activity,
-            contentDescription = "Activity ledger"
+            contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_activity_ledger)
         ),
         PrismaticNavItem(
             route = DuitRoute.PLANNING,
             label = stringResource(R.string.nav_planning),
             iconRes = R.drawable.ic_solar_planning,
-            contentDescription = "Planning and commitments"
+            contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_planning_and_commitments)
         ),
         PrismaticNavItem(
             route = DuitRoute.INSIGHTS,
             label = stringResource(R.string.nav_insights),
             iconRes = R.drawable.ic_solar_insights,
-            contentDescription = "Financial insights"
+            contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_financial_insights)
         )
     )
 

@@ -114,7 +114,7 @@ internal fun LazyListScope.smartCardsTool() = item(key = "cards") {
     val monthStart = today.withDayOfMonth(1)
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Caption("Cards are tracked inside duit. only: last 4 digits, never the full number, CVV or PIN. Limits here are your own tracking limits, not bank limits. duit. does not connect to your bank.")
+        Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_cards_are_tracked_inside_duit_only_l))
         // Reminders first: payments due and cards expiring soon.
         val reminders = cards.mapNotNull { card ->
             val es = entries.filter { it.cardId == card.id }
@@ -133,7 +133,7 @@ internal fun LazyListScope.smartCardsTool() = item(key = "cards") {
                 onSave = { card -> scope.launch { runCatching { repo.saveCard(card) }.onSuccess { editing = null; error = null }.onFailure { error = it.message } } },
                 onCancel = { editing = null }, error = error)
         } else {
-            PrismaticButton(text = "Add card", modifier = Modifier.fillMaxWidth(), onClick = { editing = -1L; error = null })
+            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_card), modifier = Modifier.fillMaxWidth(), onClick = { editing = -1L; error = null })
         }
 
         if (cards.isNotEmpty()) {
@@ -174,7 +174,7 @@ internal fun LazyListScope.smartCardsTool() = item(key = "cards") {
                 ResultCard("${card.name} •••• ${card.last4}", rows, note = if ((CardLedger.limitUsageBps(card, es, today) ?: 0) >= 10_000) "You've reached your own monthly limit for this card." else null)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PrismaticButton(text = if (openCard == card.id) "Close" else "Add / history", variant = PrismaticButtonVariant.Secondary, modifier = Modifier.weight(1f), onClick = { openCard = if (openCard == card.id) null else card.id })
-                    PrismaticButton(text = "Edit", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = { editing = card.id; error = null })
+                    PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_edit), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = { editing = card.id; error = null })
                 }
                 if (openCard == card.id) {
                     CardEntryForm(card, wallets.map { it.id to it.name }, categories.filter { it.type == TransactionType.EXPENSE && !it.isArchived }.map { it.id to it.name }) { kind, amount, merchant, cat, payFrom ->
@@ -190,7 +190,7 @@ internal fun LazyListScope.smartCardsTool() = item(key = "cards") {
                         val k = EntryKind.of(e.kind)
                         HubRow("${k?.label ?: e.kind} · ${if (k == EntryKind.POINTS) "${e.amount} pts" else money(e.amount)}", "${LocalDate.ofEpochDay(e.epochDay)}${if (e.merchant.isNotBlank()) " · ${e.merchant}" else ""}${if (e.submissionId?.startsWith("auto:") == true) " · from notification" else ""}") {}
                     }
-                    PrismaticButton(text = "Archive card", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { scope.launch { repo.archive(card); openCard = null } })
+                    PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_archive_card), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { scope.launch { repo.archive(card); openCard = null } })
                 }
             }
         }
@@ -241,7 +241,7 @@ private fun CardForm(existing: CardEntity?, wallets: List<Pair<Long, String>>, d
         if (kind != CardKind.CREDIT) {
             PrismaticButton(text = "Spends from: ${wallets.getOrNull(walletIndex)?.second ?: "Choose wallet"}", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = wallets.isNotEmpty(),
                 onClick = { walletIndex = (walletIndex + 1) % wallets.size })
-            Caption("The card uses this wallet's balance, so nothing is counted twice.")
+            Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_the_card_uses_this_wallet_s_balance_))
         } else {
             PrismaticMoneyField(limit, { limit = it }, "Credit limit")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -252,14 +252,14 @@ private fun CardForm(existing: CardEntity?, wallets: List<Pair<Long, String>>, d
             if (debts.isNotEmpty()) {
                 PrismaticButton(text = "Replaces debt record: ${debts.getOrNull(debtIndex)?.second ?: "None"}", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(),
                     onClick = { debtIndex = if (debtIndex + 1 >= debts.size) -1 else debtIndex + 1 })
-                Caption("If you already track this card as a debt in Planning, pick it so net worth counts it only once, through the card.")
+                Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_if_you_already_track_this_card_as_a_))
             }
         }
         PrismaticMoneyField(monthly, { monthly = it }, "My monthly limit (optional, tracking only)")
         PercentField(cashback, { cashback = it }, "Cashback rate (optional)")
         error?.let { Text(it, color = SpatialTheme.colors.expense, style = SpatialTheme.typography.caption) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PrismaticButton(text = "Save", modifier = Modifier.weight(1f), onClick = {
+            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_save), modifier = Modifier.weight(1f), onClick = {
                 val (mm, yy) = expiry.split("/").let { p -> p.getOrNull(0)?.toIntOrNull() to p.getOrNull(1)?.toIntOrNull()?.let { if (it < 100) 2000 + it else it } }
                 onSave(CardEntity(existing?.id ?: 0, name.trim(), kind, bank.trim(), network, last4, mm, yy, color,
                     if (kind == CardKind.CREDIT) null else wallets.getOrNull(walletIndex)?.first,
@@ -268,7 +268,7 @@ private fun CardForm(existing: CardEntity?, wallets: List<Pair<Long, String>>, d
                     if (kind == CardKind.CREDIT) dueDays.toIntOrNull() ?: 20 else null, bps(minPct) ?: 500, 5_000,
                     sen(monthly)?.takeIf { it > 0 }, bps(cashback) ?: 0, false, existing?.createdAtEpochMs ?: 0))
             })
-            PrismaticButton(text = "Cancel", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = onCancel)
+            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = onCancel)
         }
     }
 }
@@ -301,9 +301,9 @@ private fun CardEntryForm(card: CardEntity, wallets: List<Pair<Long, String>>, c
         if (k == EntryKind.REPAYMENT) {
             PrismaticButton(text = "Paid from: ${wallets.getOrNull(walletIndex)?.second ?: "Add a wallet"}", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = wallets.size > 1,
                 onClick = { walletIndex = (walletIndex + 1) % wallets.size })
-            Caption("This takes the money out of that wallet and lowers what you owe on the card.")
+            Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_this_takes_the_money_out_of_that_wal))
         }
-        if (card.kind != CardKind.CREDIT && k != EntryKind.POINTS) Caption("Recorded on the linked wallet, so its balance stays the single source of truth.")
+        if (card.kind != CardKind.CREDIT && k != EntryKind.POINTS) Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_recorded_on_the_linked_wallet_so_its))
         PrismaticButton(text = "Add ${k.label.lowercase()}", modifier = Modifier.fillMaxWidth(), onClick = {
             val a = if (k == EntryKind.POINTS) amount.toLongOrNull() else sen(amount)
             if (a == null || a <= 0) return@PrismaticButton

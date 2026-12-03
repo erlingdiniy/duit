@@ -112,7 +112,7 @@ fun CommitmentEditorSheet(
 
     PrismaticModalBottomSheet(
         title = if (existing == null) "New Commitment" else "Edit Commitment",
-        subtitle = "Track rent, bills, subscriptions & insurance. Balances only change when paid.",
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_track_rent_bills_subscriptions_insur),
         onDismissRequest = onDismiss
     ) {
         if (errorText != null) {
@@ -123,22 +123,22 @@ fun CommitmentEditorSheet(
         PrismaticTextField(
             value = title,
             onValueChange = { title = it; errorText = null },
-            label = "Commitment name",
-            placeholder = "e.g., Home Rent, Unifi, Car Insurance",
+            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_commitment_name),
+            placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_e_g_home_rent_unifi_car_insurance),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next)
         )
         Spacer(Modifier.height(10.dp))
         PrismaticTextField(
             value = amountInput,
             onValueChange = { amountInput = it; errorText = null },
-            label = "Amount",
+            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_amount),
             placeholder = "139.00",
             prefixText = "RM ",
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next)
         )
         Spacer(Modifier.height(12.dp))
 
-        Text("Due date", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_due_date), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(6.dp))
         PrismaticButton(
             text = DateTimeFormatters.formatEpochDay(dueDateEpochDay),
@@ -148,7 +148,7 @@ fun CommitmentEditorSheet(
         )
         Spacer(Modifier.height(12.dp))
 
-        Text("Frequency", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_frequency), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(6.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             CommitmentFrequency.entries.forEach { freq ->
@@ -164,20 +164,20 @@ fun CommitmentEditorSheet(
             PrismaticTextField(
                 value = customDaysInput,
                 onValueChange = { customDaysInput = it; errorText = null },
-                label = "Every N days",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_every_n_days),
                 placeholder = "30",
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next)
             )
         }
         Spacer(Modifier.height(12.dp))
 
-        Text("Category", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_category), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(6.dp))
         if (expenseCategories.isEmpty()) {
             PrismaticTextField(
                 value = selectedCategoryName,
                 onValueChange = { selectedCategoryName = it },
-                label = "Category name"
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_category_name)
             )
         } else {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -195,15 +195,15 @@ fun CommitmentEditorSheet(
         PrismaticTextField(
             value = note,
             onValueChange = { note = it },
-            label = "Notes (optional)",
-            placeholder = "Account ref, auto-debit reminder",
+            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_notes),
+            placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_account_ref_auto_debit_reminder),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done)
         )
 
         Spacer(Modifier.height(18.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             PrismaticButton(
-                text = "Cancel",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel),
                 onClick = onDismiss,
                 variant = PrismaticButtonVariant.Secondary,
                 enabled = !isSubmitting,
@@ -274,9 +274,9 @@ fun CommitmentEditorSheet(
                         dueDateEpochDay = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toEpochDay()
                     }
                     showDatePicker = false
-                }) { Text("Select") }
+                }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_select)) }
             },
-            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) } }
         ) { DatePicker(state = state) }
     }
 }
@@ -363,7 +363,7 @@ fun CommitmentDetailSheet(
             Spacer(Modifier.height(12.dp))
             if (!showPayForm) {
                 PrismaticButton(
-                    text = "Record Payment",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_record_payment),
                     onClick = {
                         payAmountInput = MyrFormatter.formatInputValue(summary.remainingSen)
                         showPayForm = true
@@ -376,7 +376,7 @@ fun CommitmentDetailSheet(
                     tier = GlassCardTier.Muted,
                     contentPadding = PaddingValues(14.dp)
                 ) {
-                    Text("Pay from wallet", style = MaterialTheme.typography.labelLarge)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_pay_from_wallet), style = MaterialTheme.typography.labelLarge)
                     Spacer(Modifier.height(6.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         activeWallets.forEach { w ->
@@ -391,7 +391,7 @@ fun CommitmentDetailSheet(
                     PrismaticTextField(
                         value = payAmountInput,
                         onValueChange = { payAmountInput = it; errorText = null },
-                        label = "Payment amount (partial or full)",
+                        label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_payment_amount_partial_or_full),
                         prefixText = "RM ",
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                     )
@@ -399,19 +399,19 @@ fun CommitmentDetailSheet(
                     PrismaticTextField(
                         value = payNote,
                         onValueChange = { payNote = it },
-                        label = "Payment note (optional)"
+                        label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_payment_note_optional)
                     )
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         PrismaticButton(
-                            text = "Cancel",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel),
                             onClick = { showPayForm = false },
                             variant = PrismaticButtonVariant.Secondary,
                             enabled = !isSubmitting,
                             modifier = Modifier.weight(1f)
                         )
                         PrismaticButton(
-                            text = "Confirm Pay",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_confirm_pay),
                             isLoading = isSubmitting,
                             enabled = !isSubmitting,
                             onClick = {
@@ -451,13 +451,13 @@ fun CommitmentDetailSheet(
             HorizontalDivider(color = glass.glassBorderSubtle)
             Spacer(Modifier.height(10.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                PrismaticButton(text = "Edit", onClick = onEdit, variant = PrismaticButtonVariant.Secondary)
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_edit), onClick = onEdit, variant = PrismaticButtonVariant.Secondary)
                 PrismaticButton(
                     text = if (c.isArchived) "Restore" else "Archive",
                     onClick = { onToggleArchive(c.id, !c.isArchived) { errorText = it } },
                     variant = PrismaticButtonVariant.Ghost
                 )
-                PrismaticButton(text = "Delete", onClick = { showDeleteConfirm = true }, variant = PrismaticButtonVariant.Ghost)
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_delete), onClick = { showDeleteConfirm = true }, variant = PrismaticButtonVariant.Ghost)
             }
         }
     }
@@ -466,11 +466,11 @@ fun CommitmentDetailSheet(
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text("Delete \"${c.title}\"?") },
-            text = { Text("Removes this commitment definition and its link records. Past ledger transactions remain in Activity.") },
+            text = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_removes_this_commitment_definition_a)) },
             confirmButton = {
-                TextButton(onClick = { showDeleteConfirm = false; onDelete(c.id) { errorText = it } }) { Text("Delete") }
+                TextButton(onClick = { showDeleteConfirm = false; onDelete(c.id) { errorText = it } }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_delete)) }
             },
-            dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) } }
         )
     }
 }
@@ -515,7 +515,7 @@ fun PayLaterEditorSheet(
 
     PrismaticModalBottomSheet(
         title = if (existing == null) "New PayLater Plan" else "Edit PayLater Plan",
-        subtitle = "Track instalments, admin fees/interest & upcoming payments.",
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_track_instalments_admin_fees_interes),
         onDismissRequest = onDismiss
     ) {
         if (errorText != null) {
@@ -526,11 +526,11 @@ fun PayLaterEditorSheet(
         PrismaticTextField(
             value = title,
             onValueChange = { title = it; errorText = null },
-            label = "Purchase item / description",
-            placeholder = "e.g., Monitor, Shoes, Electronics"
+            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_purchase_item_description),
+            placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_e_g_monitor_shoes_electronics)
         )
         Spacer(Modifier.height(10.dp))
-        Text("Provider", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_provider), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(6.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PayLaterProviderPreset.entries.forEach { preset ->
@@ -546,8 +546,8 @@ fun PayLaterEditorSheet(
             PrismaticTextField(
                 value = customProvider,
                 onValueChange = { customProvider = it; errorText = null },
-                label = "Custom provider name",
-                placeholder = "e.g., Pace, AEON Credit"
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_custom_provider_name),
+                placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_e_g_pace_aeon_credit)
             )
         }
 
@@ -555,7 +555,7 @@ fun PayLaterEditorSheet(
         PrismaticTextField(
             value = purchaseInput,
             onValueChange = { purchaseInput = it; errorText = null },
-            label = "Purchase amount",
+            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_purchase_amount),
             prefixText = "RM ",
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
         )
@@ -563,7 +563,7 @@ fun PayLaterEditorSheet(
         PrismaticTextField(
             value = feeInput,
             onValueChange = { feeInput = it; errorText = null },
-            label = "Processing fee / interest",
+            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_processing_fee_interest),
             prefixText = "RM ",
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
         )
@@ -572,13 +572,13 @@ fun PayLaterEditorSheet(
             PrismaticTextField(
                 value = instalmentCountInput,
                 onValueChange = { instalmentCountInput = it; errorText = null },
-                label = "Instalments",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_instalments),
                 placeholder = "3",
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.weight(1f)
             )
             Column(modifier = Modifier.weight(1.3f)) {
-                Text("First due date", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_first_due_date), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(4.dp))
                 PrismaticButton(
                     text = DateTimeFormatters.formatEpochDay(firstDueEpochDay),
@@ -589,7 +589,7 @@ fun PayLaterEditorSheet(
             }
         }
         Spacer(Modifier.height(10.dp))
-        PrismaticTextField(value = note, onValueChange = { note = it }, label = "Notes (optional)")
+        PrismaticTextField(value = note, onValueChange = { note = it }, label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_notes))
 
         Spacer(Modifier.height(12.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -606,7 +606,7 @@ fun PayLaterEditorSheet(
 
         Spacer(Modifier.height(16.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            PrismaticButton(text = "Cancel", onClick = onDismiss, variant = PrismaticButtonVariant.Secondary, enabled = !isSubmitting, modifier = Modifier.weight(1f))
+            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel), onClick = onDismiss, variant = PrismaticButtonVariant.Secondary, enabled = !isSubmitting, modifier = Modifier.weight(1f))
             PrismaticButton(
                 text = if (existing == null) "Save Plan" else "Save Changes",
                 isLoading = isSubmitting,
@@ -662,9 +662,9 @@ fun PayLaterEditorSheet(
                         firstDueEpochDay = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toEpochDay()
                     }
                     showDatePicker = false
-                }) { Text("Select") }
+                }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_select)) }
             },
-            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) } }
         ) { DatePicker(state = state) }
     }
 }
@@ -752,7 +752,7 @@ fun PayLaterDetailSheet(
                         modifier = Modifier.weight(1.4f)
                     )
                     PrismaticButton(
-                        text = "Pay Full",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_pay_full),
                         onClick = {
                             amountInput = MyrFormatter.formatInputValue(summary.outstandingSen)
                             showPayForm = true
@@ -763,7 +763,7 @@ fun PayLaterDetailSheet(
                 }
             } else {
                 PrismaticGlassCard(modifier = Modifier.fillMaxWidth(), tier = GlassCardTier.Muted, contentPadding = PaddingValues(14.dp)) {
-                    Text("Pay from wallet", style = MaterialTheme.typography.labelLarge)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_pay_from_wallet), style = MaterialTheme.typography.labelLarge)
                     Spacer(Modifier.height(6.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         activeWallets.forEach { w ->
@@ -778,17 +778,17 @@ fun PayLaterDetailSheet(
                     PrismaticTextField(
                         value = amountInput,
                         onValueChange = { amountInput = it; errorText = null },
-                        label = "Amount (partial, instalment, or early settlement)",
+                        label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_amount_partial_instalment_or_early_s),
                         prefixText = "RM ",
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                     )
                     Spacer(Modifier.height(8.dp))
-                    PrismaticTextField(value = payNote, onValueChange = { payNote = it }, label = "Note (optional)")
+                    PrismaticTextField(value = payNote, onValueChange = { payNote = it }, label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_note))
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        PrismaticButton(text = "Cancel", onClick = { showPayForm = false }, variant = PrismaticButtonVariant.Secondary, enabled = !isSubmitting, modifier = Modifier.weight(1f))
+                        PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel), onClick = { showPayForm = false }, variant = PrismaticButtonVariant.Secondary, enabled = !isSubmitting, modifier = Modifier.weight(1f))
                         PrismaticButton(
-                            text = "Confirm Pay",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_confirm_pay),
                             isLoading = isSubmitting,
                             enabled = !isSubmitting,
                             onClick = {
@@ -808,7 +808,7 @@ fun PayLaterDetailSheet(
         }
 
         Spacer(Modifier.height(14.dp))
-        Text("Instalment schedule", style = MaterialTheme.typography.titleSmall)
+        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_instalment_schedule), style = MaterialTheme.typography.titleSmall)
         Spacer(Modifier.height(6.dp))
         PrismaticGlassCard(modifier = Modifier.fillMaxWidth(), tier = GlassCardTier.Muted, contentPadding = PaddingValues(12.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -837,13 +837,13 @@ fun PayLaterDetailSheet(
             HorizontalDivider(color = glass.glassBorderSubtle)
             Spacer(Modifier.height(10.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PrismaticButton(text = "Edit", onClick = onEdit, variant = PrismaticButtonVariant.Secondary)
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_edit), onClick = onEdit, variant = PrismaticButtonVariant.Secondary)
                 PrismaticButton(
                     text = if (plan.isArchived) "Restore" else "Archive",
                     onClick = { onToggleArchive(plan.id, !plan.isArchived) { errorText = it } },
                     variant = PrismaticButtonVariant.Ghost
                 )
-                PrismaticButton(text = "Delete", onClick = { showDeleteConfirm = true }, variant = PrismaticButtonVariant.Ghost)
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_delete), onClick = { showDeleteConfirm = true }, variant = PrismaticButtonVariant.Ghost)
             }
         }
     }
@@ -852,11 +852,11 @@ fun PayLaterDetailSheet(
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text("Delete \"${plan.title}\"?") },
-            text = { Text("Removes this PayLater plan record. Past ledger transactions in Activity are untouched.") },
+            text = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_removes_this_paylater_plan_record_pa)) },
             confirmButton = {
-                TextButton(onClick = { showDeleteConfirm = false; onDelete(plan.id) { errorText = it } }) { Text("Delete") }
+                TextButton(onClick = { showDeleteConfirm = false; onDelete(plan.id) { errorText = it } }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_delete)) }
             },
-            dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) } }
         )
     }
 }
@@ -885,7 +885,7 @@ fun DebtEditorSheet(
 
     PrismaticModalBottomSheet(
         title = if (existing == null) "New Debt / Receivable" else "Edit Debt Record",
-        subtitle = "Separate money you owe from money owed to you. Balances update only when settled.",
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_separate_money_you_owe_from_money_ow),
         onDismissRequest = onDismiss
     ) {
         if (errorText != null) {
@@ -908,13 +908,13 @@ fun DebtEditorSheet(
             value = counterparty,
             onValueChange = { counterparty = it; errorText = null },
             label = if (direction == DebtDirection.I_OWE) "Creditor name (who you owe)" else "Debtor name (who owes you)",
-            placeholder = "e.g., Aiman, Bank, Sibling"
+            placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_e_g_aiman_bank_sibling)
         )
         Spacer(Modifier.height(10.dp))
         PrismaticTextField(
             value = amountInput,
             onValueChange = { amountInput = it; errorText = null },
-            label = "Original amount",
+            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_original_amount),
             prefixText = "RM ",
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
         )
@@ -922,8 +922,8 @@ fun DebtEditorSheet(
         PrismaticTextField(
             value = title,
             onValueChange = { title = it },
-            label = "Reason / item (optional)",
-            placeholder = "e.g., Dinner split, Laptop advance"
+            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_reason_item_optional),
+            placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_e_g_dinner_split_laptop_advance)
         )
         Spacer(Modifier.height(10.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -934,7 +934,7 @@ fun DebtEditorSheet(
                 modifier = Modifier.weight(1f)
             )
             if (dueDateEpochDay != null) {
-                PrismaticButton(text = "Clear", onClick = { dueDateEpochDay = null }, variant = PrismaticButtonVariant.Ghost)
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_clear), onClick = { dueDateEpochDay = null }, variant = PrismaticButtonVariant.Ghost)
             }
         }
         if (direction == DebtDirection.I_OWE) {
@@ -942,18 +942,18 @@ fun DebtEditorSheet(
             PrismaticTextField(
                 value = scheduledInput,
                 onValueChange = { scheduledInput = it; errorText = null },
-                label = "Scheduled cycle repayment (optional)",
-                placeholder = "e.g., 200.00 (reserves only when due this cycle)",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_scheduled_cycle_repayment_optional),
+                placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_e_g_200_00_reserves_only_when_due_th),
                 prefixText = "RM ",
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
             )
         }
         Spacer(Modifier.height(10.dp))
-        PrismaticTextField(value = note, onValueChange = { note = it }, label = "Notes (optional)")
+        PrismaticTextField(value = note, onValueChange = { note = it }, label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_notes))
 
         Spacer(Modifier.height(16.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            PrismaticButton(text = "Cancel", onClick = onDismiss, variant = PrismaticButtonVariant.Secondary, enabled = !isSubmitting, modifier = Modifier.weight(1f))
+            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel), onClick = onDismiss, variant = PrismaticButtonVariant.Secondary, enabled = !isSubmitting, modifier = Modifier.weight(1f))
             PrismaticButton(
                 text = if (existing == null) "Save Debt" else "Save Changes",
                 isLoading = isSubmitting,
@@ -1016,9 +1016,9 @@ fun DebtEditorSheet(
                         dueDateEpochDay = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toEpochDay()
                     }
                     showDatePicker = false
-                }) { Text("Select") }
+                }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_select)) }
             },
-            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) } }
         ) { DatePicker(state = state) }
     }
 }
@@ -1126,15 +1126,15 @@ fun DebtDetailSheet(
                     PrismaticTextField(
                         value = amountInput,
                         onValueChange = { amountInput = it; errorText = null },
-                        label = "Amount (partial or full)",
+                        label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_amount_partial_or_full),
                         prefixText = "RM ",
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                     )
                     Spacer(Modifier.height(8.dp))
-                    PrismaticTextField(value = settleNote, onValueChange = { settleNote = it }, label = "Note (optional)")
+                    PrismaticTextField(value = settleNote, onValueChange = { settleNote = it }, label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_note))
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        PrismaticButton(text = "Cancel", onClick = { showSettleForm = false }, variant = PrismaticButtonVariant.Secondary, enabled = !isSubmitting, modifier = Modifier.weight(1f))
+                        PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel), onClick = { showSettleForm = false }, variant = PrismaticButtonVariant.Secondary, enabled = !isSubmitting, modifier = Modifier.weight(1f))
                         PrismaticButton(
                             text = if (isOwe) "Confirm Pay" else "Confirm Receipt",
                             isLoading = isSubmitting,
@@ -1163,13 +1163,13 @@ fun DebtDetailSheet(
             HorizontalDivider(color = glass.glassBorderSubtle)
             Spacer(Modifier.height(10.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PrismaticButton(text = "Edit", onClick = onEdit, variant = PrismaticButtonVariant.Secondary)
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_edit), onClick = onEdit, variant = PrismaticButtonVariant.Secondary)
                 PrismaticButton(
                     text = if (debt.isArchived) "Restore" else "Archive",
                     onClick = { onToggleArchive(debt.id, !debt.isArchived) { errorText = it } },
                     variant = PrismaticButtonVariant.Ghost
                 )
-                PrismaticButton(text = "Delete", onClick = { showDeleteConfirm = true }, variant = PrismaticButtonVariant.Ghost)
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_delete), onClick = { showDeleteConfirm = true }, variant = PrismaticButtonVariant.Ghost)
             }
         }
     }
@@ -1178,11 +1178,11 @@ fun DebtDetailSheet(
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text("Delete debt with \"${debt.counterpartyName}\"?") },
-            text = { Text("Removes this debt record. Existing ledger transactions in Activity remain untouched.") },
+            text = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_removes_this_debt_record_existing_le)) },
             confirmButton = {
-                TextButton(onClick = { showDeleteConfirm = false; onDelete(debt.id) { errorText = it } }) { Text("Delete") }
+                TextButton(onClick = { showDeleteConfirm = false; onDelete(debt.id) { errorText = it } }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_delete)) }
             },
-            dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) } }
         )
     }
 }

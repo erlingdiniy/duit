@@ -101,8 +101,8 @@ internal fun WidgetStudioScreen(
     val app = uiState.appSettings
 
     SettingsPageScaffold(
-        title = "Widgets",
-        subtitle = "Home screen widgets, previews & privacy",
+        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_widgets),
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_home_screen_widgets_previews_privacy),
         onBack = onBack,
         statusMessage = feedback,
         onClearFeedback = { feedback = null }
@@ -116,11 +116,11 @@ internal fun WidgetStudioScreen(
         }
         item(key = "studio_preview") {
             SpatialGlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
-                Text("Live preview", style = typography.caption, color = colors.secondaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_live_preview), style = typography.caption, color = colors.secondaryText)
                 Spacer(Modifier.height(10.dp))
                 val s = snapshot
                 if (s == null) {
-                    Text("Loading your data…", style = typography.supportingInfo, color = colors.secondaryText)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_loading_your_data), style = typography.supportingInfo, color = colors.secondaryText)
                 } else {
                     // Preview in the widget's own design and colour mode, not the app's.
                     com.diniy.duit.core.ui.theme.DuitTheme(
@@ -134,7 +134,7 @@ internal fun WidgetStudioScreen(
                 Text(selected.summary, style = typography.supportingInfo, color = colors.secondaryText)
                 Spacer(Modifier.height(12.dp))
                 SpatialGlassButton(
-                    text = "Add to Home screen",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_to_home_screen),
                     onClick = {
                         feedback = if (requestPinWidget(context, selected)) {
                             "Follow your launcher's prompt to place ${selected.title}."
@@ -148,7 +148,7 @@ internal fun WidgetStudioScreen(
         }
         item(key = "studio_appearance") {
             SpatialGlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
-                Text("Widget design", style = typography.cardTitle, color = colors.primaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_widget_design), style = typography.cardTitle, color = colors.primaryText)
                 Text(
                     "Applies to every duit. widget. They resize to your launcher grid.",
                     style = typography.supportingInfo,
@@ -157,25 +157,25 @@ internal fun WidgetStudioScreen(
                 Spacer(Modifier.height(10.dp))
                 StudioChoiceRow(com.diniy.duit.domain.model.WidgetStyle.entries, app.widgetStyle, { it.label }, onSetWidgetStyle)
                 Spacer(Modifier.height(14.dp))
-                Text("Colour mode", style = typography.cardTitle, color = colors.primaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_colour_mode), style = typography.cardTitle, color = colors.primaryText)
                 Spacer(Modifier.height(8.dp))
                 StudioChoiceRow(com.diniy.duit.domain.model.WidgetAppearance.entries, app.widgetAppearance, { it.label }, onSetWidgetAppearance)
                 Spacer(Modifier.height(10.dp))
-                SpatialGlassButton(text = "App theme settings", onClick = onOpenAppearance, variant = SpatialButtonVariant.Ghost, modifier = Modifier.fillMaxWidth())
+                SpatialGlassButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_app_theme_settings), onClick = onOpenAppearance, variant = SpatialButtonVariant.Ghost, modifier = Modifier.fillMaxWidth())
             }
         }
         val goals = snapshot?.savingsGoals?.goals.orEmpty()
         if (goals.isNotEmpty()) {
             item(key = "studio_goal") {
                 SpatialGlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
-                    Text("Savings Goals widget shows", style = typography.cardTitle, color = colors.primaryText)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_savings_goals_widget_shows), style = typography.cardTitle, color = colors.primaryText)
                     Spacer(Modifier.height(8.dp))
                     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
                     androidx.compose.foundation.layout.FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        SpatialGlassPill(label = "Top goal", selected = app.widgetGoalId == null || goals.none { it.id == app.widgetGoalId }, onClick = { onSetWidgetGoal(null) })
+                        SpatialGlassPill(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_top_goal), selected = app.widgetGoalId == null || goals.none { it.id == app.widgetGoalId }, onClick = { onSetWidgetGoal(null) })
                         goals.forEach { g ->
                             SpatialGlassPill(label = g.name, selected = g.id == app.widgetGoalId, onClick = { onSetWidgetGoal(g.id) })
                         }
@@ -187,7 +187,7 @@ internal fun WidgetStudioScreen(
             SpatialGlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Always mask amounts", style = typography.cardTitle, color = colors.primaryText)
+                        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_always_mask_amounts), style = typography.cardTitle, color = colors.primaryText)
                         Text(
                             "Hide amounts on widgets even when they show in the app. App Lock and Privacy Mode always mask widgets.",
                             style = typography.supportingInfo,
@@ -204,7 +204,7 @@ internal fun WidgetStudioScreen(
         }
         item(key = "studio_more") {
             SpatialGlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 8.dp, horizontal = 16.dp)) {
-                Text("More widgets", style = typography.cardTitle, color = colors.primaryText, modifier = Modifier.padding(vertical = 8.dp))
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_more_widgets), style = typography.cardTitle, color = colors.primaryText, modifier = Modifier.padding(vertical = 8.dp))
                 StudioWidget.entries.filter { !it.featured }.forEach { w ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -212,7 +212,7 @@ internal fun WidgetStudioScreen(
                             Text(w.summary, style = typography.caption, color = colors.secondaryText)
                         }
                         SpatialGlassButton(
-                            text = "Add",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add),
                             onClick = {
                                 feedback = if (requestPinWidget(context, w)) "Follow your launcher's prompt to place ${w.title}."
                                 else "Long-press the Home screen, tap Widgets and find duit."

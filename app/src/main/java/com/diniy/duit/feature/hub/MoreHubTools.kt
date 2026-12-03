@@ -76,8 +76,8 @@ internal fun LazyListScope.replayTool() = item(key = "replay") {
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PrismaticButton(text = "Previous", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), enabled = offset < 60, onClick = { offset++ })
-            PrismaticButton(text = "Next", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), enabled = offset > 0, onClick = { offset-- })
+            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_previous), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), enabled = offset < 60, onClick = { offset++ })
+            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_next), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), enabled = offset > 0, onClick = { offset-- })
         }
         val summary = listOf(
             "Income" to money(r.incomeSen), "Spending" to money(r.expenseSen), "Net" to money(r.netSen),
@@ -92,7 +92,7 @@ internal fun LazyListScope.replayTool() = item(key = "replay") {
             val months = MonthlyReplay.monthlyTotals(txs, range.start.year)
             val max = (months.maxOrNull() ?: 0L).coerceAtLeast(1L)
             SpatialGlassCard(modifier = Modifier.fillMaxWidth()) {
-                Text("Spending by month", style = SpatialTheme.typography.cardTitle, color = colors.primaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_spending_by_month), style = SpatialTheme.typography.cardTitle, color = colors.primaryText)
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 10.dp)) {
                     months.forEachIndexed { i, v ->
                         Column(Modifier.weight(1f).semantics { contentDescription = "Month ${i + 1}: ${MyrFormatter.format(v)}" }) {
@@ -107,7 +107,7 @@ internal fun LazyListScope.replayTool() = item(key = "replay") {
             }
         } else {
             SpatialGlassCard(modifier = Modifier.fillMaxWidth()) {
-                Text("Spending heatmap", style = SpatialTheme.typography.cardTitle, color = colors.primaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_spending_heatmap), style = SpatialTheme.typography.cardTitle, color = colors.primaryText)
                 val max = (r.dailyExpenseSen.maxOrNull() ?: 0L).coerceAtLeast(1L)
                 val firstDow = range.start.dayOfWeek.value - 1
                 val cells = List(firstDow) { -1L } + r.dailyExpenseSen
@@ -122,22 +122,22 @@ internal fun LazyListScope.replayTool() = item(key = "replay") {
                         }
                     }
                 }
-                Caption("Darker = more spending that day. Empty squares are no-spend days.")
+                Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_darker_more_spending_that_day_empty_))
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val doc = ReportDoc("duit. ${range.label}", listOf("${range.start} to ${range.end}", "Transfers between your own wallets are excluded."),
                 listOf("Summary" to summary.map { (a, b) -> a to b }, "Top categories" to r.topCategories.map { it.first to MyrFormatter.format(it.second) }))
-            PrismaticButton(text = "PDF report", variant = PrismaticButtonVariant.Secondary, modifier = Modifier.weight(1f), enabled = r.transactionCount > 0,
+            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_pdf_report), variant = PrismaticButtonVariant.Secondary, modifier = Modifier.weight(1f), enabled = r.transactionCount > 0,
                 onClick = { ReportFiles.exportAndShare(context, doc, "duit-${range.span.name.lowercase()}-${range.start}", pdf = true) })
             PrismaticButton(text = "Excel", variant = PrismaticButtonVariant.Secondary, modifier = Modifier.weight(1f), enabled = r.transactionCount > 0,
                 onClick = { ReportFiles.exportAndShare(context, doc, "duit-${range.span.name.lowercase()}-${range.start}", pdf = false) })
         }
-        PrismaticButton(text = "Share summary (no amounts)", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = r.transactionCount > 0, onClick = {
+        PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_share_summary_no_amounts), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = r.transactionCount > 0, onClick = {
             val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, MonthlyReplay.shareText(r).replaceFirst(Regex("""^My .*? money replay"""), "My ${range.label} money replay"))
             context.startActivity(Intent.createChooser(send, "Share replay").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         })
-        if (LocalPrivacySettings.current.isAnyMaskActive) Caption("Amounts are hidden on screen. PDF and Excel reports contain amounts, so share them carefully.")
+        if (LocalPrivacySettings.current.isAnyMaskActive) Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_amounts_are_hidden_on_screen_pdf_and))
     }
 }
 
@@ -170,8 +170,8 @@ internal fun LazyListScope.assistantTool() = item(key = "assistant") {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         InputsCard {
             PrismaticTextField(question, { question = it.take(160) }, "Ask about your money")
-            PrismaticButton(text = "Ask", enabled = question.isNotBlank(), modifier = Modifier.fillMaxWidth(), onClick = { ask(question) })
-            Caption("Answers come only from records on this phone, using fixed rules. It is not an AI model and does not give financial advice.")
+            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_ask), enabled = question.isNotBlank(), modifier = Modifier.fillMaxWidth(), onClick = { ask(question) })
+            Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_answers_come_only_from_records_on_th))
         }
         if (history.isEmpty()) {
             FinancialAssistant.SUPPORTED.take(5).forEach { s -> HubRow(s.substringBefore(" / "), "Tap to ask") { ask(s.substringBefore(" / ")) } }
@@ -205,9 +205,9 @@ internal fun LazyListScope.debtDashboardTool() = item(key = "debtdash") {
             listOf("Debts" to money(owe.sumOf { it.originalAmountSen - it.paidSen }), "PayLater" to money(pl.sumOf { it.purchaseAmountSen + it.feeOrInterestSen - it.paidSen }), "Monthly repayments" to money(minimums), "Open accounts" to rows.size.toString()),
             note = "From your Planning → Bills records. Add or edit debts there; nothing is duplicated here."
         )
-        if (rows.isEmpty()) Caption("No unpaid debts or PayLater plans. Nice.") else {
+        if (rows.isEmpty()) Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_unpaid_debts_or_paylater_plans_ni)) else {
             InputsCard {
-                Caption("Optional: add each yearly rate (duit. doesn't store rates for debts). Leave 0 for interest-free.")
+                Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_optional_add_each_yearly_rate_duit_d))
                 rows.forEach { (r, _) -> PercentField(rates[r.first] ?: "", { rates[r.first] = it }, r.second) }
                 PrismaticMoneyField(extra, { extra = it }, "Extra you can pay each month")
             }
@@ -258,7 +258,7 @@ internal fun LazyListScope.lifeTool() = item(key = "life") {
             if (t == LifeTab.GROUP) PrismaticTextField(members, { members = it.take(200) }, "Members, separated by commas")
             if (t == LifeTab.NOSPEND) CountField(days, { days = it }, "Length", "days")
             error?.let { Text(it, color = SpatialTheme.colors.expense, style = SpatialTheme.typography.caption) }
-            PrismaticButton(text = "Add", enabled = title.isNotBlank(), modifier = Modifier.fillMaxWidth(), onClick = {
+            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add), enabled = title.isNotBlank(), modifier = Modifier.fillMaxWidth(), onClick = {
                 val names = members.split(",").map { it.trim() }.filter { it.isNotEmpty() }.distinct()
                 if (t == LifeTab.GROUP && names.size < 2) { error = "Add at least two members."; return@PrismaticButton }
                 val len = int(days, 1..365) ?: 7
@@ -282,8 +282,8 @@ internal fun LazyListScope.lifeTool() = item(key = "life") {
                             Caption("Saved ${money(saved)} of ${money(price)} · ${item.status.lowercase()}" + if (price > saved && item.status == "WANT") " · wait 30 days before buying to avoid impulse spending" else "")
                             LifeEntryRow(item.id, "Add to savings", false)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                PrismaticButton(text = "Bought", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = { scope.launch { repo.saveItem(item.copy(status = "BOUGHT")) } })
-                                PrismaticButton(text = "Skip it", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = { scope.launch { repo.saveItem(item.copy(status = "SKIPPED")) } })
+                                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_bought), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = { scope.launch { repo.saveItem(item.copy(status = "BOUGHT")) } })
+                                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_skip_it), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = { scope.launch { repo.saveItem(item.copy(status = "SKIPPED")) } })
                             }
                         }
                         LifeTab.EVENT -> {
@@ -298,7 +298,7 @@ internal fun LazyListScope.lifeTool() = item(key = "life") {
                             val settle = runCatching { LifeCalculators.settleUp(names, mine.map { it.person to it.amountSen }) }.getOrDefault(emptyList())
                             Caption("Total ${money(mine.sumOf { it.amountSen })} · ${names.joinToString(", ")}")
                             settle.forEach { s -> Caption("${s.from} pays ${s.to} ${money(s.amountSen)}") }
-                            if (settle.isEmpty() && mine.isNotEmpty()) Caption("All settled.")
+                            if (settle.isEmpty() && mine.isNotEmpty()) Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_all_settled))
                             LifeEntryRow(item.id, "Add expense", true, names)
                         }
                         LifeTab.NOSPEND -> {
@@ -309,11 +309,11 @@ internal fun LazyListScope.lifeTool() = item(key = "life") {
                         }
                         LifeTab.JOURNAL -> Caption(LocalDate.ofEpochDay(item.createdAtEpochMs / 86_400_000L).toString())
                     }
-                    PrismaticButton(text = "Delete", variant = PrismaticButtonVariant.Ghost, onClick = { scope.launch { repo.dao.deleteItem(item.id) } })
+                    PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_delete), variant = PrismaticButtonVariant.Ghost, onClick = { scope.launch { repo.dao.deleteItem(item.id) } })
                 }
             }
         }
-        Caption("Life & Family records stay on this phone. Sharing with a partner or family across phones needs encrypted sync, which is not available yet.")
+        Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_life_family_records_stay_on_this_pho))
     }
 }
 

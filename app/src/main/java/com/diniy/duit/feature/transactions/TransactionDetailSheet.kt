@@ -84,7 +84,7 @@ fun TransactionDetailSheet(
                     )
                     if (transaction.type == TransactionType.TRANSFER) {
                         PrismaticBadge(
-                            label = "Excluded from cashflow",
+                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_excluded_from_cashflow),
                             containerColor = glass.lavenderContainer,
                             contentColor = glass.onLavenderContainer
                         )
@@ -136,7 +136,7 @@ fun TransactionDetailSheet(
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text(
-                                text = "Receipts",
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_receipts),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -167,13 +167,13 @@ fun TransactionDetailSheet(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     PrismaticButton(
-                        text = "Delete",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_delete),
                         onClick = { showDeleteConfirm = true },
                         variant = PrismaticButtonVariant.Secondary,
                         modifier = Modifier.weight(1f)
                     )
                     PrismaticButton(
-                        text = "Edit",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_edit),
                         onClick = onEdit,
                         variant = PrismaticButtonVariant.Primary,
                         modifier = Modifier.weight(1f)
@@ -186,7 +186,7 @@ fun TransactionDetailSheet(
     if (showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("Delete Transaction?") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_delete_transaction)) },
             text = {
                 Text("Deleting \"${transaction.title}\" will reverse ${maskedBalance(transaction.amountSen)} on the affected wallet balance(s).")
             },
@@ -197,12 +197,12 @@ fun TransactionDetailSheet(
                         onConfirmDelete(transaction.id)
                     }
                 ) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_delete), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirm = false }) {
-                    Text("Cancel")
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel))
                 }
             }
         )

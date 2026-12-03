@@ -105,7 +105,7 @@ fun PinUnlockScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Lock,
-                        contentDescription = "Locked",
+                        contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_locked),
                         tint = glass.onLavenderContainer,
                         modifier = Modifier.size(30.dp)
                     )
@@ -113,7 +113,7 @@ fun PinUnlockScreen(
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = "duit. is locked",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_duit_is_locked),
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onBackground
                     )
@@ -169,7 +169,7 @@ fun PinUnlockScreen(
 
                 if (appLockState.canUseBiometricNow) {
                     PrismaticButton(
-                        text = "Unlock with Biometrics",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_unlock_with_biometrics),
                         onClick = onTriggerBiometric,
                         variant = PrismaticButtonVariant.Secondary,
                         enabled = !appLockState.isThrottled && !appLockState.isVerifyingPin
@@ -183,7 +183,7 @@ fun PinUnlockScreen(
                     }
                 ) {
                     Text(
-                        text = "Forgot PIN? Reset App Access",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_forgot_pin_reset_app_access),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -195,22 +195,22 @@ fun PinUnlockScreen(
         val canConfirmReset = resetConfirmInput.trim().equals("RESET", ignoreCase = false) && !isResetting
         AlertDialog(
             onDismissRequest = { if (!isResetting) showResetDialog = false },
-            title = { Text("Reset Protected App Access?") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_reset_protected_app_access)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = "Because your 6-digit PIN is hashed and hardware-protected with no bypass or cloud recovery, resetting app access must permanently erase all local financial data (wallets, transactions, salary cycles, commissions, savings goals, budgets, commitments, PayLater plans, and debts).",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_because_your_6_digit_pin_is_hashed_a),
                         style = MaterialTheme.typography.bodySmall
                     )
                     Text(
-                        text = "This action cannot be undone. Type RESET below to confirm.",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_this_action_cannot_be_undone_type_re),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.error
                     )
                     PrismaticTextField(
                         value = resetConfirmInput,
                         onValueChange = { resetConfirmInput = it },
-                        label = "Type RESET to confirm",
+                        label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_type_reset_to_confirm),
                         placeholder = "RESET",
                         enabled = !isResetting
                     )
@@ -239,7 +239,7 @@ fun PinUnlockScreen(
                     enabled = !isResetting,
                     onClick = { showResetDialog = false }
                 ) {
-                    Text("Cancel")
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel))
                 }
             }
         )
@@ -315,7 +315,7 @@ fun NumericPinKeypad(
         ) {
             if (showBiometricKey && onBiometric != null) {
                 KeypadIconButton(
-                    contentDescription = "Unlock with biometrics",
+                    contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_unlock_with_biometrics_dbd1a),
                     enabled = enabled,
                     onClick = onBiometric
                 ) {
@@ -337,7 +337,7 @@ fun NumericPinKeypad(
             )
 
             KeypadIconButton(
-                contentDescription = "Delete last digit",
+                contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_delete_last_digit),
                 enabled = enabled,
                 onClick = onBackspace
             ) {

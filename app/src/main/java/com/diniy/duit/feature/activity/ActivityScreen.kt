@@ -111,7 +111,7 @@ fun ActivityScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Activity",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.nav_activity),
                         style = typography.screenHeading,
                         color = colors.primaryText,
                         modifier = Modifier.semantics { heading() }
@@ -133,14 +133,14 @@ fun ActivityScreen(
                     if (onOpenReceiptVault != null) {
                         com.diniy.duit.core.ui.components.CandyMintIconButton(
                             icon = Icons.Rounded.ReceiptLong,
-                            contentDescription = "Receipt Vault",
+                            contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_receipt_vault),
                             onClick = onOpenReceiptVault,
                             pressedTilt = 0f
                         )
                     }
                     com.diniy.duit.core.ui.components.CandyMintIconButton(
                         icon = Icons.Rounded.Tune,
-                        contentDescription = "Manage categories",
+                        contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_manage_categories_eceed),
                         onClick = onOpenCategories,
                         pressedTilt = 0f
                     )
@@ -173,7 +173,7 @@ fun ActivityScreen(
                 textStyle = typography.transactionDescription.copy(color = colors.primaryText),
                 placeholder = {
                     Text(
-                        text = "Search title, category, wallet, or notes",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_search_title_category_wallet_or_note),
                         style = typography.supportingInfo,
                         color = colors.secondaryText
                     )
@@ -195,7 +195,7 @@ fun ActivityScreen(
                         IconButton(onClick = { onSearchQueryChange("") }) {
                             Icon(
                                 imageVector = Icons.Rounded.Close,
-                                contentDescription = "Clear search",
+                                contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_clear_search),
                                 tint = colors.secondaryText
                             )
                         }
@@ -252,7 +252,7 @@ fun ActivityScreen(
                 ) {
                     if (onOpenReceiptVault != null) {
                         SpatialGlassPill(
-                            label = "Receipt Vault",
+                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_receipt_vault),
                             accentColor = colors.coral,
                             onClick = onOpenReceiptVault
                         )
@@ -276,7 +276,7 @@ fun ActivityScreen(
                         onSelect = { onExtraFiltersChange(extra.copy(dateRange = it)) }
                     )
                     if (extra.isActive) {
-                        SpatialGlassPill(label = "Clear", onClick = { onExtraFiltersChange(ActivityExtraFilters()) })
+                        SpatialGlassPill(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_clear), onClick = { onExtraFiltersChange(ActivityExtraFilters()) })
                     }
                 }
             }

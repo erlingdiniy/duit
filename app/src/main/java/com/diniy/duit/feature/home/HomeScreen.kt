@@ -562,13 +562,13 @@ private fun SpatialHomeHeader(
             if (isLiquidGlass) {
                 LiquidGlassOrbButton(
                     icon = androidx.compose.material.icons.Icons.Rounded.CalendarMonth,
-                    contentDescription = "Money Calendar",
+                    contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_money_calendar),
                     onClick = onOpenCalendar
                 )
             } else {
                 com.diniy.duit.core.ui.components.CandyMintIconButton(
                     icon = androidx.compose.material.icons.Icons.Rounded.CalendarMonth,
-                    contentDescription = "Money Calendar",
+                    contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_money_calendar),
                     onClick = onOpenCalendar
                 )
             }
@@ -644,13 +644,13 @@ private fun VerdeHomeHeader(
         if (onOpenCalendar != null) {
             com.diniy.duit.core.ui.components.VerdeIconButton(
                 icon = Icons.Rounded.CalendarMonth,
-                contentDescription = "Money Calendar",
+                contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_money_calendar),
                 onClick = onOpenCalendar
             )
         }
         com.diniy.duit.core.ui.components.VerdeIconButton(
             icon = Icons.Rounded.Settings,
-            contentDescription = "Settings hub",
+            contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_settings_hub),
             onClick = onOpenSettingsHub,
             filled = true
         )
@@ -663,13 +663,13 @@ private fun HomeSettingsButton(onClick: () -> Unit) {
     if (LocalVisualTheme.current.isClean) {
         LiquidGlassOrbButton(
             icon = Icons.Rounded.Settings,
-            contentDescription = "Settings hub",
+            contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_settings_hub),
             onClick = onClick
         )
     } else {
         com.diniy.duit.core.ui.components.CandyMintIconButton(
             icon = Icons.Rounded.Settings,
-            contentDescription = "Settings hub",
+            contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_settings_hub),
             onClick = onClick
         )
     }

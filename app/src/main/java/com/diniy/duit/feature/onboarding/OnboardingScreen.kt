@@ -151,7 +151,7 @@ fun OnboardingScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_back),
                             tint = colors.primaryText,
                             modifier = Modifier.size(20.dp)
                         )
@@ -174,7 +174,7 @@ fun OnboardingScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
-                            contentDescription = "Close tour",
+                            contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_close_tour),
                             tint = colors.primaryText,
                             modifier = Modifier.size(20.dp)
                         )
@@ -192,7 +192,7 @@ fun OnboardingScreen(
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
                         Text(
-                            text = "Feature Tour",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_feature_tour),
                             style = typography.caption.copy(fontWeight = FontWeight.Bold),
                             color = colors.primaryText
                         )

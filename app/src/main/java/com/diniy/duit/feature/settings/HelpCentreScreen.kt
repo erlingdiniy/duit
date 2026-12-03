@@ -127,8 +127,8 @@ internal fun HelpCentreScreen(onBack: () -> Unit, onOpenRoute: (SettingsHubRoute
     var showFeedback by rememberSaveable { mutableStateOf(false) }
     if (showFeedback) com.diniy.duit.feedback.HelpFeedbackScreen(onClose = { showFeedback = false })
     SettingsPageScaffold(
-        title = "Help Centre",
-        subtitle = "Quick answers about using duit.",
+        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_help_centre),
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_quick_answers_about_using_duit),
         onBack = onBack
     ) {
         HelpTopics.forEachIndexed { index, topic ->

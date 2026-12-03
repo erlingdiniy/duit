@@ -39,7 +39,7 @@ internal fun LazyListScope.mtdTool() = item(key = "mtd") {
         }
         val m = int(month, 1..12)
         if (m != null && m > 1) InputsCard {
-            Caption("Year to date, before this month (from your payslips or EA form).")
+            Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_year_to_date_before_this_month_from_))
             PrismaticMoneyField(ytdGross, { ytdGross = it }, "Gross pay so far")
             PrismaticMoneyField(ytdEpf, { ytdEpf = it }, "EPF so far")
             PrismaticMoneyField(ytdPaid, { ytdPaid = it }, "PCB already deducted")

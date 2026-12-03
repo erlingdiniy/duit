@@ -179,12 +179,12 @@ fun MyTaxPocketScreen(
             ) {
                 CandyMintIconButton(
                     icon = Icons.Rounded.Close,
-                    contentDescription = "Close",
+                    contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_close),
                     onClick = onClose
                 )
                 Spacer(Modifier.width(12.dp))
                 Text(
-                    text = "My Tax Pocket",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_my_tax_pocket),
                     style = type.screenHeading,
                     color = colors.primaryText,
                     maxLines = 1,
@@ -197,7 +197,7 @@ fun MyTaxPocketScreen(
                     Spacer(Modifier.width(8.dp))
                     CandyMintIconButton(
                         icon = Icons.Rounded.IosShare,
-                        contentDescription = "Export",
+                        contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_export),
                         onClick = {
                             if (privacy.privacyModeEnabled) {
                                 showPrivacyExportConfirm = true
@@ -209,7 +209,7 @@ fun MyTaxPocketScreen(
                     Spacer(Modifier.width(8.dp))
                     CandyMintIconButton(
                         icon = Icons.Rounded.Add,
-                        contentDescription = "Add",
+                        contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add),
                         onClick = {
                             val firstKey = state.summary.categories.firstOrNull()?.spec?.key ?: "LIFESTYLE"
                             editingDraft = TaxEntryDraft(
@@ -234,7 +234,7 @@ fun MyTaxPocketScreen(
                     item(key = "preview", contentType = "banner") {
                         CandyBubbleCard(tone = CandyTone.Sky, modifier = Modifier.fillMaxWidth()) {
                             Text(
-                                text = "Unavailable in Sample Preview.",
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_unavailable_in_sample_preview),
                                 style = type.supportingInfo,
                                 color = colors.secondaryText
                             )
@@ -280,7 +280,7 @@ fun MyTaxPocketScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Ready (capped)",
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_ready_capped),
                                     style = type.supportingInfo,
                                     color = colors.secondaryText
                                 )
@@ -336,7 +336,7 @@ fun MyTaxPocketScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "From Receipt Vault",
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_from_receipt_vault),
                                     style = type.cardTitle,
                                     color = colors.primaryText,
                                     modifier = Modifier.semantics { heading() }
@@ -400,7 +400,7 @@ fun MyTaxPocketScreen(
                         item(key = "empty_filter", contentType = "empty") {
                             CandyBubbleCard(tone = CandyTone.Sky, modifier = Modifier.fillMaxWidth()) {
                                 Text(
-                                    text = "No matching categories yet.",
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_matching_categories_yet),
                                     style = type.supportingInfo,
                                     color = colors.secondaryText
                                 )
@@ -422,7 +422,7 @@ fun MyTaxPocketScreen(
                     // Compact disclaimer footer
                     item(key = "footer_note", contentType = "footer") {
                         Text(
-                            text = "Records only. Verify in LHDN MyTax.",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_records_only_verify_in_lhdn_mytax),
                             style = type.supportingInfo,
                             color = colors.secondaryText,
                             modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
@@ -502,16 +502,16 @@ fun MyTaxPocketScreen(
     if (showPrivacyExportConfirm) {
         AlertDialog(
             onDismissRequest = { showPrivacyExportConfirm = false },
-            title = { Text("Export unmasked CSV?") },
-            text = { Text("Privacy Mode is on. The exported CSV includes exact RM amounts.") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_export_unmasked_csv)) },
+            text = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_privacy_mode_is_on_the_exported_csv_)) },
             confirmButton = {
                 TextButton(onClick = {
                     showPrivacyExportConfirm = false
                     doExport()
-                }) { Text("Export") }
+                }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_export)) }
             },
             dismissButton = {
-                TextButton(onClick = { showPrivacyExportConfirm = false }) { Text("Cancel") }
+                TextButton(onClick = { showPrivacyExportConfirm = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
             }
         )
     }
@@ -561,7 +561,7 @@ private fun ReceiptSuggestionCard(
             }
             Spacer(Modifier.width(8.dp))
             SpatialGlassPill(
-                label = "Review",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_review),
                 selected = true,
                 accentColor = colors.primaryAction,
                 onClick = onReview
@@ -692,7 +692,7 @@ private fun TaxCategoryDetailDialog(
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "Keep supporting receipts for 7 years. Verify eligibility in LHDN MyTax.",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_keep_supporting_receipts_for_7_years),
                 style = type.supportingInfo,
                 color = colors.secondaryText
             )
@@ -718,7 +718,7 @@ private fun TaxCategoryDetailDialog(
         Spacer(Modifier.height(12.dp))
 
         SpatialGlassButton(
-            text = "Add Item",
+            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_item),
             onClick = onAddItem,
             modifier = Modifier.fillMaxWidth()
         )
@@ -860,7 +860,7 @@ private fun TaxEntryEditorSheet(
         subtitle = "YA ${draft.assessmentYear}",
         onDismissRequest = onDismiss
     ) {
-        Text("Category", style = type.cardTitle, color = colors.primaryText)
+        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_category), style = type.cardTitle, color = colors.primaryText)
         Spacer(Modifier.height(6.dp))
         Row(
             modifier = Modifier
@@ -882,7 +882,7 @@ private fun TaxEntryEditorSheet(
         OutlinedTextField(
             value = title,
             onValueChange = { title = it; errorMessage = null },
-            label = { Text("Item or merchant") },
+            label = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_item_or_merchant)) },
             singleLine = true,
             modifier = Modifier
                 .fillMaxWidth()
@@ -893,7 +893,7 @@ private fun TaxEntryEditorSheet(
         OutlinedTextField(
             value = eligibleInput,
             onValueChange = { eligibleInput = it; errorMessage = null },
-            label = { Text("Eligible amount (RM)") },
+            label = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_eligible_amount_rm)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             modifier = Modifier
@@ -905,7 +905,7 @@ private fun TaxEntryEditorSheet(
         OutlinedTextField(
             value = totalSpentInput,
             onValueChange = { totalSpentInput = it; errorMessage = null },
-            label = { Text("Total spent (RM, optional)") },
+            label = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_total_spent_rm_optional)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             modifier = Modifier
@@ -917,13 +917,13 @@ private fun TaxEntryEditorSheet(
         OutlinedTextField(
             value = dateInput,
             onValueChange = { dateInput = it; errorMessage = null },
-            label = { Text("Date (YYYY-MM-DD)") },
+            label = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_date_yyyy_mm_dd)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
 
         Spacer(Modifier.height(12.dp))
-        Text("Receipt link", style = type.cardTitle, color = colors.primaryText)
+        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_receipt_link), style = type.cardTitle, color = colors.primaryText)
         Spacer(Modifier.height(6.dp))
         CandyBubbleCard(tone = CandyTone.Sky, modifier = Modifier.fillMaxWidth()) {
             if (linkedReceipt != null) {
@@ -941,12 +941,12 @@ private fun TaxEntryEditorSheet(
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SpatialGlassPill(
-                        label = "Change",
+                        label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_change),
                         accentColor = colors.primaryAction,
                         onClick = { showReceiptPicker = true }
                     )
                     SpatialGlassPill(
-                        label = "Unlink",
+                        label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_unlink),
                         accentColor = colors.coral,
                         onClick = { receiptId = null }
                     )
@@ -960,7 +960,7 @@ private fun TaxEntryEditorSheet(
                 if (receipts.isNotEmpty()) {
                     Spacer(Modifier.height(8.dp))
                     SpatialGlassPill(
-                        label = "Link Receipt",
+                        label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_link_receipt),
                         accentColor = colors.primaryAction,
                         onClick = { showReceiptPicker = true }
                     )
@@ -969,7 +969,7 @@ private fun TaxEntryEditorSheet(
         }
 
         Spacer(Modifier.height(12.dp))
-        Text("Review status", style = type.cardTitle, color = colors.primaryText)
+        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_review_status), style = type.cardTitle, color = colors.primaryText)
         Spacer(Modifier.height(6.dp))
         Row(
             modifier = Modifier
@@ -991,7 +991,7 @@ private fun TaxEntryEditorSheet(
         OutlinedTextField(
             value = note,
             onValueChange = { note = it },
-            label = { Text("Note (optional)") },
+            label = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_note)) },
             minLines = 2,
             maxLines = 4,
             modifier = Modifier.fillMaxWidth()
@@ -1004,7 +1004,7 @@ private fun TaxEntryEditorSheet(
 
         Spacer(Modifier.height(16.dp))
         SpatialGlassButton(
-            text = "Save",
+            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_save),
             onClick = {
                 val parsedEligible = MyrFormatter.parseToSen(eligibleInput)
                 val parsedTotal = if (totalSpentInput.isBlank()) null else MyrFormatter.parseToSen(totalSpentInput)
@@ -1049,7 +1049,7 @@ private fun TaxEntryEditorSheet(
             ) {
                 Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = colors.coral)
                 Spacer(Modifier.width(6.dp))
-                Text("Delete", color = colors.coral)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_delete), color = colors.coral)
             }
         }
     }
@@ -1057,7 +1057,7 @@ private fun TaxEntryEditorSheet(
     if (showReceiptPicker) {
         AlertDialog(
             onDismissRequest = { showReceiptPicker = false },
-            title = { Text("Link Receipt") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_link_receipt)) },
             text = {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -1102,7 +1102,7 @@ private fun TaxEntryEditorSheet(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showReceiptPicker = false }) { Text("Close") }
+                TextButton(onClick = { showReceiptPicker = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_close)) }
             }
         )
     }

@@ -171,7 +171,7 @@ fun SavingsActionSheet(
     }
 
     PrismaticModalBottomSheet(
-        title = "Move Savings Funds",
+        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_move_savings_funds),
         subtitle = mode.subtitle,
         onDismissRequest = onDismiss
     ) {
@@ -222,7 +222,7 @@ fun SavingsActionSheet(
             }
             Spacer(Modifier.height(16.dp))
             PrismaticButton(
-                text = "Close",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_close),
                 onClick = onDismiss,
                 variant = PrismaticButtonVariant.Secondary,
                 modifier = Modifier.fillMaxWidth()
@@ -255,14 +255,14 @@ fun SavingsActionSheet(
         if (mode == SavingsActionMode.REASSIGN) {
             Spacer(Modifier.height(12.dp))
             Text(
-                text = "To destination goal",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_to_destination_goal),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(6.dp))
             if (candidateTargetGoals.isEmpty()) {
                 Text(
-                    text = "Create another active savings goal to reassign funds.",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_create_another_active_savings_goal_t),
                     style = MaterialTheme.typography.bodySmall,
                     color = glass.cautionText
                 )
@@ -430,7 +430,7 @@ fun SavingsActionSheet(
                     amountInput = it
                     errorMessage = null
                 },
-                label = "Amount",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_amount),
                 placeholder = "200.00",
                 prefixText = "RM ",
                 keyboardOptions = KeyboardOptions(
@@ -441,7 +441,7 @@ fun SavingsActionSheet(
             )
             if (availableCeilingSen > 0L) {
                 PrismaticButton(
-                    text = "Max",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_max),
                     onClick = {
                         amountInput = MyrFormatter.formatInputValue(availableCeilingSen)
                         errorMessage = null
@@ -456,8 +456,8 @@ fun SavingsActionSheet(
         PrismaticTextField(
             value = noteInput,
             onValueChange = { noteInput = it },
-            label = "Note (optional)",
-            placeholder = "e.g., Monthly payday top-up",
+            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_note),
+            placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_e_g_monthly_payday_top_up),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences,
                 imeAction = ImeAction.Done
@@ -471,7 +471,7 @@ fun SavingsActionSheet(
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             PrismaticButton(
-                text = "Cancel",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel),
                 onClick = onDismiss,
                 variant = PrismaticButtonVariant.Secondary,
                 enabled = !isSubmitting,

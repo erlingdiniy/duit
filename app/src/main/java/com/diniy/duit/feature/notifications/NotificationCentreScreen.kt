@@ -119,11 +119,11 @@ fun NotificationCentreScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_back))
                         }
                         Column {
                             Text(
-                                text = "Notification Centre",
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_notification_centre),
                                 style = MaterialTheme.typography.headlineSmall,
                                 color = MaterialTheme.colorScheme.onBackground,
                                 modifier = Modifier.semantics { heading() }
@@ -136,7 +136,7 @@ fun NotificationCentreScreen(
                         }
                     }
                     IconButton(onClick = onOpenSettings) {
-                        Icon(Icons.Rounded.Settings, contentDescription = "Notification settings")
+                        Icon(Icons.Rounded.Settings, contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_notification_settings))
                     }
                 }
             }
@@ -154,7 +154,7 @@ fun NotificationCentreScreen(
                         ) {
                             Icon(Icons.Rounded.NotificationsOff, contentDescription = null, tint = glass.peachAccent)
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("System notifications are off", style = MaterialTheme.typography.titleSmall)
+                                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_system_notifications_are_off), style = MaterialTheme.typography.titleSmall)
                                 Text(
                                     text = if (permissionRequester.isPromptBlockedBySystem) {
                                         "Android blocked the permission prompt. Open Notification Settings to allow notifications for duit."
@@ -175,7 +175,7 @@ fun NotificationCentreScreen(
                         ) {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !permissionRequester.isPromptBlockedBySystem) {
                                 PrismaticButton(
-                                    text = "Allow Notifications",
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_allow_notifications),
                                     onClick = permissionRequester.requestOrOpenSettings,
                                     variant = PrismaticButtonVariant.Primary
                                 )
@@ -228,7 +228,7 @@ fun NotificationCentreScreen(
                     )
                     if (!uiState.settings.masterEnabled) {
                         PrismaticBadge(
-                            label = "Paused",
+                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_paused),
                             containerColor = glass.glassSurfaceMuted,
                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -240,7 +240,7 @@ fun NotificationCentreScreen(
                 item(key = "upcoming_empty") {
                     PrismaticEmptyStateCard(
                         iconRes = R.drawable.ic_solar_planning,
-                        title = "No upcoming reminders",
+                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_upcoming_reminders),
                         message = if (uiState.settings.masterEnabled) {
                             "Reminders appear automatically from unpaid commitments, PayLater instalments, scheduled debts, goals, cycles & commissions."
                         } else {
@@ -278,14 +278,14 @@ fun NotificationCentreScreen(
                             TextButton(onClick = onMarkAllAsRead) {
                                 Icon(Icons.Rounded.DoneAll, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("Read all")
+                                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_read_all))
                             }
                         }
                         if (uiState.history.isNotEmpty()) {
                             TextButton(onClick = onClearHistory) {
                                 Icon(Icons.Rounded.DeleteSweep, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("Clear")
+                                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_clear))
                             }
                         }
                     }

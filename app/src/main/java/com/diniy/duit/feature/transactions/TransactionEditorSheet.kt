@@ -490,7 +490,7 @@ fun TransactionEditorSheet(
                 value = noteInput,
                 onValueChange = { noteInput = it },
                 label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_notes),
-                placeholder = "Reference, merchant, or memo",
+                placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_reference_merchant_or_memo),
                 singleLine = false
             )
 

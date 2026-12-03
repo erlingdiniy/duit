@@ -207,24 +207,24 @@ fun SavingsGoalDetailSheet(
             ) {
                 if (goal.status == SavingsGoalStatus.ACTIVE) {
                     PrismaticButton(
-                        text = "Add / Link",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_link),
                         onClick = { onAction(SavingsActionMode.ALLOCATE) },
                         variant = PrismaticButtonVariant.Primary
                     )
                     PrismaticButton(
-                        text = "Move to Vault",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_move_to_vault),
                         onClick = { onAction(SavingsActionMode.TRANSFER_PROTECTED) },
                         variant = PrismaticButtonVariant.Secondary
                     )
                 }
                 if (progress.savedSen > 0L) {
                     PrismaticButton(
-                        text = "Withdraw",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_withdraw),
                         onClick = { onAction(SavingsActionMode.WITHDRAW) },
                         variant = PrismaticButtonVariant.Secondary
                     )
                     PrismaticButton(
-                        text = "Reassign",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_reassign),
                         onClick = { onAction(SavingsActionMode.REASSIGN) },
                         variant = PrismaticButtonVariant.Secondary
                     )
@@ -235,14 +235,14 @@ fun SavingsGoalDetailSheet(
         Spacer(Modifier.height(16.dp))
 
         Text(
-            text = "Where it's stored",
+            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_where_it_s_stored),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(Modifier.height(6.dp))
         if (progress.allocations.isEmpty()) {
             Text(
-                text = "No funds allocated to this goal yet.",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_funds_allocated_to_this_goal_yet),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -289,7 +289,7 @@ fun SavingsGoalDetailSheet(
         Spacer(Modifier.height(16.dp))
 
         Text(
-            text = "Goal history",
+            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_goal_history),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -300,7 +300,7 @@ fun SavingsGoalDetailSheet(
         }
         if (goalMovements.isEmpty()) {
             Text(
-                text = "No movements recorded for this goal yet.",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_movements_recorded_for_this_goal_),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -375,13 +375,13 @@ fun SavingsGoalDetailSheet(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 PrismaticButton(
-                    text = "Edit Goal",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_edit_goal),
                     onClick = onEdit,
                     variant = PrismaticButtonVariant.Secondary
                 )
                 if (goal.status == SavingsGoalStatus.ACTIVE) {
                     PrismaticButton(
-                        text = "Mark Completed",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_mark_completed),
                         onClick = {
                             onComplete(goal.id) { actionError = it }
                         },
@@ -390,13 +390,13 @@ fun SavingsGoalDetailSheet(
                 }
                 if (goal.status != SavingsGoalStatus.ARCHIVED) {
                     PrismaticButton(
-                        text = "Archive",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_archive),
                         onClick = { pendingConfirm = PendingGoalConfirmAction.ARCHIVE },
                         variant = PrismaticButtonVariant.Ghost
                     )
                 }
                 PrismaticButton(
-                    text = "Delete",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_delete),
                     onClick = { pendingConfirm = PendingGoalConfirmAction.DELETE },
                     variant = PrismaticButtonVariant.Ghost
                 )
@@ -449,7 +449,7 @@ fun SavingsGoalDetailSheet(
             },
             dismissButton = {
                 TextButton(onClick = { pendingConfirm = null }) {
-                    Text("Cancel")
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel))
                 }
             }
         )

@@ -179,7 +179,7 @@ internal fun LazyListScope.netWorthTool() = item(key = "networth") {
         if (history.size >= 2) {
             val colors = SpatialTheme.colors
             SpatialGlassCard(modifier = Modifier.fillMaxWidth()) {
-                Text("Assets over time", style = SpatialTheme.typography.cardTitle, color = colors.primaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_assets_over_time), style = SpatialTheme.typography.cardTitle, color = colors.primaryText)
                 val max = history.maxOf { it.second }.coerceAtLeast(1L)
                 val min = history.minOf { it.second }
                 androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(120.dp).padding(top = 10.dp)
@@ -203,7 +203,7 @@ internal fun LazyListScope.netWorthTool() = item(key = "networth") {
             }
         }
         if (!showForm) {
-            PrismaticButton(text = "Add asset", onClick = { edit(null) }, modifier = Modifier.fillMaxWidth())
+            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_asset), onClick = { edit(null) }, modifier = Modifier.fillMaxWidth())
         } else {
             InputsCard {
                 Text(if (editingId == null) "New asset" else "Update asset", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
@@ -221,7 +221,7 @@ internal fun LazyListScope.netWorthTool() = item(key = "networth") {
                 PrismaticMoneyField(invested, { invested = it }, "Total put in (optional)", supportingText = "Used to show gain or loss")
                 error?.let { Text(it, color = SpatialTheme.colors.coral, style = SpatialTheme.typography.caption) }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PrismaticButton(text = "Save", modifier = Modifier.weight(1f), onClick = {
+                    PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_save), modifier = Modifier.weight(1f), onClick = {
                         val v = sen(value)
                         if (name.isBlank() || v == null) { error = "Enter a name and a value."; return@PrismaticButton }
                         scope.launch {
@@ -230,12 +230,12 @@ internal fun LazyListScope.netWorthTool() = item(key = "networth") {
                         }
                     })
                     if (editingId != null) {
-                        PrismaticButton(text = "Delete", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = {
+                        PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_delete), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = {
                             val id = editingId ?: return@PrismaticButton
                             scope.launch { c.wealthRepository.deleteAsset(id); showForm = false }
                         })
                     }
-                    PrismaticButton(text = "Cancel", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = { showForm = false })
+                    PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = { showForm = false })
                 }
             }
         }
@@ -260,7 +260,7 @@ internal fun LazyListScope.netWorthTool() = item(key = "networth") {
                 }
                 PrismaticMoneyField(flowAmount, { flowAmount = it }, "Amount")
                 PrismaticTextField(flowDate, { flowDate = it.take(10) }, "Date (YYYY-MM-DD)")
-                PrismaticButton(text = "Add", modifier = Modifier.fillMaxWidth(), onClick = {
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add), modifier = Modifier.fillMaxWidth(), onClick = {
                     val amt = sen(flowAmount); val d = runCatching { java.time.LocalDate.parse(flowDate) }.getOrNull()
                     if (amt == null || d == null) { error = "Enter an amount and a valid date."; return@PrismaticButton }
                     scope.launch { runCatching { c.wealthRepository.addCashflow(focus.id, flowKind, amt, d.toEpochDay(), "") }.onSuccess { flowAmount = "" }.onFailure { error = it.message } }
@@ -270,7 +270,7 @@ internal fun LazyListScope.netWorthTool() = item(key = "networth") {
                 }
             }
         }
-        Caption("duit. does not connect to KWSP, PNB, Tabung Haji or brokers. Update values yourself when your statement arrives.")
+        Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_duit_does_not_connect_to_kwsp_pnb_ta))
     }
 }
 
@@ -299,7 +299,7 @@ internal fun LazyListScope.automationTool() = item(key = "automation") {
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         InputsCard {
-            Text("Recording mode", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+            Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_recording_mode), style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
             AutomationMode.entries.forEach { m ->
                 PrismaticButton(
                     text = m.label,
@@ -318,11 +318,11 @@ internal fun LazyListScope.automationTool() = item(key = "automation") {
                     onClick = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 )
             }
-            Caption("Only notifications from the apps below are read, on this phone only. OTP, TAC and password messages are ignored, and message text is never stored.")
+            Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_only_notifications_from_the_apps_bel))
         }
 
         SpatialGlassSection(title = "Automation Inbox · ${pending.size}") {
-            if (pending.isEmpty()) Caption("Nothing to review.")
+            if (pending.isEmpty()) Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_nothing_to_review))
             pending.forEach { item ->
                 var walletIndex by rememberSaveable(item.id) {
                     mutableStateOf(wallets.indexOfFirst { it.id == item.suggestedWalletId }.coerceAtLeast(0))
@@ -353,11 +353,11 @@ internal fun LazyListScope.automationTool() = item(key = "automation") {
                             }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            PrismaticButton(text = "Record", enabled = wallet != null, modifier = Modifier.weight(1f), onClick = {
+                            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_record), enabled = wallet != null, modifier = Modifier.weight(1f), onClick = {
                                 val w = wallet ?: return@PrismaticButton
                                 scope.launch { runCatching { repo.accept(item.id, w.id, categoryId) } }
                             })
-                            PrismaticButton(text = "Dismiss", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = {
+                            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_dismiss), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = {
                                 scope.launch { repo.dismiss(item.id) }
                             })
                         }
@@ -367,7 +367,7 @@ internal fun LazyListScope.automationTool() = item(key = "automation") {
         }
 
         if (rules.isNotEmpty()) {
-            SpatialGlassSection(title = "Rules") {
+            SpatialGlassSection(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_rules)) {
                 SpatialGlassCard(modifier = Modifier.fillMaxWidth()) {
                     rules.forEach { r ->
                         val cat = categories.firstOrNull { it.id == r.categoryId }?.name ?: "No category"
@@ -379,7 +379,7 @@ internal fun LazyListScope.automationTool() = item(key = "automation") {
             }
         }
 
-        SpatialGlassSection(title = "Supported apps") {
+        SpatialGlassSection(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_supported_apps)) {
             SpatialGlassCard(modifier = Modifier.fillMaxWidth()) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Providers.all.forEach { p ->
@@ -409,7 +409,7 @@ internal fun LazyListScope.billSplitTool() = item(key = "split") {
                 Column(Modifier.weight(1f)) { PrismaticTextField(sst, { v -> if (Regex("""\d{0,2}(\.\d{0,2})?""").matches(v)) sst = v }, "SST %") }
             }
             PrismaticTextField(people, { v -> if (v.length <= 2 && v.all { it.isDigit() }) people = v }, "People (1-20)")
-            Caption("Shares: 1 each splits equally. Give someone 2 if they had double.")
+            Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_shares_1_each_splits_equally_give_so))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 (0 until minOf(n, 6)).forEach { i ->
                     Column(Modifier.weight(1f)) {
@@ -499,13 +499,13 @@ internal fun LazyListScope.csvImportTool() = item(key = "csv") {
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         InputsCard {
-            Caption("Pick a CSV, Excel (.xlsx) or PDF statement from your bank. PDFs are read on this phone (scanned pages use on-device OCR); bank-specific layouts are not yet validated, so check every row. The file is read on this phone and nothing is saved until you tap Import.")
+            Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_pick_a_csv_excel_xlsx_or_pdf_stateme))
             PrismaticButton(text = if (rows.isEmpty()) "Choose statement file" else "Choose another file", modifier = Modifier.fillMaxWidth(),
                 onClick = { picker.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/pdf")) })
             val wallet = wallets.getOrNull(walletIndex)
             PrismaticButton(text = "Into wallet: ${wallet?.name ?: "Add a wallet first"}", variant = PrismaticButtonVariant.Ghost, enabled = wallets.size > 1,
                 modifier = Modifier.fillMaxWidth(), onClick = { walletIndex = (walletIndex + 1) % wallets.size })
-            if (busy && rows.isEmpty()) Caption("Reading the file on this phone…")
+            if (busy && rows.isEmpty()) Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_reading_the_file_on_this_phone))
             pdfNote?.let { Caption(it) }
             message?.let { Text(it, style = SpatialTheme.typography.supportingInfo, color = SpatialTheme.colors.primaryText) }
         }
@@ -513,7 +513,7 @@ internal fun LazyListScope.csvImportTool() = item(key = "csv") {
         val m = mapping
         if (header != null && m != null) {
             InputsCard {
-                Text("Columns", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_columns), style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
                 fun label(i: Int) = if (i < 0) "None" else header.getOrNull(i)?.ifBlank { "Column ${i + 1}" } ?: "None"
                 fun next(i: Int) = if (i + 1 >= header.size) -1 else i + 1
                 listOf<Triple<String, Int, (Int) -> com.diniy.duit.domain.importer.CsvImport.Mapping>>(
@@ -525,7 +525,7 @@ internal fun LazyListScope.csvImportTool() = item(key = "csv") {
                 ).forEach { (role, col, set) ->
                     PrismaticButton(text = "$role: ${label(col)}", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { mapping = set(next(col)) })
                 }
-                Caption("Tap a role to change its column. Use either Amount, or Money out / Money in.")
+                Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_tap_a_role_to_change_its_column_use_))
             }
             val wallet = wallets.getOrNull(walletIndex)
             if (m.isValid && wallet != null) {

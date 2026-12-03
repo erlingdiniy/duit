@@ -180,7 +180,7 @@ fun PinSetupScreen(
                     },
                     enabled = !isBusy
                 ) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_back))
                 }
                 Text(
                     text = title,

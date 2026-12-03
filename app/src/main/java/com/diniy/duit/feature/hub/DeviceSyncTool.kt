@@ -54,8 +54,8 @@ internal fun LazyListScope.deviceSyncTool() = item(key = "devicesync") {
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         InputsCard {
-            Caption("Keep your own phones in step through one encrypted file (AES-256) in a folder you choose, such as a Google Drive folder from the picker. No duit. server, no account.")
-            Caption("Beta. Not real-time and not for sharing with other people: one device's data replaces the other's. When both changed, you choose which to keep, and a safety backup is saved first.")
+            Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_keep_your_own_phones_in_step_through))
+            Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_beta_not_real_time_and_not_for_shari))
             PrismaticButton(text = if (s.folderUri == null) "Choose sync folder" else "Change folder", variant = PrismaticButtonVariant.Secondary, modifier = Modifier.fillMaxWidth(), onClick = { folderPicker.launch(null) })
             s.folderUri?.let { Caption("Folder: ${it.lastPathSegment?.substringAfterLast(':') ?: it}") }
             if (!s.enabled) {
@@ -63,12 +63,12 @@ internal fun LazyListScope.deviceSyncTool() = item(key = "devicesync") {
                 PrismaticTextField(pw, { pw = it.take(64) }, "Sync password (12+ characters)", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false), visualTransformation = PasswordVisualTransformation())
                 PrismaticTextField(pw2, { pw2 = it.take(64) }, "Repeat password", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false), visualTransformation = PasswordVisualTransformation(),
                     errorText = if (pw2.isNotEmpty() && pw2 != pw) "Passwords don't match" else null)
-                Caption("Use the same password on every device. duit. can't recover it.")
-                PrismaticButton(text = "Turn on device sync", enabled = s.folderUri != null && pw.length >= 12 && pw == pw2, modifier = Modifier.fillMaxWidth(), onClick = {
+                Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_use_the_same_password_on_every_devic))
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_turn_on_device_sync), enabled = s.folderUri != null && pw.length >= 12 && pw == pw2, modifier = Modifier.fillMaxWidth(), onClick = {
                     runCatching { DeviceSync.enable(context, pw.toCharArray(), name) }.onSuccess { pw = ""; pw2 = ""; message = "Device sync is on. Tap Check to compare with the folder."; tick++ }.onFailure { message = it.message }
                 })
             } else {
-                PrismaticButton(text = "Check for changes", enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_check_for_changes), enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
                     busy = true
                     scope.launch {
                         runCatching { DeviceSync.check(context) }.onSuccess { check = it; message = null }.onFailure { message = it.message; check = null }
@@ -89,23 +89,23 @@ internal fun LazyListScope.deviceSyncTool() = item(key = "devicesync") {
             InputsCard {
                 when (val d = ck.decision) {
                     is SyncDecision.UpToDate -> {
-                        Text("Up to date", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+                        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_up_to_date), style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
                         d.adopt?.let { meta ->
                             androidx.compose.runtime.LaunchedEffect(meta) { DeviceSync.adopt(context, meta, ck.remoteBytes) }
-                            Caption("This device already matches the folder.")
+                            Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_this_device_already_matches_the_fold))
                         }
                     }
                     is SyncDecision.Push -> {
-                        Text("Only this device changed", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
-                        Caption("Send this device's data to the folder so your other devices can pick it up.")
-                        PrismaticButton(text = "Send to folder", enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
+                        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_only_this_device_changed), style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+                        Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_send_this_device_s_data_to_the_folde))
+                        PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_send_to_folder), enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
                             run { DeviceSync.push(context, d.nextGeneration, d.expectedRemote); "Sent. Other devices will see version ${d.nextGeneration}." }
                         })
                     }
                     is SyncDecision.Pull -> {
                         Text("${d.remote.writerDeviceName} has newer data", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
                         ResultCard("In the folder (from ${when_(d.remote.writtenAtEpochMs)})", remoteRows, note = "This device has no changes since the last sync. A safety backup of it is saved to the folder first.")
-                        PrismaticButton(text = "Update this device", enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
+                        PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_update_this_device), enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
                             val b = ck.remote ?: return@PrismaticButton
                             val bytes = ck.remoteBytes ?: return@PrismaticButton
                             run { val safety = DeviceSync.pull(context, d.remote, b, bytes); "Updated. Safety backup: $safety" }
@@ -134,7 +134,7 @@ internal fun LazyListScope.deviceSyncTool() = item(key = "devicesync") {
                                         if (p.conflicts.isEmpty()) "" else " ${p.conflicts.size} item(s) were edited on both devices; the newer edit is kept:")
                                 p.conflicts.take(5).forEach { Caption(it) }
                                 if (p.conflicts.size > 5) Caption("…and ${p.conflicts.size - 5} more.")
-                                PrismaticButton(text = "Merge both", enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
+                                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_merge_both), enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
                                     val b = ck.remote ?: return@PrismaticButton
                                     val bytes = ck.remoteBytes ?: return@PrismaticButton
                                     run {
@@ -143,23 +143,23 @@ internal fun LazyListScope.deviceSyncTool() = item(key = "devicesync") {
                                             if (res.skipped.isEmpty()) "" else " ${res.skipped.size} not merged: ${res.skipped.take(3).joinToString(" ")}"
                                     }
                                 })
-                            } ?: Caption("Preparing a merge preview…")
+                            } ?: Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_preparing_a_merge_preview))
                         } else if (!d.firstJoin) {
-                            Caption("Merging needs the copy from this device's last sync, which it doesn't have (for example after an update). Choose which data to keep this time; next time both can be merged.")
+                            Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_merging_needs_the_copy_from_this_dev))
                         }
-                        PrismaticButton(text = "Keep the folder's data", enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
+                        PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_keep_the_folder_s_data), enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
                             val b = ck.remote ?: return@PrismaticButton
                             val bytes = ck.remoteBytes ?: return@PrismaticButton
                             run { val safety = DeviceSync.pull(context, d.remote, b, bytes); "This device now matches the folder. Safety backup: $safety" }
                         })
-                        PrismaticButton(text = "Keep this device's data", variant = PrismaticButtonVariant.Secondary, enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
+                        PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_keep_this_device_s_data), variant = PrismaticButtonVariant.Secondary, enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
                             run { DeviceSync.push(context, d.remote.generation + 1, d.remote.generation); "The folder now holds this device's data." }
                         })
                     }
                     is SyncDecision.Rollback -> {
-                        Text("Older file found", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+                        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_older_file_found), style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
                         Caption("The folder holds version ${d.remote.generation}, but this device already synced version ${d.lastGeneration}. It may be an old copy restored by the storage app. duit. won't apply it.")
-                        PrismaticButton(text = "Replace it with this device's data", variant = PrismaticButtonVariant.Secondary, enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
+                        PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_replace_it_with_this_device_s_data), variant = PrismaticButtonVariant.Secondary, enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
                             run { DeviceSync.push(context, d.lastGeneration + 1, d.remote.generation); "The folder now holds this device's data." }
                         })
                     }

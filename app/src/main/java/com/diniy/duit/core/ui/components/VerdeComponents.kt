@@ -294,7 +294,7 @@ fun VerdeBalanceHeroCard(
         Column(Modifier.padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Total balance", style = typography.supportingInfo, color = colors.secondaryText)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_total_balance), style = typography.supportingInfo, color = colors.secondaryText)
                     SpatialAnimatedCounterText(
                         amountSen = totalBalanceSen,
                         accessibilityLabel = "Total balance",
@@ -326,7 +326,7 @@ fun VerdeBalanceHeroCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Safe to spend", style = typography.caption, color = colors.secondaryText)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_safe_to_spend), style = typography.caption, color = colors.secondaryText)
                     Text(
                         text = activeReservePeriodLabel,
                         style = typography.caption,
@@ -345,14 +345,14 @@ fun VerdeBalanceHeroCard(
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 VerdePillButton(
-                    text = "Income",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_income),
                     onClick = onAddIncome,
                     style = VerdePillStyle.Dark,
                     icon = Icons.AutoMirrored.Rounded.CallReceived,
                     modifier = Modifier.weight(1f)
                 )
                 VerdePillButton(
-                    text = "Expense",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_expense),
                     onClick = onAddExpense,
                     style = VerdePillStyle.Lime,
                     icon = Icons.AutoMirrored.Rounded.CallMade,
@@ -396,8 +396,8 @@ fun VerdeQuickActionSheet(
         }
     }
     SpatialGlassBottomSheetSurface(
-        title = "Quick Action",
-        subtitle = "Record money in or out, or open your tools",
+        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_quick_action),
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_record_money_in_or_out_or_open_your_),
         onDismissRequest = onDismiss,
         sheetState = sheetState
     ) {
@@ -440,8 +440,8 @@ fun VerdeQuickActionSheet(
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Manage Categories", style = typography.cardTitle, color = colors.primaryText)
-                    Text("Income & expense categories", style = typography.caption, color = colors.secondaryText)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_manage_categories), style = typography.cardTitle, color = colors.primaryText)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_income_expense_categories), style = typography.caption, color = colors.secondaryText)
                 }
                 Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = colors.secondaryText)
                 Spacer(Modifier.width(8.dp))

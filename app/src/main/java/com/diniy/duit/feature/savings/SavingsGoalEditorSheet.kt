@@ -88,7 +88,7 @@ fun SavingsGoalEditorSheet(
 
     // Public edition: a multi-field form gets a full screen; the personal edition keeps its sheet.
     val title = if (existingGoal == null) "New Savings Goal" else "Edit Savings Goal"
-    val subtitle = "Set a Ringgit target with an optional timeline and accent."
+    val subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_set_a_ringgit_target_with_an_optiona)
     val container: @Composable (@Composable ColumnScope.() -> Unit) -> Unit = { body ->
         if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) {
             com.diniy.duit.core.ui.components.CandyFullScreenForm(title = title, subtitle = subtitle, onDismissRequest = onDismiss, content = body)
@@ -111,8 +111,8 @@ fun SavingsGoalEditorSheet(
                 name = it
                 errorMessage = null
             },
-            label = "Goal name",
-            placeholder = "e.g., Emergency Fund, Japan Trip",
+            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_goal_name),
+            placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_e_g_emergency_fund_japan_trip),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Words,
                 imeAction = ImeAction.Next
@@ -127,7 +127,7 @@ fun SavingsGoalEditorSheet(
                 targetInput = it
                 errorMessage = null
             },
-            label = "Target amount",
+            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_target_amount),
             placeholder = "5000.00",
             prefixText = "RM ",
             keyboardOptions = KeyboardOptions(
@@ -139,7 +139,7 @@ fun SavingsGoalEditorSheet(
         Spacer(Modifier.height(12.dp))
 
         Text(
-            text = "Target date (optional)",
+            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_target_date_optional),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -157,7 +157,7 @@ fun SavingsGoalEditorSheet(
             )
             if (targetDateEpochDay != null) {
                 PrismaticButton(
-                    text = "No deadline",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_deadline),
                     onClick = { targetDateEpochDay = null },
                     variant = PrismaticButtonVariant.Ghost
                 )
@@ -169,8 +169,8 @@ fun SavingsGoalEditorSheet(
         PrismaticTextField(
             value = description,
             onValueChange = { description = it },
-            label = "Description (optional)",
-            placeholder = "Why this milestone matters",
+            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_description_optional),
+            placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_why_this_milestone_matters),
             singleLine = false,
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences,
@@ -181,7 +181,7 @@ fun SavingsGoalEditorSheet(
         Spacer(Modifier.height(14.dp))
 
         Text(
-            text = "Icon",
+            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_icon),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -216,7 +216,7 @@ fun SavingsGoalEditorSheet(
         Spacer(Modifier.height(12.dp))
 
         Text(
-            text = "Accent colour",
+            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_accent),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -273,7 +273,7 @@ fun SavingsGoalEditorSheet(
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             PrismaticButton(
-                text = "Cancel",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel),
                 onClick = onDismiss,
                 variant = PrismaticButtonVariant.Secondary,
                 enabled = !isSubmitting,
@@ -337,11 +337,11 @@ fun SavingsGoalEditorSheet(
                         showDatePicker = false
                     }
                 ) {
-                    Text("Select")
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_select))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) { Text("Cancel") }
+                TextButton(onClick = { showDatePicker = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
             }
         ) {
             DatePicker(state = state)

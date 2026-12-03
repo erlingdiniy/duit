@@ -99,8 +99,8 @@ fun CommissionCalculatorSheet(
     var statusNotice by rememberSaveable { mutableStateOf<String?>(null) }
 
     PrismaticModalBottomSheet(
-        title = "Company Commission Calculator",
-        subtitle = "No preset formula is built in. Configure your own company rule to run local estimates.",
+        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_company_commission_calculator),
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_preset_formula_is_built_in_config),
         onDismissRequest = onDismiss
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -115,25 +115,25 @@ fun CommissionCalculatorSheet(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Module status",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_module_status),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     when {
                         !config.isConfigured -> PrismaticBadge(
-                            label = "Unconfigured",
+                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_unconfigured),
                             containerColor = glass.peachContainer,
                             contentColor = glass.onPeachContainer
                         )
 
                         config.isEnabled -> PrismaticBadge(
-                            label = "Active",
+                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_active),
                             containerColor = glass.aquaContainer,
                             contentColor = glass.onAquaContainer
                         )
 
                         else -> PrismaticBadge(
-                            label = "Paused",
+                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_paused),
                             containerColor = glass.lavenderContainer,
                             contentColor = glass.onLavenderContainer
                         )
@@ -141,7 +141,7 @@ fun CommissionCalculatorSheet(
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "Pending or estimated commissions are never counted as Safe to Spend until settled.",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_pending_or_estimated_commissions_are),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -161,7 +161,7 @@ fun CommissionCalculatorSheet(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Activate saved formula",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_activate_saved_formula),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -186,8 +186,8 @@ fun CommissionCalculatorSheet(
                     validationError = null
                     statusNotice = null
                 },
-                label = "Company rule label",
-                placeholder = "e.g. Retail Tier Q4"
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_company_rule_label),
+                placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_e_g_retail_tier_q4)
             )
 
             PrismaticMoneyField(
@@ -197,7 +197,7 @@ fun CommissionCalculatorSheet(
                     validationError = null
                     statusNotice = null
                 },
-                label = "Minimum sales threshold",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_minimum_sales_threshold),
                 supportingText = "Optional minimum sales before rate applies"
             )
 
@@ -211,7 +211,7 @@ fun CommissionCalculatorSheet(
                         statusNotice = null
                     }
                 },
-                label = "Commission rate",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_commission_rate),
                 placeholder = "0.00",
                 suffixText = "%",
                 supportingText = "Supports up to two decimal places (e.g. 3.50%)",
@@ -225,7 +225,7 @@ fun CommissionCalculatorSheet(
                     validationError = null
                     statusNotice = null
                 },
-                label = "Flat bonus (optional)",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_flat_bonus_optional),
                 errorText = validationError
             )
 
@@ -242,7 +242,7 @@ fun CommissionCalculatorSheet(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Activate immediately after saving",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_activate_immediately_after_saving),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)
@@ -261,7 +261,7 @@ fun CommissionCalculatorSheet(
             ) {
                 if (config.isConfigured) {
                     PrismaticButton(
-                        text = "Reset",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_reset),
                         onClick = {
                             onResetFormula()
                             formulaName = ""
@@ -276,7 +276,7 @@ fun CommissionCalculatorSheet(
                     )
                 }
                 PrismaticButton(
-                    text = "Save Formula",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_save_formula),
                     onClick = {
                         onSaveFormula(
                             formulaName,
@@ -304,7 +304,7 @@ fun CommissionCalculatorSheet(
             HorizontalDivider(color = glass.glassBorderSubtle)
 
             Text(
-                text = "Estimate Payout",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_estimate_payout),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -312,7 +312,7 @@ fun CommissionCalculatorSheet(
             PrismaticMoneyField(
                 value = salesInput,
                 onValueChange = onSalesInputChange,
-                label = "Sales volume to test",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_sales_volume_to_test),
                 enabled = config.isConfigured && config.isEnabled,
                 supportingText = if (config.isConfigured && config.isEnabled) {
                     "Preview an estimate without saving to your activity"
@@ -333,7 +333,7 @@ fun CommissionCalculatorSheet(
                 when (calculationResult) {
                     is CommissionCalculationResult.NotConfigured -> {
                         Text(
-                            text = "Estimator Inactive",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_estimator_inactive),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )

@@ -68,8 +68,8 @@ fun SalaryCycleSheet(
     var pendingDeleteId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     PrismaticModalBottomSheet(
-        title = "Salary Cycles",
-        subtitle = "Cycles start on the actual receipt date and close the day before the next confirmed cycle.",
+        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_salary_cycles),
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_cycles_start_on_the_actual_receipt_d),
         onDismissRequest = onDismiss
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -90,8 +90,8 @@ fun SalaryCycleSheet(
                         labelInput = it
                         errorMessage = null
                     },
-                    label = "Cycle label",
-                    placeholder = "e.g. Nov 2026 Cycle"
+                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_cycle_label),
+                    placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_e_g_nov_2026_cycle)
                 )
                 Spacer(Modifier.height(10.dp))
                 PrismaticButton(
@@ -114,7 +114,7 @@ fun SalaryCycleSheet(
                         salaryInput = it
                         errorMessage = null
                     },
-                    label = "Received salary reference (optional)",
+                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_received_salary_reference_optional),
                     supportingText = "Does not alter wallet balances; use Income -> Save & Start Cycle to credit a wallet.",
                     errorText = errorMessage
                 )
@@ -125,7 +125,7 @@ fun SalaryCycleSheet(
                 ) {
                     if (editingCycleId != null) {
                         PrismaticButton(
-                            text = "Cancel Edit",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_cancel_edit),
                             onClick = {
                                 editingCycleId = null
                                 labelInput = ""
@@ -192,7 +192,7 @@ fun SalaryCycleSheet(
 
             if (cycles.isEmpty()) {
                 Text(
-                    text = "No salary cycles yet. Record a Salary income with 'Save & Start New Cycle' or add one above.",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_salary_cycles_yet_record_a_salary),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -229,7 +229,7 @@ fun SalaryCycleSheet(
                             Spacer(Modifier.width(8.dp))
                             if (cycle.isActive) {
                                 PrismaticBadge(
-                                    label = "Active",
+                                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_active),
                                     containerColor = glass.aquaContainer,
                                     contentColor = glass.onAquaContainer
                                 )
@@ -241,7 +241,7 @@ fun SalaryCycleSheet(
                             horizontalArrangement = Arrangement.End
                         ) {
                             PrismaticButton(
-                                text = "Edit",
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_edit),
                                 onClick = {
                                     editingCycleId = cycle.id
                                     labelInput = cycle.label
@@ -256,7 +256,7 @@ fun SalaryCycleSheet(
                                 variant = PrismaticButtonVariant.Ghost
                             )
                             PrismaticButton(
-                                text = "Delete",
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_delete),
                                 onClick = { pendingDeleteId = cycle.id },
                                 variant = PrismaticButtonVariant.Ghost
                             )
@@ -283,7 +283,7 @@ fun SalaryCycleSheet(
                 ) { Text("OK") }
             },
             dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) { Text("Cancel") }
+                TextButton(onClick = { showDatePicker = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
             }
         ) {
             DatePicker(state = state)
@@ -293,8 +293,8 @@ fun SalaryCycleSheet(
     pendingDeleteId?.let { deleteId ->
         AlertDialog(
             onDismissRequest = { pendingDeleteId = null },
-            title = { Text("Delete Salary Cycle?") },
-            text = { Text("Removes this cycle boundary only. Underlying wallet transactions remain untouched.") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_delete_salary_cycle)) },
+            text = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_removes_this_cycle_boundary_only_und)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -306,10 +306,10 @@ fun SalaryCycleSheet(
                         }
                         pendingDeleteId = null
                     }
-                ) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                ) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_delete), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingDeleteId = null }) { Text("Cancel") }
+                TextButton(onClick = { pendingDeleteId = null }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
             }
         )
     }

@@ -67,7 +67,7 @@ fun WalletDetailSheet(
                 contentPadding = PaddingValues(18.dp)
             ) {
                 Text(
-                    text = "Current Balance",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_current_balance),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -94,7 +94,7 @@ fun WalletDetailSheet(
                     )
                     if (wallet.isArchived) {
                         PrismaticBadge(
-                            label = "Archived",
+                            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_archived),
                             containerColor = glass.peachContainer,
                             contentColor = glass.onPeachContainer
                         )
@@ -116,7 +116,7 @@ fun WalletDetailSheet(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     PrismaticButton(
-                        text = "Edit",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_edit),
                         onClick = onEditWallet,
                         variant = PrismaticButtonVariant.Primary,
                         modifier = Modifier.weight(1f)
@@ -138,7 +138,7 @@ fun WalletDetailSheet(
                 )
                 if (hasHistory) {
                     Text(
-                        text = "Wallets with transaction history cannot be deleted. Archive this wallet to hide it safely without losing records.",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_wallets_with_transaction_history_can),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -158,7 +158,7 @@ fun WalletDetailSheet(
                     contentPadding = PaddingValues(16.dp)
                 ) {
                     Text(
-                        text = "No transactions recorded for this wallet yet.",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_transactions_recorded_for_this_wa),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -227,7 +227,7 @@ fun WalletDetailSheet(
     if (showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("Delete Wallet?") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_delete_wallet)) },
             text = {
                 Text("Delete \"${wallet.name}\"? This cannot be undone.")
             },
@@ -238,12 +238,12 @@ fun WalletDetailSheet(
                         onDeleteWallet()
                     }
                 ) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_delete), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirm = false }) {
-                    Text("Cancel")
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel))
                 }
             }
         )

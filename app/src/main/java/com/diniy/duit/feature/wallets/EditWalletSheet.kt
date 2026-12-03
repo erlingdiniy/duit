@@ -63,7 +63,7 @@ fun EditWalletSheet(
     val effectiveExcludedFromSafe = excludeFromSafe || selectedType == WalletType.SAVINGS || !includeInTotal
 
     PrismaticModalBottomSheet(
-        title = "Edit Wallet",
+        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_edit_wallet),
         subtitle = if (canEditOpeningBalance) {
             "Update wallet details, inclusion rules, or starting balance."
         } else {
@@ -78,13 +78,13 @@ fun EditWalletSheet(
                     name = it
                     errorMessage = null
                 },
-                label = "Wallet name",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_wallet_name),
                 errorText = errorMessage
             )
 
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "Wallet type",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_wallet_type),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -105,7 +105,7 @@ fun EditWalletSheet(
 
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "Accent color",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_accent_color),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -163,12 +163,12 @@ fun EditWalletSheet(
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Include in Total Balance",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_include_in_total_balance),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Turn off to hide this wallet from Total Balance.",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_turn_off_to_hide_this_wallet_from_to),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -194,12 +194,12 @@ fun EditWalletSheet(
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Exclude from Safe to Spend",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_exclude_from_safe_to_spend),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Protected funds stay separate from spendable cash.",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_protected_funds_stay_separate_from_s),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -213,13 +213,13 @@ fun EditWalletSheet(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 PrismaticButton(
-                    text = "Cancel",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel),
                     onClick = onDismiss,
                     variant = PrismaticButtonVariant.Secondary,
                     modifier = Modifier.weight(1f)
                 )
                 PrismaticButton(
-                    text = "Save Wallet",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_save_wallet),
                     onClick = {
                         val trimmedName = name.trim()
                         if (trimmedName.isEmpty()) {

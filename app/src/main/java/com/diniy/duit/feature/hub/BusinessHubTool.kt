@@ -54,14 +54,14 @@ internal fun LazyListScope.businessTool() = item(key = "business") {
     val space = spaces.firstOrNull { it.id == spaceId } ?: spaces.firstOrNull()
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Caption("Business Spaces keep business money fully separate from your personal wallets. Simple bookkeeping only: not an e-Invoice (MyInvois) or audited accounting system.")
+        Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_business_spaces_keep_business_money_))
         if (spaces.isEmpty() || spaceId == -1L) {
             NewSpaceForm(onCreate = { name, reg, sst -> scope.launch { runCatching { spaceId = repo.saveSpace(null, name, reg, sst) }.onFailure { error = it.message } } })
-            if (spaces.isNotEmpty()) PrismaticButton(text = "Cancel", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { spaceId = null })
+            if (spaces.isNotEmpty()) PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { spaceId = null })
         } else if (space != null) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 spaces.forEach { s -> PrismaticButton(text = s.name, onClick = { spaceId = s.id }, variant = if (s.id == space.id) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost) }
-                PrismaticButton(text = "+ Space", variant = PrismaticButtonVariant.Ghost, onClick = { spaceId = -1L })
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_space), variant = PrismaticButtonVariant.Ghost, onClick = { spaceId = -1L })
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 BizTab.entries.forEach { t -> PrismaticButton(text = t.label, onClick = { tab = t.name }, variant = if (tab == t.name) PrismaticButtonVariant.Secondary else PrismaticButtonVariant.Ghost) }
@@ -85,11 +85,11 @@ private fun NewSpaceForm(onCreate: (String, String, Int) -> Unit) {
     var reg by rememberSaveable { mutableStateOf("") }
     var sst by rememberSaveable { mutableStateOf("") }
     InputsCard {
-        Text("New business space", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_new_business_space), style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
         PrismaticTextField(name, { name = it.take(60) }, "Business name")
         PrismaticTextField(reg, { reg = it.take(40) }, "SSM / registration no. (optional)")
         PercentField(sst, { sst = it }, "SST on invoices (leave empty if not registered)")
-        PrismaticButton(text = "Create space", enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth(), onClick = { onCreate(name, reg, bps(sst) ?: 0) })
+        PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_create_space), enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth(), onClick = { onCreate(name, reg, bps(sst) ?: 0) })
     }
 }
 
@@ -110,8 +110,8 @@ private fun BizOverview(spaceId: Long, spaceName: String) {
     }
     val s = st ?: return
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        PrismaticButton(text = "Previous", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = { monthOffset++ })
-        PrismaticButton(text = "Next", variant = PrismaticButtonVariant.Ghost, enabled = monthOffset > 0, modifier = Modifier.weight(1f), onClick = { monthOffset-- })
+        PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_previous), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = { monthOffset++ })
+        PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_next), variant = PrismaticButtonVariant.Ghost, enabled = monthOffset > 0, modifier = Modifier.weight(1f), onClick = { monthOffset-- })
     }
     val label = "${month.month.name.lowercase().replaceFirstChar { it.uppercase() }} ${month.year}"
     val pl = listOf(
@@ -162,7 +162,7 @@ private fun BizDocuments(spaceId: Long, spaceName: String, defaultTaxBps: Int, o
     var payAmount by rememberSaveable { mutableStateOf("") }
 
     if (!creating) {
-        PrismaticButton(text = "New invoice, quotation, bill or claim", modifier = Modifier.fillMaxWidth(), onClick = { creating = true })
+        PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_new_invoice_quotation_bill_or_claim), modifier = Modifier.fillMaxWidth(), onClick = { creating = true })
     } else {
         InputsCard {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -207,7 +207,7 @@ private fun BizDocuments(spaceId: Long, spaceName: String, defaultTaxBps: Int, o
                 Caption("Subtotal ${MyrFormatter.format(t.subtotalSen)} · SST ${MyrFormatter.format(t.taxSen)} · Total ${MyrFormatter.format(t.totalSen)}")
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PrismaticButton(text = "Save", enabled = lines.isNotEmpty(), modifier = Modifier.weight(1f), onClick = {
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_save), enabled = lines.isNotEmpty(), modifier = Modifier.weight(1f), onClick = {
                     scope.launch {
                         runCatching {
                             repo.createDocument(spaceId, kind, choices.getOrNull(partyIndex)?.id, today(),
@@ -215,12 +215,12 @@ private fun BizDocuments(spaceId: Long, spaceName: String, defaultTaxBps: Int, o
                         }.onSuccess { creating = false; (0 until 3).forEach { descs[it] = ""; prices[it] = ""; qtys[it] = "1"; itemIds[it] = null } }.onFailure(onError)
                     }
                 })
-                PrismaticButton(text = "Cancel", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = { creating = false })
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = { creating = false })
             }
         }
     }
 
-    if (docs.isEmpty()) Caption("No documents yet.")
+    if (docs.isEmpty()) Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_documents_yet))
     docs.take(50).forEach { d ->
         val party = parties.firstOrNull { it.id == d.partyId }?.name.orEmpty()
         SpatialGlassCard(modifier = Modifier.fillMaxWidth()) {
@@ -240,12 +240,12 @@ private fun BizDocuments(spaceId: Long, spaceName: String, defaultTaxBps: Int, o
                         }
                     })
                     if (d.kind != DocKind.QUOTATION && d.status == DocStatus.OPEN) PrismaticButton(text = if (d.kind == DocKind.INVOICE) "Record payment" else "Pay", variant = PrismaticButtonVariant.Secondary, onClick = { payFor = d.id; payAmount = MyrFormatter.formatInputValue(d.totalSen - d.paidSen) })
-                    if (d.kind == DocKind.QUOTATION && d.status == DocStatus.OPEN) PrismaticButton(text = "Convert to invoice", variant = PrismaticButtonVariant.Secondary, onClick = { scope.launch { runCatching { repo.convertQuotation(d.id, today(), today() + 14) }.onFailure(onError) } })
-                    if (d.status != DocStatus.VOID && d.paidSen == 0L) PrismaticButton(text = "Void", variant = PrismaticButtonVariant.Ghost, onClick = { scope.launch { runCatching { repo.voidDocument(d.id) }.onFailure(onError) } })
+                    if (d.kind == DocKind.QUOTATION && d.status == DocStatus.OPEN) PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_convert_to_invoice), variant = PrismaticButtonVariant.Secondary, onClick = { scope.launch { runCatching { repo.convertQuotation(d.id, today(), today() + 14) }.onFailure(onError) } })
+                    if (d.status != DocStatus.VOID && d.paidSen == 0L) PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_void), variant = PrismaticButtonVariant.Ghost, onClick = { scope.launch { runCatching { repo.voidDocument(d.id) }.onFailure(onError) } })
                 }
                 if (payFor == d.id) {
                     PrismaticMoneyField(payAmount, { payAmount = it }, "Amount")
-                    PrismaticButton(text = "Confirm", modifier = Modifier.fillMaxWidth(), onClick = {
+                    PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_confirm), modifier = Modifier.fillMaxWidth(), onClick = {
                         val a = sen(payAmount) ?: return@PrismaticButton
                         scope.launch { runCatching { repo.recordPayment(d.id, a, today()) }.onSuccess { payFor = null }.onFailure(onError) }
                     })
@@ -265,12 +265,12 @@ private fun BizContacts(spaceId: Long, onError: (Throwable) -> Unit) {
     var supplier by rememberSaveable { mutableStateOf(false) }
     InputsCard {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PrismaticButton(text = "Customer", modifier = Modifier.weight(1f), onClick = { supplier = false }, variant = if (!supplier) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost)
-            PrismaticButton(text = "Supplier", modifier = Modifier.weight(1f), onClick = { supplier = true }, variant = if (supplier) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost)
+            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_customer), modifier = Modifier.weight(1f), onClick = { supplier = false }, variant = if (!supplier) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost)
+            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_supplier), modifier = Modifier.weight(1f), onClick = { supplier = true }, variant = if (supplier) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost)
         }
         PrismaticTextField(name, { name = it.take(80) }, "Name")
         PrismaticTextField(contact, { contact = it.take(120) }, "Phone or email (optional)")
-        PrismaticButton(text = "Add", enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth(), onClick = {
+        PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add), enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth(), onClick = {
             scope.launch { runCatching { repo.saveParty(spaceId, null, if (supplier) "SUPPLIER" else "CUSTOMER", name, contact) }.onSuccess { name = ""; contact = "" }.onFailure(onError) }
         })
     }
@@ -326,8 +326,8 @@ private fun BizCash(spaceId: Long, onError: (Throwable) -> Unit) {
     var qty by rememberSaveable { mutableStateOf("1") }
     InputsCard {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PrismaticButton(text = "Cash sale", modifier = Modifier.weight(1f), onClick = { sale = true }, variant = if (sale) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost)
-            PrismaticButton(text = "Expense", modifier = Modifier.weight(1f), onClick = { sale = false }, variant = if (!sale) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost)
+            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_cash_sale), modifier = Modifier.weight(1f), onClick = { sale = true }, variant = if (sale) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost)
+            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_expense), modifier = Modifier.weight(1f), onClick = { sale = false }, variant = if (!sale) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost)
         }
         if (sale) {
             PrismaticButton(text = "Item: ${items.getOrNull(itemIndex)?.name ?: "None"}", variant = PrismaticButtonVariant.Ghost, enabled = items.isNotEmpty(), modifier = Modifier.fillMaxWidth(),
@@ -337,7 +337,7 @@ private fun BizCash(spaceId: Long, onError: (Throwable) -> Unit) {
             PrismaticTextField(category, { category = it.take(40) }, "Category (e.g. Rent, Supplies, Fuel)")
         }
         PrismaticMoneyField(amount, { amount = it }, "Amount")
-        PrismaticButton(text = "Record", modifier = Modifier.fillMaxWidth(), onClick = {
+        PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_record), modifier = Modifier.fillMaxWidth(), onClick = {
             val a = sen(amount) ?: return@PrismaticButton
             scope.launch {
                 runCatching {

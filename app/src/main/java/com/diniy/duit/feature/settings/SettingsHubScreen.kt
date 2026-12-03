@@ -594,14 +594,14 @@ private fun SettingsHubOverviewScreen(
                             icon = Icons.Rounded.AutoStories,
                             accent = colors.sunny,
                             title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_getting_started_feature_guide),
-                            subtitle = "Learn how to use duit. · Replay tour",
+                            subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_learn_how_to_use_duit_replay_tour),
                             onClick = { onSelectRoute(SettingsHubRoute.FEATURE_GUIDE) }
                         )
                         SettingsGroupedRowItem(
                             icon = Icons.Rounded.Info,
                             accent = colors.aqua,
-                            title = "About duit.",
-                            subtitle = "Version and app information",
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_about_duit),
+                            subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_version_and_app_information),
                             onClick = { onSelectRoute(SettingsHubRoute.ABOUT) }
                         )
                     }
@@ -612,9 +612,9 @@ private fun SettingsHubOverviewScreen(
             // Public edition only. Turning it off hides commission tools; no record is ever deleted.
             if (com.diniy.duit.BuildConfig.OPTIONAL_COMMISSION) {
                 item(key = "group_optional_features") {
-                    com.diniy.duit.core.ui.components.SpatialGlassSection(title = "Optional Features") {
+                    com.diniy.duit.core.ui.components.SpatialGlassSection(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_optional_features)) {
                         SettingsSwitchRow(
-                            title = "Commission Tracking",
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_commission_tracking),
                             subtitle = if (app.commissionFeatureEnabled) {
                                 "Sales, commission and payouts in Planning, Quick Add and Insights."
                             } else {
@@ -628,7 +628,7 @@ private fun SettingsHubOverviewScreen(
             }
 
             item(key = "group_data") {
-                com.diniy.duit.core.ui.components.SpatialGlassSection(title = "Your data") {
+                com.diniy.duit.core.ui.components.SpatialGlassSection(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_your_data)) {
                     com.diniy.duit.core.ui.components.SpatialGlassCard(
                         modifier = Modifier.fillMaxWidth(),
                         tier = com.diniy.duit.core.ui.components.SpatialGlassTier.Standard,
@@ -638,14 +638,14 @@ private fun SettingsHubOverviewScreen(
                         SettingsGroupedRowItem(
                             icon = Icons.Rounded.Backup,
                             accent = colors.skyBlue,
-                            title = "Backup & Restore",
-                            subtitle = "Encrypted local backup and safe restore",
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_backup_restore),
+                            subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_encrypted_local_backup_and_safe_restore),
                             onClick = { onSelectRoute(SettingsHubRoute.BACKUP_RESTORE) }
                         )
                         SettingsGroupedRowItem(
                             icon = Icons.Rounded.Storage,
                             accent = colors.peach,
-                            title = "Data Management",
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_data_management),
                             subtitle = "${uiState.storageSummary.totalFinancialRecords} records on this device · export and tools",
                             onClick = { onSelectRoute(SettingsHubRoute.DATA_MANAGEMENT) }
                         )
@@ -653,15 +653,15 @@ private fun SettingsHubOverviewScreen(
                             SettingsGroupedRowItem(
                                 icon = Icons.Rounded.AutoStories,
                                 accent = colors.peach,
-                                title = "Help Centre",
-                                subtitle = "Quick guides for every part of duit.",
+                                title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_help_centre),
+                                subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_quick_guides_for_every_part_of_duit),
                                 onClick = { onSelectRoute(SettingsHubRoute.HELP_CENTRE) }
                             )
                             SettingsGroupedRowItem(
                                 icon = Icons.Rounded.Shield,
                                 accent = colors.aqua,
-                                title = "Privacy & Your Data",
-                                subtitle = "What's stored, what's sent and how to delete it",
+                                title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_privacy_your_data),
+                                subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_what_s_stored_what_s_sent_and_how_to_del),
                                 onClick = { onSelectRoute(SettingsHubRoute.PRIVACY_DATA) }
                             )
                         }
@@ -669,8 +669,8 @@ private fun SettingsHubOverviewScreen(
                             SettingsGroupedRowItem(
                                 icon = Icons.Rounded.Forum,
                                 accent = colors.coral,
-                                title = "Help & Feedback",
-                                subtitle = "Report a bug, suggest a feature or say hi",
+                                title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_help_feedback),
+                                subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_report_a_bug_suggest_a_feature_or_say_hi),
                                 onClick = { showFeedback = true }
                             )
                         }
@@ -678,30 +678,30 @@ private fun SettingsHubOverviewScreen(
                             SettingsGroupedRowItem(
                                 icon = Icons.Rounded.LocalCafe,
                                 accent = colors.sunny,
-                                title = "Support duit. ☕",
-                                subtitle = "Donations temporarily unavailable · 100% optional",
+                                title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_support_duit),
+                                subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_donations_temporarily_unavailable_100_op),
                                 onClick = { showSupport = true }
                             )
                         }
                         SettingsGroupedRowItem(
                             icon = Icons.Rounded.AutoStories,
                             accent = colors.sunny,
-                            title = "Getting Started & Feature Guide",
-                            subtitle = "Learn how to use duit. · Replay tour",
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_getting_started_feature_guide),
+                            subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_learn_how_to_use_duit_replay_tour),
                             onClick = { onSelectRoute(SettingsHubRoute.FEATURE_GUIDE) }
                         )
                         SettingsGroupedRowItem(
                             icon = Icons.Rounded.VerifiedUser,
                             accent = colors.aqua,
-                            title = "App Permissions",
-                            subtitle = "Notifications, biometrics and storage",
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_app_permissions),
+                            subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_notifications_biometrics_and_storage),
                             onClick = { onSelectRoute(SettingsHubRoute.APP_PERMISSIONS) }
                         )
                         SettingsGroupedRowItem(
                             icon = Icons.Rounded.Info,
                             accent = colors.aqua,
-                            title = "About duit.",
-                            subtitle = "Version and app information",
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_about_duit),
+                            subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_version_and_app_information),
                             onClick = { onSelectRoute(SettingsHubRoute.ABOUT) }
                         )
                     }
@@ -735,8 +735,8 @@ private fun AppearanceSettingsScreen(
     val visibleCount = DashboardSectionKey.entries.size - settings.hiddenDashboardSections.size
 
     SettingsPageScaffold(
-        title = "Appearance",
-        subtitle = "Design theme, color mode & Home layout",
+        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_appearance),
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_design_theme_color_mode_home_layout),
         onBack = onBack
     ) {
         item(key = "visual_theme") {
@@ -766,7 +766,7 @@ private fun AppearanceSettingsScreen(
                     }
                     Spacer(Modifier.width(12.dp))
                     Column {
-                        Text("Design Theme", style = typography.cardTitle, color = colors.primaryText)
+                        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_design_theme), style = typography.cardTitle, color = colors.primaryText)
                         Text(
                             text = settings.visualTheme.summary,
                             style = typography.caption,
@@ -789,7 +789,7 @@ private fun AppearanceSettingsScreen(
                 shape = RoundedCornerShape(28.dp),
                 contentPadding = PaddingValues(16.dp)
             ) {
-                Text("Color Mode", style = typography.cardTitle, color = colors.primaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_color_mode), style = typography.cardTitle, color = colors.primaryText)
                 Spacer(Modifier.height(12.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -863,7 +863,7 @@ private fun AppearanceSettingsScreen(
                     contentPadding = PaddingValues(16.dp)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Glass Intensity", style = typography.cardTitle, color = colors.primaryText)
+                        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_glass_intensity), style = typography.cardTitle, color = colors.primaryText)
                         Text(
                             text = settings.glassIntensity.summary,
                             style = typography.caption,
@@ -891,7 +891,7 @@ private fun AppearanceSettingsScreen(
         item(key = "appearance_reset") {
             var confirmReset by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
             com.diniy.duit.core.ui.components.SpatialGlassButton(
-                text = "Reset appearance",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_reset_appearance),
                 onClick = { confirmReset = true },
                 variant = com.diniy.duit.core.ui.components.SpatialButtonVariant.Ghost,
                 modifier = Modifier.fillMaxWidth()
@@ -899,18 +899,18 @@ private fun AppearanceSettingsScreen(
             if (confirmReset) {
                 androidx.compose.material3.AlertDialog(
                     onDismissRequest = { confirmReset = false },
-                    title = { Text("Reset appearance?") },
-                    text = { Text("Design theme goes back to Candy Bubble, colour mode to System and Glass Intensity to Mid. Your money, Home layout and other settings stay as they are.") },
+                    title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_reset_appearance_dc529)) },
+                    text = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_design_theme_goes_back_to_candy_bubb)) },
                     confirmButton = {
                         androidx.compose.material3.TextButton(onClick = {
                             confirmReset = false
                             onSelectVisualTheme(com.diniy.duit.domain.model.VisualTheme.CANDY_BUBBLE)
                             onSelectTheme(ThemeMode.SYSTEM)
                             onSelectGlassIntensity(GlassIntensity.BALANCED)
-                        }) { Text("Reset") }
+                        }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_reset)) }
                     },
                     dismissButton = {
-                        androidx.compose.material3.TextButton(onClick = { confirmReset = false }) { Text("Cancel") }
+                        androidx.compose.material3.TextButton(onClick = { confirmReset = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
                     }
                 )
             }
@@ -925,7 +925,7 @@ private fun AppearanceSettingsScreen(
                 SettingsGroupedRowItem(
                     icon = Icons.Rounded.DashboardCustomize,
                     accent = colors.aqua,
-                    title = "Home layout",
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_home_layout),
                     subtitle = "$visibleCount/${DashboardSectionKey.entries.size} sections shown",
                     onClick = onOpenHomeLayout
                 )
@@ -947,8 +947,8 @@ private fun DashboardCustomizationScreen(
     val settings = uiState.appSettings
 
     SettingsPageScaffold(
-        title = "Dashboard Customization",
-        subtitle = "Reorder or hide optional Home cards without altering calculations",
+        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_dashboard_customization),
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_reorder_or_hide_optional_home_cards_),
         onBack = onBack,
         statusMessage = uiState.statusMessage,
         onClearFeedback = onClearFeedback
@@ -957,14 +957,14 @@ private fun DashboardCustomizationScreen(
             PrismaticGlassCard(modifier = Modifier.fillMaxWidth(), tier = GlassCardTier.Elevated, accentTint = glass.aquaAccent) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Safe to Spend Overview", style = MaterialTheme.typography.titleSmall)
+                        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_safe_to_spend_overview), style = MaterialTheme.typography.titleSmall)
                         Text(
                             "Always pinned at the top of Home for financial safety.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    PrismaticBadge(label = "Pinned", containerColor = glass.aquaContainer, contentColor = glass.onAquaContainer)
+                    PrismaticBadge(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_pinned), containerColor = glass.aquaContainer, contentColor = glass.onAquaContainer)
                 }
             }
         }
@@ -997,7 +997,7 @@ private fun DashboardCustomizationScreen(
                 }
                 Spacer(Modifier.height(12.dp))
                 PrismaticButton(
-                    text = "Restore Default Layout",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_restore_default_layout),
                     onClick = onRestoreDefault,
                     variant = PrismaticButtonVariant.Secondary
                 )
@@ -1026,19 +1026,19 @@ private fun FinancialPreferencesScreen(
     var showConfirmResetCommission by rememberSaveable { mutableStateOf(false) }
 
     SettingsPageScaffold(
-        title = "Financial Preferences",
-        subtitle = "Wallet defaults, cycles, budgets, categories & integer-sen MYR rules",
+        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_financial_preferences),
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_wallet_defaults_cycles_budgets_categ),
         onBack = onBack
     ) {
         item(key = "currency_safety") {
             PrismaticGlassCard(modifier = Modifier.fillMaxWidth(), tier = GlassCardTier.Elevated, accentTint = glass.aquaAccent) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("Currency Display", style = MaterialTheme.typography.titleMedium)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_currency_display), style = MaterialTheme.typography.titleMedium)
                     PrismaticBadge(label = "MYR (RM)", containerColor = glass.aquaContainer, contentColor = glass.onAquaContainer)
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "All amounts use integer sen arithmetic. Cycle-aware Safe to Spend excludes Protected Savings and pending commissions.",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_all_amounts_use_integer_sen_arithmet),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1047,10 +1047,10 @@ private fun FinancialPreferencesScreen(
 
         item(key = "default_wallet") {
             PrismaticGlassCard(modifier = Modifier.fillMaxWidth(), tier = GlassCardTier.Standard, accentTint = glass.skyBlueAccent) {
-                Text("Default Source Wallet", style = MaterialTheme.typography.titleMedium)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_default_source_wallet), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Pre-selected when opening the transaction editor.",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_pre_selected_when_opening_the_transa),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1059,7 +1059,7 @@ private fun FinancialPreferencesScreen(
                     FilterChip(
                         selected = settings.defaultWalletId == null,
                         onClick = { onSetDefaultWallet(null) },
-                        label = { Text("Auto (First Liquid)") },
+                        label = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_auto_first_liquid)) },
                         modifier = Modifier.heightIn(min = 44.dp)
                     )
                     uiState.wallets.forEach { wallet ->
@@ -1076,10 +1076,10 @@ private fun FinancialPreferencesScreen(
 
         item(key = "budget_recurring") {
             PrismaticGlassCard(modifier = Modifier.fillMaxWidth(), tier = GlassCardTier.Standard, accentTint = glass.peachAccent) {
-                Text("Default Budget Period", style = MaterialTheme.typography.titleMedium)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_default_budget_period), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Sets the default period view for new Planning budgets without altering historical records.",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_sets_the_default_period_view_for_new),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1100,8 +1100,8 @@ private fun FinancialPreferencesScreen(
                 }
                 HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = glass.glassBorderSubtle)
                 SettingsSwitchRow(
-                    title = "Auto-Advance Recurring Bills",
-                    subtitle = "Automatically schedule next recurring due date when a commitment is paid in full.",
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_auto_advance_recurring_bills),
+                    subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_automatically_schedule_next_recurrin),
                     checked = settings.autoAdvanceRecurringCommitments,
                     onCheckedChange = { next -> pendingAutoAdvance = next }
                 )
@@ -1112,8 +1112,8 @@ private fun FinancialPreferencesScreen(
             if (!settings.commissionFeatureEnabled) return@item // public edition with Commission Tracking off
             PrismaticGlassCard(modifier = Modifier.fillMaxWidth(), tier = GlassCardTier.Standard, accentTint = glass.lavenderAccent) {
                 SettingsSwitchRow(
-                    title = "Show Commission Notice on Home",
-                    subtitle = "Displays pending commission totals on Home without counting them in Safe to Spend.",
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_show_commission_notice_on_home),
+                    subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_displays_pending_commission_totals_o),
                     checked = settings.commissionTrackingEnabled,
                     onCheckedChange = onSetCommissionTracking
                 )
@@ -1126,7 +1126,7 @@ private fun FinancialPreferencesScreen(
                     )
                     Spacer(Modifier.height(6.dp))
                     PrismaticButton(
-                        text = "Reset Commission Formula",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_reset_commission_formula),
                         onClick = { showConfirmResetCommission = true },
                         variant = PrismaticButtonVariant.Ghost
                     )
@@ -1134,12 +1134,12 @@ private fun FinancialPreferencesScreen(
                 HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = glass.glassBorderSubtle)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PrismaticButton(
-                        text = "Salary Cycles",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_salary_cycles),
                         onClick = onOpenSalaryCycles,
                         variant = PrismaticButtonVariant.Secondary
                     )
                     PrismaticButton(
-                        text = "Categories",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_categories),
                         onClick = onOpenCategories,
                         variant = PrismaticButtonVariant.Secondary
                     )
@@ -1151,7 +1151,7 @@ private fun FinancialPreferencesScreen(
     pendingBudgetPeriod?.let { chosen ->
         AlertDialog(
             onDismissRequest = { pendingBudgetPeriod = null },
-            title = { Text("Change Default Budget Period?") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_change_default_budget_period)) },
             text = {
                 Text("Switching default budget period to ${chosen.label} updates future budget defaults and displayed Planning views. Existing persisted transactions and historical budgets are not modified.")
             },
@@ -1159,10 +1159,10 @@ private fun FinancialPreferencesScreen(
                 TextButton(onClick = {
                     onSetBudgetPeriod(chosen)
                     pendingBudgetPeriod = null
-                }) { Text("Confirm") }
+                }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_confirm)) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingBudgetPeriod = null }) { Text("Cancel") }
+                TextButton(onClick = { pendingBudgetPeriod = null }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
             }
         )
     }
@@ -1184,10 +1184,10 @@ private fun FinancialPreferencesScreen(
                 TextButton(onClick = {
                     onSetAutoAdvanceRecurring(nextValue)
                     pendingAutoAdvance = null
-                }) { Text("Apply") }
+                }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_apply)) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingAutoAdvance = null }) { Text("Cancel") }
+                TextButton(onClick = { pendingAutoAdvance = null }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
             }
         )
     }
@@ -1195,16 +1195,16 @@ private fun FinancialPreferencesScreen(
     if (showConfirmResetCommission) {
         AlertDialog(
             onDismissRequest = { showConfirmResetCommission = false },
-            title = { Text("Reset Commission Formula?") },
-            text = { Text("Clears the saved commission estimator defaults. Existing commission records and payouts are untouched.") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_reset_commission_formula_7a286)) },
+            text = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_clears_the_saved_commission_estimato)) },
             confirmButton = {
                 TextButton(onClick = {
                     onResetCommissionFormula()
                     showConfirmResetCommission = false
-                }) { Text("Reset") }
+                }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_reset)) }
             },
             dismissButton = {
-                TextButton(onClick = { showConfirmResetCommission = false }) { Text("Cancel") }
+                TextButton(onClick = { showConfirmResetCommission = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
             }
         )
     }
@@ -1246,8 +1246,8 @@ private fun AboutMainPage(
     var lastLogoTapMs by remember { mutableStateOf(0L) }
 
     SettingsPageScaffold(
-        title = "About duit.",
-        subtitle = "App information",
+        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_about_duit),
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_app_information),
         onBack = onBack
     ) {
         item(key = "identity") {
@@ -1259,7 +1259,7 @@ private fun AboutMainPage(
             ) {
                 androidx.compose.foundation.Image(
                     painter = androidx.compose.ui.res.painterResource(com.diniy.duit.R.drawable.duit_logo),
-                    contentDescription = "duit. logo",
+                    contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_duit_logo),
                     modifier = Modifier
                         .size(112.dp)
                         .clip(RoundedCornerShape(30.dp))
@@ -1290,7 +1290,7 @@ private fun AboutMainPage(
                     style = typography.screenHeading,
                     color = colors.primaryText
                 )
-                Text("Your money, made simple.", style = typography.supportingInfo, color = colors.secondaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_your_money_made_simple), style = typography.supportingInfo, color = colors.secondaryText)
                 if (!versionName.isNullOrBlank()) {
                     Spacer(Modifier.height(10.dp))
                     Box(
@@ -1317,15 +1317,15 @@ private fun AboutMainPage(
                 SettingsGroupedRowItem(
                     icon = Icons.Rounded.Shield,
                     accent = colors.aqua,
-                    title = "Privacy & Security",
-                    subtitle = "Your financial data stays on your device",
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_privacy_security),
+                    subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_your_financial_data_stays_on_your_de),
                     onClick = onOpenPrivacy
                 )
                 SettingsGroupedRowItem(
                     icon = Icons.Rounded.Info,
                     accent = colors.skyBlue,
-                    title = "Open-Source Licenses",
-                    subtitle = "Third-party acknowledgements",
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_open_source_licenses),
+                    subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_third_party_acknowledgements),
                     onClick = onOpenLicenses
                 )
             }
@@ -1338,12 +1338,12 @@ private fun AboutMainPage(
                     .padding(top = 20.dp, bottom = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("Designed & developed by", style = typography.caption, color = colors.secondaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_designed_developed_by), style = typography.caption, color = colors.secondaryText)
                 Spacer(Modifier.height(2.dp))
                 // Deep teal in light mode; the theme's primary ink keeps it readable in dark mode.
                 Text("Erling Diniy", style = typography.cardTitle, color = colors.primaryText)
                 Spacer(Modifier.height(2.dp))
-                Text("Made with care in Malaysia 🇲🇾", style = typography.caption, color = colors.secondaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_made_with_care_in_malaysia), style = typography.caption, color = colors.secondaryText)
             }
         }
     }
@@ -1389,8 +1389,8 @@ private fun AboutInfoCard(icon: ImageVector, accent: Color, title: String, body:
 private fun AboutPrivacyPage(onBack: () -> Unit) {
     val colors = com.diniy.duit.core.ui.theme.SpatialTheme.colors
     SettingsPageScaffold(
-        title = "Privacy & Security",
-        subtitle = "How duit. looks after your money data",
+        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_privacy_security),
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_how_duit_looks_after_your_money_data),
         onBack = onBack
     ) {
         item(key = "on_device") {
@@ -1506,8 +1506,8 @@ internal fun AboutLicensesPage(onBack: () -> Unit) {
     val colors = com.diniy.duit.core.ui.theme.SpatialTheme.colors
     val typography = com.diniy.duit.core.ui.theme.SpatialTheme.typography
     SettingsPageScaffold(
-        title = "Open-Source Licenses",
-        subtitle = "Third-party acknowledgements",
+        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_open_source_licenses),
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_third_party_acknowledgements),
         onBack = onBack
     ) {
         activeLicenseNotices().forEach { notice ->
@@ -1559,7 +1559,7 @@ internal fun SettingsPageScaffold(
                 ) {
                     com.diniy.duit.core.ui.components.SpatialGlassIconButton(
                         icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_back),
                         onClick = onBack
                     )
                     Column(modifier = Modifier.weight(1f)) {
@@ -1589,7 +1589,7 @@ internal fun SettingsPageScaffold(
                     PrismaticGlassCard(modifier = Modifier.fillMaxWidth(), tier = GlassCardTier.Standard, accentTint = glass.aquaAccent) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text(statusMessage, style = MaterialTheme.typography.bodySmall, color = com.diniy.duit.core.ui.theme.SpatialTheme.colors.readableOn(glass.aquaAccent), modifier = Modifier.weight(1f))
-                            TextButton(onClick = onClearFeedback) { Text("Dismiss") }
+                            TextButton(onClick = onClearFeedback) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_dismiss)) }
                         }
                     }
                 }
@@ -1825,8 +1825,8 @@ internal fun PrivacyDataScreen(
     }
     if (showFeedback) com.diniy.duit.feedback.HelpFeedbackScreen(onClose = { showFeedback = false })
     SettingsPageScaffold(
-        title = "Privacy & Your Data",
-        subtitle = "Plain answers about what duit. keeps and shares",
+        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_privacy_your_data),
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_plain_answers_about_what_duit_keeps_),
         onBack = onBack
     ) {
         item(key = "where") {
@@ -1884,7 +1884,7 @@ internal fun PrivacyDataScreen(
                     shape = RoundedCornerShape(26.dp),
                     contentPadding = PaddingValues(16.dp)
                 ) {
-                    Text("Crash reports", style = typography.cardTitle, color = colors.primaryText)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_crash_reports), style = typography.cardTitle, color = colors.primaryText)
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text = if (crashReportingEnabled) {
@@ -1947,7 +1947,7 @@ internal fun PrivacyDataScreen(
                     shape = RoundedCornerShape(26.dp),
                     contentPadding = PaddingValues(16.dp)
                 ) {
-                    Text("Usage analytics", style = typography.cardTitle, color = colors.primaryText)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_usage_analytics), style = typography.cardTitle, color = colors.primaryText)
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text = if (usageAnalyticsEnabled) {
@@ -2019,10 +2019,10 @@ internal fun PrivacyDataScreen(
         }
         item(key = "links") {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                PrismaticButton(text = "Privacy & Security summary", onClick = { showSummary = true }, variant = PrismaticButtonVariant.Secondary, modifier = Modifier.fillMaxWidth())
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_privacy_security_summary), onClick = { showSummary = true }, variant = PrismaticButtonVariant.Secondary, modifier = Modifier.fillMaxWidth())
                 val context = androidx.compose.ui.platform.LocalContext.current
                 PrismaticButton(
-                    text = "Read the full Privacy Policy",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_read_the_full_privacy_policy),
                     onClick = {
                         runCatching {
                             context.startActivity(
@@ -2035,11 +2035,11 @@ internal fun PrivacyDataScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
                 if (com.diniy.duit.BuildConfig.FEEDBACK_URL.isNotEmpty()) {
-                    PrismaticButton(text = "Help & Feedback", onClick = { showFeedback = true }, variant = PrismaticButtonVariant.Secondary, modifier = Modifier.fillMaxWidth())
+                    PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_help_feedback), onClick = { showFeedback = true }, variant = PrismaticButtonVariant.Secondary, modifier = Modifier.fillMaxWidth())
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    PrismaticButton(text = "Backup & Restore", onClick = { onOpenRoute(SettingsHubRoute.BACKUP_RESTORE) }, variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f))
-                    PrismaticButton(text = "Data Management", onClick = { onOpenRoute(SettingsHubRoute.DATA_MANAGEMENT) }, variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f))
+                    PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_backup_restore), onClick = { onOpenRoute(SettingsHubRoute.BACKUP_RESTORE) }, variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f))
+                    PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_data_management), onClick = { onOpenRoute(SettingsHubRoute.DATA_MANAGEMENT) }, variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f))
                 }
             }
         }

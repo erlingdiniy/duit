@@ -98,36 +98,36 @@ internal fun LazyListScope.sharedFinanceTool() = item(key = "sharedfinance") {
         when {
             open != null -> SpaceScreen(open.id, onBack = { openId = null; tick++ })
             mode == "create" -> InputsCard {
-                Text("New shared space", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_new_shared_space), style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
                 PrismaticTextField(spaceName, { spaceName = it.take(40) }, "Space name (e.g. Rumah, Trip Langkawi)")
                 PrismaticTextField(myName, { myName = it.take(40) }, "Your name in this space")
-                Caption("Next, choose a folder everyone can reach, such as a Google Drive folder you share with them. Only encrypted files are stored there.")
-                PrismaticButton(text = "Choose shared folder", enabled = spaceName.isNotBlank() && myName.isNotBlank() && !busy, modifier = Modifier.fillMaxWidth(), onClick = { createFolder.launch(null) })
-                PrismaticButton(text = "Cancel", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { mode = "list" })
+                Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_next_choose_a_folder_everyone_can_re))
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_choose_shared_folder), enabled = spaceName.isNotBlank() && myName.isNotBlank() && !busy, modifier = Modifier.fillMaxWidth(), onClick = { createFolder.launch(null) })
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { mode = "list" })
             }
             mode == "join" -> InputsCard {
                 val inv = invite
                 Text(if (inv == null) "Join a shared space" else "Join \"${inv.invite.spaceName}\"", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
                 if (inv == null) {
-                    Caption("Stand with the person who invited you. Scan the QR on their phone, or type the 12-character code they show you.")
-                    PrismaticButton(text = "Scan QR with camera", enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
+                    Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_stand_with_the_person_who_invited_yo))
+                    PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_scan_qr_with_camera), enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
                         runCatching { (context.applicationContext as DuitApplication).container.receiptFileStorage.createTempCameraTarget(context) }
                             .onSuccess { cameraFile = it.first; camera.launch(it.second) }.onFailure { message = "Camera isn't available." }
                     })
                     PrismaticTextField(code, { code = it.take(20) }, "Or type the invite code (e.g. ABCD-EFGH-JKMN)")
                 }
                 PrismaticTextField(myName, { myName = it.take(40) }, "Your name in this space")
-                Caption("Then choose the same shared folder the admin uses (for example the Google Drive folder they shared with you).")
-                PrismaticButton(text = "Choose shared folder and join",
+                Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_then_choose_the_same_shared_folder_t))
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_choose_shared_folder_and_join),
                     enabled = !busy && myName.isNotBlank() && (inv != null || ShortCode.normalize(code).length == ShortCode.LENGTH),
                     modifier = Modifier.fillMaxWidth(), onClick = { joinFolder.launch(null) })
-                PrismaticButton(text = "Cancel", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { mode = "list"; invite = null })
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { mode = "list"; invite = null })
             }
             else -> {
                 InputsCard {
-                    Caption("Share expenses with family, housemates or a trip group. Kept apart from your own wallets. Beta: not real-time; each phone reads the shared folder when you open or refresh a space.")
-                    PrismaticButton(text = "Create a shared space", modifier = Modifier.fillMaxWidth(), onClick = { mode = "create" })
-                    PrismaticButton(text = "Join with an invite", variant = PrismaticButtonVariant.Secondary, modifier = Modifier.fillMaxWidth(), onClick = { mode = "join" })
+                    Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_share_expenses_with_family_housemate))
+                    PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_create_a_shared_space), modifier = Modifier.fillMaxWidth(), onClick = { mode = "create" })
+                    PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_join_with_an_invite), variant = PrismaticButtonVariant.Secondary, modifier = Modifier.fillMaxWidth(), onClick = { mode = "join" })
                 }
                 spaces.forEach { s -> HubRow(s.name, if (s.isAdmin) "You manage this space" else "Member as ${s.myName}") { openId = s.id } }
             }
@@ -169,15 +169,15 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
     InputsCard {
         Text(space.name, style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PrismaticButton(text = "Refresh", enabled = !busy, modifier = Modifier.weight(1f), onClick = { tick++ })
-            PrismaticButton(text = "Back", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = onBack)
+            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_refresh), enabled = !busy, modifier = Modifier.weight(1f), onClick = { tick++ })
+            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_back), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = onBack)
         }
         if (st == null) Caption(if (busy) "Reading the shared folder…" else "Couldn't read the shared folder.")
         st?.warnings?.forEach { Caption(it) }
         if (!space.isAdmin && st != null && meMember?.status != MemberStatus.APPROVED) {
-            if (!st.awaitingApproval && (meMember?.status == MemberStatus.REVOKED || st.lockedFiles > 0)) Caption("Your access to this space was removed by the admin. Entries you added before stay in the shared history.")
+            if (!st.awaitingApproval && (meMember?.status == MemberStatus.REVOKED || st.lockedFiles > 0)) Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_your_access_to_this_space_was_remove))
             else {
-                Caption("Waiting for the admin to approve you. Show them this safety code; it must match the one on their phone:")
+                Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_waiting_for_the_admin_to_approve_you))
                 Text(com.diniy.duit.sharedspace.SpaceCrypto.safetyCode(space.id, space.myPublicKey), fontSize = 34.sp, fontWeight = FontWeight.Black,
                     color = SpatialTheme.colors.primaryText, modifier = Modifier.semantics { contentDescription = "Your safety code" })
             }
@@ -188,7 +188,7 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
 
     // Members
     InputsCard {
-        Text("Members", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_members), style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
         st.members.forEach { m ->
             val label = m.name + (if (m.id == space.me) " (you)" else "") + (if (m.isAdmin) " · admin" else "")
             Caption("$label · " + when (m.status) {
@@ -213,12 +213,12 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
                         }
                         confirmRevoke = null
                     })
-                } else PrismaticButton(text = "Remove access…", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { confirmRevoke = m.id })
+                } else PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_remove_access), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { confirmRevoke = m.id })
             }
         }
         if (space.isAdmin) {
             val inv = showInvite
-            if (inv == null) PrismaticButton(text = "Invite someone (in person)", enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
+            if (inv == null) PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_invite_someone_in_person), enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
                 busy = true
                 scope.launch {
                     runCatching { withContext(Dispatchers.IO) { SpaceStore.invite(context, space) } }.onSuccess { showInvite = it }.onFailure { message = it.message }
@@ -226,14 +226,14 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
                 }
             }) else {
                 val qr = remember(inv) { QrCodes.encode(inv.qrText(), 720).asImageBitmap() }
-                Caption("Let them scan this, or read out the code below, on the spot. It works for 24 hours. Anyone can ask to join with it, but nobody gets in until you approve them in person.")
+                Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_let_them_scan_this_or_read_out_the_c))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                     Image(qr, contentDescription = "Invite QR code for ${space.name}", modifier = Modifier.size(260.dp))
                 }
-                Caption("Can't scan? They type this code after choosing the shared folder:")
+                Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_can_t_scan_they_type_this_code_after))
                 Text(ShortCode.pretty(inv.shortCode), fontSize = 30.sp, fontWeight = FontWeight.Black, color = SpatialTheme.colors.primaryText,
                     modifier = Modifier.semantics { contentDescription = "Invite code " + inv.shortCode.toList().joinToString(" ") })
-                PrismaticButton(text = "Hide invite", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { showInvite = null })
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_hide_invite), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { showInvite = null })
             }
         }
     }
@@ -241,18 +241,18 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
     val canWrite = meMember?.status == MemberStatus.APPROVED
     val active = st.members.filter { it.status == MemberStatus.APPROVED }
     if (canWrite) InputsCard {
-        Text("Add a shared expense you paid", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_a_shared_expense_you_paid), style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
         PrismaticTextField(title, { title = it.take(60) }, "What for (e.g. Groceries)")
         PrismaticMoneyField(amount, { amount = it }, "Amount you paid")
         val chosen = split ?: active.map { it.id }.toSet()
-        Caption("Split equally between:")
+        Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_split_equally_between))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             active.forEach { m ->
                 PrismaticButton(text = m.name, variant = if (m.id in chosen) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost,
                     onClick = { split = if (m.id in chosen) chosen - m.id else chosen + m.id })
             }
         }
-        PrismaticButton(text = "Add", enabled = !busy && title.isNotBlank() && (sen(amount) ?: 0) > 0 && chosen.isNotEmpty(), modifier = Modifier.fillMaxWidth(), onClick = {
+        PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add), enabled = !busy && title.isNotBlank() && (sen(amount) ?: 0) > 0 && chosen.isNotEmpty(), modifier = Modifier.fillMaxWidth(), onClick = {
             val sen = sen(amount) ?: return@PrismaticButton
             // Capture now: the block runs later on IO.
             val what = title.trim(); val who = chosen.toList()
@@ -271,7 +271,7 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
     }
 
     if (st.expenses.isNotEmpty() || st.settlements.isNotEmpty()) InputsCard {
-        Text("Shared history", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_shared_history), style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
         st.expenses.sortedByDescending { it.epochDay }.take(30).forEach { x ->
             val mine = x.author == space.me && canWrite
             HubRow("${x.title.ifBlank { "Shared expense" }} · ${rm(x.amountSen)}", "${LocalDate.ofEpochDay(x.epochDay)} · paid by ${st.name(x.author)} · split ${x.split.size} ways" +
@@ -285,7 +285,7 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
             Caption("${LocalDate.ofEpochDay(s.epochDay)} · ${st.name(s.from)} paid ${st.name(s.to)} ${rm(s.amountSen)}")
         }
     }
-    if (confirmDelete == "leave") Caption("This phone forgets the space and its key. To come back you need a new invite and the admin's approval.")
+    if (confirmDelete == "leave") Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_this_phone_forgets_the_space_and_its))
     PrismaticButton(text = if (confirmDelete == "leave") "Yes, remove it from this phone" else "Remove this space from my phone",
         variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = {
             if (confirmDelete == "leave") { SpaceStore.leave(context, id); onBack() } else confirmDelete = "leave"

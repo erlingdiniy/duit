@@ -174,12 +174,12 @@ fun ReceiptVaultScreen(
             ) {
                 CandyMintIconButton(
                     icon = Icons.Rounded.Close,
-                    contentDescription = "Close",
+                    contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_close),
                     onClick = onClose
                 )
                 Spacer(Modifier.width(12.dp))
                 Text(
-                    text = "Receipt Vault",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_receipt_vault),
                     style = type.screenHeading,
                     color = colors.primaryText,
                     modifier = Modifier
@@ -189,7 +189,7 @@ fun ReceiptVaultScreen(
                 if (!state.isSamplePreview) {
                     CandyMintIconButton(
                         icon = Icons.Rounded.Add,
-                        contentDescription = "Add receipt",
+                        contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_receipt),
                         onClick = {
                             editingReceipt = null
                             prelinkedTransaction = null
@@ -217,7 +217,7 @@ fun ReceiptVaultScreen(
                     item(key = "preview_notice") {
                         CandyBubbleCard(tone = CandyTone.Sky, modifier = Modifier.fillMaxWidth()) {
                             Text(
-                                text = "Receipts are private to your real records and hidden in Sample Preview.",
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_receipts_are_private_to_your_real_re),
                                 style = type.supportingInfo,
                                 color = colors.secondaryText
                             )
@@ -246,7 +246,7 @@ fun ReceiptVaultScreen(
                             textStyle = type.transactionDescription.copy(color = colors.primaryText),
                             placeholder = {
                                 Text(
-                                    text = "Search merchant, category, tag or notes",
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_search_merchant_category_tag_or_note),
                                     style = type.supportingInfo,
                                     color = colors.secondaryText,
                                     maxLines = 1,
@@ -263,7 +263,7 @@ fun ReceiptVaultScreen(
                             trailingIcon = {
                                 if (state.searchQuery.isNotEmpty()) {
                                     IconButton(onClick = { onSearchQueryChange("") }) {
-                                        Icon(Icons.Rounded.Close, contentDescription = "Clear search", tint = colors.secondaryText)
+                                        Icon(Icons.Rounded.Close, contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_clear_search), tint = colors.secondaryText)
                                     }
                                 }
                             },
@@ -323,7 +323,7 @@ fun ReceiptVaultScreen(
                                     if (state.allReceipts.isEmpty()) {
                                         Spacer(Modifier.height(4.dp))
                                         SpatialGlassButton(
-                                            text = "Add Receipt",
+                                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_receipt_94385),
                                             onClick = {
                                                 editingReceipt = null
                                                 prelinkedTransaction = null
@@ -348,7 +348,7 @@ fun ReceiptVaultScreen(
 
                     item(key = "vault_footer") {
                         Text(
-                            text = "Files stay private on this phone. Tax tags are personal notes only, not confirmed tax claims.",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_files_stay_private_on_this_phone_tax),
                             style = type.caption,
                             color = colors.secondaryText,
                             modifier = Modifier.padding(top = 4.dp, bottom = 16.dp)
@@ -634,11 +634,11 @@ fun ReceiptEditorSheet(
         }
 
         // Attachment actions
-        Text("Receipt file", style = type.sectionHeading, color = colors.primaryText, modifier = Modifier.semantics { heading() })
+        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_receipt_file), style = type.sectionHeading, color = colors.primaryText, modifier = Modifier.semantics { heading() })
         Spacer(Modifier.height(8.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SpatialGlassButton(
-                text = "Camera",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_camera),
                 enabled = !isImporting,
                 variant = SpatialButtonVariant.SecondaryGlass,
                 onClick = {
@@ -664,7 +664,7 @@ fun ReceiptEditorSheet(
                 modifier = Modifier.weight(1f)
             )
             SpatialGlassButton(
-                text = "Choose File",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_choose_file),
                 enabled = !isImporting,
                 variant = SpatialButtonVariant.SecondaryGlass,
                 onClick = { documentLauncher.launch(arrayOf("image/*", "application/pdf")) },
@@ -707,7 +707,7 @@ fun ReceiptEditorSheet(
                         originalFileName = ""
                         fileSizeBytes = 0L
                     }) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Remove attachment", tint = colors.secondaryText)
+                        Icon(Icons.Rounded.Close, contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_remove_attachment), tint = colors.secondaryText)
                     }
                 }
             }
@@ -717,7 +717,7 @@ fun ReceiptEditorSheet(
         OutlinedTextField(
             value = merchant,
             onValueChange = { merchant = it },
-            label = { Text("Merchant / Title") },
+            label = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_merchant_title)) },
             singleLine = true,
             shape = RoundedCornerShape(18.dp),
             modifier = Modifier.fillMaxWidth()
@@ -732,7 +732,7 @@ fun ReceiptEditorSheet(
                         amountInput = input
                     }
                 },
-                label = { Text("Amount RM (optional)") },
+                label = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_amount_rm_optional)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 shape = RoundedCornerShape(18.dp),
@@ -763,7 +763,7 @@ fun ReceiptEditorSheet(
         OutlinedTextField(
             value = category,
             onValueChange = { category = it },
-            label = { Text("Category (optional)") },
+            label = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_category_optional)) },
             singleLine = true,
             shape = RoundedCornerShape(18.dp),
             modifier = Modifier.fillMaxWidth()
@@ -787,7 +787,7 @@ fun ReceiptEditorSheet(
         }
 
         Spacer(Modifier.height(14.dp))
-        Text("Transaction link", style = type.sectionHeading, color = colors.primaryText, modifier = Modifier.semantics { heading() })
+        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_transaction_link), style = type.sectionHeading, color = colors.primaryText, modifier = Modifier.semantics { heading() })
         Spacer(Modifier.height(6.dp))
         val linkedTx = linkedTxId?.let { id -> linkableTransactions.firstOrNull { it.id == id } }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -799,7 +799,7 @@ fun ReceiptEditorSheet(
             )
             if (linkedTxId != null) {
                 SpatialGlassButton(
-                    text = "Unlink",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_unlink),
                     variant = SpatialButtonVariant.SecondaryGlass,
                     onClick = { linkedTxId = null }
                 )
@@ -807,7 +807,7 @@ fun ReceiptEditorSheet(
         }
 
         Spacer(Modifier.height(14.dp))
-        Text("Tax tag (optional)", style = type.sectionHeading, color = colors.primaryText, modifier = Modifier.semantics { heading() })
+        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_tax_tag_optional), style = type.sectionHeading, color = colors.primaryText, modifier = Modifier.semantics { heading() })
         Spacer(Modifier.height(6.dp))
         Row(
             modifier = Modifier
@@ -825,7 +825,7 @@ fun ReceiptEditorSheet(
         }
         Spacer(Modifier.height(4.dp))
         Text(
-            text = "For personal organization only — not a confirmed tax claim.",
+            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_for_personal_organization_only_not_a),
             style = type.caption,
             color = colors.secondaryText
         )
@@ -834,7 +834,7 @@ fun ReceiptEditorSheet(
         OutlinedTextField(
             value = note,
             onValueChange = { note = it },
-            label = { Text("Notes (optional)") },
+            label = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_notes)) },
             minLines = 2,
             maxLines = 4,
             shape = RoundedCornerShape(18.dp),
@@ -965,13 +965,13 @@ internal fun ReceiptDetailSheet(
                             ) {
                                 CandyMintIconButton(
                                     icon = Icons.Rounded.ChevronLeft,
-                                    contentDescription = "Previous page",
+                                    contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_previous_page),
                                     onClick = { if (pdfPageIndex > 0) pdfPageIndex-- }
                                 )
                                 Text("Page ${pdfPageIndex + 1} of $pdfPageCount", style = type.caption, color = colors.secondaryText)
                                 CandyMintIconButton(
                                     icon = Icons.Rounded.ChevronRight,
-                                    contentDescription = "Next page",
+                                    contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_next_page),
                                     onClick = { if (pdfPageIndex < pdfPageCount - 1) pdfPageIndex++ }
                                 )
                             }
@@ -979,13 +979,13 @@ internal fun ReceiptDetailSheet(
                     }
                     previewMissing -> {
                         Text(
-                            text = "Attached file isn't available on this device.",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_attached_file_isn_t_available_on_thi),
                             style = type.supportingInfo,
                             color = colors.secondaryText
                         )
                     }
                     else -> {
-                        Text("Loading preview…", style = type.supportingInfo, color = colors.secondaryText)
+                        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_loading_preview), style = type.supportingInfo, color = colors.secondaryText)
                     }
                 }
             }
@@ -1001,20 +1001,20 @@ internal fun ReceiptDetailSheet(
                 ReceiptDetailRow("Category", receipt.category)
             }
             ReceiptDetailRow(
-                label = "Status",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_status),
                 value = linkedTransaction?.title?.let { "Linked · $it" }
                     ?: if (receipt.isLinked) "Linked" else "Standalone"
             )
             ReceiptDetailRow("Tax tag", receipt.taxTag.label)
             if (receipt.note.isNotBlank()) {
                 Spacer(Modifier.height(6.dp))
-                Text("Notes", style = type.caption, color = colors.secondaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_notes), style = type.caption, color = colors.secondaryText)
                 Text(receipt.note, style = type.supportingInfo, color = colors.primaryText)
             }
             if (receipt.isTaxTagged) {
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "Tax tags are personal filing notes only, not confirmed tax claims.",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_tax_tags_are_personal_filing_notes_o),
                     style = type.caption,
                     color = colors.secondaryText
                 )
@@ -1031,7 +1031,7 @@ internal fun ReceiptDetailSheet(
             )
             if (receipt.isLinked) {
                 SpatialGlassButton(
-                    text = "Unlink",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_unlink),
                     variant = SpatialButtonVariant.SecondaryGlass,
                     onClick = { onLinkTransaction(null) },
                     modifier = Modifier.weight(1f)
@@ -1042,13 +1042,13 @@ internal fun ReceiptDetailSheet(
         Spacer(Modifier.height(10.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SpatialGlassButton(
-                text = "Delete",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_delete),
                 variant = SpatialButtonVariant.SecondaryGlass,
                 onClick = { showDeleteConfirm = true },
                 modifier = Modifier.weight(1f)
             )
             SpatialGlassButton(
-                text = "Edit",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_edit),
                 onClick = onEdit,
                 modifier = Modifier.weight(1f)
             )
@@ -1071,7 +1071,7 @@ internal fun ReceiptDetailSheet(
     if (showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("Delete receipt?") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_delete_receipt)) },
             text = {
                 Text("This permanently deletes \"${receipt.merchant}\" and its private file. Your wallet balances and transactions will not change.")
             },
@@ -1080,11 +1080,11 @@ internal fun ReceiptDetailSheet(
                     showDeleteConfirm = false
                     onDelete()
                 }) {
-                    Text("Delete", color = colors.error)
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_delete), color = colors.error)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") }
+                TextButton(onClick = { showDeleteConfirm = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
             }
         )
     }
@@ -1125,10 +1125,10 @@ private fun TransactionLinkPickerDialog(
     val type = SpatialTheme.typography
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Link to transaction") },
+        title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_link_to_transaction)) },
         text = {
             if (transactions.isEmpty()) {
-                Text("No income or expense transactions yet. Receipt will stay standalone.")
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_income_or_expense_transactions_ye))
             } else {
                 LazyColumn(
                     modifier = Modifier.heightIn(max = 320.dp),
@@ -1145,7 +1145,7 @@ private fun TransactionLinkPickerDialog(
                         ) {
                             Icon(Icons.Rounded.LinkOff, contentDescription = null, tint = colors.secondaryText)
                             Spacer(Modifier.width(10.dp))
-                            Text("Standalone (no link)", style = type.supportingInfo, color = colors.primaryText)
+                            Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_standalone_no_link), style = type.supportingInfo, color = colors.primaryText)
                         }
                     }
                     items(transactions, key = { it.id }) { tx ->
@@ -1175,7 +1175,7 @@ private fun TransactionLinkPickerDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } }
+        confirmButton = { TextButton(onClick = onDismiss) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_close)) } }
     )
 }
 

@@ -90,8 +90,8 @@ fun CommissionRuleEditorSheet(
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
 
     PrismaticModalBottomSheet(
-        title = "Company Commission Rules",
-        subtitle = "Save effective-dated rule versions so future changes never overwrite past months.",
+        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_company_commission_rules),
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_save_effective_dated_rule_versions_s),
         onDismissRequest = onDismiss
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -102,8 +102,8 @@ fun CommissionRuleEditorSheet(
                     errorMessage = null
                     statusNotice = null
                 },
-                label = "Rule version label",
-                placeholder = "e.g. Updated Memo 2026"
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_rule_version_label),
+                placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_e_g_updated_memo_2026)
             )
 
             PrismaticButton(
@@ -126,7 +126,7 @@ fun CommissionRuleEditorSheet(
                     basicSalaryInput = it
                     errorMessage = null
                 },
-                label = "Basic salary (MYR)"
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_basic_salary_myr)
             )
 
             PrismaticTextField(
@@ -137,7 +137,7 @@ fun CommissionRuleEditorSheet(
                         errorMessage = null
                     }
                 },
-                label = "Employer cost factor",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_employer_cost_factor),
                 suffixText = "%",
                 supportingText = "Salary Cost = Basic Salary x (1 + factor)",
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
@@ -149,7 +149,7 @@ fun CommissionRuleEditorSheet(
                     minSalesInput = it
                     errorMessage = null
                 },
-                label = "Minimum monthly personal sales (MYR)"
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_minimum_monthly_personal_sales_myr)
             )
 
             PrismaticTextField(
@@ -160,7 +160,7 @@ fun CommissionRuleEditorSheet(
                         errorMessage = null
                     }
                 },
-                label = "Standard commission rate",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_standard_commission_rate),
                 suffixText = "%",
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
             )
@@ -171,7 +171,7 @@ fun CommissionRuleEditorSheet(
                     incentiveThresholdInput = it
                     errorMessage = null
                 },
-                label = "Incentive baseline threshold (> RM)"
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_incentive_baseline_threshold_rm)
             )
 
             PrismaticTextField(
@@ -182,14 +182,14 @@ fun CommissionRuleEditorSheet(
                         errorMessage = null
                     }
                 },
-                label = "Incentive rate (on full baseline)",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_incentive_rate_on_full_baseline),
                 suffixText = "%",
                 errorText = errorMessage,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
             )
 
             PrismaticButton(
-                text = "Save New Rule Version",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_save_new_rule_version),
                 onClick = {
                     val name = ruleName.trim()
                     if (name.isEmpty()) {
@@ -295,7 +295,7 @@ fun CommissionRuleEditorSheet(
                 ) { Text("OK") }
             },
             dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) { Text("Cancel") }
+                TextButton(onClick = { showDatePicker = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
             }
         ) {
             DatePicker(state = state)

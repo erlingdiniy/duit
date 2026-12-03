@@ -86,17 +86,17 @@ fun SecuritySettingsScreen(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_back))
                     }
                     Column {
                         Text(
-                            text = "Security & Privacy",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_security_privacy),
                             style = MaterialTheme.typography.headlineSmall,
                             color = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.semantics { heading() }
                         )
                         Text(
-                            text = "Offline app lock, PIN security & balance masking",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_offline_app_lock_pin_security_balanc),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -130,7 +130,7 @@ fun SecuritySettingsScreen(
                         ) {
                             Icon(Icons.Rounded.Lock, contentDescription = null, tint = glass.lavenderAccent)
                             Text(
-                                text = "App Lock",
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_app_lock),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
@@ -145,8 +145,8 @@ fun SecuritySettingsScreen(
                     Spacer(Modifier.height(10.dp))
 
                     SettingSwitchRow(
-                        title = "Require 6-Digit PIN",
-                        subtitle = "Optional protection for opening duit. Keeps recent-app previews hidden while enabled.",
+                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_require_6_digit_pin),
+                        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_optional_protection_for_opening_duit),
                         checked = appLockState.isAppLockEnabled,
                         onCheckedChange = { enable ->
                             bannerError = null
@@ -165,7 +165,7 @@ fun SecuritySettingsScreen(
                         )
 
                         SettingSwitchRow(
-                            title = "Biometric Unlock",
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_biometric_unlock),
                             subtitle = when (appLockState.biometricAvailability) {
                                 BiometricAvailability.AVAILABLE -> "Use fingerprint or face unlock alongside your 6-digit PIN fallback."
                                 BiometricAvailability.NONE_ENROLLED -> "No fingerprint or face enrolled on this device yet."
@@ -187,13 +187,13 @@ fun SecuritySettingsScreen(
                         )
 
                         Text(
-                            text = "Auto-Lock Timeout",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_auto_lock_timeout),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = "Lock automatically when returning after leaving duit. in the background.",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_lock_automatically_when_returning_af),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -226,13 +226,13 @@ fun SecuritySettingsScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             PrismaticButton(
-                                text = "Change PIN",
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_change_pin),
                                 onClick = { onOpenPinFlow(PinFlowMode.CHANGE_EXISTING) },
                                 variant = PrismaticButtonVariant.Secondary,
                                 modifier = Modifier.weight(1f)
                             )
                             PrismaticButton(
-                                text = "Lock Now",
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_lock_now),
                                 onClick = onLockNow,
                                 variant = PrismaticButtonVariant.Primary,
                                 modifier = Modifier.weight(1f)
@@ -254,7 +254,7 @@ fun SecuritySettingsScreen(
                     ) {
                         Icon(Icons.Rounded.VisibilityOff, contentDescription = null, tint = glass.aquaAccent)
                         Text(
-                            text = "Privacy Masking",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_privacy_masking),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -263,8 +263,8 @@ fun SecuritySettingsScreen(
                     Spacer(Modifier.height(10.dp))
 
                     SettingSwitchRow(
-                        title = "Hide Sensitive Balances",
-                        subtitle = "Masks wallet balances, Safe to Spend, Savings totals, and summary figures across Home, Activity, Planning, and Insights.",
+                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_hide_sensitive_balances),
+                        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_masks_wallet_balances_safe_to_spend_),
                         checked = appLockState.hideSensitiveBalances,
                         onCheckedChange = { hidden ->
                             scope.launch { onToggleHideBalances(hidden) }
@@ -277,8 +277,8 @@ fun SecuritySettingsScreen(
                     )
 
                     SettingSwitchRow(
-                        title = "Privacy Mode for Amounts",
-                        subtitle = "Masks all financial amounts across transactions, budgets, obligations, sales, commissions, and analytics.",
+                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_privacy_mode_for_amounts),
+                        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_masks_all_financial_amounts_across_t),
                         checked = appLockState.privacyModeEnabled,
                         onCheckedChange = { enabled ->
                             scope.launch { onTogglePrivacyMode(enabled) }
@@ -291,8 +291,8 @@ fun SecuritySettingsScreen(
                     )
 
                     SettingSwitchRow(
-                        title = "Always Mask Home Screen Widgets",
-                        subtitle = "Keep amounts masked on launcher widgets even when amounts are shown inside the app.",
+                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_always_mask_home_screen_widgets),
+                        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_keep_amounts_masked_on_launcher_widg),
                         checked = appLockState.alwaysMaskWidgetAmounts,
                         onCheckedChange = { alwaysMask ->
                             scope.launch { onToggleAlwaysMaskWidgetAmounts(alwaysMask) }
@@ -322,12 +322,12 @@ fun SecuritySettingsScreen(
                             Icon(Icons.Rounded.Notifications, contentDescription = null, tint = glass.lavenderAccent)
                             Column {
                                 Text(
-                                    text = "Notifications & Reminders",
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_notifications_reminders),
                                     style = MaterialTheme.typography.titleSmall,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = "Configure due-date offsets, reminder time, categories & lock-screen privacy",
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_configure_due_date_offsets_reminder_),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -349,7 +349,7 @@ fun SecuritySettingsScreen(
                     ) {
                         Icon(Icons.Rounded.Shield, contentDescription = null, tint = glass.skyBlueAccent)
                         Text(
-                            text = "How Your Security Works",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_how_your_security_works),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )

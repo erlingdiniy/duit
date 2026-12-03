@@ -1100,8 +1100,8 @@ fun SpatialQuickAddSheet(
     }
 
     SpatialGlassBottomSheetSurface(
-        title = "Quick Action",
-        subtitle = "Record a transaction or open financial tools",
+        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_quick_action),
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_record_a_transaction_or_open_financi),
         onDismissRequest = onDismiss,
         sheetState = sheetState
     ) {
@@ -1112,8 +1112,8 @@ fun SpatialQuickAddSheet(
                 horizontalArrangement = Arrangement.spacedBy(spacing.xs)
             ) {
                 QuickAddTile(
-                    title = "Expense",
-                    subtitle = "Record spend",
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_expense),
+                    subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_record_spend),
                     accentColor = colors.expense,
                     icon = {
                         Icon(
@@ -1128,8 +1128,8 @@ fun SpatialQuickAddSheet(
                     modifier = Modifier.weight(1f)
                 )
                 QuickAddTile(
-                    title = "Income",
-                    subtitle = "Salary or credit",
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_income),
+                    subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_salary_or_credit),
                     accentColor = colors.income,
                     icon = {
                         Icon(
@@ -1150,8 +1150,8 @@ fun SpatialQuickAddSheet(
                 horizontalArrangement = Arrangement.spacedBy(spacing.xs)
             ) {
                 QuickAddTile(
-                    title = "Transfer",
-                    subtitle = "Between wallets",
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_transfer),
+                    subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_between_wallets),
                     accentColor = colors.skyBlue,
                     icon = {
                         Icon(
@@ -1166,8 +1166,8 @@ fun SpatialQuickAddSheet(
                     modifier = Modifier.weight(1f)
                 )
                 if (onOpenCommissionTools != null) QuickAddTile(
-                    title = "Commission",
-                    subtitle = "Income · sales, GP & payout",
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_commission),
+                    subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_income_sales_gp_payout),
                     accentColor = colors.lavender,
                     icon = {
                         Icon(
@@ -1193,8 +1193,8 @@ fun SpatialQuickAddSheet(
             }
             if (isPure) {
                 PureQuickActionTile(
-                    title = "Manage Categories",
-                    subtitle = "Income & expense categories",
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_manage_categories),
+                    subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_income_expense_categories),
                     accentColor = colors.aqua,
                     icon = Icons.Rounded.Category,
                     iconTint = if (colors.isDark) colors.aqua else Color(0xFF0F766E),
@@ -1205,8 +1205,8 @@ fun SpatialQuickAddSheet(
                 )
             } else {
                 SpatialCompactListRow(
-                    title = "Manage Categories",
-                    subtitle = "Customize income and expense categories",
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_manage_categories),
+                    subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_customize_income_and_expense_categor),
                     leadingBadgeColor = colors.aqua,
                     leadingIcon = categoriesIcon,
                     onClick = {
@@ -1430,7 +1430,7 @@ fun PureQuickActionSheetOverlay(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Quick Action",
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_quick_action),
                                 style = typography.sectionHeading,
                                 color = colors.primaryText,
                                 modifier = Modifier
@@ -1458,8 +1458,8 @@ fun PureQuickActionSheetOverlay(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 PureQuickActionTile(
-                                    title = "Expense",
-                                    subtitle = "Record spend",
+                                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_expense),
+                                    subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_record_spend),
                                     accentColor = colors.expense,
                                     icon = Icons.Rounded.ArrowUpward,
                                     iconTint = colors.expense,
@@ -1474,8 +1474,8 @@ fun PureQuickActionSheetOverlay(
                                         .fillMaxHeight()
                                 )
                                 PureQuickActionTile(
-                                    title = "Income",
-                                    subtitle = "Salary or credit",
+                                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_income),
+                                    subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_salary_or_credit),
                                     accentColor = colors.income,
                                     icon = Icons.Rounded.ArrowDownward,
                                     iconTint = colors.income,
@@ -1499,8 +1499,8 @@ fun PureQuickActionSheetOverlay(
                                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
                                     PureQuickActionTile(
-                                        title = "Transfer",
-                                        subtitle = "Between wallets",
+                                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_transfer),
+                                        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_between_wallets),
                                         accentColor = colors.skyBlue,
                                         icon = Icons.Rounded.SwapHoriz,
                                         iconTint = if (isVerdeSheet) colors.savings else if (colors.isDark) colors.skyBlue else Color(0xFF0369A1),
@@ -1515,8 +1515,8 @@ fun PureQuickActionSheetOverlay(
                                             .fillMaxHeight()
                                     )
                                     PureQuickActionTile(
-                                        title = "Commission",
-                                        subtitle = "Sales, profit & payout",
+                                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_commission),
+                                        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_sales_profit_payout),
                                         accentColor = colors.lavender,
                                         icon = Icons.Rounded.Calculate,
                                         iconTint = colors.primaryAction,
@@ -1533,8 +1533,8 @@ fun PureQuickActionSheetOverlay(
                                 }
                             } else {
                                 PureQuickActionTile(
-                                    title = "Transfer",
-                                    subtitle = "Between wallets",
+                                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_transfer),
+                                    subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_between_wallets),
                                     accentColor = colors.skyBlue,
                                     icon = Icons.Rounded.SwapHoriz,
                                     iconTint = if (isVerdeSheet) colors.savings else if (colors.isDark) colors.skyBlue else Color(0xFF0369A1),
@@ -1550,8 +1550,8 @@ fun PureQuickActionSheetOverlay(
                             }
 
                             PureQuickActionTile(
-                                title = "Manage Categories",
-                                subtitle = "Income & expense categories",
+                                title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_manage_categories),
+                                subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_income_expense_categories),
                                 accentColor = colors.aqua,
                                 icon = Icons.Rounded.Category,
                                 iconTint = if (isVerdeSheet) colors.income else if (colors.isDark) colors.aqua else Color(0xFF0F766E),

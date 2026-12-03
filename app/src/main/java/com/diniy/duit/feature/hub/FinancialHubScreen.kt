@@ -79,9 +79,9 @@ fun FinancialHubScreen(onBack: () -> Unit, initialTool: HubTool? = null) {
         HubToolScreen(open, onBack = { if (initialTool != null) onBack() else tool = null })
         return
     }
-    SettingsPageScaffold(title = "Financial Hub", subtitle = "Calculators and Malaysian money tools, all on this phone", onBack = onBack) {
+    SettingsPageScaffold(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_financial_hub), subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_calculators_and_malaysian_money_tool), onBack = onBack) {
         item(key = "hub_search") {
-            PrismaticTextField(value = query, onValueChange = { query = it }, label = "Search tools")
+            PrismaticTextField(value = query, onValueChange = { query = it }, label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_search_tools))
         }
         val matches = HubTool.entries.filter {
             query.isBlank() || it.title.contains(query.trim(), true) || it.subtitle.contains(query.trim(), true) || it.group.contains(query.trim(), true)
@@ -243,7 +243,7 @@ private fun LazyListScope.salaryTool() = item(key = "salary") {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         InputsCard {
             PrismaticMoneyField(gross, { gross = it }, "Monthly gross salary")
-            Caption("PCB uses LHDN's computerised MTD formula for January, single or spouse working, no children. Use the PCB / MTD Calculator for other months and family situations.")
+            Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_pcb_uses_lhdn_s_computerised_mtd_for))
         }
         val g = sen(gross)
         if (g == null || g == 0L) NeedInput() else {

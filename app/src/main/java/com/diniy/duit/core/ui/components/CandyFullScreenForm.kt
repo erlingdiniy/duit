@@ -68,7 +68,7 @@ fun CandyFullScreenForm(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
-                CandyMintIconButton(icon = Icons.Rounded.Close, contentDescription = "Close", onClick = onDismissRequest)
+                CandyMintIconButton(icon = Icons.Rounded.Close, contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_close), onClick = onDismissRequest)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(title, style = type.screenHeading, color = colors.primaryText, modifier = Modifier.semantics { heading() })

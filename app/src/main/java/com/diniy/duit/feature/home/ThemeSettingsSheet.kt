@@ -35,8 +35,8 @@ fun ThemeSettingsSheet(
     val glass = LocalPrismaticGlass.current
 
     PrismaticModalBottomSheet(
-        title = "Appearance",
-        subtitle = "Switch between Light, Dark, or System Prismatic Glass themes.",
+        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_appearance),
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_switch_between_light_dark_or_system_),
         onDismissRequest = onDismiss
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -77,7 +77,7 @@ fun ThemeSettingsSheet(
                         }
                         if (isSelected) {
                             PrismaticBadge(
-                                label = "Active",
+                                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_active),
                                 containerColor = glass.lavenderContainer,
                                 contentColor = glass.onLavenderContainer
                             )

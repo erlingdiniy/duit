@@ -185,7 +185,7 @@ fun InsightsScreen(
                 // Phase 11H: period presets moved into this filter sheet (shared Mint Bubble button)
                 com.diniy.duit.core.ui.components.CandyMintIconButton(
                     icon = Icons.Rounded.Tune,
-                    contentDescription = "Choose period",
+                    contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_choose_period),
                     onClick = { showPeriodSheet = true },
                     pressedTilt = 0f
                 )
@@ -223,7 +223,7 @@ fun InsightsScreen(
                             IconButton(onClick = { onShiftMonth(-1) }) {
                                 Icon(
                                     imageVector = Icons.Rounded.ChevronLeft,
-                                    contentDescription = "Previous month",
+                                    contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_previous_month),
                                     tint = colors.primaryText
                                 )
                             }
@@ -251,7 +251,7 @@ fun InsightsScreen(
                             IconButton(onClick = { onShiftMonth(1) }) {
                                 Icon(
                                     imageVector = Icons.Rounded.ChevronRight,
-                                    contentDescription = "Next month",
+                                    contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_next_month),
                                     tint = colors.primaryText
                                 )
                             }

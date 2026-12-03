@@ -120,7 +120,7 @@ fun LittleWinsTeaserCard(
             )
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("Little Wins Club", style = type.cardTitle, color = colors.primaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_little_wins_club), style = type.cardTitle, color = colors.primaryText)
                 Text(
                     text = when {
                         state.isLoading -> "Checking your stickers…"
@@ -226,12 +226,12 @@ fun LittleWinsClubScreen(
             ) {
                 CandyMintIconButton(
                     icon = Icons.Rounded.Close,
-                    contentDescription = "Close",
+                    contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_close),
                     onClick = handleClose
                 )
                 Spacer(Modifier.width(12.dp))
                 Text(
-                    text = "Little Wins Club",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_little_wins_club),
                     style = type.screenHeading,
                     color = colors.primaryText,
                     modifier = Modifier
@@ -252,7 +252,7 @@ fun LittleWinsClubScreen(
                     item(key = "preview") {
                         CandyBubbleCard(tone = CandyTone.Sky, modifier = Modifier.fillMaxWidth()) {
                             Text(
-                                text = "Stickers unlock from your real records and stay hidden in Sample Preview.",
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_stickers_unlock_from_your_real_recor),
                                 style = type.supportingInfo,
                                 color = colors.secondaryText
                             )
@@ -304,7 +304,7 @@ fun LittleWinsClubScreen(
                                         }
                                         Spacer(Modifier.height(10.dp))
                                         SpatialGlassButton(
-                                            text = "Nice!",
+                                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_nice),
                                             onClick = {
                                                 haptic(HapticFeedbackType.Confirm)
                                                 acknowledgeCelebration()
@@ -331,8 +331,8 @@ fun LittleWinsClubScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(Modifier.weight(1f)) {
-                                    Text("Sticker Collection", style = type.sectionHeading, color = colors.primaryText)
-                                    Text("Every steady step counts.", style = type.caption, color = colors.secondaryText)
+                                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_sticker_collection), style = type.sectionHeading, color = colors.primaryText)
+                                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_every_steady_step_counts), style = type.caption, color = colors.secondaryText)
                                 }
                                 Text(
                                     text = "${state.earnedCount}/${state.totalCount}",
@@ -368,7 +368,7 @@ fun LittleWinsClubScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             SpatialGlassPill(
-                                label = "All",
+                                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_all),
                                 selected = state.selectedCategory == null,
                                 onClick = { onSelectCategory(null) }
                             )
@@ -395,7 +395,7 @@ fun LittleWinsClubScreen(
 
                     item(key = "wins_footer") {
                         Text(
-                            text = "Earned from verified records. Past stickers stay saved.",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_earned_from_verified_records_past_st),
                             style = type.caption,
                             color = colors.secondaryText,
                             modifier = Modifier.padding(top = 4.dp, bottom = 16.dp)
@@ -440,7 +440,7 @@ fun LittleWinsClubScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { inspectedWin = null }) { Text("Close") }
+                TextButton(onClick = { inspectedWin = null }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_close)) }
             }
         )
     }

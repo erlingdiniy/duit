@@ -76,8 +76,8 @@ fun CommissionSourcesSheet(
     var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
 
     PrismaticModalBottomSheet(
-        title = "Commission Sources",
-        subtitle = "Manage Company, Lenovo, ASUS, Acer, or custom partner sources.",
+        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_commission_sources),
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_manage_company_lenovo_asus_acer_or_c),
         onDismissRequest = onDismiss
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -98,8 +98,8 @@ fun CommissionSourcesSheet(
                         nameInput = it
                         errorMessage = null
                     },
-                    label = "Source name",
-                    placeholder = "e.g. HP, Dell, Partner Rebate",
+                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_source_name),
+                    placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_e_g_hp_dell_partner_rebate),
                     errorText = errorMessage
                 )
                 Spacer(Modifier.height(10.dp))
@@ -125,7 +125,7 @@ fun CommissionSourcesSheet(
                 ) {
                     if (editingId != null) {
                         PrismaticButton(
-                            text = "Cancel",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel),
                             onClick = {
                                 editingId = null
                                 nameInput = ""
@@ -183,7 +183,7 @@ fun CommissionSourcesSheet(
                             )
                             if (source.isArchived) {
                                 PrismaticBadge(
-                                    label = "Archived",
+                                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_archived),
                                     containerColor = glass.peachContainer,
                                     contentColor = glass.onPeachContainer
                                 )
@@ -191,7 +191,7 @@ fun CommissionSourcesSheet(
                         }
                         Row {
                             PrismaticButton(
-                                text = "Rename",
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_rename),
                                 onClick = {
                                     editingId = source.id
                                     nameInput = source.name
@@ -252,12 +252,12 @@ fun CommissionRecordEditorSheet(
 
     PrismaticModalBottomSheet(
         title = if (existingRecord == null) "Track Commission" else "Edit Commission",
-        subtitle = "Pending or unknown commissions never change wallet balances. Expected amounts and dates are optional.",
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_pending_or_unknown_commissions_never),
         onDismissRequest = onDismiss
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                text = "Commission source",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_commission_source),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -288,12 +288,12 @@ fun CommissionRecordEditorSheet(
                     titleInput = it
                     errorMessage = null
                 },
-                label = "Title",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_title),
                 placeholder = "e.g. ${selectedSource?.name ?: "Partner"} ${selectedMonth.month.name.lowercase().replaceFirstChar { it.uppercase() }} Claim"
             )
 
             Text(
-                text = "Status",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_status),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -317,7 +317,7 @@ fun CommissionRecordEditorSheet(
                     expectedInput = it
                     errorMessage = null
                 },
-                label = "Expected / Estimated gross (optional)",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_expected_estimated_gross_optional),
                 supportingText = "Leave blank if unknown or variable.",
                 errorText = errorMessage
             )
@@ -325,14 +325,14 @@ fun CommissionRecordEditorSheet(
             PrismaticTextField(
                 value = adjustmentNote,
                 onValueChange = { adjustmentNote = it },
-                label = "Adjustment / variance note (optional)",
-                placeholder = "Record payslip difference or manual note"
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_adjustment_variance_note_optional),
+                placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_record_payslip_difference_or_manual_)
             )
 
             PrismaticTextField(
                 value = notesInput,
                 onValueChange = { notesInput = it },
-                label = "Notes (optional)",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_notes),
                 singleLine = false
             )
 
@@ -342,7 +342,7 @@ fun CommissionRecordEditorSheet(
             ) {
                 if (existingRecord != null) {
                     PrismaticButton(
-                        text = "Delete",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_delete),
                         onClick = { showDeleteConfirm = true },
                         variant = PrismaticButtonVariant.Secondary,
                         modifier = Modifier.weight(1f)
@@ -394,7 +394,7 @@ fun CommissionRecordEditorSheet(
     if (showDeleteConfirm && existingRecord != null) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("Delete Commission Record?") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_delete_commission_record)) },
             text = { Text("Deletes \"${existingRecord.title}\". Records with received payments must reverse those payments first.") },
             confirmButton = {
                 TextButton(
@@ -402,10 +402,10 @@ fun CommissionRecordEditorSheet(
                         showDeleteConfirm = false
                         onDelete(existingRecord.id) { err -> errorMessage = err }
                     }
-                ) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                ) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_delete), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") }
+                TextButton(onClick = { showDeleteConfirm = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
             }
         )
     }
@@ -455,14 +455,14 @@ fun RecordCommissionPaymentSheet(
     val computedNetSen = (grossSen - (epfSen ?: 0L) - (socsoSen ?: 0L) - (eisSen ?: 0L)).coerceAtLeast(0L)
 
     PrismaticModalBottomSheet(
-        title = "Record Commission Payment",
+        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_record_commission_payment),
         subtitle = "${commission.sourceLabel} · Only actual net commission received increases the selected wallet.",
         onDismissRequest = onDismiss
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (activeWallets.isEmpty()) {
                 Text(
-                    text = "Add or restore an active wallet first so the net commission payout can be credited.",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_or_restore_an_active_wallet_firs),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error
                 )
@@ -475,11 +475,11 @@ fun RecordCommissionPaymentSheet(
                     actualGrossInput = it
                     errorMessage = null
                 },
-                label = "Actual gross commission"
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_actual_gross_commission)
             )
 
             Text(
-                text = "Payslip Deductions (optional — never assumed as flat %)",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_payslip_deductions_optional_never_as),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -494,7 +494,7 @@ fun RecordCommissionPaymentSheet(
                         epfInput = it
                         errorMessage = null
                     },
-                    label = "EPF",
+                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_epf),
                     modifier = Modifier.weight(1f)
                 )
                 PrismaticMoneyField(
@@ -503,7 +503,7 @@ fun RecordCommissionPaymentSheet(
                         socsoInput = it
                         errorMessage = null
                     },
-                    label = "SOCSO",
+                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_socso),
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -514,7 +514,7 @@ fun RecordCommissionPaymentSheet(
                     eisInput = it
                     errorMessage = null
                 },
-                label = "EIS"
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_eis)
             )
 
             PrismaticMoneyField(
@@ -523,7 +523,7 @@ fun RecordCommissionPaymentSheet(
                     netOverrideInput = it
                     errorMessage = null
                 },
-                label = "Actual net received (leave blank to auto-subtract deductions)",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_actual_net_received_leave_blank_to_a),
                 supportingText = when {
                     netOverrideInput.isNotBlank() -> "Using explicit net payslip amount"
                     hasDeductions && grossSen > 0L -> "Calculated Net: ${MyrFormatter.format(computedNetSen)}"
@@ -534,7 +534,7 @@ fun RecordCommissionPaymentSheet(
             )
 
             Text(
-                text = "Credit to wallet",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_credit_to_wallet),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -579,12 +579,12 @@ fun RecordCommissionPaymentSheet(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Mark commission fully received",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_mark_commission_fully_received),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Turn off for a partial payout when more installments may arrive.",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_turn_off_for_a_partial_payout_when_m),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -595,11 +595,11 @@ fun RecordCommissionPaymentSheet(
             PrismaticTextField(
                 value = notesInput,
                 onValueChange = { notesInput = it },
-                label = "Payslip / payout note (optional)"
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_payslip_payout_note_optional)
             )
 
             PrismaticButton(
-                text = "Save Payment & Credit Wallet",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_save_payment_credit_wallet),
                 onClick = {
                     val parsedGross = MyrFormatter.parseToSen(actualGrossInput)
                     if (parsedGross == null || parsedGross <= 0L) {
@@ -690,7 +690,7 @@ fun RecordCommissionPaymentSheet(
                                 )
                             }
                             PrismaticButton(
-                                text = "Reverse",
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_reverse),
                                 onClick = { onDeletePayment(pay.id) { err -> errorMessage = err } },
                                 variant = PrismaticButtonVariant.Ghost
                             )
@@ -719,7 +719,7 @@ fun RecordCommissionPaymentSheet(
                 ) { Text("OK") }
             },
             dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) { Text("Cancel") }
+                TextButton(onClick = { showDatePicker = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
             }
         ) {
             DatePicker(state = state)

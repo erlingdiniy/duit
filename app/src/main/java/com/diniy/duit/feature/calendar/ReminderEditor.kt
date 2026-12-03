@@ -69,19 +69,19 @@ internal fun ReminderEditor(
 
     CandyFullScreenForm(
         title = if (existing == null) "New Reminder" else "Edit Reminder",
-        subtitle = "Just a nudge. It never adds a transaction or moves money.",
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_just_a_nudge_it_never_adds_a_transac),
         onDismissRequest = onClose
     ) {
         PrismaticTextField(
             value = title,
             onValueChange = { title = it; error = null },
-            label = "Title",
-            placeholder = "e.g., Check bonus, Renew road tax",
+            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_title),
+            placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_e_g_check_bonus_renew_road_tax),
             errorText = error?.takeIf { ReminderRules.titleError(title) != null },
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next)
         )
         Spacer(Modifier.height(16.dp))
-        Text("Date", style = type.inputLabel, color = colors.secondaryText)
+        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_date), style = type.inputLabel, color = colors.secondaryText)
         Spacer(Modifier.height(6.dp))
         SpatialGlassButton(
             text = DateTimeFormatters.formatEpochDay(day),
@@ -90,7 +90,7 @@ internal fun ReminderEditor(
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(16.dp))
-        Text("Repeat", style = type.inputLabel, color = colors.secondaryText)
+        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_repeat), style = type.inputLabel, color = colors.secondaryText)
         Spacer(Modifier.height(6.dp))
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ReminderRules.REPEATS.forEach { option ->
@@ -101,7 +101,7 @@ internal fun ReminderEditor(
         PrismaticTextField(
             value = note,
             onValueChange = { note = it; error = null },
-            label = "Notes (optional)",
+            label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_notes),
             singleLine = false,
             supportingText = "${note.trim().length}/${ReminderRules.NOTE_MAX}",
             errorText = error?.takeIf { ReminderRules.noteError(note) != null }
@@ -115,7 +115,7 @@ internal fun ReminderEditor(
         if (existing != null) {
             Spacer(Modifier.height(12.dp))
             SpatialGlassButton(
-                text = "Delete Reminder",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_delete_reminder),
                 onClick = { confirmDelete = true },
                 variant = SpatialButtonVariant.Destructive,
                 modifier = Modifier.fillMaxWidth()
@@ -134,9 +134,9 @@ internal fun ReminderEditor(
                     // The picker reports UTC midnight; keep it as a plain calendar date.
                     state.selectedDateMillis?.let { day = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toEpochDay() }
                     showDatePicker = false
-                }) { Text("Select") }
+                }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_select)) }
             },
-            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) } }
         ) { DatePicker(state = state) }
     }
 
@@ -156,14 +156,14 @@ internal fun ReminderEditor(
             )
             Spacer(Modifier.height(20.dp))
             SpatialGlassButton(
-                text = "Delete Reminder",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_delete_reminder),
                 onClick = { confirmDelete = false; onDelete(existing.id, onClose) },
                 variant = SpatialButtonVariant.Destructive,
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(Modifier.height(8.dp))
             SpatialGlassButton(
-                text = "Keep It",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_keep_it),
                 onClick = { confirmDelete = false },
                 variant = SpatialButtonVariant.Ghost,
                 modifier = Modifier.fillMaxWidth()

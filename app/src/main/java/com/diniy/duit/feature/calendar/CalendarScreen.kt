@@ -144,11 +144,11 @@ fun CalendarScreen(
         ) {
             item(key = "header") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    CandyMintIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", onClick = onBack)
+                    CandyMintIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_back), onClick = onBack)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("Money Calendar", style = type.screenHeading, color = colors.primaryText, modifier = Modifier.semantics { heading() })
-                        Text("Your money days at a glance", style = type.supportingInfo, color = colors.secondaryText)
+                        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_money_calendar), style = type.screenHeading, color = colors.primaryText, modifier = Modifier.semantics { heading() })
+                        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_your_money_days_at_a_glance), style = type.supportingInfo, color = colors.secondaryText)
                     }
                 }
             }
@@ -164,9 +164,9 @@ fun CalendarScreen(
                     ) { month ->
                         Text(month.format(MONTH_TITLE), style = type.sectionHeading, color = colors.primaryText, maxLines = 1)
                     }
-                    CandyMintIconButton(icon = Icons.Rounded.ChevronLeft, contentDescription = "Previous month", onClick = tick(onPreviousMonth))
-                    CandyMintIconButton(icon = Icons.Rounded.ChevronRight, contentDescription = "Next month", onClick = tick(onNextMonth))
-                    CalendarChip(label = "Today", selected = false, dotColor = null, onClick = tick(onToday))
+                    CandyMintIconButton(icon = Icons.Rounded.ChevronLeft, contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_previous_month), onClick = tick(onPreviousMonth))
+                    CandyMintIconButton(icon = Icons.Rounded.ChevronRight, contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_next_month), onClick = tick(onNextMonth))
+                    CalendarChip(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_today), selected = false, dotColor = null, onClick = tick(onToday))
                 }
             }
 
@@ -194,20 +194,20 @@ fun CalendarScreen(
                 uiState.errorMessage != null -> item(key = "error") {
                     PrismaticEmptyStateCard(
                         iconRes = R.drawable.ic_candy_art_calendar,
-                        title = "Calendar didn't load",
+                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_calendar_didn_t_load),
                         message = uiState.errorMessage,
                         actionLabel = "Retry",
                         onActionClick = tick(onRetry)
                     )
                 }
                 uiState.isLoading -> item(key = "loading") {
-                    Text("Loading your month…", style = type.supportingInfo, color = colors.secondaryText, modifier = Modifier.padding(horizontal = 4.dp))
+                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_loading_your_month), style = type.supportingInfo, color = colors.secondaryText, modifier = Modifier.padding(horizontal = 4.dp))
                 }
                 else -> {
                     if (uiState.isEmpty) item(key = "empty") {
                         PrismaticEmptyStateCard(
                             iconRes = R.drawable.ic_candy_art_calendar,
-                            title = "A quiet month",
+                            title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_a_quiet_month),
                             message = "No transactions, salary dates, bills, goal deadlines or reminders in ${uiState.month.format(MONTH_TITLE)}."
                         )
                     }
@@ -339,7 +339,7 @@ private fun DayPanel(
     CandyBubbleCard(tone = CandyTone.Peach) {
         Text(LocalDate.ofEpochDay(uiState.selectedEpochDay).format(DAY_TITLE), style = type.cardTitle, color = colors.primaryText,
             modifier = Modifier.semantics { heading() })
-        if (uiState.isSamplePreview) Text("Sample data", style = type.caption, color = colors.secondaryText)
+        if (uiState.isSamplePreview) Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_sample_data), style = type.caption, color = colors.secondaryText)
         Spacer(Modifier.height(10.dp))
         if (summary != null) {
             // Recorded money only: expected salary, upcoming bills and transfers never count here.
@@ -351,7 +351,7 @@ private fun DayPanel(
             Spacer(Modifier.height(12.dp))
         }
         if (events.isEmpty() && summary == null) {
-            Text("Nothing on this day.", style = type.supportingInfo, color = colors.secondaryText)
+            Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_nothing_on_this_day), style = type.supportingInfo, color = colors.secondaryText)
         }
         events.forEach { event -> EventRow(event, onClick = reminderIdOf(event)?.let { id -> { onOpenReminder(id) } }) }
         uiState.reminderMessage?.let {
@@ -361,7 +361,7 @@ private fun DayPanel(
         if (!uiState.isSamplePreview) {
             Spacer(Modifier.height(12.dp))
             com.diniy.duit.core.ui.components.SpatialGlassButton(
-                text = "Add Reminder",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_reminder),
                 onClick = onAddReminder,
                 variant = com.diniy.duit.core.ui.components.SpatialButtonVariant.SecondaryGlass,
                 leadingIcon = { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.Add, contentDescription = null) },

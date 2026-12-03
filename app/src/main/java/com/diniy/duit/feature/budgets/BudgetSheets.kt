@@ -213,14 +213,14 @@ fun BudgetEditorSheet(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(onClick = { yearMonthStr = currentYm.minusMonths(1).toString() }) {
-                        Icon(Icons.Rounded.ChevronLeft, contentDescription = "Previous month")
+                        Icon(Icons.Rounded.ChevronLeft, contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_previous_month))
                     }
                     Text(
                         text = BudgetCalculator.formatYearMonthLabel(currentYm.toString()),
                         style = MaterialTheme.typography.titleSmall
                     )
                     IconButton(onClick = { yearMonthStr = currentYm.plusMonths(1).toString() }) {
-                        Icon(Icons.Rounded.ChevronRight, contentDescription = "Next month")
+                        Icon(Icons.Rounded.ChevronRight, contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_next_month))
                     }
                 }
             }
@@ -319,7 +319,7 @@ fun BudgetEditorSheet(
             value = note,
             onValueChange = { note = it },
             label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_note),
-            placeholder = "Personal reminder for this spending cap",
+            placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_personal_reminder_for_this_spending_),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences,
                 imeAction = ImeAction.Done

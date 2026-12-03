@@ -87,8 +87,8 @@ fun DailySalesSheet(
     val liveMargin = CompanyCommissionEngine.formatGpMargin(parsedSales, parsedGp)
 
     PrismaticModalBottomSheet(
-        title = "Daily Sales & GP Tracker",
-        subtitle = "Log daily sales and gross profit in MYR. Backdated entries aggregate automatically by month.",
+        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_daily_sales_gp_tracker),
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_log_daily_sales_and_gross_profit_in_),
         onDismissRequest = onDismiss
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -123,7 +123,7 @@ fun DailySalesSheet(
                         salesInput = it
                         errorMessage = null
                     },
-                    label = "Daily sales (MYR)"
+                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_daily_sales_myr)
                 )
                 Spacer(Modifier.height(10.dp))
                 PrismaticMoneyField(
@@ -132,7 +132,7 @@ fun DailySalesSheet(
                         gpInput = it
                         errorMessage = null
                     },
-                    label = "Daily gross profit (MYR)",
+                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_daily_gross_profit_myr),
                     supportingText = "Daily GP Margin: $liveMargin",
                     errorText = errorMessage
                 )
@@ -140,8 +140,8 @@ fun DailySalesSheet(
                 PrismaticTextField(
                     value = notesInput,
                     onValueChange = { notesInput = it },
-                    label = "Notes (optional)",
-                    placeholder = "e.g. Corporate order, promo day"
+                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_notes),
+                    placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_e_g_corporate_order_promo_day)
                 )
                 Spacer(Modifier.height(12.dp))
                 Row(
@@ -150,7 +150,7 @@ fun DailySalesSheet(
                 ) {
                     if (editingId != null) {
                         PrismaticButton(
-                            text = "Cancel Edit",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_cancel_edit),
                             onClick = {
                                 editingId = null
                                 salesInput = ""
@@ -211,7 +211,7 @@ fun DailySalesSheet(
 
             if (records.isEmpty()) {
                 Text(
-                    text = "No daily sales entries logged yet.",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_daily_sales_entries_logged_yet),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -253,7 +253,7 @@ fun DailySalesSheet(
                             horizontalArrangement = Arrangement.End
                         ) {
                             PrismaticButton(
-                                text = "Edit",
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_edit),
                                 onClick = {
                                     editingId = rec.id
                                     dateEpochDay = rec.recordDateEpochDay
@@ -265,7 +265,7 @@ fun DailySalesSheet(
                                 variant = PrismaticButtonVariant.Ghost
                             )
                             PrismaticButton(
-                                text = "Delete",
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_delete),
                                 onClick = { pendingDeleteId = rec.id },
                                 variant = PrismaticButtonVariant.Ghost
                             )
@@ -292,7 +292,7 @@ fun DailySalesSheet(
                 ) { Text("OK") }
             },
             dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) { Text("Cancel") }
+                TextButton(onClick = { showDatePicker = false }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
             }
         ) {
             DatePicker(state = state)
@@ -302,8 +302,8 @@ fun DailySalesSheet(
     pendingDeleteId?.let { id ->
         AlertDialog(
             onDismissRequest = { pendingDeleteId = null },
-            title = { Text("Delete Daily Sales Entry?") },
-            text = { Text("Removes this daily sales and GP record from monthly aggregation.") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_delete_daily_sales_entry)) },
+            text = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_removes_this_daily_sales_and_gp_reco)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -316,10 +316,10 @@ fun DailySalesSheet(
                         }
                         pendingDeleteId = null
                     }
-                ) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                ) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_delete), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingDeleteId = null }) { Text("Cancel") }
+                TextButton(onClick = { pendingDeleteId = null }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
             }
         )
     }

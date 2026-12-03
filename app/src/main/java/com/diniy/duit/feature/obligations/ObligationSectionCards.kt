@@ -82,7 +82,7 @@ fun ObligationsOverviewGrid(
                             color = MaterialTheme.colorScheme.error
                         )
                         Text(
-                            text = "Included in current cycle reserve until paid",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_included_in_current_cycle_reserve_un),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -107,7 +107,7 @@ fun ObligationsOverviewGrid(
                 contentPadding = PaddingValues(14.dp)
             ) {
                 Text(
-                    text = "Current Cycle Reserved",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_current_cycle_reserved),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -132,7 +132,7 @@ fun ObligationsOverviewGrid(
                 contentPadding = PaddingValues(14.dp)
             ) {
                 Text(
-                    text = "Upcoming Future Bills",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_upcoming_future_bills),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -166,7 +166,7 @@ fun ObligationsOverviewGrid(
                 contentPadding = PaddingValues(14.dp)
             ) {
                 Text(
-                    text = "Total PayLater Outstanding",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_total_paylater_outstanding),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -195,7 +195,7 @@ fun ObligationsOverviewGrid(
                 contentPadding = PaddingValues(14.dp)
             ) {
                 Text(
-                    text = "Debts Tracked",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_debts_tracked),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

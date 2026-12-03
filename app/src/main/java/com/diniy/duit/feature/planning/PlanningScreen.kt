@@ -298,13 +298,13 @@ fun PlanningScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Planning",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.nav_planning),
                         style = com.diniy.duit.core.ui.theme.SpatialTheme.typography.screenHeading,
                         color = com.diniy.duit.core.ui.theme.SpatialTheme.colors.primaryText,
                         modifier = Modifier.semantics { heading() }
                     )
                     Text(
-                        text = "Savings, budgets & bills",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_savings_budgets_bills),
                         style = com.diniy.duit.core.ui.theme.SpatialTheme.typography.supportingInfo,
                         color = com.diniy.duit.core.ui.theme.SpatialTheme.colors.secondaryText,
                         maxLines = 1,
@@ -315,7 +315,7 @@ fun PlanningScreen(
                 // Phase 11G: shared Mint Bubble button (opens money preferences, as before)
                 com.diniy.duit.core.ui.components.CandyMintIconButton(
                     icon = androidx.compose.material.icons.Icons.Rounded.Tune,
-                    contentDescription = "Money preferences",
+                    contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_money_preferences),
                     onClick = onOpenFinancialPreferences,
                     pressedTilt = 0f
                 )
@@ -336,7 +336,7 @@ fun PlanningScreen(
                     onClick = { showCycleSheet = true }
                 )
                 com.diniy.duit.core.ui.components.SpatialGlassPill(
-                    label = "Categories",
+                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_categories),
                     accentColor = com.diniy.duit.core.ui.theme.SpatialTheme.colors.lavender,
                     onClick = onOpenCategories
                 )
@@ -385,14 +385,14 @@ fun PlanningScreen(
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
-                                text = "My Tax Pocket",
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_my_tax_pocket),
                                 style = typography.transactionDescription,
                                 color = colors.primaryText,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = "Tax relief & receipts",
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_tax_relief_receipts),
                                 style = typography.caption,
                                 color = colors.secondaryText,
                                 maxLines = 1,
@@ -427,14 +427,14 @@ fun PlanningScreen(
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    text = "My Tax Pocket",
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_my_tax_pocket),
                                     style = typography.transactionDescription,
                                     color = colors.primaryText,
                                     maxLines = 1,
                                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    text = "Tax relief & receipts",
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_tax_relief_receipts),
                                     style = typography.caption,
                                     color = colors.secondaryText,
                                     maxLines = 1,
@@ -485,8 +485,8 @@ fun PlanningScreen(
                     // Public edition: Savings shows Goals or Challenges (plans on goals; progress = real deposits).
                     if (challenges != null) item(key = "savings_view_toggle", contentType = "toggle") {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            com.diniy.duit.core.ui.components.SpatialGlassPill(label = "Goals", selected = !showChallenges, onClick = { showChallenges = false })
-                            com.diniy.duit.core.ui.components.SpatialGlassPill(label = "Challenges", selected = showChallenges, onClick = { showChallenges = true })
+                            com.diniy.duit.core.ui.components.SpatialGlassPill(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_goals), selected = !showChallenges, onClick = { showChallenges = false })
+                            com.diniy.duit.core.ui.components.SpatialGlassPill(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_challenges), selected = showChallenges, onClick = { showChallenges = true })
                         }
                     }
                     if (challenges != null && showChallenges) {
@@ -517,7 +517,7 @@ fun PlanningScreen(
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     if (uiState.savingsGoals.any { it.status == SavingsGoalStatus.ACTIVE }) {
                                         PrismaticButton(
-                                            text = "Move Funds",
+                                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_move_funds),
                                             onClick = {
                                                 actionGoalId = null
                                                 actionSheetMode = SavingsActionMode.ALLOCATE
@@ -526,7 +526,7 @@ fun PlanningScreen(
                                         )
                                     }
                                     PrismaticButton(
-                                        text = "New Goal",
+                                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_new_goal),
                                         onClick = {
                                             editingGoalId = null
                                             showGoalEditor = true
@@ -553,7 +553,7 @@ fun PlanningScreen(
                         item(key = "savings_empty", contentType = "empty") {
                             PrismaticEmptyStateCard(
                                 iconRes = R.drawable.ic_solar_planning,
-                                title = "Start your first savings goal",
+                                title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_start_your_first_savings_goal),
                                 message = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) "Save for something that matters, like a trip or an emergency fund. Money you set aside is kept out of Safe to Spend."
                                 else "Reserve funds inside spending wallets or link money held in protected savings vaults without double-counting.",
                                 actionLabel = if (!uiState.isSamplePreview) "Create Goal" else "View Sample",
@@ -634,13 +634,13 @@ fun PlanningScreen(
                                         uiState.budgetOverview.categoryBudgets.isEmpty()
                                     ) {
                                         PrismaticButton(
-                                            text = "Copy Last Month",
+                                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_copy_last_month),
                                             onClick = { onCopyPreviousMonthBudgets({}, {}) },
                                             variant = PrismaticButtonVariant.Ghost
                                         )
                                     }
                                     PrismaticButton(
-                                        text = "+ New Budget",
+                                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_new_budget),
                                         onClick = {
                                             editingBudgetId = null
                                             showBudgetEditor = true
@@ -785,7 +785,7 @@ fun PlanningScreen(
                             )
                             if (!uiState.isSamplePreview) {
                                 PrismaticButton(
-                                    text = "+ Add",
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_109b9),
                                     onClick = {
                                         editingCommitmentId = null
                                         showCommitmentEditor = true
@@ -803,8 +803,8 @@ fun PlanningScreen(
                         item(key = "commitments_empty", contentType = "empty") {
                             PrismaticEmptyStateCard(
                                 iconRes = R.drawable.ic_solar_planning,
-                                title = "No recurring or fixed commitments",
-                                message = "Add rent, subscriptions, bills & insurance without touching wallet balances until paid.",
+                                title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_recurring_or_fixed_commitments),
+                                message = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_rent_subscriptions_bills_insuran),
                                 actionLabel = if (!uiState.isSamplePreview) "Add Commitment" else "View Sample",
                                 onActionClick = {
                                     if (!uiState.isSamplePreview) {
@@ -868,7 +868,7 @@ fun PlanningScreen(
                             )
                             if (!uiState.isSamplePreview) {
                                 PrismaticButton(
-                                    text = "+ Add Plan",
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_plan),
                                     onClick = {
                                         editingPayLaterId = null
                                         showPayLaterEditor = true
@@ -886,8 +886,8 @@ fun PlanningScreen(
                         item(key = "paylater_empty", contentType = "empty") {
                             PrismaticEmptyStateCard(
                                 iconRes = R.drawable.ic_solar_planning,
-                                title = "No PayLater plans",
-                                message = "Track SPayLater, Atome & instalment plans including fees and partial payments.",
+                                title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_paylater_plans),
+                                message = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_track_spaylater_atome_instalment_pla),
                                 actionLabel = if (!uiState.isSamplePreview) "Add Plan" else "View Sample",
                                 onActionClick = {
                                     if (!uiState.isSamplePreview) {
@@ -951,7 +951,7 @@ fun PlanningScreen(
                             )
                             if (!uiState.isSamplePreview) {
                                 PrismaticButton(
-                                    text = "+ Add Debt",
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_debt),
                                     onClick = {
                                         editingDebtId = null
                                         showDebtEditor = true
@@ -970,17 +970,17 @@ fun PlanningScreen(
                             FilterChip(
                                 selected = debtFilterDirection == null,
                                 onClick = { debtFilterDirection = null },
-                                label = { Text("All") }
+                                label = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_all)) }
                             )
                             FilterChip(
                                 selected = debtFilterDirection == DebtDirection.I_OWE,
                                 onClick = { debtFilterDirection = DebtDirection.I_OWE },
-                                label = { Text("I Owe") }
+                                label = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_i_owe)) }
                             )
                             FilterChip(
                                 selected = debtFilterDirection == DebtDirection.OWED_TO_ME,
                                 onClick = { debtFilterDirection = DebtDirection.OWED_TO_ME },
-                                label = { Text("Owed to Me") }
+                                label = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_owed_to_me)) }
                             )
                         }
                     }
@@ -994,8 +994,8 @@ fun PlanningScreen(
                         item(key = "debts_empty", contentType = "empty") {
                             PrismaticEmptyStateCard(
                                 iconRes = R.drawable.ic_solar_planning,
-                                title = "No active debts recorded",
-                                message = "Separate money you owe from receivables owed to you. Expected receipts never inflate Safe to Spend.",
+                                title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_active_debts_recorded),
+                                message = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_separate_money_you_owe_from_receivab),
                                 actionLabel = if (!uiState.isSamplePreview) "Add Debt" else "View Sample",
                                 onActionClick = {
                                     if (!uiState.isSamplePreview) {
@@ -1121,12 +1121,12 @@ fun PlanningScreen(
                             )
                             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 PrismaticButton(
-                                    text = "Sources",
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_sources),
                                     onClick = { showSourcesSheet = true },
                                     variant = PrismaticButtonVariant.Ghost
                                 )
                                 PrismaticButton(
-                                    text = "Add",
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add),
                                     onClick = {
                                         editingCommissionId = null
                                         showCommissionEditor = true
@@ -1659,7 +1659,7 @@ private fun SavingsOverviewDashboardCard(
         ) {
             Column {
                 Text(
-                    text = "Total Protected Savings",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_total_protected_savings),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1698,15 +1698,15 @@ private fun SavingsOverviewDashboardCard(
         ) {
             // Equal columns wrap their labels instead of overlapping at large font sizes.
             Column(Modifier.weight(1f)) {
-                Text("Allocated to Goals", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_allocated_to_goals), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(maskedBalance(overview.totalAllocatedToGoalsSen), style = MaterialTheme.typography.titleSmall)
             }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Unlinked Vaults", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_unlinked_vaults), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(maskedBalance(overview.unallocatedProtectedWalletSen), style = MaterialTheme.typography.titleSmall)
             }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                Text("Goal Progress", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_goal_progress), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(overview.overallProgressPercentDisplay, style = MaterialTheme.typography.titleSmall, color = glass.positiveText)
             }
         }
@@ -1770,7 +1770,7 @@ private fun SavingsGoalCard(
                     tone = tone,
                     tilt = 5f
                 )
-                SavingsGoalStatus.COMPLETED -> CandySticker(text = "Completed", tone = CandyTone.Mint, tilt = 5f)
+                SavingsGoalStatus.COMPLETED -> CandySticker(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_completed), tone = CandyTone.Mint, tilt = 5f)
                 SavingsGoalStatus.ARCHIVED -> CandyStatusBadge("Archived", CandyTone.Neutral)
             }
         }
@@ -1805,7 +1805,7 @@ private fun SavingsGoalCard(
             if (!isPreview && onQuickAdd != null && goal.status == SavingsGoalStatus.ACTIVE) {
                 Spacer(Modifier.width(8.dp))
                 PrismaticButton(
-                    text = "Add Funds",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_funds),
                     onClick = onQuickAdd,
                     variant = PrismaticButtonVariant.Secondary
                 )
@@ -1832,7 +1832,7 @@ private fun MonthSelectorCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onPreviousMonth) {
-                Icon(Icons.Rounded.ChevronLeft, contentDescription = "Previous month")
+                Icon(Icons.Rounded.ChevronLeft, contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_previous_month))
             }
             Text(
                 text = label,
@@ -1840,7 +1840,7 @@ private fun MonthSelectorCard(
                 color = MaterialTheme.colorScheme.onSurface
             )
             IconButton(onClick = onNextMonth) {
-                Icon(Icons.Rounded.ChevronRight, contentDescription = "Next month")
+                Icon(Icons.Rounded.ChevronRight, contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_next_month))
             }
         }
     }
@@ -1893,7 +1893,7 @@ private fun SmartSalaryCycleCard(
                 )
             }
             PrismaticButton(
-                text = "Cycles",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_cycles),
                 onClick = onManageCycles,
                 variant = PrismaticButtonVariant.Ghost
             )
@@ -1909,7 +1909,7 @@ private fun SmartSalaryCycleCard(
         ) {
             Column {
                 Text(
-                    text = "Received Salary",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_received_salary),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1958,7 +1958,7 @@ private fun DailySalesSummaryCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Daily Sales & GP Tracker",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_daily_sales_gp_tracker),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -1981,15 +1981,15 @@ private fun DailySalesSummaryCard(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column {
-                Text("Monthly Sales", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_monthly_sales), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(maskedAmount(estimate.monthlySalesSen), style = MaterialTheme.typography.titleMedium)
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Monthly GP", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_monthly_gp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(maskedAmount(estimate.monthlyGrossProfitSen), style = MaterialTheme.typography.titleMedium)
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text("GP Margin", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_gp_margin), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(estimate.gpMarginPercentDisplay, style = MaterialTheme.typography.titleMedium)
             }
         }
@@ -2018,7 +2018,7 @@ private fun DailySalesSummaryCard(
         )
         Spacer(Modifier.height(10.dp))
         PrismaticButton(
-            text = "Log or Edit Daily Sales",
+            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_log_or_edit_daily_sales),
             onClick = onOpenDailyTracker,
             variant = PrismaticButtonVariant.Secondary,
             modifier = Modifier.fillMaxWidth()
@@ -2052,7 +2052,7 @@ private fun CompanyCommissionMemoCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Company Commission Estimator",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_company_commission_estimator),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -2063,7 +2063,7 @@ private fun CompanyCommissionMemoCard(
                 )
             }
             PrismaticButton(
-                text = "Rules",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_rules),
                 onClick = onEditRules,
                 variant = PrismaticButtonVariant.Ghost
             )
@@ -2072,7 +2072,7 @@ private fun CompanyCommissionMemoCard(
         Spacer(Modifier.height(10.dp))
 
         Text(
-            text = "Estimated Gross Commission",
+            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_estimated_gross_commission),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -2096,7 +2096,7 @@ private fun CompanyCommissionMemoCard(
         if (estimate.isNegativeBaselineAssumptionApplied) {
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "Assumption: negative baseline is estimated as RM 0.00.",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_assumption_negative_baseline_is_esti),
                 style = MaterialTheme.typography.bodySmall,
                 color = glass.cautionText
             )
@@ -2107,7 +2107,7 @@ private fun CompanyCommissionMemoCard(
         Spacer(Modifier.height(12.dp))
 
         Text(
-            text = "Estimated vs Actual (Company)",
+            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_estimated_vs_actual_company),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -2117,14 +2117,14 @@ private fun CompanyCommissionMemoCard(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column {
-                Text("Actual Gross", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ins_actual_gross), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
                     text = if (actualGrossSen > 0L) maskedBalance(actualGrossSen) else "Not received",
                     style = MaterialTheme.typography.titleSmall
                 )
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Actual Net", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ins_actual_net), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
                     text = when {
                         actualNetSen <= 0L -> "Unavailable"
@@ -2135,7 +2135,7 @@ private fun CompanyCommissionMemoCard(
                 )
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text("Difference", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_difference), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
                     text = if (actualGrossSen > 0L) maskedBalance(differenceSen, includePlusSign = true) else "—",
                     style = MaterialTheme.typography.titleSmall
@@ -2152,7 +2152,7 @@ private fun CompanyCommissionMemoCard(
         } else {
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "Net deductions (EPF/SOCSO/EIS) unavailable until entered from payslip.",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_net_deductions_epf_socso_eis_unavail),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -2214,7 +2214,7 @@ private fun MultiSourceCommissionCard(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column {
-                Text("Expected/Est.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_expected_est), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 val expected = record.estimatedGrossSen ?: record.amountSen
                 Text(
                     text = if (expected > 0L) maskedBalance(expected) else "Variable",
@@ -2222,14 +2222,14 @@ private fun MultiSourceCommissionCard(
                 )
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Actual Gross", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ins_actual_gross), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
                     text = maskedBalance(record.actualGrossSen),
                     style = MaterialTheme.typography.titleSmall
                 )
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text("Net Received", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_net_received), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
                     text = maskedBalance(record.receivedNetSen),
                     style = MaterialTheme.typography.titleSmall,
@@ -2254,13 +2254,13 @@ private fun MultiSourceCommissionCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 PrismaticButton(
-                    text = "Edit",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_edit),
                     onClick = onEdit,
                     variant = PrismaticButtonVariant.Secondary,
                     modifier = Modifier.weight(1f)
                 )
                 PrismaticButton(
-                    text = "Record Payment",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_record_payment),
                     onClick = onRecordPayment,
                     variant = PrismaticButtonVariant.Primary,
                     modifier = Modifier.weight(1.4f)

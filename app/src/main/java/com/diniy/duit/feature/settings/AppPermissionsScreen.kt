@@ -111,19 +111,19 @@ fun AppPermissionsScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_back),
                             tint = colors.primaryText
                         )
                     }
                     Column {
                         Text(
-                            text = "App Permissions",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_app_permissions),
                             style = typography.screenHeading.copy(fontFamily = CandyDisplayFamily),
                             color = colors.primaryText,
                             modifier = Modifier.semantics { heading() }
                         )
                         Text(
-                            text = "Review device access and privacy controls",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_review_device_access_and_privacy_con),
                             style = typography.caption,
                             color = colors.secondaryText
                         )
@@ -151,13 +151,13 @@ fun AppPermissionsScreen(
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Zero Invasive Permissions",
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_zero_invasive_permissions),
                                 style = typography.cardTitle.copy(fontSize = 15.sp),
                                 color = colors.primaryText
                             )
                             Spacer(Modifier.height(2.dp))
                             Text(
-                                text = "duit. never asks for camera, microphone, contacts, location, or broad file storage access.",
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_duit_never_asks_for_camera_microphon),
                                 style = typography.supportingInfo.copy(fontSize = 13.sp),
                                 color = colors.secondaryText
                             )
@@ -174,10 +174,10 @@ fun AppPermissionsScreen(
                 PermissionItemCard(
                     icon = Icons.Rounded.Notifications,
                     tone = notifTone,
-                    title = "Notifications & Reminders",
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_notifications_reminders),
                     badgeText = notifStatus,
                     badgeTone = notifTone,
-                    description = "Used to alert you before bill due dates, commitment deadlines, and budget threshold warnings.",
+                    description = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_used_to_alert_you_before_bill_due_da),
                     actionLabel = if (hasOsNotificationPermission) "Android Notification Settings" else "Grant Notification Access",
                     actionIcon = if (hasOsNotificationPermission) Icons.Rounded.Settings else Icons.Rounded.CheckCircle,
                     onAction = {
@@ -215,7 +215,7 @@ fun AppPermissionsScreen(
                 PermissionItemCard(
                     icon = Icons.Rounded.Fingerprint,
                     tone = bioTone,
-                    title = "Biometrics & App Lock",
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_biometrics_app_lock),
                     badgeText = bioStatus,
                     badgeTone = bioTone,
                     description = bioDescription,
@@ -243,10 +243,10 @@ fun AppPermissionsScreen(
                 PermissionItemCard(
                     icon = Icons.Rounded.FolderShared,
                     tone = CandyTone.Mint,
-                    title = "Storage & Document Picker",
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_storage_document_picker),
                     badgeText = "Not needed",
                     badgeTone = CandyTone.Mint,
-                    description = "Uses Android's official Storage Access Framework (SAF). Only files you specifically choose for backup or CSV export are accessed.",
+                    description = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_uses_android_s_official_storage_acce),
                     actionLabel = null,
                     actionIcon = null,
                     onAction = null
@@ -258,10 +258,10 @@ fun AppPermissionsScreen(
                 PermissionItemCard(
                     icon = Icons.Rounded.Schedule,
                     tone = CandyTone.Sky,
-                    title = "Background Reminders",
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_background_reminders),
                     badgeText = "Not needed",
                     badgeTone = CandyTone.Sky,
-                    description = "Reminders use Android's WorkManager. No exact-alarm or battery permission is requested.",
+                    description = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_reminders_use_android_s_workmanager_),
                     actionLabel = null,
                     actionIcon = null,
                     onAction = null

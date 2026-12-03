@@ -100,21 +100,21 @@ internal fun LazyListScope.receiptScanTool() = item(key = "scan") {
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         InputsCard {
-            Caption("Text is read on this phone with Tesseract (English and Malay). Nothing is uploaded, and nothing is saved until you check the details and tap Save.")
+            Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_text_is_read_on_this_phone_with_tess))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PrismaticButton(text = "Take photo", enabled = !busy, modifier = Modifier.weight(1f), onClick = {
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_take_photo), enabled = !busy, modifier = Modifier.weight(1f), onClick = {
                     runCatching { c.receiptFileStorage.createTempCameraTarget(context) }.onSuccess { cameraTarget = it; camera.launch(it.second) }
                         .onFailure { message = "Camera isn't available." }
                 })
-                PrismaticButton(text = "Choose image", enabled = !busy, variant = PrismaticButtonVariant.Secondary, modifier = Modifier.weight(1f), onClick = { gallery.launch("image/*") })
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_choose_image), enabled = !busy, variant = PrismaticButtonVariant.Secondary, modifier = Modifier.weight(1f), onClick = { gallery.launch("image/*") })
             }
-            if (busy) Caption("Reading the receipt…")
+            if (busy) Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_reading_the_receipt))
             message?.let { Text(it, color = SpatialTheme.colors.expense, style = SpatialTheme.typography.supportingInfo) }
         }
         if (source != null) {
             InputsCard {
                 ocrInfo?.let { Caption(it) }
-                if (lowConfidence) Text("Some details may be wrong. Please check them before saving.", color = SpatialTheme.colors.warning, style = SpatialTheme.typography.supportingInfo)
+                if (lowConfidence) Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_some_details_may_be_wrong_please_che), color = SpatialTheme.colors.warning, style = SpatialTheme.typography.supportingInfo)
                 PrismaticTextField(merchant, { merchant = it.take(60) }, "Merchant")
                 PrismaticMoneyField(amount, { amount = it }, "Total")
                 PrismaticTextField(date, { date = it.take(10) }, "Date (YYYY-MM-DD)", errorText = if (date.isNotBlank() && runCatching { LocalDate.parse(date) }.isFailure) "Use YYYY-MM-DD" else null)
@@ -151,9 +151,9 @@ internal fun LazyListScope.receiptScanTool() = item(key = "scan") {
                         busy = false
                     }
                 }
-                PrismaticButton(text = "Record expense + save receipt", enabled = !busy && total != null && total > 0, modifier = Modifier.fillMaxWidth(), onClick = { save(true) })
-                PrismaticButton(text = "Save receipt only", enabled = !busy, variant = PrismaticButtonVariant.Secondary, modifier = Modifier.fillMaxWidth(), onClick = { save(false) })
-                PrismaticButton(text = "Discard", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { source?.first?.delete(); reset() })
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_record_expense_save_receipt), enabled = !busy && total != null && total > 0, modifier = Modifier.fillMaxWidth(), onClick = { save(true) })
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_save_receipt_only), enabled = !busy, variant = PrismaticButtonVariant.Secondary, modifier = Modifier.fillMaxWidth(), onClick = { save(false) })
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_discard), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { source?.first?.delete(); reset() })
             }
             if (ocrText.isNotBlank()) ResultCard("Recognised text", emptyList(), note = ocrText)
         }
