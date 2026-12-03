@@ -95,7 +95,7 @@ internal fun LazyListScope.replayTool() = item(key = "replay") {
                 Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_spending_by_month), style = SpatialTheme.typography.cardTitle, color = colors.primaryText)
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 10.dp)) {
                     months.forEachIndexed { i, v ->
-                        Column(Modifier.weight(1f).semantics { contentDescription = "Month ${i + 1}: ${MyrFormatter.format(v)}" }) {
+                        Column(Modifier.weight(1f).semantics { contentDescription = context.getString(com.diniy.duit.R.string.f_month_x_x_d7fb, (i + 1), (MyrFormatter.format(v))) }) {
                             Box(Modifier.fillMaxWidth().height(80.dp)) {
                                 Box(Modifier.fillMaxWidth().height((80f * v / max).dp.coerceAtLeast(2.dp)).align(androidx.compose.ui.Alignment.BottomCenter)
                                     .clip(RoundedCornerShape(4.dp)).background(colors.primaryAction.copy(alpha = if (v == 0L) 0.12f else 0.85f)))
@@ -279,7 +279,7 @@ internal fun LazyListScope.lifeTool() = item(key = "life") {
                         LifeTab.WISH -> {
                             val saved = mine.sumOf { it.amountSen }
                             val price = item.amountSen ?: 0
-                            Caption("Saved ${money(saved)} of ${money(price)} · ${item.status.lowercase()}" + if (price > saved && item.status == "WANT") " · wait 30 days before buying to avoid impulse spending" else "")
+                            Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_saved_x_of_x_x_9f48, (money(saved)), (money(price)), (item.status.lowercase())) + if (price > saved && item.status == "WANT") " · wait 30 days before buying to avoid impulse spending" else "")
                             LifeEntryRow(item.id, "Add to savings", false)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_bought), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = { scope.launch { repo.saveItem(item.copy(status = "BOUGHT")) } })
@@ -289,15 +289,15 @@ internal fun LazyListScope.lifeTool() = item(key = "life") {
                         LifeTab.EVENT -> {
                             val spent = mine.sumOf { it.amountSen }
                             val budget = item.amountSen ?: 0
-                            Caption("Spent ${money(spent)} of ${money(budget)} · " + if (spent > budget) "over by ${money(spent - budget)}" else "left ${money(budget - spent)}")
+                            Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_spent_x_of_x_b24c, (money(spent)), (money(budget))) + if (spent > budget) "over by ${money(spent - budget)}" else "left ${money(budget - spent)}")
                             mine.take(5).forEach { e -> Caption("• ${e.note.ifBlank { "Expense" }} ${money(e.amountSen)}") }
                             LifeEntryRow(item.id, "Add expense", false)
                         }
                         LifeTab.GROUP -> {
                             val names = item.members.split(",").filter { it.isNotBlank() }
                             val settle = runCatching { LifeCalculators.settleUp(names, mine.map { it.person to it.amountSen }) }.getOrDefault(emptyList())
-                            Caption("Total ${money(mine.sumOf { it.amountSen })} · ${names.joinToString(", ")}")
-                            settle.forEach { s -> Caption("${s.from} pays ${s.to} ${money(s.amountSen)}") }
+                            Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_total_x_x_231d, (money(mine.sumOf { it.amountSen })), (names.joinToString(", "))))
+                            settle.forEach { s -> Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_pays_x_x_677a, s.from, s.to, (money(s.amountSen)))) }
                             if (settle.isEmpty() && mine.isNotEmpty()) Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_all_settled))
                             LifeEntryRow(item.id, "Add expense", true, names)
                         }
@@ -305,7 +305,7 @@ internal fun LazyListScope.lifeTool() = item(key = "life") {
                             val start = LocalDate.ofEpochDay(item.startEpochDay ?: today.toEpochDay())
                             val end = LocalDate.ofEpochDay(item.endEpochDay ?: today.toEpochDay())
                             val r = LifeCalculators.noSpend(txs, start, end, today)
-                            Caption("${r.noSpendDays} no-spend days of ${r.elapsedDays} so far (${r.totalDays}-day challenge, $start to $end). Based on your real expenses.")
+                            Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_no_spend_days_of_x_so_far_x_day__1493, r.noSpendDays, r.elapsedDays, r.totalDays, start, end))
                         }
                         LifeTab.JOURNAL -> Caption(LocalDate.ofEpochDay(item.createdAtEpochMs / 86_400_000L).toString())
                     }
@@ -326,7 +326,7 @@ private fun LifeEntryRow(itemId: Long, label: String, withPayer: Boolean, member
     var payer by rememberSaveable(itemId) { mutableStateOf(0) }
     PrismaticMoneyField(amount, { amount = it }, "Amount")
     if (!withPayer) PrismaticTextField(note, { note = it.take(80) }, "Note (optional)")
-    if (withPayer && members.isNotEmpty()) PrismaticButton(text = "Paid by: ${members[payer % members.size]}", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { payer = (payer + 1) % members.size })
+    if (withPayer && members.isNotEmpty()) PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_paid_by_x_dffc, (members[payer % members.size])), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { payer = (payer + 1) % members.size })
     PrismaticButton(text = label, variant = PrismaticButtonVariant.Secondary, modifier = Modifier.fillMaxWidth(), onClick = {
         val a = sen(amount) ?: return@PrismaticButton
         scope.launch { repo.addEntry(itemId, a, if (withPayer) members.getOrElse(payer % members.size.coerceAtLeast(1)) { "" } else "", note, LocalDate.now().toEpochDay()); amount = ""; note = "" }

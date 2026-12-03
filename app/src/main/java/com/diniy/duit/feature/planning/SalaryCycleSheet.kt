@@ -95,7 +95,7 @@ fun SalaryCycleSheet(
                 )
                 Spacer(Modifier.height(10.dp))
                 PrismaticButton(
-                    text = "Start Date: ${DateTimeFormatters.formatEpochDay(startEpochDay)}",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_start_date_x_efe3, (DateTimeFormatters.formatEpochDay(startEpochDay))),
                     onClick = { showDatePicker = true },
                     variant = PrismaticButtonVariant.Secondary,
                     leadingIcon = {
@@ -185,7 +185,7 @@ fun SalaryCycleSheet(
             HorizontalDivider(color = glass.glassBorderSubtle)
 
             Text(
-                text = "Recorded Cycles (${cycles.size})",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_recorded_cycles_x_d8f5, cycles.size),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface
             )

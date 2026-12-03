@@ -178,10 +178,10 @@ private fun BizDocuments(spaceId: Long, spaceName: String, defaultTaxBps: Int, o
                 onClick = { partyIndex = if (partyIndex + 1 >= choices.size) -1 else partyIndex + 1 }
             )
             (0 until 3).forEach { i ->
-                Text("Line ${i + 1}", style = SpatialTheme.typography.caption, color = SpatialTheme.colors.secondaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_line_x_6376, (i + 1)), style = SpatialTheme.typography.caption, color = SpatialTheme.colors.secondaryText)
                 if (kind == DocKind.INVOICE || kind == DocKind.QUOTATION) {
                     val it = items.firstOrNull { x -> x.id == itemIds[i] }
-                    PrismaticButton(text = "From stock: ${it?.name ?: "No (free text)"}", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = items.isNotEmpty(), onClick = {
+                    PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_from_stock_x_93c1, (it?.name ?: "No (free text)")), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = items.isNotEmpty(), onClick = {
                         val idx = items.indexOfFirst { x -> x.id == itemIds[i] }
                         val next = items.getOrNull(idx + 1)
                         itemIds[i] = next?.id
@@ -204,7 +204,7 @@ private fun BizDocuments(spaceId: Long, spaceName: String, defaultTaxBps: Int, o
             val taxBps = if (kind == DocKind.INVOICE || kind == DocKind.QUOTATION) bps(tax) ?: 0 else 0
             if (lines.isNotEmpty()) {
                 val t = BusinessAccounting.totals(lines, taxBps)
-                Caption("Subtotal ${MyrFormatter.format(t.subtotalSen)} · SST ${MyrFormatter.format(t.taxSen)} · Total ${MyrFormatter.format(t.totalSen)}")
+                Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_subtotal_x_sst_x_total_x_2089, (MyrFormatter.format(t.subtotalSen)), (MyrFormatter.format(t.taxSen)), (MyrFormatter.format(t.totalSen))))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_save), enabled = lines.isNotEmpty(), modifier = Modifier.weight(1f), onClick = {
@@ -330,7 +330,7 @@ private fun BizCash(spaceId: Long, onError: (Throwable) -> Unit) {
             PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_expense), modifier = Modifier.weight(1f), onClick = { sale = false }, variant = if (!sale) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost)
         }
         if (sale) {
-            PrismaticButton(text = "Item: ${items.getOrNull(itemIndex)?.name ?: "None"}", variant = PrismaticButtonVariant.Ghost, enabled = items.isNotEmpty(), modifier = Modifier.fillMaxWidth(),
+            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_item_x_d8dc, (items.getOrNull(itemIndex)?.name ?: "None")), variant = PrismaticButtonVariant.Ghost, enabled = items.isNotEmpty(), modifier = Modifier.fillMaxWidth(),
                 onClick = { itemIndex = if (itemIndex + 1 >= items.size) -1 else itemIndex + 1; items.getOrNull(itemIndex)?.let { amount = MyrFormatter.formatInputValue(it.priceSen) } })
             if (itemIndex >= 0) PrismaticTextField(qty, { v -> if (Regex("""\d{0,5}(\.\d{0,3})?""").matches(v)) qty = v }, "Quantity")
         } else {

@@ -145,8 +145,8 @@ private fun ChallengeCard(item: ChallengeItem, onClick: () -> Unit) {
                 modifier = Modifier.semantics { contentDescription = "${item.challenge.type.label()} challenge" })
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("${item.challenge.type.label()} Challenge", style = type.cardTitle, color = colors.primaryText)
-                Text("For ${item.goal.name}", style = type.supportingInfo, color = colors.secondaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_challenge_03c7, (item.challenge.type.label())), style = type.cardTitle, color = colors.primaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_for_x_7430, item.goal.name), style = type.supportingInfo, color = colors.secondaryText)
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 GardenIllustration(p.stage, 44.dp)
@@ -165,7 +165,7 @@ private fun ChallengeCard(item: ChallengeItem, onClick: () -> Unit) {
             style = type.caption, color = colors.secondaryText
         )
         if (item.stickers.isNotEmpty()) {
-            Text("${item.stickers.size} of ${STICKER_STAGES.size} stickers collected", style = type.caption, color = colors.secondaryText)
+            Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_of_x_stickers_collected_75f3, item.stickers.size, STICKER_STAGES.size), style = type.caption, color = colors.secondaryText)
         }
     }
 }
@@ -197,15 +197,15 @@ fun ChallengeDetail(
     val type = SpatialTheme.typography
     val p = item.progress
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
-    CandyFullScreenForm(title = "${item.challenge.type.label()} Challenge", subtitle = "For ${item.goal.name}", onDismissRequest = onClose) {
+    CandyFullScreenForm(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_challenge_03c7, (item.challenge.type.label())), subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_for_x_7430, item.goal.name), onDismissRequest = onClose) {
         CandyBubbleCard(tone = CandyTone.Mint) {
             GardenIllustration(p.stage, 120.dp, modifier = Modifier.align(Alignment.CenterHorizontally))
             Text(p.stage.label(), style = type.cardTitle, color = colors.primaryText, modifier = Modifier.align(Alignment.CenterHorizontally))
             Spacer(Modifier.height(10.dp))
             GardenBar(p.percent)
             Spacer(Modifier.height(6.dp))
-            Text("${money(p.savedSen)} of ${money(p.targetSen)} saved · ${p.percent}%", style = type.supportingInfo, color = colors.secondaryText)
-            Text("From real deposits into ${item.goal.name} since ${DateTimeFormatters.formatEpochDay(item.challenge.startEpochDay)}.",
+            Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_of_x_saved_x_fe6d, (money(p.savedSen)), (money(p.targetSen)), p.percent), style = type.supportingInfo, color = colors.secondaryText)
+            Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_from_real_deposits_into_x_since_x_3b3f, item.goal.name, (DateTimeFormatters.formatEpochDay(item.challenge.startEpochDay))),
                 style = type.caption, color = colors.secondaryText)
         }
         Spacer(Modifier.height(16.dp))
@@ -219,7 +219,7 @@ fun ChallengeDetail(
                     contentAlignment = Alignment.Center
                 ) {
                     GardenIllustration(stage, 40.dp, muted = !earned,
-                        description = "${stage.label()} sticker, ${if (earned) "earned" else "not earned yet"}")
+                        description = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_sticker_x_10b1, (stage.label()), (if (earned) "earned" else "not earned yet")))
                 }
             }
         }
@@ -229,8 +229,8 @@ fun ChallengeDetail(
             item.challenge.isPaused -> Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_paused_your_garden_waits_for_you_no_), style = type.supportingInfo, color = colors.secondaryText)
             next == null -> Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_every_round_is_done_lovely_work), style = type.supportingInfo, color = colors.secondaryText)
             else -> {
-                Text("Next: ${item.challenge.type.roundName()} ${next.index} · ${money(next.amountSen)}", style = type.cardTitle, color = colors.primaryText)
-                Text("Planned for ${DateTimeFormatters.formatEpochDay(next.dueEpochDay)}", style = type.caption, color = colors.secondaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_next_x_x_x_59d0, (item.challenge.type.roundName()), next.index, (money(next.amountSen))), style = type.cardTitle, color = colors.primaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_planned_for_x_e7cf, (DateTimeFormatters.formatEpochDay(next.dueEpochDay))), style = type.caption, color = colors.secondaryText)
                 if (!ChallengeCalculator.isComfortable(next.amountSen, safeToSpendSen)) {
                     Spacer(Modifier.height(6.dp))
                     Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_money_looks_a_bit_tight_right_now_it),
@@ -238,7 +238,7 @@ fun ChallengeDetail(
                 }
                 if (!isPreview) {
                     Spacer(Modifier.height(10.dp))
-                    SpatialGlassButton(text = "Save to ${item.goal.name}", onClick = { onSaveToGoal(item.goal.id) }, modifier = Modifier.fillMaxWidth())
+                    SpatialGlassButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_save_to_x_1dc6, item.goal.name), onClick = { onSaveToGoal(item.goal.id) }, modifier = Modifier.fillMaxWidth())
                     Spacer(Modifier.height(8.dp))
                     SpatialGlassButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_skip_this_round), onClick = { onSkip(next.index) }, variant = SpatialButtonVariant.Ghost,
                         modifier = Modifier.fillMaxWidth())
@@ -250,7 +250,7 @@ fun ChallengeDetail(
             Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_skipped_rounds), style = type.inputLabel, color = colors.secondaryText)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item.skipped.sorted().forEach { idx ->
-                    SpatialGlassPill(label = "${item.challenge.type.roundName()} $idx · Undo", onClick = { onUnskip(idx) })
+                    SpatialGlassPill(label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_x_undo_00bc, (item.challenge.type.roundName()), idx), onClick = { onUnskip(idx) })
                 }
             }
         }

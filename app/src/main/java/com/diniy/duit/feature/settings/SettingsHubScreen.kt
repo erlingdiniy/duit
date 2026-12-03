@@ -395,7 +395,7 @@ private fun SettingsHubOverviewScreen(
                             icon = Icons.Rounded.AccountBalanceWallet,
                             accent = colors.sunny,
                             title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_money_preferences),
-                            subtitle = "$defaultWalletName · $budgetPeriodLabel budgets",
+                            subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_x_budgets_3db0, defaultWalletName, budgetPeriodLabel),
                             onClick = { onSelectRoute(SettingsHubRoute.FINANCIAL) }
                         )
                     }
@@ -646,7 +646,7 @@ private fun SettingsHubOverviewScreen(
                             icon = Icons.Rounded.Storage,
                             accent = colors.peach,
                             title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_data_management),
-                            subtitle = "${uiState.storageSummary.totalFinancialRecords} records on this device · export and tools",
+                            subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_records_on_this_device_export_an_dcd3, uiState.storageSummary.totalFinancialRecords),
                             onClick = { onSelectRoute(SettingsHubRoute.DATA_MANAGEMENT) }
                         )
                         if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) {
@@ -768,7 +768,7 @@ private fun AppearanceSettingsScreen(
                     Column {
                         Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_design_theme), style = typography.cardTitle, color = colors.primaryText)
                         Text(
-                            text = settings.visualTheme.summary,
+                            text = com.diniy.duit.core.locale.tr(settings.visualTheme.summary),
                             style = typography.caption,
                             color = colors.secondaryText
                         )
@@ -797,7 +797,7 @@ private fun AppearanceSettingsScreen(
                 ) {
                     ThemeMode.entries.forEach { mode ->
                         com.diniy.duit.core.ui.components.SpatialGlassPill(
-                            label = mode.label,
+                            label = com.diniy.duit.core.locale.tr(mode.label),
                             modifier = Modifier.weight(1f),
                             selected = settings.themeMode == mode,
                             onClick = { onSelectTheme(mode) }
@@ -865,7 +865,7 @@ private fun AppearanceSettingsScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_glass_intensity), style = typography.cardTitle, color = colors.primaryText)
                         Text(
-                            text = settings.glassIntensity.summary,
+                            text = com.diniy.duit.core.locale.tr(settings.glassIntensity.summary),
                             style = typography.caption,
                             color = colors.secondaryText
                         )
@@ -877,7 +877,7 @@ private fun AppearanceSettingsScreen(
                     ) {
                         GlassIntensity.entries.forEach { level ->
                             com.diniy.duit.core.ui.components.SpatialGlassPill(
-                                label = level.label,
+                                label = com.diniy.duit.core.locale.tr(level.label),
                                 modifier = Modifier.weight(1f),
                                 selected = settings.glassIntensity == level,
                                 onClick = { onSelectGlassIntensity(level) }
@@ -926,7 +926,7 @@ private fun AppearanceSettingsScreen(
                     icon = Icons.Rounded.DashboardCustomize,
                     accent = colors.aqua,
                     title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_home_layout),
-                    subtitle = "$visibleCount/${DashboardSectionKey.entries.size} sections shown",
+                    subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_x_sections_shown_da21, visibleCount, DashboardSectionKey.entries.size),
                     onClick = onOpenHomeLayout
                 )
             }
@@ -983,14 +983,14 @@ private fun DashboardCustomizationScreen(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(section.title, style = MaterialTheme.typography.titleSmall)
-                            Text(section.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(com.diniy.duit.core.locale.tr(section.title), style = MaterialTheme.typography.titleSmall)
+                            Text(com.diniy.duit.core.locale.tr(section.description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         IconButton(onClick = { onMove(section, -1) }, enabled = idx > 0) {
-                            Icon(Icons.Rounded.ArrowUpward, contentDescription = "Move ${section.title} up")
+                            Icon(Icons.Rounded.ArrowUpward, contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_move_x_up_a55b, section.title))
                         }
                         IconButton(onClick = { onMove(section, +1) }, enabled = idx < order.lastIndex) {
-                            Icon(Icons.Rounded.ArrowDownward, contentDescription = "Move ${section.title} down")
+                            Icon(Icons.Rounded.ArrowDownward, contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_move_x_down_5332, section.title))
                         }
                         Switch(checked = visible, onCheckedChange = { onSetVisible(section, it) }, colors = com.diniy.duit.core.ui.components.candySwitchColors())
                     }
@@ -1093,7 +1093,7 @@ private fun FinancialPreferencesScreen(
                                     pendingBudgetPeriod = period
                                 }
                             },
-                            label = { Text(period.label) },
+                            label = { Text(com.diniy.duit.core.locale.tr(period.label)) },
                             modifier = Modifier.heightIn(min = 44.dp)
                         )
                     }
@@ -1120,7 +1120,7 @@ private fun FinancialPreferencesScreen(
                 if (settings.commissionFormulaConfig.isConfigured) {
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = "Saved formula: ${settings.commissionFormulaConfig.formulaName.ifBlank { "Custom rule" }} (${settings.commissionFormulaConfig.rateBps / 100.0}%)",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_saved_formula_x_x_a01c, (settings.commissionFormulaConfig.formulaName.ifBlank { "Custom rule" }), (settings.commissionFormulaConfig.rateBps / 100.0)),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1153,7 +1153,7 @@ private fun FinancialPreferencesScreen(
             onDismissRequest = { pendingBudgetPeriod = null },
             title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_change_default_budget_period)) },
             text = {
-                Text("Switching default budget period to ${chosen.label} updates future budget defaults and displayed Planning views. Existing persisted transactions and historical budgets are not modified.")
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_switching_default_budget_period_to_fe94, chosen.label))
             },
             confirmButton = {
                 TextButton(onClick = {
@@ -1299,7 +1299,7 @@ private fun AboutMainPage(
                             .background(colors.baseSurface)
                             .padding(horizontal = 12.dp, vertical = 4.dp)
                     ) {
-                        Text("Version $versionName", style = typography.caption, color = colors.secondaryText)
+                        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_version_x_d2f2, versionName), style = typography.caption, color = colors.secondaryText)
                     }
                 }
             }

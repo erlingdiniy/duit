@@ -180,8 +180,8 @@ object DeveloperBroadcastNotifier {
 
         val publicVersion = NotificationCompat.Builder(appContext, DeveloperBroadcastSpec.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_duit)
-            .setContentTitle("duit. announcement")
-            .setContentText("Unlock to read this update from duit.")
+            .setContentTitle(appContext.getString(R.string.sys_announcement_title))
+            .setContentText(appContext.getString(R.string.sys_announcement_public))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .build()

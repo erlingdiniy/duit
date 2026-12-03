@@ -146,7 +146,7 @@ fun WalletDetailSheet(
             }
 
             Text(
-                text = "Wallet History (${walletTransactions.size})",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_wallet_history_x_efd2, walletTransactions.size),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -229,7 +229,7 @@ fun WalletDetailSheet(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_delete_wallet)) },
             text = {
-                Text("Delete \"${wallet.name}\"? This cannot be undone.")
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_delete_x_this_cannot_be_undone_ef24, wallet.name))
             },
             confirmButton = {
                 TextButton(

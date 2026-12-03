@@ -670,7 +670,7 @@ private fun SpatialSalesAndGrossProfitCard(uiState: InsightsUiState) {
                 color = colors.primaryText
             )
             SpatialGlassPill(
-                label = "Margin ${uiState.commissionEstimate.gpMarginPercentDisplay}",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_margin_x_ba38, uiState.commissionEstimate.gpMarginPercentDisplay),
                 selected = true,
                 accentColor = colors.peach,
                 containerColor = colors.warningContainer,
@@ -732,7 +732,7 @@ private fun SpatialCommissionSourcesGroupCard(uiState: InsightsUiState) {
                 Column {
                     Text(src.sourceName, style = typography.transactionDescription, color = colors.primaryText)
                     Text(
-                        text = "${src.count} entry(s) · Gross ${maskedAmount(src.actualGrossSen)}",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_entry_s_gross_x_730d, src.count, (maskedAmount(src.actualGrossSen))),
                         style = typography.caption,
                         color = colors.secondaryText
                     )
@@ -785,13 +785,13 @@ private fun SpatialDailySalesGroupSection(
                             color = colors.primaryText
                         )
                         Text(
-                            text = "Sales ${maskedAmount(record.grossSalesSen)} · Margin ${CompanyCommissionEngine.formatGpMargin(record.grossSalesSen, record.grossProfitSen)}",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_sales_x_margin_x_1ee4, (maskedAmount(record.grossSalesSen)), (CompanyCommissionEngine.formatGpMargin(record.grossSalesSen, record.grossProfitSen))),
                             style = typography.caption,
                             color = colors.secondaryText
                         )
                     }
                     Text(
-                        text = "GP ${maskedAmount(record.grossProfitSen)}",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_gp_x_d0a8, (maskedAmount(record.grossProfitSen))),
                         style = typography.transactionAmount,
                         color = colors.primaryText
                     )
@@ -827,13 +827,13 @@ private fun SalaryAndCommissionInsightsCard(
                     color = colors.primaryText
                 )
                 Text(
-                    text = "${uiState.periodCashflow.periodLabel} · Cycle salary ${maskedBalance(uiState.salaryCycleIncomeSen)}",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_cycle_salary_x_57fe, uiState.periodCashflow.periodLabel, (maskedBalance(uiState.salaryCycleIncomeSen))),
                     style = typography.caption,
                     color = colors.secondaryText
                 )
             }
             SpatialGlassPill(
-                label = "Pending: ${maskedBalance(uiState.pendingCommissionsSen)}",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_pending_x_5a14, (maskedBalance(uiState.pendingCommissionsSen))),
                 selected = true,
                 accentColor = colors.lavender
             )

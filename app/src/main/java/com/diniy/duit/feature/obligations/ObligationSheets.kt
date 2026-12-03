@@ -313,7 +313,7 @@ fun CommitmentDetailSheet(
 
     PrismaticModalBottomSheet(
         title = c.title,
-        subtitle = "${summary.frequencyLabel} · ${c.category} · Due ${DateTimeFormatters.formatEpochDay(c.dueDateEpochDay)}",
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_x_due_x_c08b, summary.frequencyLabel, c.category, (DateTimeFormatters.formatEpochDay(c.dueDateEpochDay))),
         onDismissRequest = onDismiss
     ) {
         if (errorText != null) {
@@ -465,7 +465,7 @@ fun CommitmentDetailSheet(
     if (showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("Delete \"${c.title}\"?") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_delete_x_0c60, c.title)) },
             text = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_removes_this_commitment_definition_a)) },
             confirmButton = {
                 TextButton(onClick = { showDeleteConfirm = false; onDelete(c.id) { errorText = it } }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_delete)) }
@@ -700,7 +700,7 @@ fun PayLaterDetailSheet(
 
     PrismaticModalBottomSheet(
         title = plan.title,
-        subtitle = "${plan.providerName} · ${plan.instalmentCount} instalments",
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_x_instalments_5d03, plan.providerName, plan.instalmentCount),
         onDismissRequest = onDismiss
     ) {
         if (errorText != null) {
@@ -744,7 +744,7 @@ fun PayLaterDetailSheet(
             if (!showPayForm) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PrismaticButton(
-                        text = "Pay Instalment (${MyrFormatter.format(summary.nextInstalmentSen)})",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_pay_instalment_x_9539, (MyrFormatter.format(summary.nextInstalmentSen))),
                         onClick = {
                             amountInput = MyrFormatter.formatInputValue(summary.nextInstalmentSen)
                             showPayForm = true
@@ -851,7 +851,7 @@ fun PayLaterDetailSheet(
     if (showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("Delete \"${plan.title}\"?") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_delete_x_0c60, plan.title)) },
             text = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_removes_this_paylater_plan_record_pa)) },
             confirmButton = {
                 TextButton(onClick = { showDeleteConfirm = false; onDelete(plan.id) { errorText = it } }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_delete)) }
@@ -1177,7 +1177,7 @@ fun DebtDetailSheet(
     if (showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("Delete debt with \"${debt.counterpartyName}\"?") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_delete_debt_with_x_42c5, debt.counterpartyName)) },
             text = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_removes_this_debt_record_existing_le)) },
             confirmButton = {
                 TextButton(onClick = { showDeleteConfirm = false; onDelete(debt.id) { errorText = it } }) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_delete)) }
@@ -1194,7 +1194,7 @@ private fun ObligationPaymentHistoryList(
     isIncome: Boolean
 ) {
     val glass = LocalPrismaticGlass.current
-    Text("Payment history (${payments.size})", style = MaterialTheme.typography.titleSmall)
+    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_payment_history_x_a1a7, payments.size), style = MaterialTheme.typography.titleSmall)
     Spacer(Modifier.height(6.dp))
     if (payments.isEmpty()) {
         Text(

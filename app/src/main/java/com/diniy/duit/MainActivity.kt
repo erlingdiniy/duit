@@ -141,9 +141,9 @@ class MainActivity : FragmentActivity() {
                 if (lockManager.uiState.value.canUseBiometricNow) {
                     container.biometricGateway.authenticate(
                         activity = this@MainActivity,
-                        title = "Unlock duit.",
-                        subtitle = "Verify your identity to access your finances",
-                        negativeButtonText = "Use PIN",
+                        title = getString(R.string.sys_unlock_title),
+                        subtitle = getString(R.string.sys_unlock_subtitle),
+                        negativeButtonText = getString(R.string.sys_use_pin),
                         onResult = { result ->
                             when (result) {
                                 BiometricAuthResult.Succeeded -> lockManager.onBiometricSucceeded()

@@ -691,7 +691,7 @@ fun ReceiptEditorSheet(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "${(fileSizeBytes / 1024L).coerceAtLeast(1L)} KB · Private storage",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_kb_private_storage_823e, ((fileSizeBytes / 1024L).coerceAtLeast(1L))),
                             style = type.caption,
                             color = colors.secondaryText
                         )
@@ -949,7 +949,7 @@ internal fun ReceiptDetailSheet(
                         val imageBitmap = remember(bmp) { bmp.asImageBitmap() }
                         Image(
                             bitmap = imageBitmap,
-                            contentDescription = "${receipt.merchant} receipt preview",
+                            contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_receipt_preview_c935, receipt.merchant),
                             contentScale = ContentScale.Fit,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -968,7 +968,7 @@ internal fun ReceiptDetailSheet(
                                     contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_previous_page),
                                     onClick = { if (pdfPageIndex > 0) pdfPageIndex-- }
                                 )
-                                Text("Page ${pdfPageIndex + 1} of $pdfPageCount", style = type.caption, color = colors.secondaryText)
+                                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_page_x_of_x_ed51, (pdfPageIndex + 1), pdfPageCount), style = type.caption, color = colors.secondaryText)
                                 CandyMintIconButton(
                                     icon = Icons.Rounded.ChevronRight,
                                     contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_next_page),
@@ -1073,7 +1073,7 @@ internal fun ReceiptDetailSheet(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_delete_receipt)) },
             text = {
-                Text("This permanently deletes \"${receipt.merchant}\" and its private file. Your wallet balances and transactions will not change.")
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_this_permanently_deletes_x_and_its_6e17, receipt.merchant))
             },
             confirmButton = {
                 TextButton(onClick = {

@@ -506,7 +506,7 @@ fun BudgetDetailSheet(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "of ${MyrFormatter.format(progress.limitSen)} limit",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_of_x_limit_8968, (MyrFormatter.format(progress.limitSen))),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -585,7 +585,7 @@ fun BudgetDetailSheet(
         Spacer(Modifier.height(16.dp))
 
         Text(
-            text = "Eligible expenses in period (${progress.matchingTransactions.size})",
+            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_eligible_expenses_in_period_x_14a4, progress.matchingTransactions.size),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -668,7 +668,7 @@ fun BudgetDetailSheet(
     if (showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("Delete \"${budget.name}\"?") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_delete_x_0c60, budget.name)) },
             text = {
                 Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_delete_body))
             },

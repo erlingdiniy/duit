@@ -188,7 +188,7 @@ fun TransactionDetailSheet(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_delete_transaction)) },
             text = {
-                Text("Deleting \"${transaction.title}\" will reverse ${maskedBalance(transaction.amountSen)} on the affected wallet balance(s).")
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_deleting_x_will_reverse_x_on_the_a_e9c3, transaction.title, (maskedBalance(transaction.amountSen))))
             },
             confirmButton = {
                 TextButton(

@@ -363,7 +363,7 @@ fun CommissionCalculatorSheet(
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = "Rate: ${MyrFormatter.format(calculationResult.rateCommissionSen)} · Bonus: ${MyrFormatter.format(calculationResult.flatBonusAppliedSen)}",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_rate_x_bonus_x_ac3b, (MyrFormatter.format(calculationResult.rateCommissionSen)), (MyrFormatter.format(calculationResult.flatBonusAppliedSen))),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

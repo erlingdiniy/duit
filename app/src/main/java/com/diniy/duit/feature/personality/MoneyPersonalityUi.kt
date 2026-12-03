@@ -248,7 +248,7 @@ fun MoneyPersonalityScreen(
             }
             h.topCategory?.let {
                 Spacer(Modifier.height(8.dp))
-                Text("Top category: $it (${h.topCategorySharePercent}% of spending)", style = type.supportingInfo, color = colors.secondaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_top_category_x_x_of_spending_a4be, it, h.topCategorySharePercent), style = type.supportingInfo, color = colors.secondaryText)
             }
         }
         if (!state.isSamplePreview) {
@@ -260,7 +260,7 @@ fun MoneyPersonalityScreen(
                 MoneyPersonality.entries.forEach { p ->
                     val count = state.stickers[p] ?: 0
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)
-                        .semantics(mergeDescendants = true) { contentDescription = "${p.title} sticker, " + if (count > 0) "earned $count times" else "not earned yet" }) {
+                        .semantics(mergeDescendants = true) { contentDescription = context.getString(com.diniy.duit.R.string.f_x_sticker_55e4, p.title) + if (count > 0) "earned $count times" else "not earned yet" }) {
                         Box(Modifier.size(56.dp).clip(CircleShape).background(if (count > 0) p.tint().copy(alpha = 0.3f) else colors.glassSurfaceSubtle),
                             contentAlignment = Alignment.Center) { PersonalityMascot(p, 48.dp, muted = count == 0) }
                         Text(if (count > 0) "×$count" else "—", style = type.caption, color = colors.secondaryText)
@@ -277,10 +277,11 @@ fun MoneyPersonalityScreen(
 @Composable
 private fun PersonalityCard(personality: MoneyPersonality?, month: YearMonth, title: String = personality?.title.orEmpty(), tagline: String = personality?.tagline.orEmpty()) {
     val colors = SpatialTheme.colors
+    val desc283 = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_mascot_17b7, title)
     val type = SpatialTheme.typography
     CandyBubbleCard(tone = CandyTone.Peach, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            PersonalityMascot(personality, 120.dp, Modifier.semantics { contentDescription = "$title mascot" })
+            PersonalityMascot(personality, 120.dp, Modifier.semantics { contentDescription = desc283 })
             Text(month.format(MONTH), style = type.caption, color = colors.secondaryText, textAlign = TextAlign.Center)
             Text(title, style = type.screenHeading, color = colors.primaryText, textAlign = TextAlign.Center,
                 modifier = Modifier.semantics { heading() })

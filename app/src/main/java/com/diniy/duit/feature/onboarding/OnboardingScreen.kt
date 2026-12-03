@@ -375,7 +375,7 @@ private fun OnboardingSlidePage(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
-                text = slide.title,
+                text = com.diniy.duit.core.locale.tr(slide.title),
                 style = typography.screenHeading.copy(
                     fontFamily = SpatialTheme.typography.screenHeading.fontFamily, // theme display font (Fredoka in Candy/Pure, Plus Jakarta in Verde.)
                     fontSize = 26.sp,
@@ -387,7 +387,7 @@ private fun OnboardingSlidePage(
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = slide.subtitle,
+                text = com.diniy.duit.core.locale.tr(slide.subtitle),
                 style = typography.supportingInfo.copy(
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Medium
@@ -433,13 +433,13 @@ private fun OnboardingSlidePage(
 
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = item.title,
+                                text = com.diniy.duit.core.locale.tr(item.title),
                                 style = typography.cardTitle.copy(fontSize = 15.sp),
                                 color = colors.primaryText
                             )
                             Spacer(Modifier.height(2.dp))
                             Text(
-                                text = item.description,
+                                text = com.diniy.duit.core.locale.tr(item.description),
                                 style = typography.supportingInfo.copy(fontSize = 13.sp, lineHeight = 18.sp),
                                 color = colors.secondaryText
                             )

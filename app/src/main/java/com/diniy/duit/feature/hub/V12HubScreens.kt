@@ -189,7 +189,7 @@ internal fun LazyListScope.netWorthTool() = item(key = "networth") {
                     pts.zipWithNext { a2, b2 -> drawLine(colors.primaryAction, a2, b2, strokeWidth = 4f, cap = androidx.compose.ui.graphics.StrokeCap.Round) }
                     pts.forEach { drawCircle(colors.primaryAction, 5f, it) }
                 }
-                Caption("${java.time.LocalDate.ofEpochDay(history.first().first)} → ${java.time.LocalDate.ofEpochDay(history.last().first)} · from the values you entered (wallets aren't tracked historically)")
+                Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_x_from_the_values_you_entered_wa_1064, (java.time.LocalDate.ofEpochDay(history.first().first)), (java.time.LocalDate.ofEpochDay(history.last().first))))
             }
         }
         nw.byGroupSen.forEach { (group, total) ->
@@ -321,7 +321,7 @@ internal fun LazyListScope.automationTool() = item(key = "automation") {
             Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_only_notifications_from_the_apps_bel))
         }
 
-        SpatialGlassSection(title = "Automation Inbox · ${pending.size}") {
+        SpatialGlassSection(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_automation_inbox_x_c64a, pending.size)) {
             if (pending.isEmpty()) Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_nothing_to_review))
             pending.forEach { item ->
                 var walletIndex by rememberSaveable(item.id) {
@@ -334,10 +334,10 @@ internal fun LazyListScope.automationTool() = item(key = "automation") {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         val sign = if (type == TransactionType.INCOME) "+" else "-"
                         Text("$sign${money(item.amountSen)} · ${item.merchant.ifBlank { "Unknown merchant" }}", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
-                        Caption("${com.diniy.duit.domain.automation.Kind.entries.firstOrNull { it.name == item.kind }?.label ?: "Payment"} · ${Providers.forKey(item.providerKey)?.displayName ?: item.providerKey} · confidence ${item.confidence}%")
+                        Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_x_confidence_x_d8ac, (com.diniy.duit.domain.automation.Kind.entries.firstOrNull { it.name == item.kind }?.label ?: "Payment"), (Providers.forKey(item.providerKey)?.displayName ?: item.providerKey), item.confidence))
                         val wallet = wallets.getOrNull(walletIndex)
                         PrismaticButton(
-                            text = "Wallet: ${wallet?.name ?: "Add a wallet first"}",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_wallet_x_38ad, (wallet?.name ?: "Add a wallet first")),
                             variant = PrismaticButtonVariant.Ghost,
                             enabled = wallets.size > 1,
                             onClick = { walletIndex = (walletIndex + 1) % wallets.size },
@@ -487,7 +487,7 @@ internal fun LazyListScope.csvImportTool() = item(key = "csv") {
                 }.onSuccess { parsed ->
                     rows = parsed
                     mapping = parsed.firstOrNull()?.let { com.diniy.duit.domain.importer.CsvImport.guessMapping(it) }
-                    if (parsed.size < 2) message = "No transactions found in this file."
+                    if (parsed.size < 2) message = context.getString(com.diniy.duit.R.string.t_no_transactions_found_in_this_file_acda)
                 }.onFailure {
                     android.util.Log.w("DuitImport", "Statement import failed", it)
                     message = it.message?.takeIf { m -> m.isNotBlank() } ?: "Couldn't read this file (${it.javaClass.simpleName})."
@@ -503,7 +503,7 @@ internal fun LazyListScope.csvImportTool() = item(key = "csv") {
             PrismaticButton(text = if (rows.isEmpty()) "Choose statement file" else "Choose another file", modifier = Modifier.fillMaxWidth(),
                 onClick = { picker.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/pdf")) })
             val wallet = wallets.getOrNull(walletIndex)
-            PrismaticButton(text = "Into wallet: ${wallet?.name ?: "Add a wallet first"}", variant = PrismaticButtonVariant.Ghost, enabled = wallets.size > 1,
+            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_into_wallet_x_4e79, (wallet?.name ?: "Add a wallet first")), variant = PrismaticButtonVariant.Ghost, enabled = wallets.size > 1,
                 modifier = Modifier.fillMaxWidth(), onClick = { walletIndex = (walletIndex + 1) % wallets.size })
             if (busy && rows.isEmpty()) Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_reading_the_file_on_this_phone))
             pdfNote?.let { Caption(it) }
@@ -547,7 +547,7 @@ internal fun LazyListScope.csvImportTool() = item(key = "csv") {
                         "#${r.index} ${r.date ?: "?"} ${r.description.take(24)}$amt" + if (r.reason.isNotEmpty()) " · ${r.reason}" else ""
                     }
                 )
-                PrismaticButton(text = "Import ${ok.size} transactions", enabled = ok.isNotEmpty() && !busy, isLoading = busy, modifier = Modifier.fillMaxWidth(), onClick = {
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_import_x_transactions_e6b7, ok.size), enabled = ok.isNotEmpty() && !busy, isLoading = busy, modifier = Modifier.fillMaxWidth(), onClick = {
                     busy = true
                     scope.launch {
                         var done = 0
@@ -568,7 +568,7 @@ internal fun LazyListScope.csvImportTool() = item(key = "csv") {
                             }.onSuccess { done++ }
                         }
                         busy = false
-                        message = "Imported $done of ${ok.size}. Wallet balance updated."
+                        message = context.getString(com.diniy.duit.R.string.f_imported_x_of_x_wallet_balance_upd_9389, done, ok.size)
                         rows = emptyList(); mapping = null
                     }
                 })

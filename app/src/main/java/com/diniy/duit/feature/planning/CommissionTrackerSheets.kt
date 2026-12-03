@@ -289,7 +289,7 @@ fun CommissionRecordEditorSheet(
                     errorMessage = null
                 },
                 label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_title),
-                placeholder = "e.g. ${selectedSource?.name ?: "Partner"} ${selectedMonth.month.name.lowercase().replaceFirstChar { it.uppercase() }} Claim"
+                placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_e_g_x_x_claim_4fb8, (selectedSource?.name ?: "Partner"), (selectedMonth.month.name.lowercase().replaceFirstChar { it.uppercase() }))
             )
 
             Text(
@@ -395,7 +395,7 @@ fun CommissionRecordEditorSheet(
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_delete_commission_record)) },
-            text = { Text("Deletes \"${existingRecord.title}\". Records with received payments must reverse those payments first.") },
+            text = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_deletes_x_records_with_received_pa_fb96, existingRecord.title)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -456,7 +456,7 @@ fun RecordCommissionPaymentSheet(
 
     PrismaticModalBottomSheet(
         title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_record_commission_payment),
-        subtitle = "${commission.sourceLabel} · Only actual net commission received increases the selected wallet.",
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_only_actual_net_commission_recei_e1ae, commission.sourceLabel),
         onDismissRequest = onDismiss
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -553,7 +553,7 @@ fun RecordCommissionPaymentSheet(
             }
 
             PrismaticButton(
-                text = "Payment Date: ${DateTimeFormatters.formatDateOnly(receivedEpochMs)}",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_payment_date_x_4764, (DateTimeFormatters.formatDateOnly(receivedEpochMs))),
                 onClick = { showDatePicker = true },
                 variant = PrismaticButtonVariant.Secondary,
                 leadingIcon = {
@@ -662,7 +662,7 @@ fun RecordCommissionPaymentSheet(
             if (payments.isNotEmpty()) {
                 HorizontalDivider(color = glass.glassBorderSubtle)
                 Text(
-                    text = "Received Payments (${payments.size})",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_received_payments_x_6e9e, payments.size),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -679,7 +679,7 @@ fun RecordCommissionPaymentSheet(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Net ${MyrFormatter.format(pay.actualNetSen)} (Gross ${MyrFormatter.format(pay.actualGrossSen)})",
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_net_x_gross_x_9239, (MyrFormatter.format(pay.actualNetSen)), (MyrFormatter.format(pay.actualGrossSen))),
                                     style = MaterialTheme.typography.titleSmall,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )

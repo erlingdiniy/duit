@@ -687,7 +687,7 @@ fun PlanningScreen(
                         item(key = "budgets_empty", contentType = "empty") {
                             PrismaticEmptyStateCard(
                                 iconRes = R.drawable.ic_solar_planning,
-                                title = "No budgets for ${uiState.budgetOverview.periodLabel}",
+                                title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_no_budgets_for_x_2487, uiState.budgetOverview.periodLabel),
                                 message = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) "Set a limit for all spending or for one category. We'll warn you at 80% and 100%. Budgets never change your balances."
                                 else "Create an overall cap or category spending limits. Budgets never modify wallet balances or Safe to Spend.",
                                 actionLabel = if (!uiState.isSamplePreview) "Create Budget" else "View Sample",
@@ -1671,7 +1671,7 @@ private fun SavingsOverviewDashboardCard(
                 )
             }
             PrismaticBadge(
-                label = "${overview.activeGoalsCount} active",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_active_a237, overview.activeGoalsCount),
                 containerColor = glass.skyBlueContainer,
                 contentColor = glass.onSkyBlueContainer
             )
@@ -1758,7 +1758,7 @@ private fun SavingsGoalCard(
                 )
                 CandyMoneyText(maskedBalance(progress.savedSen), typography.cardBalance, colors.primaryText)
                 Text(
-                    text = "of ${maskedBalance(goal.targetAmountSen)}",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_of_x_c747, (maskedBalance(goal.targetAmountSen))),
                     style = typography.caption,
                     color = colors.secondaryText
                 )
@@ -1963,7 +1963,7 @@ private fun DailySalesSummaryCard(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "$loggedDaysCount day(s) logged in ${selectedMonth.month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)} ${selectedMonth.year}",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_day_s_logged_in_x_x_59b9, loggedDaysCount, (selectedMonth.month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)), selectedMonth.year),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -2012,7 +2012,7 @@ private fun DailySalesSummaryCard(
         }
         Spacer(Modifier.height(4.dp))
         Text(
-            text = "Minimum target: ${maskedBalance(estimate.ruleVersion.minMonthlySalesSen)}",
+            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_minimum_target_x_d184, (maskedBalance(estimate.ruleVersion.minMonthlySalesSen))),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -2145,7 +2145,7 @@ private fun CompanyCommissionMemoCard(
         if (deductionsEntered) {
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "Payslip deductions · EPF ${maskedBalance(epfSen)} · SOCSO ${maskedBalance(socsoSen)} · EIS ${maskedBalance(eisSen)}",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_payslip_deductions_epf_x_socso_x_e_9b21, (maskedBalance(epfSen)), (maskedBalance(socsoSen)), (maskedBalance(eisSen))),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -2241,7 +2241,7 @@ private fun MultiSourceCommissionCard(
         if (record.adjustmentNote.isNotBlank()) {
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "Note: ${record.adjustmentNote}",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_note_x_baf3, record.adjustmentNote),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

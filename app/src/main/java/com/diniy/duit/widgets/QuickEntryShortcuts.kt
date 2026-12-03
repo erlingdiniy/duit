@@ -18,9 +18,9 @@ object QuickEntryShortcuts {
     fun publish(context: Context) {
         val manager = context.getSystemService(ShortcutManager::class.java) ?: return
         val items = listOf(
-            Triple("add_expense", "Add expense", WidgetDeepLink.QUICK_ADD_EXPENSE to R.drawable.ic_qa_expense),
-            Triple("add_income", "Add income", WidgetDeepLink.QUICK_ADD_INCOME to R.drawable.ic_qa_income),
-            Triple("add_transfer", "Transfer", WidgetDeepLink.QUICK_ADD_TRANSFER to R.drawable.ic_qa_transfer)
+            Triple("add_expense", context.getString(R.string.sys_add_expense), WidgetDeepLink.QUICK_ADD_EXPENSE to R.drawable.ic_qa_expense),
+            Triple("add_income", context.getString(R.string.sys_add_income), WidgetDeepLink.QUICK_ADD_INCOME to R.drawable.ic_qa_income),
+            Triple("add_transfer", context.getString(R.string.t_transfer), WidgetDeepLink.QUICK_ADD_TRANSFER to R.drawable.ic_qa_transfer)
         ).map { (id, label, target) ->
             ShortcutInfo.Builder(context, id)
                 .setShortLabel(label)
@@ -37,7 +37,7 @@ class QuickExpenseTileService : TileService() {
     override fun onStartListening() {
         qsTile?.apply {
             state = Tile.STATE_INACTIVE
-            label = "Add expense"
+            label = getString(R.string.sys_add_expense)
             updateTile()
         }
     }

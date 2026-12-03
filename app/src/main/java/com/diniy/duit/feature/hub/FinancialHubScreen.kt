@@ -88,7 +88,7 @@ fun FinancialHubScreen(onBack: () -> Unit, initialTool: HubTool? = null) {
         }
         if (matches.isEmpty()) {
             item(key = "hub_empty") {
-                Text("No tools match \"$query\".", style = SpatialTheme.typography.supportingInfo, color = SpatialTheme.colors.secondaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_no_tools_match_x_aeb3, query), style = SpatialTheme.typography.supportingInfo, color = SpatialTheme.colors.secondaryText)
             }
         }
         matches.groupBy { it.group }.forEach { (group, tools) ->
@@ -425,7 +425,7 @@ private fun LazyListScope.emergencyTool() = item(key = "emergency") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("3", "6", "12").forEach { m ->
                     PrismaticButton(
-                        text = "$m months",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_months_8074, m),
                         onClick = { months = m },
                         variant = if (months == m) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost,
                         modifier = Modifier.weight(1f)

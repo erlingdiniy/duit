@@ -93,7 +93,7 @@ internal fun LazyListScope.receiptScanTool() = item(key = "scan") {
         if (uri == null) return@rememberLauncherForActivityResult
         val tmp = File(context.cacheDir, "ocr-input.jpg")
         runCatching { context.contentResolver.openInputStream(uri)!!.use { i -> tmp.outputStream().use { i.copyTo(it) } } }
-            .onSuccess { runOcr(tmp, null to uri) }.onFailure { message = "Couldn't open that image." }
+            .onSuccess { runOcr(tmp, null to uri) }.onFailure { message = context.getString(com.diniy.duit.R.string.t_couldn_t_open_that_image_5872) }
     }
 
     fun reset() { source = null; merchant = ""; amount = ""; date = ""; ocrInfo = null; ocrText = ""; categoryName = null }
@@ -104,7 +104,7 @@ internal fun LazyListScope.receiptScanTool() = item(key = "scan") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_take_photo), enabled = !busy, modifier = Modifier.weight(1f), onClick = {
                     runCatching { c.receiptFileStorage.createTempCameraTarget(context) }.onSuccess { cameraTarget = it; camera.launch(it.second) }
-                        .onFailure { message = "Camera isn't available." }
+                        .onFailure { message = context.getString(com.diniy.duit.R.string.t_camera_isn_t_available_7c0e) }
                 })
                 PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_choose_image), enabled = !busy, variant = PrismaticButtonVariant.Secondary, modifier = Modifier.weight(1f), onClick = { gallery.launch("image/*") })
             }
@@ -119,15 +119,15 @@ internal fun LazyListScope.receiptScanTool() = item(key = "scan") {
                 PrismaticMoneyField(amount, { amount = it }, "Total")
                 PrismaticTextField(date, { date = it.take(10) }, "Date (YYYY-MM-DD)", errorText = if (date.isNotBlank() && runCatching { LocalDate.parse(date) }.isFailure) "Use YYYY-MM-DD" else null)
                 val expenseCats = categories.filter { it.type == TransactionType.EXPENSE && !it.isArchived }
-                PrismaticButton(text = "Category: ${categoryName ?: "Other Expense"}", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = expenseCats.isNotEmpty(), onClick = {
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_category_x_515e, (categoryName ?: "Other Expense")), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = expenseCats.isNotEmpty(), onClick = {
                     val i = expenseCats.indexOfFirst { it.name == categoryName }
                     categoryName = expenseCats.getOrNull((i + 1) % expenseCats.size)?.name
                 })
-                PrismaticButton(text = "Wallet: ${wallets.getOrNull(walletIndex)?.name ?: "Add a wallet first"}", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = wallets.size > 1, onClick = { walletIndex = (walletIndex + 1) % wallets.size })
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_wallet_x_38ad, (wallets.getOrNull(walletIndex)?.name ?: "Add a wallet first")), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = wallets.size > 1, onClick = { walletIndex = (walletIndex + 1) % wallets.size })
                 val total = MyrFormatter.parseToSen(amount)
                 val day = runCatching { LocalDate.parse(date) }.getOrNull()
                 fun save(record: Boolean) {
-                    if (day == null || merchant.isBlank()) { message = "Add a merchant and a valid date."; return }
+                    if (day == null || merchant.isBlank()) { message = context.getString(com.diniy.duit.R.string.t_add_a_merchant_and_a_valid_date_2755); return }
                     busy = true
                     scope.launch {
                         runCatching {

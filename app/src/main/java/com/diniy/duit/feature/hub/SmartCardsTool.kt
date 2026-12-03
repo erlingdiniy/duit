@@ -239,7 +239,7 @@ private fun CardForm(existing: CardEntity?, wallets: List<Pair<Long, String>>, d
             }
         }
         if (kind != CardKind.CREDIT) {
-            PrismaticButton(text = "Spends from: ${wallets.getOrNull(walletIndex)?.second ?: "Choose wallet"}", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = wallets.isNotEmpty(),
+            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_spends_from_x_85ab, (wallets.getOrNull(walletIndex)?.second ?: "Choose wallet")), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = wallets.isNotEmpty(),
                 onClick = { walletIndex = (walletIndex + 1) % wallets.size })
             Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_the_card_uses_this_wallet_s_balance_))
         } else {
@@ -250,7 +250,7 @@ private fun CardForm(existing: CardEntity?, wallets: List<Pair<Long, String>>, d
             }
             PercentField(minPct, { minPct = it }, "Minimum payment (min RM50)")
             if (debts.isNotEmpty()) {
-                PrismaticButton(text = "Replaces debt record: ${debts.getOrNull(debtIndex)?.second ?: "None"}", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(),
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_replaces_debt_record_x_ff76, (debts.getOrNull(debtIndex)?.second ?: "None")), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(),
                     onClick = { debtIndex = if (debtIndex + 1 >= debts.size) -1 else debtIndex + 1 })
                 Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_if_you_already_track_this_card_as_a_))
             }
@@ -295,16 +295,16 @@ private fun CardEntryForm(card: CardEntity, wallets: List<Pair<Long, String>>, c
         else PrismaticMoneyField(amount, { amount = it }, "Amount")
         if (k == EntryKind.PURCHASE || k == EntryKind.REFUND) {
             PrismaticTextField(merchant, { merchant = it.take(60) }, "Merchant")
-            PrismaticButton(text = "Category: ${categories.getOrNull(catIndex)?.second ?: "Other Expense"}", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = categories.isNotEmpty(),
+            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_category_x_515e, (categories.getOrNull(catIndex)?.second ?: "Other Expense")), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = categories.isNotEmpty(),
                 onClick = { catIndex = if (catIndex + 1 >= categories.size) -1 else catIndex + 1 })
         }
         if (k == EntryKind.REPAYMENT) {
-            PrismaticButton(text = "Paid from: ${wallets.getOrNull(walletIndex)?.second ?: "Add a wallet"}", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = wallets.size > 1,
+            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_paid_from_x_882b, (wallets.getOrNull(walletIndex)?.second ?: "Add a wallet")), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = wallets.size > 1,
                 onClick = { walletIndex = (walletIndex + 1) % wallets.size })
             Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_this_takes_the_money_out_of_that_wal))
         }
         if (card.kind != CardKind.CREDIT && k != EntryKind.POINTS) Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_recorded_on_the_linked_wallet_so_its))
-        PrismaticButton(text = "Add ${k.label.lowercase()}", modifier = Modifier.fillMaxWidth(), onClick = {
+        PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_add_x_b61b, (k.label.lowercase())), modifier = Modifier.fillMaxWidth(), onClick = {
             val a = if (k == EntryKind.POINTS) amount.toLongOrNull() else sen(amount)
             if (a == null || a <= 0) return@PrismaticButton
             onAdd(k, a, merchant, categories.getOrNull(catIndex), if (k == EntryKind.REPAYMENT) wallets.getOrNull(walletIndex)?.first else null)

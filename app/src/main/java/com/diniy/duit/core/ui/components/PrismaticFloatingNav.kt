@@ -778,6 +778,7 @@ private fun LiquidGlassQuickAddFab(
         else -> 45f * press
     }
 
+    val desc794 = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_quick_add_transaction_or_action_b1d6)
     LiquidGlassSurface(
         backdropState = backdropState,
         spec = spec,
@@ -791,7 +792,7 @@ private fun LiquidGlassQuickAddFab(
                 scaleY = scale
             }
             .semantics {
-                contentDescription = "Quick add transaction or action"
+                contentDescription = desc794
             }
             .clickable(
                 interactionSource = interactionSource,
@@ -851,6 +852,7 @@ private fun SpatialQuickAddCenterButton(
     )
     val (squashX, squashY) = motion.resolveSquash(press, reducedMotion)
 
+    val desc871 = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_quick_add_transaction_or_action_b1d6)
     Box(
         modifier = modifier
             .size(buttonSize)
@@ -868,7 +870,7 @@ private fun SpatialQuickAddCenterButton(
             .background(colors.coral)
             .then(if (isVerde) Modifier else Modifier.border(BorderStroke(geometry.stickerBorder, stickerInk), buttonShape))
             .semantics {
-                contentDescription = "Quick add transaction or action"
+                contentDescription = desc871
             }
             .clickable(
                 interactionSource = interactionSource,
@@ -1969,11 +1971,12 @@ private fun PureQuickCloseOrb(
         )
     }
 
+    val desc1976 = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_close)
     Box(
         modifier = Modifier
             .size(48.dp)
             .clip(CircleShape)
-            .semantics { contentDescription = "Close" }
+            .semantics { contentDescription = desc1976 }
             .clickable(
                 interactionSource = interaction,
                 indication = null,

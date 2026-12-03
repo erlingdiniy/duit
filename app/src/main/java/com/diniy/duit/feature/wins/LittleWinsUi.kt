@@ -374,7 +374,7 @@ fun LittleWinsClubScreen(
                             )
                             WinCategory.entries.forEach { cat ->
                                 SpatialGlassPill(
-                                    label = cat.label,
+                                    label = com.diniy.duit.core.locale.tr(cat.label),
                                     selected = state.selectedCategory == cat,
                                     onClick = { onSelectCategory(cat) }
                                 )
@@ -419,21 +419,21 @@ fun LittleWinsClubScreen(
                         contentDesc = "${win.type.title} sticker"
                     )
                     Spacer(Modifier.width(10.dp))
-                    Text(win.type.title, style = type.sectionHeading)
+                    Text(com.diniy.duit.core.locale.tr(win.type.title), style = type.sectionHeading)
                 }
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(win.type.description, style = type.supportingInfo, color = colors.primaryText)
+                    Text(com.diniy.duit.core.locale.tr(win.type.description), style = type.supportingInfo, color = colors.primaryText)
                     if (win.isEarned && win.earnedAtEpochMs != null) {
                         Text(
-                            text = "Collected ${LittleWinsCalculator.formatEarnedDate(win.earnedAtEpochMs)}",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_collected_x_101a, (LittleWinsCalculator.formatEarnedDate(win.earnedAtEpochMs))),
                             style = type.caption,
                             color = colors.secondaryText
                         )
                     }
                     Text(
-                        text = "Current progress: ${win.progressLabel} (${win.progressPercent}%)",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_current_progress_x_x_a70b, win.progressLabel, win.progressPercent),
                         style = type.caption,
                         color = colors.secondaryText
                     )
@@ -491,7 +491,7 @@ private fun LittleWinStickerCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = item.type.title,
+                        text = com.diniy.duit.core.locale.tr(item.type.title),
                         style = type.cardTitle,
                         color = colors.primaryText,
                         maxLines = 1,
@@ -505,7 +505,7 @@ private fun LittleWinStickerCard(
                     )
                 }
                 Text(
-                    text = item.type.description,
+                    text = com.diniy.duit.core.locale.tr(item.type.description),
                     style = type.caption,
                     color = colors.secondaryText,
                     maxLines = 2,

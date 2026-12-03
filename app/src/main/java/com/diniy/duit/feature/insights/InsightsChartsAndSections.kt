@@ -336,7 +336,7 @@ fun FinancialOverviewHeroCard(
                     Icon(Icons.Rounded.SwapHoriz, contentDescription = null, tint = colors.secondaryText, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = "${overview.transferCountExcluded} internal transfer(s) (${maskedBalance(overview.transferTotalExcludedSen)}) excluded from cashflow.",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_internal_transfer_s_x_excluded_f_fa8a, overview.transferCountExcluded, (maskedBalance(overview.transferTotalExcludedSen))),
                         style = type.caption,
                         color = colors.secondaryText
                     )
@@ -486,7 +486,7 @@ fun FinancialOverviewHeroCard(
                 Icon(Icons.Rounded.SwapHoriz, contentDescription = null, tint = candyTone(CandyTone.Sky).ink, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "${overview.transferCountExcluded} internal transfer(s) (${maskedBalance(overview.transferTotalExcludedSen)}) aren't counted as income or spending.",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_internal_transfer_s_x_aren_t_cou_d54b, overview.transferCountExcluded, (maskedBalance(overview.transferTotalExcludedSen))),
                     style = type.caption,
                     color = candyTone(CandyTone.Sky).ink
                 )
@@ -758,7 +758,7 @@ fun IncomeVsExpensesChartCard(
                 CandyIconBlob(Icons.Rounded.BarChart, CandyTone.Sunny, size = 44.dp, tilt = -6f, solid = true)
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "No income or expenses in the last $horizonMonths months yet.",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_no_income_or_expenses_in_the_last__59fb, horizonMonths),
                     style = type.supportingInfo,
                     color = colors.secondaryText
                 )
@@ -918,7 +918,7 @@ fun SpendingBreakdownDonutCard(
         contentPadding = PaddingValues(18.dp)
     ) {
         Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_spending_breakdown), style = type.sectionHeading, color = colors.primaryText)
-        Text("$periodLabel · tap a category for its transactions", style = type.caption, color = colors.secondaryText)
+        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_tap_a_category_for_its_transacti_c889, periodLabel), style = type.caption, color = colors.secondaryText)
 
         Spacer(Modifier.height(14.dp))
 
@@ -1044,7 +1044,7 @@ fun SpendingBreakdownDonutCard(
                         Spacer(Modifier.width(12.dp))
                         Column(horizontalAlignment = Alignment.End) {
                             CandyMoneyText(maskedAmount(item.amountSen), type.transactionAmount, colors.primaryText, minorScale = 0.72f)
-                            Text("${item.percentageDisplay} · ${item.transactionCount} tx", style = type.caption, color = colors.secondaryText, maxLines = 1)
+                            Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_x_tx_e0b6, item.percentageDisplay, item.transactionCount), style = type.caption, color = colors.secondaryText, maxLines = 1)
                         }
                     }
                 }
@@ -1067,12 +1067,12 @@ fun CategoryTransactionsSheet(
 
     PrismaticModalBottomSheet(
         title = categoryName,
-        subtitle = "${transactions.size} expense(s) · ${maskedAmount(totalSen)} in $periodLabel",
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_expense_s_x_in_x_48bd, transactions.size, (maskedAmount(totalSen)), periodLabel),
         onDismissRequest = onDismiss
     ) {
         if (transactions.isEmpty()) {
             Text(
-                text = "No expense transactions found in this category for $periodLabel.",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_no_expense_transactions_found_in_t_10df, periodLabel),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -1190,12 +1190,12 @@ fun SavingsAnalyticsCard(
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    text = "Allocated ${maskedBalance(overview.totalAllocatedToGoalsSen)}",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_allocated_x_e9af, (maskedBalance(overview.totalAllocatedToGoalsSen))),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "Unlinked ${maskedBalance(overview.unallocatedProtectedWalletSen)}",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_unlinked_x_7a66, (maskedBalance(overview.unallocatedProtectedWalletSen))),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1210,7 +1210,7 @@ fun SavingsAnalyticsCard(
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             MetricTile(
-                label = "Saved in Period (${savingsAnalytics.periodContributionCount})",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_saved_in_period_x_a575, savingsAnalytics.periodContributionCount),
                 value = maskedBalance(savingsAnalytics.periodContributionsSen),
                 valueColor = glass.positiveText,
                 modifier = Modifier.weight(1f)
@@ -1365,14 +1365,14 @@ fun BudgetPerformanceCard(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "${overview.periodLabel} · Spending limits never lock wallet cash",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_spending_limits_never_lock_walle_8aec, overview.periodLabel),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             if (overview.effectiveLimitSen > 0L) {
                 PrismaticBadge(
-                    label = "${overview.overallUsedPercentDisplay} used",
+                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_used_f116, overview.overallUsedPercentDisplay),
                     containerColor = if (overview.effectiveOverspentSen > 0L) glass.peachContainer else glass.lavenderContainer,
                     contentColor = if (overview.effectiveOverspentSen > 0L) glass.onPeachContainer else glass.onLavenderContainer
                 )
@@ -1383,7 +1383,7 @@ fun BudgetPerformanceCard(
 
         if (overview.effectiveLimitSen <= 0L && overview.categoryBudgets.isEmpty()) {
             Text(
-                text = "No budgets configured for ${overview.periodLabel}. Set budgets in Planning to compare limits against actual expenses.",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_no_budgets_configured_for_x_set_bu_be18, overview.periodLabel),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -1482,7 +1482,7 @@ fun BudgetPerformanceCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Historical Budget Periods (${history.size})",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_historical_budget_periods_x_782e, history.size),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1544,13 +1544,13 @@ fun CommitmentsAndDebtAnalyticsCard(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "Obligations reserved for ${overview.reserveHorizonLabel}",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_obligations_reserved_for_x_f9bd, overview.reserveHorizonLabel),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             PrismaticBadge(
-                label = "${overview.currentCycleReservedCount} due",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_due_ab94, overview.currentCycleReservedCount),
                 containerColor = glass.peachContainer,
                 contentColor = glass.onPeachContainer
             )
@@ -1603,13 +1603,13 @@ fun CommitmentsAndDebtAnalyticsCard(
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             MetricTile(
-                label = "Debts I Owe (${overview.debtOwedByMeCount})",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_debts_i_owe_x_e91e, overview.debtOwedByMeCount),
                 value = maskedBalance(overview.debtOwedByMeSen),
                 valueColor = if (overview.debtOwedByMeSen > 0L) glass.cautionText else MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
             )
             MetricTile(
-                label = "Debts Owed to Me (${overview.debtOwedToMeCount})",
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_debts_owed_to_me_x_6944, overview.debtOwedToMeCount),
                 value = maskedBalance(overview.debtOwedToMeSen),
                 valueColor = if (overview.debtOwedToMeSen > 0L) glass.positiveText else MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)

@@ -198,7 +198,7 @@ fun NotificationCentreScreen(
             if (uiState.overdueItems.isNotEmpty()) {
                 item(key = "overdue_heading") {
                     Text(
-                        text = "Overdue (${uiState.overdueItems.size})",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_overdue_x_8160, uiState.overdueItems.size),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.semantics { heading() }
@@ -221,7 +221,7 @@ fun NotificationCentreScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Upcoming Reminders (${uiState.upcomingReminders.size})",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_upcoming_reminders_x_0f66, uiState.upcomingReminders.size),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.semantics { heading() }
@@ -268,7 +268,7 @@ fun NotificationCentreScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Notification History (${uiState.history.size})",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_notification_history_x_4f18, uiState.history.size),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.semantics { heading() }
@@ -379,7 +379,7 @@ private fun ReminderCandidateCard(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "${candidate.category.displayName} · Scheduled ${DateTimeFormatters.formatEpochDay(candidate.reminderEpochDay)}",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_scheduled_x_955c, candidate.category.displayName, (DateTimeFormatters.formatEpochDay(candidate.reminderEpochDay))),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

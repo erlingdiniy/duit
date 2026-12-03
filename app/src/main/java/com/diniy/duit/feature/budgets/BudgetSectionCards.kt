@@ -311,7 +311,7 @@ fun BudgetWarningCalloutCard(
                     color = if (hasExceeded) MaterialTheme.colorScheme.error else glass.cautionText
                 )
                 Text(
-                    text = "${parts.joinToString(" · ")} in ${overview.periodLabel}",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_in_x_4166, (parts.joinToString(" · ")), overview.periodLabel),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -341,7 +341,7 @@ fun BudgetOverviewCard(
         ) {
             Column {
                 Text(
-                    text = "${overview.periodLabel} Spending Limits",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_spending_limits_2e58, overview.periodLabel),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

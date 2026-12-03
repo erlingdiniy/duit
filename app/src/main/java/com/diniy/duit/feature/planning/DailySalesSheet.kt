@@ -104,7 +104,7 @@ fun DailySalesSheet(
                 )
                 Spacer(Modifier.height(10.dp))
                 PrismaticButton(
-                    text = "Date: ${DateTimeFormatters.formatEpochDay(dateEpochDay)}",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_date_x_10a9, (DateTimeFormatters.formatEpochDay(dateEpochDay))),
                     onClick = { showDatePicker = true },
                     variant = PrismaticButtonVariant.Secondary,
                     leadingIcon = {
@@ -204,7 +204,7 @@ fun DailySalesSheet(
             HorizontalDivider(color = glass.glassBorderSubtle)
 
             Text(
-                text = "History (${records.size} entries)",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_history_x_entries_8065, records.size),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -234,7 +234,7 @@ fun DailySalesSheet(
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = "Sales ${MyrFormatter.format(rec.grossSalesSen)} · GP ${MyrFormatter.format(rec.grossProfitSen)} (${CompanyCommissionEngine.formatGpMargin(rec.grossSalesSen, rec.grossProfitSen)})",
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_sales_x_gp_x_x_d5bd, (MyrFormatter.format(rec.grossSalesSen)), (MyrFormatter.format(rec.grossProfitSen)), (CompanyCommissionEngine.formatGpMargin(rec.grossSalesSen, rec.grossProfitSen))),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

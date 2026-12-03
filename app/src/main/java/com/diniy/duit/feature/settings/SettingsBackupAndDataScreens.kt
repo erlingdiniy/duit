@@ -148,7 +148,7 @@ internal fun BackupAndRestoreScreen(
                 Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_encrypted_local_backup), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "Uses PBKDF2WithHmacSHA256 (${BackupCryptoEngine.DEFAULT_ITERATIONS} iterations, unique random salt) + AES-256-GCM authenticated encryption. Portable across reinstalls and devices.",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_uses_pbkdf2withhmacsha256_x_iterat_a21f, BackupCryptoEngine.DEFAULT_ITERATIONS),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

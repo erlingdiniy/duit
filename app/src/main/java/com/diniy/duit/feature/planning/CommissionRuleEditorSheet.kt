@@ -107,7 +107,7 @@ fun CommissionRuleEditorSheet(
             )
 
             PrismaticButton(
-                text = "Effective From: ${DateTimeFormatters.formatEpochDay(effectiveEpochDay)}",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_effective_from_x_4c45, (DateTimeFormatters.formatEpochDay(effectiveEpochDay))),
                 onClick = { showDatePicker = true },
                 variant = PrismaticButtonVariant.Secondary,
                 leadingIcon = {
@@ -253,7 +253,7 @@ fun CommissionRuleEditorSheet(
             HorizontalDivider(color = glass.glassBorderSubtle)
 
             Text(
-                text = "Effective-Dated Rule History (${ruleVersions.size})",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_effective_dated_rule_history_x_cfbc, ruleVersions.size),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -270,7 +270,7 @@ fun CommissionRuleEditorSheet(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "From ${DateTimeFormatters.formatEpochDay(version.effectiveFromEpochDay)} · Basic ${MyrFormatter.format(version.basicSalarySen)} · ${MyrFormatter.formatBpsAsPercent(version.standardRateBps)} / ${MyrFormatter.formatBpsAsPercent(version.incentiveRateBps)}",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_from_x_basic_x_x_x_3341, (DateTimeFormatters.formatEpochDay(version.effectiveFromEpochDay)), (MyrFormatter.format(version.basicSalarySen)), (MyrFormatter.formatBpsAsPercent(version.standardRateBps)), (MyrFormatter.formatBpsAsPercent(version.incentiveRateBps))),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

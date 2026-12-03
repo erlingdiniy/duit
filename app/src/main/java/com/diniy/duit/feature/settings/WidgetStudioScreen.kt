@@ -257,13 +257,14 @@ private fun WidgetPreviewCard(widget: StudioWidget, s: DuitWidgetsSnapshot) {
         StudioWidget.MONTHLY_SPENDING -> Triple("This cycle", s.formatMoney(s.balance.cycleExpenseSen), "Income ${s.formatMoney(s.balance.cycleIncomeSen)}")
         else -> Triple(widget.title, "", widget.summary)
     }
+    val desc266 = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_widget_preview_c159, widget.title)
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
             .background(colors.baseSurface)
             .padding(18.dp)
-            .semantics(mergeDescendants = true) { contentDescription = "${widget.title} widget preview" }
+            .semantics(mergeDescendants = true) { contentDescription = desc266 }
     ) {
         Text("duit.", style = typography.cardTitle, color = colors.primaryText)
         Spacer(Modifier.height(6.dp))

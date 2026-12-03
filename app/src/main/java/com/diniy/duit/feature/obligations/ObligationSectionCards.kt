@@ -77,7 +77,7 @@ fun ObligationsOverviewGrid(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Overdue Obligations (${overview.overdueCount})",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_overdue_obligations_x_dfdc, overview.overdueCount),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.error
                         )
@@ -119,7 +119,7 @@ fun ObligationsOverviewGrid(
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = "${overview.reserveHorizonLabel} · ${overview.currentCycleReservedCount} due",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_x_due_c4a4, overview.reserveHorizonLabel, overview.currentCycleReservedCount),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -201,7 +201,7 @@ fun ObligationsOverviewGrid(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Owe ${maskedBalance(overview.debtOwedByMeSen)}",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_owe_x_8ab9, (maskedBalance(overview.debtOwedByMeSen))),
                     style = MaterialTheme.typography.titleSmall,
                     color = if (overview.debtOwedByMeSen > 0L) glass.cautionText else MaterialTheme.colorScheme.onSurface
                 )
@@ -375,7 +375,7 @@ fun PayLaterPlanCard(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "${plan.providerName} · Paid ${maskedBalance(plan.paidSen)} / ${maskedBalance(summary.totalPayableSen)}",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_paid_x_x_8cd5, plan.providerName, (maskedBalance(plan.paidSen)), (maskedBalance(summary.totalPayableSen))),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

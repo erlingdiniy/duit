@@ -208,7 +208,7 @@ fun CalendarScreen(
                         PrismaticEmptyStateCard(
                             iconRes = R.drawable.ic_candy_art_calendar,
                             title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_a_quiet_month),
-                            message = "No transactions, salary dates, bills, goal deadlines or reminders in ${uiState.month.format(MONTH_TITLE)}."
+                            message = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_no_transactions_salary_dates_bills_3e4d, (uiState.month.format(MONTH_TITLE)))
                         )
                     }
                     item(key = "day_panel") {

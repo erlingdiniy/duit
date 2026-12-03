@@ -252,7 +252,7 @@ fun MyTaxPocketScreen(
                             state.supportedYears.forEach { ya ->
                                 val selected = ya == state.selectedYear
                                 SpatialGlassPill(
-                                    label = "YA $ya",
+                                    label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_ya_x_1d5f, ya),
                                     selected = selected,
                                     accentColor = colors.primaryAction,
                                     onClick = {
@@ -285,7 +285,7 @@ fun MyTaxPocketScreen(
                                     color = colors.secondaryText
                                 )
                                 CandyStatusBadge(
-                                    text = "YA ${state.selectedYear}",
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_ya_x_1d5f, state.selectedYear),
                                     tone = CandyTone.Sunny
                                 )
                             }
@@ -342,7 +342,7 @@ fun MyTaxPocketScreen(
                                     modifier = Modifier.semantics { heading() }
                                 )
                                 CandyStatusBadge(
-                                    text = "${state.summary.unlinkedTaggedReceipts.size} tagged",
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_tagged_37df, state.summary.unlinkedTaggedReceipts.size),
                                     tone = CandyTone.Sunny
                                 )
                             }
@@ -382,7 +382,7 @@ fun MyTaxPocketScreen(
                             TaxCategoryFilter.entries.forEach { tab ->
                                 val selected = tab == filter
                                 SpatialGlassPill(
-                                    label = tab.label,
+                                    label = com.diniy.duit.core.locale.tr(tab.label),
                                     selected = selected,
                                     accentColor = colors.primaryAction,
                                     onClick = {
@@ -596,7 +596,7 @@ private fun TaxCategoryCard(
         val capBadgeTone = if (summary.overCapSen > 0L) CandyTone.Coral else CandyTone.Mint
         if (stackHeader) {
             Text(
-                text = summary.spec.title,
+                text = com.diniy.duit.core.locale.tr(summary.spec.title),
                 style = type.cardTitle,
                 color = colors.primaryText
             )
@@ -609,7 +609,7 @@ private fun TaxCategoryCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = summary.spec.title,
+                    text = com.diniy.duit.core.locale.tr(summary.spec.title),
                     style = type.cardTitle,
                     color = colors.primaryText,
                     maxLines = 1,
@@ -680,8 +680,8 @@ private fun TaxCategoryDetailDialog(
     val type = SpatialTheme.typography
 
     CandyFullScreenForm(
-        title = category.spec.title,
-        subtitle = "YA $assessmentYear · Limit ${MyrFormatter.format(category.spec.maxLimitSen)}",
+        title = com.diniy.duit.core.locale.tr(category.spec.title),
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_ya_x_limit_x_c0a8, assessmentYear, (MyrFormatter.format(category.spec.maxLimitSen))),
         onDismissRequest = onDismiss
     ) {
         CandyBubbleCard(tone = CandyTone.Sky, modifier = Modifier.fillMaxWidth()) {
@@ -706,11 +706,11 @@ private fun TaxCategoryDetailDialog(
             verticalAlignment = Alignment.CenterVertically
         ) {
             CandyStatusBadge(
-                text = "Ready ${maskedAmount(category.readyCappedSen)}",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_ready_x_dd52, (maskedAmount(category.readyCappedSen))),
                 tone = CandyTone.Mint
             )
             CandyStatusBadge(
-                text = "Left ${maskedAmount(category.remainingCapSen)}",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_left_x_80be, (maskedAmount(category.remainingCapSen))),
                 tone = CandyTone.Sunny
             )
         }
@@ -728,7 +728,7 @@ private fun TaxCategoryDetailDialog(
         if (category.entries.isEmpty()) {
             CandyBubbleCard(tone = CandyTone.Coral, modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = "No items logged in ${category.spec.title} yet.",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_no_items_logged_in_x_yet_3ce5, category.spec.title),
                     style = type.supportingInfo,
                     color = colors.secondaryText
                 )
@@ -757,7 +757,7 @@ private fun TaxCategoryDetailDialog(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = entry.title,
+                                text = com.diniy.duit.core.locale.tr(entry.title),
                                 style = type.cardTitle,
                                 color = colors.primaryText,
                                 maxLines = 1,
@@ -765,14 +765,14 @@ private fun TaxCategoryDetailDialog(
                                 modifier = Modifier.weight(1f)
                             )
                             Spacer(Modifier.width(8.dp))
-                            CandyStatusBadge(text = entry.reviewStatus.label, tone = statusTone)
+                            CandyStatusBadge(text = com.diniy.duit.core.locale.tr(entry.reviewStatus.label), tone = statusTone)
                         }
                         Spacer(Modifier.height(4.dp))
                         val spentSuffix = entry.totalSpentSen?.let { total ->
                             if (total > entry.eligibleAmountSen) " of ${maskedAmount(total)}" else ""
                         }.orEmpty()
                         Text(
-                            text = "Eligible ${maskedAmount(entry.eligibleAmountSen)}$spentSuffix · $dateLabel",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_eligible_xx_x_b1aa, (maskedAmount(entry.eligibleAmountSen)), spentSuffix, dateLabel),
                             style = type.supportingInfo,
                             color = colors.primaryText
                         )
@@ -787,7 +787,7 @@ private fun TaxCategoryDetailDialog(
                                 )
                                 Spacer(Modifier.width(4.dp))
                                 Text(
-                                    text = "Receipt: ${linkedReceipt.merchant.ifBlank { linkedReceipt.originalFileName.ifBlank { "Linked" } }}",
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_receipt_x_aa04, (linkedReceipt.merchant.ifBlank { linkedReceipt.originalFileName.ifBlank { "Linked" } })),
                                     style = type.supportingInfo,
                                     color = colors.secondaryText,
                                     maxLines = 1,
@@ -814,7 +814,7 @@ private fun TaxCategoryDetailDialog(
                         ) {
                             TaxReliefReviewStatus.entries.forEach { st ->
                                 SpatialGlassPill(
-                                    label = st.label,
+                                    label = com.diniy.duit.core.locale.tr(st.label),
                                     selected = entry.reviewStatus == st,
                                     accentColor = colors.primaryAction,
                                     onClick = {
@@ -857,7 +857,7 @@ private fun TaxEntryEditorSheet(
 
     CandyFullScreenForm(
         title = if (draft.existingId > 0L) "Edit Tax Item" else "Add Tax Item",
-        subtitle = "YA ${draft.assessmentYear}",
+        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_ya_x_1d5f, draft.assessmentYear),
         onDismissRequest = onDismiss
     ) {
         Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_category), style = type.cardTitle, color = colors.primaryText)
@@ -870,7 +870,7 @@ private fun TaxEntryEditorSheet(
         ) {
             categories.forEach { spec ->
                 SpatialGlassPill(
-                    label = spec.title,
+                    label = com.diniy.duit.core.locale.tr(spec.title),
                     selected = spec.key == categoryKey,
                     accentColor = colors.primaryAction,
                     onClick = { categoryKey = spec.key }
@@ -979,7 +979,7 @@ private fun TaxEntryEditorSheet(
         ) {
             TaxReliefReviewStatus.entries.forEach { st ->
                 SpatialGlassPill(
-                    label = st.label,
+                    label = com.diniy.duit.core.locale.tr(st.label),
                     selected = status == st,
                     accentColor = colors.primaryAction,
                     onClick = { status = st }

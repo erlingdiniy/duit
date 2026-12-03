@@ -192,7 +192,7 @@ fun FeatureGuideScreen(
             // Sections Header
             item(key = "sections_header") {
                 Text(
-                    text = "App Features (${sections.size})",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_app_features_x_abab, sections.size),
                     style = typography.caption.copy(fontWeight = FontWeight.Bold),
                     color = colors.secondaryText,
                     modifier = Modifier.padding(start = 4.dp, top = 4.dp)

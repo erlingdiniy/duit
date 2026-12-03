@@ -405,7 +405,7 @@ fun SavingsActionSheet(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        text = "Available: ${MyrFormatter.format(availableCeilingSen)}",
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_available_x_e2be, (MyrFormatter.format(availableCeilingSen))),
                         style = MaterialTheme.typography.labelLarge,
                         color = glass.positiveText
                     )

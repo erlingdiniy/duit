@@ -227,7 +227,7 @@ fun CategoryManagementSheet(
             HorizontalDivider(color = glass.glassBorderSubtle)
 
             Text(
-                text = "${selectedType.displayName} Categories (${filteredCategories.size})",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_categories_x_c6ae, selectedType.displayName, filteredCategories.size),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface
             )

@@ -139,8 +139,8 @@ private fun ThemePreview(theme: VisualTheme, dark: Boolean) {
                 .background(c.appBackground)
                 .padding(16.dp)
         ) {
-            Text(theme.label, style = t.cardTitle, color = c.primaryText)
-            Text(theme.summary, style = t.caption, color = c.secondaryText, maxLines = 2)
+            Text(com.diniy.duit.core.locale.tr(theme.label), style = t.cardTitle, color = c.primaryText)
+            Text(com.diniy.duit.core.locale.tr(theme.summary), style = t.caption, color = c.secondaryText, maxLines = 2)
             Spacer(Modifier.height(10.dp))
             Row(
                 Modifier

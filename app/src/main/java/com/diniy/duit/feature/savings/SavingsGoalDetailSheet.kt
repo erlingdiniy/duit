@@ -127,7 +127,7 @@ fun SavingsGoalDetailSheet(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "of ${maskedBalance(goal.targetAmountSen)}",
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_of_x_c747, (maskedBalance(goal.targetAmountSen))),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -191,7 +191,7 @@ fun SavingsGoalDetailSheet(
             if (progress.suggestedMonthlySen != null && progress.suggestedMonthlySen > 0L) {
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "Suggested pace: ${maskedBalance(progress.suggestedMonthlySen)} / month",
+                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_suggested_pace_x_month_a778, (maskedBalance(progress.suggestedMonthlySen))),
                     style = MaterialTheme.typography.labelMedium,
                     color = com.diniy.duit.core.ui.theme.SpatialTheme.colors.readableOn(accentColor)
                 )

@@ -50,7 +50,7 @@ internal fun LazyListScope.autoBackupTool() = item(key = "autobackup") {
     var confirmText by rememberSaveable { mutableStateOf<String?>(null) }
     var pending by remember { mutableStateOf<com.diniy.duit.backup.DecryptedBackupBundle?>(null) }
     val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri != null) runCatching { AutoBackup.setFolder(context, uri) }.onSuccess { tick++ }.onFailure { message = "That folder can't be used." }
+        if (uri != null) runCatching { AutoBackup.setFolder(context, uri) }.onSuccess { tick++ }.onFailure { message = context.getString(com.diniy.duit.R.string.t_that_folder_can_t_be_used_fdc9) }
     }
     fun when_(ms: Long) = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).toLocalDateTime().toString().replace('T', ' ').take(16)
 
@@ -58,7 +58,7 @@ internal fun LazyListScope.autoBackupTool() = item(key = "autobackup") {
         InputsCard {
             Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_backups_are_encrypted_on_this_phone_))
             PrismaticButton(text = if (s.folderUri == null) "Choose backup folder" else "Change folder", variant = PrismaticButtonVariant.Secondary, modifier = Modifier.fillMaxWidth(), onClick = { folderPicker.launch(null) })
-            s.folderUri?.let { Caption("Folder: ${it.lastPathSegment?.substringAfterLast(':') ?: it}") }
+            s.folderUri?.let { Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_folder_x_e294, (it.lastPathSegment?.substringAfterLast(':') ?: it))) }
             if (!s.enabled) {
                 PrismaticTextField(pw, { pw = it.take(64) }, "Backup password (8+ characters)", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false), visualTransformation = PasswordVisualTransformation())
                 PrismaticTextField(pw2, { pw2 = it.take(64) }, "Repeat password", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false), visualTransformation = PasswordVisualTransformation(),
@@ -73,14 +73,14 @@ internal fun LazyListScope.autoBackupTool() = item(key = "autobackup") {
             CountField(keep, { keep = it }, "Keep the latest", "backups")
             if (!s.enabled) {
                 PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_turn_on_automatic_backup), enabled = s.folderUri != null && pw.length >= 8 && pw == pw2, modifier = Modifier.fillMaxWidth(), onClick = {
-                    runCatching { AutoBackup.enable(context, pw.toCharArray(), every, keep.toIntOrNull() ?: 10) }.onSuccess { pw = ""; pw2 = ""; message = "Automatic backup is on."; tick++ }.onFailure { message = it.message }
+                    runCatching { AutoBackup.enable(context, pw.toCharArray(), every, keep.toIntOrNull() ?: 10) }.onSuccess { pw = ""; pw2 = ""; message = context.getString(com.diniy.duit.R.string.t_automatic_backup_is_on_4813); tick++ }.onFailure { message = it.message }
                 })
             } else {
                 PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_back_up_now), enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
                     busy = true
-                    scope.launch { runCatching { AutoBackup.runNow(context) }.onSuccess { message = "Saved $it" }.onFailure { message = it.message }; busy = false; tick++ }
+                    scope.launch { runCatching { AutoBackup.runNow(context) }.onSuccess { message = context.getString(com.diniy.duit.R.string.f_saved_x_52af, it) }.onFailure { message = it.message }; busy = false; tick++ }
                 })
-                PrismaticButton(text = "Turn off", variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { AutoBackup.disable(context); tick++; message = "Automatic backup is off. Existing files are kept." })
+                PrismaticButton(text = context.getString(com.diniy.duit.R.string.t_turn_off_8807), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { AutoBackup.disable(context); tick++; message = context.getString(com.diniy.duit.R.string.t_automatic_backup_is_off_existing_f_5bd8) })
             }
             ResultCard("Status", listOf(
                 "Automatic backup" to if (s.enabled) "On, every ${if (s.everyDays == 1) "day" else "${s.everyDays} days"}" else "Off",
@@ -91,11 +91,11 @@ internal fun LazyListScope.autoBackupTool() = item(key = "autobackup") {
         if (files.isNotEmpty()) {
             ResultCard("Backup history", files.take(10).map { it.name.removePrefix("duit-auto-").removeSuffix(".duitbackup") to "${it.sizeBytes / 1024} KB" },
                 note = "Tap Restore under a backup to bring it back. Your current data is replaced only after you confirm.")
-            files.take(10).forEach { f -> HubRow("Restore ${f.name.removePrefix("duit-auto-").removeSuffix(".duitbackup")}", "Needs the backup password") { restoreTarget = f; restorePw = ""; confirmText = null; pending = null } }
+            files.take(10).forEach { f -> HubRow(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_restore_x_7706, (f.name.removePrefix("duit-auto-").removeSuffix(".duitbackup"))), "Needs the backup password") { restoreTarget = f; restorePw = ""; confirmText = null; pending = null } }
         }
         restoreTarget?.let { f ->
             InputsCard {
-                Text("Restore ${f.name}", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_restore_x_7706, f.name), style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
                 if (pending == null) {
                     PrismaticTextField(restorePw, { restorePw = it.take(64) }, "Backup password", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false), visualTransformation = PasswordVisualTransformation())
                     PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_check_backup), enabled = restorePw.isNotEmpty() && !busy, modifier = Modifier.fillMaxWidth(), onClick = {
@@ -103,7 +103,7 @@ internal fun LazyListScope.autoBackupTool() = item(key = "autobackup") {
                         scope.launch {
                             runCatching { withContext(Dispatchers.IO) { c.backupRestoreCoordinator.decryptAndPreviewBackup(AutoBackup.read(context, f), restorePw.toCharArray()) } }
                                 .onSuccess { b -> pending = b; confirmText = "Backup from ${when_(b.preview.createdAtEpochMs)}. Restoring replaces everything on this phone with it." }
-                                .onFailure { message = "Couldn't open this backup. Check the password." }
+                                .onFailure { message = context.getString(com.diniy.duit.R.string.t_couldn_t_open_this_backup_check_th_83ac) }
                             busy = false
                         }
                     })
@@ -112,7 +112,7 @@ internal fun LazyListScope.autoBackupTool() = item(key = "autobackup") {
                     PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_replace_my_data_with_this_backup), enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
                         val b = pending ?: return@PrismaticButton
                         busy = true
-                        scope.launch { runCatching { c.backupRestoreCoordinator.restoreBackupAtomically(b) }.onSuccess { message = "Restored."; restoreTarget = null; pending = null }.onFailure { message = it.message ?: "Restore failed; your data was not changed." }; busy = false }
+                        scope.launch { runCatching { c.backupRestoreCoordinator.restoreBackupAtomically(b) }.onSuccess { message = context.getString(com.diniy.duit.R.string.t_restored_12cb); restoreTarget = null; pending = null }.onFailure { message = it.message ?: "Restore failed; your data was not changed." }; busy = false }
                     })
                 }
                 PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { restoreTarget = null; pending = null })

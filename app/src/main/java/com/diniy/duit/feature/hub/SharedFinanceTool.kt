@@ -89,7 +89,7 @@ internal fun LazyListScope.sharedFinanceTool() = item(key = "sharedfinance") {
         val f = cameraFile ?: return@rememberLauncherForActivityResult
         val text = if (ok) runCatching { QrCodes.decode(f) }.getOrNull() else null
         f.delete() // the photo is only needed for decoding
-        if (text == null) { if (ok) message = "No duit. invite QR found. Hold the phone steady and fill the frame with the code." ; return@rememberLauncherForActivityResult }
+        if (text == null) { if (ok) message = context.getString(com.diniy.duit.R.string.t_no_duit_invite_qr_found_hold_the_p_842c) ; return@rememberLauncherForActivityResult }
         runCatching { SignedInvite.fromQr(text, System.currentTimeMillis()) }.onSuccess { invite = it; message = null }.onFailure { message = it.message }
     }
 
@@ -112,7 +112,7 @@ internal fun LazyListScope.sharedFinanceTool() = item(key = "sharedfinance") {
                     Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_stand_with_the_person_who_invited_yo))
                     PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_scan_qr_with_camera), enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
                         runCatching { (context.applicationContext as DuitApplication).container.receiptFileStorage.createTempCameraTarget(context) }
-                            .onSuccess { cameraFile = it.first; camera.launch(it.second) }.onFailure { message = "Camera isn't available." }
+                            .onSuccess { cameraFile = it.first; camera.launch(it.second) }.onFailure { message = context.getString(com.diniy.duit.R.string.t_camera_isn_t_available_7c0e) }
                     })
                     PrismaticTextField(code, { code = it.take(20) }, "Or type the invite code (e.g. ABCD-EFGH-JKMN)")
                 }
@@ -179,7 +179,7 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
             else {
                 Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_waiting_for_the_admin_to_approve_you))
                 Text(com.diniy.duit.sharedspace.SpaceCrypto.safetyCode(space.id, space.myPublicKey), fontSize = 34.sp, fontWeight = FontWeight.Black,
-                    color = SpatialTheme.colors.primaryText, modifier = Modifier.semantics { contentDescription = "Your safety code" })
+                    color = SpatialTheme.colors.primaryText, modifier = Modifier.semantics { contentDescription = context.getString(com.diniy.duit.R.string.t_your_safety_code_ec96) })
             }
         }
     }
@@ -198,16 +198,16 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
                 MemberStatus.REVOKED -> "Access removed"
             })
             if (space.isAdmin && m.status == MemberStatus.PENDING) {
-                Caption("Ask ${m.name} to show their safety code. Approve only if it is exactly:")
+                Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_ask_x_to_show_their_safety_code_ap_930a, m.name))
                 Text(m.safetyCode(space.id), fontSize = 28.sp, fontWeight = FontWeight.Black, color = SpatialTheme.colors.primaryText)
-                PrismaticButton(text = "Codes match: approve ${m.name}", enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
+                PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_codes_match_approve_x_5edd, m.name), enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
                     act("${m.name} can now see and add shared expenses.") { SpaceStore.approve(context, id, m) }
                 })
             }
             if (space.isAdmin && (m.status == MemberStatus.APPROVED || m.status == MemberStatus.APPROVED_SYNCING) && !m.isAdmin) {
                 if (confirmRevoke == m.id) {
-                    Caption("${m.name} keeps what they already saw, but can't read or add anything new. Also stop sharing the folder with them in your storage app.")
-                    PrismaticButton(text = "Remove ${m.name}'s access", enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
+                    Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_keeps_what_they_already_saw_but__817b, m.name))
+                    PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_remove_x_s_access_42cf, m.name), enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
                         act("${m.name}'s access was removed and the space key was changed.") {
                             SpaceStore.revoke(context, id, m, SpaceStore.seenSeq(context, id, m.id), st.members)
                         }
@@ -228,7 +228,7 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
                 val qr = remember(inv) { QrCodes.encode(inv.qrText(), 720).asImageBitmap() }
                 Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_let_them_scan_this_or_read_out_the_c))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                    Image(qr, contentDescription = "Invite QR code for ${space.name}", modifier = Modifier.size(260.dp))
+                    Image(qr, contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_invite_qr_code_for_x_0053, space.name), modifier = Modifier.size(260.dp))
                 }
                 Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_can_t_scan_they_type_this_code_after))
                 Text(ShortCode.pretty(inv.shortCode), fontSize = 30.sp, fontWeight = FontWeight.Black, color = SpatialTheme.colors.primaryText,
@@ -265,7 +265,7 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
         m.name to when { b > 0 -> "is owed ${rm(b)}"; b < 0 -> "owes ${rm(-b)}"; else -> "square" }
     }, note = if (st.suggested.isEmpty()) "Everyone is square." else "Simplest way to settle: " + st.suggested.joinToString("; ") { "${st.name(it.from)} pays ${st.name(it.to)} ${rm(it.amountSen)}" } + ".")
     if (canWrite) st.suggested.filter { it.from == space.me }.forEach { t ->
-        PrismaticButton(text = "I paid ${st.name(t.to)} ${rm(t.amountSen)}", variant = PrismaticButtonVariant.Secondary, enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
+        PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_i_paid_x_x_d48c, (st.name(t.to)), (rm(t.amountSen))), variant = PrismaticButtonVariant.Secondary, enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
             act("Payment recorded.") { SpaceStore.settle(context, id, t.to, t.amountSen, LocalDate.now().toEpochDay()) }
         })
     }
@@ -282,7 +282,7 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
             }
         }
         st.settlements.sortedByDescending { it.epochDay }.take(30).forEach { s ->
-            Caption("${LocalDate.ofEpochDay(s.epochDay)} · ${st.name(s.from)} paid ${st.name(s.to)} ${rm(s.amountSen)}")
+            Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_x_paid_x_x_4a88, (LocalDate.ofEpochDay(s.epochDay)), (st.name(s.from)), (st.name(s.to)), (rm(s.amountSen))))
         }
     }
     if (confirmDelete == "leave") Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_this_phone_forgets_the_space_and_its))

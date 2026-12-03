@@ -126,8 +126,8 @@ class AndroidNotificationHelper(
         // Lock-screen public notification never exposes amounts or personal titles.
         val publicNotification = NotificationCompat.Builder(appContext, candidate.category.channelId)
             .setSmallIcon(R.drawable.ic_stat_duit)
-            .setContentTitle("duit. reminder")
-            .setContentText("You have a reminder. Unlock to view.")
+            .setContentTitle(appContext.getString(R.string.sys_reminder_title))
+            .setContentText(appContext.getString(R.string.sys_reminder_public))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .build()

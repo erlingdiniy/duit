@@ -207,7 +207,7 @@ fun NotificationSettingsScreen(
                         ReminderOffset.entries.forEach { offset ->
                             val selected = offset in uiState.settings.enabledOffsets
                             com.diniy.duit.core.ui.components.SpatialGlassPill(
-                                label = offset.label,
+                                label = com.diniy.duit.core.locale.tr(offset.label),
                                 selected = selected,
                                 onClick = { onSetOffsetEnabled(offset, !selected) }
                             )
@@ -224,8 +224,8 @@ fun NotificationSettingsScreen(
                     Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_remind_me_about), style = typography.caption, color = colors.secondaryText, modifier = Modifier.padding(bottom = 2.dp))
                     NotificationCategory.forThisEdition.forEach { category ->
                         NotifSwitchRow(
-                            title = category.displayName,
-                            subtitle = category.description,
+                            title = com.diniy.duit.core.locale.tr(category.displayName),
+                            subtitle = com.diniy.duit.core.locale.tr(category.description),
                             checked = category in uiState.settings.enabledCategories,
                             onCheckedChange = { enabled -> onSetCategoryEnabled(category, enabled) }
                         )
@@ -238,7 +238,7 @@ fun NotificationSettingsScreen(
                                 BudgetAlertThreshold.entries.forEach { threshold ->
                                     val selected = threshold in uiState.settings.enabledBudgetThresholds
                                     com.diniy.duit.core.ui.components.SpatialGlassPill(
-                                        label = "${threshold.label} alert",
+                                        label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_alert_6b72, threshold.label),
                                         selected = selected,
                                         onClick = { onSetBudgetThresholdEnabled(threshold, !selected) }
                                     )

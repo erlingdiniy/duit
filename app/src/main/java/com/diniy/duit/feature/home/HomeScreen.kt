@@ -1154,19 +1154,19 @@ private fun LiquidGlassSafeToSpendHeroCard(
                     ) {
                         if (allocation.safeFraction > 0f) {
                             AllocationLegendDot(
-                                label = "Safe ${allocation.safePercent}%",
+                                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_safe_x_ca4b, allocation.safePercent),
                                 dotColor = colors.primaryAction
                             )
                         }
                         if (allocation.billsFraction > 0f) {
                             AllocationLegendDot(
-                                label = "Bills ${allocation.billsPercent}%",
+                                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_bills_x_1d31, allocation.billsPercent),
                                 dotColor = colors.warning
                             )
                         }
                         if (allocation.savingsFraction > 0f) {
                             AllocationLegendDot(
-                                label = "Savings ${allocation.savingsPercent}%",
+                                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_savings_x_fc8a, allocation.savingsPercent),
                                 dotColor = colors.income
                             )
                         }
@@ -1507,7 +1507,7 @@ private fun SpatialSecondaryFinancialBento(
                         Spacer(Modifier.width(8.dp))
                         Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_reserved_cycle), style = typography.caption, color = colors.secondaryText, modifier = Modifier.weight(1f))
                         if (upcomingCount > 0) {
-                            CandySticker(text = "$upcomingCount due", tone = CandyTone.Coral, tilt = 4f)
+                            CandySticker(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_due_ab94, upcomingCount), tone = CandyTone.Coral, tilt = 4f)
                         }
                     }
                     Spacer(Modifier.height(6.dp))
@@ -1849,7 +1849,7 @@ private fun SpatialWalletsPreviewSection(
         if (activeWallets.isEmpty()) {
             SpatialCompactListRow(
                 title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.home_all_archived),
-                subtitle = "Tap to view $archivedCount archived wallet(s) or add a new active wallet",
+                subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_tap_to_view_x_archived_wallet_s_or_0572, archivedCount),
                 trailingPrimaryText = "View All",
                 trailingPrimaryColor = colors.primaryAction,
                 onClick = onViewAllWallets
@@ -2256,7 +2256,7 @@ private fun AllWalletsBottomSheet(
         val isLiquidGlass = LocalVisualTheme.current.isClean
         if (activeWallets.isNotEmpty()) {
             Text(
-                text = "Active Wallets (${activeWallets.size})",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_active_wallets_x_b537, activeWallets.size),
                 style = typography.cardTitle,
                 color = colors.primaryText,
                 modifier = Modifier.padding(bottom = 8.dp)
@@ -2298,7 +2298,7 @@ private fun AllWalletsBottomSheet(
         if (archivedWallets.isNotEmpty()) {
             Spacer(Modifier.height(16.dp))
             Text(
-                text = "Archived Wallets (${archivedWallets.size})",
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_archived_wallets_x_7d39, archivedWallets.size),
                 style = typography.cardTitle,
                 color = colors.secondaryText,
                 modifier = Modifier.padding(bottom = 8.dp)
