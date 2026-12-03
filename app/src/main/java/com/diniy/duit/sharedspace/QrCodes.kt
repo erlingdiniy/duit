@@ -31,9 +31,14 @@ object QrCodes {
         val bmp = BitmapFactory.decodeFile(photo.path, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
         return try {
             val px = IntArray(bmp.width * bmp.height).also { bmp.getPixels(it, 0, bmp.width, 0, 0, bmp.width, bmp.height) }
-            runCatching {
-                QRCodeReader().decode(BinaryBitmap(HybridBinarizer(RGBLuminanceSource(bmp.width, bmp.height, px))), mapOf(DecodeHintType.TRY_HARDER to true)).text
-            }.getOrNull()
+            val source = RGBLuminanceSource(bmp.width, bmp.height, px)
+            // Camera photos suit the hybrid binarizer; flat screenshots and low-contrast shots sometimes need the others.
+            val attempts = listOf<Pair<(RGBLuminanceSource) -> BinaryBitmap, Map<DecodeHintType, Any>>>(
+                { s: RGBLuminanceSource -> BinaryBitmap(HybridBinarizer(s)) } to mapOf(DecodeHintType.TRY_HARDER to true),
+                { s: RGBLuminanceSource -> BinaryBitmap(com.google.zxing.common.GlobalHistogramBinarizer(s)) } to mapOf(DecodeHintType.TRY_HARDER to true),
+                { s: RGBLuminanceSource -> BinaryBitmap(HybridBinarizer(s)) } to mapOf(DecodeHintType.PURE_BARCODE to true)
+            )
+            attempts.firstNotNullOfOrNull { (bin, hints) -> runCatching { QRCodeReader().decode(bin(source), hints).text }.getOrNull() }
         } finally { bmp.recycle() }
     }
 }

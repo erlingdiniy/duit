@@ -156,6 +156,16 @@ object SpaceFiles {
     }
 
     /** A keys-file entry wrapping each (member, epoch) key; signed by the admin. */
+    /**
+     * Hash chain over a log's first [upTo] events (body and signature). The admin signs it into its own log as a
+     * checkpoint, so any phone, including one that joins later, can tell if a member rewrote entries already shared.
+     */
+    fun historyHash(events: List<SignedEvent>, upTo: Int): String {
+        var h = ByteArray(0)
+        events.take(upTo).forEach { e -> h = SpaceCrypto.sha256(h + e.body.toByteArray(Charsets.UTF_8) + byteArrayOf(10) + e.sig.toByteArray(Charsets.UTF_8)) }
+        return SpaceCrypto.enc(h)
+    }
+
     fun keyEntry(spaceId: String, admin: PrivateKey, grants: List<Triple<String, PublicKey, Pair<Int, ByteArray>>>, nowMs: Long): SignedEvent {
         val wraps = JSONArray()
         grants.forEach { (member, pub, ek) ->
@@ -276,11 +286,16 @@ object SpaceReducer {
 
         val approved = HashMap<String, String>() // member -> pub hash
         val revokedAt = HashMap<String, Int>()
+        val checkpoints = HashMap<String, MutableList<Pair<Int, String>>>() // member -> (seq, history hash)
         adminLog?.events?.forEach { e ->
             val j = e.json
             when (j.optString("t")) {
                 "approve" -> approved[j.getString("member")] = j.getString("pub")
-                "revoke" -> revokedAt[j.getString("member")] = j.getInt("lastSeq")
+                "revoke" -> {
+                    revokedAt[j.getString("member")] = j.getInt("lastSeq")
+                    if (j.has("h")) checkpoints.getOrPut(j.getString("member")) { mutableListOf() } += j.getInt("lastSeq") to j.getString("h")
+                }
+                "checkpoint" -> checkpoints.getOrPut(j.getString("member")) { mutableListOf() } += j.getInt("upTo") to j.getString("h")
             }
         }
 
@@ -299,7 +314,16 @@ object SpaceReducer {
                 else -> MemberStatus.APPROVED
             }
             members += SpaceMember(id, name, log.publicKey, status, false)
-            if (status != MemberStatus.PENDING) counted += log to (revokedAt[id] ?: Int.MAX_VALUE)
+            if (status == MemberStatus.PENDING) return@forEach
+            val cps = checkpoints[id].orEmpty()
+            when {
+                cps.any { (seq, h) -> log.events.size >= seq && SpaceFiles.historyHash(log.events, seq) != h } ->
+                    warnings += "$name's file doesn't match the history the admin confirmed, so their entries are left out. Ask $name to open the space so their phone rewrites it."
+                else -> {
+                    if (cps.any { (seq, _) -> log.events.size < seq }) warnings += "Only an older copy of $name's file is in the folder; some of their entries are missing until it syncs."
+                    counted += log to (revokedAt[id] ?: Int.MAX_VALUE)
+                }
+            }
         }
         val known = members.filter { it.status != MemberStatus.PENDING }.map { it.id }.toSet()
 

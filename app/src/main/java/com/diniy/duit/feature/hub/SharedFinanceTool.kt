@@ -158,9 +158,10 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
         runCatching { withContext(Dispatchers.IO) { SpaceStore.refresh(context, id) } }.onSuccess { state = it }.onFailure { message = it.message }
         busy = false
     }
-    fun act(done: String, block: () -> Unit) {
+    /** Runs [block] on IO. Read form fields into vals before calling; clear them in [onSuccess], which runs after the save. */
+    fun act(done: String, onSuccess: () -> Unit = {}, block: () -> Unit) {
         busy = true
-        scope.launch { runCatching { withContext(Dispatchers.IO) { block() } }.onSuccess { message = done }.onFailure { message = it.message }; busy = false; tick++ }
+        scope.launch { runCatching { withContext(Dispatchers.IO) { block() } }.onSuccess { message = done; onSuccess() }.onFailure { message = it.message }; busy = false; tick++ }
     }
 
     val st = state
@@ -253,10 +254,9 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
         }
         PrismaticButton(text = "Add", enabled = !busy && title.isNotBlank() && (sen(amount) ?: 0) > 0 && chosen.isNotEmpty(), modifier = Modifier.fillMaxWidth(), onClick = {
             val sen = sen(amount) ?: return@PrismaticButton
-            // Capture now: the block runs later on IO, after the fields below are cleared.
+            // Capture now: the block runs later on IO.
             val what = title.trim(); val who = chosen.toList()
-            act("Added.") { SpaceStore.addExpense(context, id, what, sen, who, LocalDate.now().toEpochDay()) }
-            title = ""; amount = ""
+            act("Added.", onSuccess = { title = ""; amount = "" }) { SpaceStore.addExpense(context, id, what, sen, who, LocalDate.now().toEpochDay()) }
         })
     }
 

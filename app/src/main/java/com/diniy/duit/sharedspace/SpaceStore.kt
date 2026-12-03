@@ -234,6 +234,7 @@ object SpaceStore {
         }
 
         var keysChanged = s.isAdmin && !folderKeys.containsAll(keyEntries(s))
+        val checkpointed = s.isAdmin && addCheckpoints(s, sec, st, history.kept)
         var warnings = st.warnings
         if (s.isAdmin && s.json.optInt("v", 1) < FORMAT) {
             rotateKey(s, sec, st.members.filter { it.status == MemberStatus.APPROVED || it.status == MemberStatus.APPROVED_SYNCING })
@@ -244,7 +245,7 @@ object SpaceStore {
         val myCopies = readLogs.filter { it.memberId == s.me && it.publicKey.contentEquals(s.myPublicKey) }
         // Present but older, cut short or unreadable (an interrupted write): write it again.
         val myFileStale = files.any { it.first == SpaceFiles.logName(s.id, s.me) } && myCopies.none { it.events == s.events }
-        if (writtenEpoch != currentEpoch(sec) || myFileStale) {
+        if (writtenEpoch != currentEpoch(sec) || myFileStale || checkpointed) {
             publishMine(c, s, sec); s.json.put("writtenEpoch", currentEpoch(sec)); save(c, s)
             warnings = warnings.filterNot { it.startsWith("Your own file isn't") }
         }
@@ -290,8 +291,40 @@ object SpaceStore {
      */
     fun revoke(c: Context, id: String, member: SpaceMember, memberSeqSeen: Int, others: List<SpaceMember>) = act(c, id) { s, sec ->
         check(s.isAdmin && member.id != s.adminId)
-        appendEvent(s, sec, "revoke") { put("member", member.id); put("lastSeq", memberSeqSeen) }
+        // Cut-off at what this phone has seen, with a signed hash of it so nobody can rewrite those entries later.
+        val kept = loadSeen(s).firstOrNull { it.memberId == member.id && it.publicKey.contentEquals(member.publicKey) }
+        val lastSeq = maxOf(memberSeqSeen, kept?.events?.size ?: 0)
+        appendEvent(s, sec, "revoke") {
+            put("member", member.id); put("lastSeq", lastSeq)
+            if (kept != null && kept.events.size >= lastSeq) put("h", SpaceFiles.historyHash(kept.events, lastSeq))
+        }
         rotateKey(s, sec, others.filter { (it.status == MemberStatus.APPROVED || it.status == MemberStatus.APPROVED_SYNCING) && it.id != member.id })
+    }
+
+    /**
+     * Admin: signs a history checkpoint for each member whose file grew since the last one (approved members up to
+     * their latest entry, removed members up to their cut-off). Returns true when the admin's own log changed.
+     */
+    private fun addCheckpoints(s: Space, sec: Secrets, st: SpaceState, kept: List<SpaceFiles.Log>): Boolean {
+        val mine = s.events.map { it.json }
+        val done = HashMap<String, Int>()
+        mine.forEach { j ->
+            when (j.optString("t")) {
+                "checkpoint" -> done.merge(j.getString("member"), j.getInt("upTo"), ::maxOf)
+                "revoke" -> if (j.has("h")) done.merge(j.getString("member"), j.getInt("lastSeq"), ::maxOf)
+            }
+        }
+        val cutOff = mine.filter { it.optString("t") == "revoke" }.associate { it.getString("member") to it.getInt("lastSeq") }
+        var changed = false
+        st.members.filter { !it.isAdmin && (it.status == MemberStatus.APPROVED || it.status == MemberStatus.REVOKED) }.forEach { m ->
+            val log = kept.firstOrNull { it.memberId == m.id && it.publicKey.contentEquals(m.publicKey) } ?: return@forEach
+            val seq = minOf(log.events.size, cutOff[m.id] ?: Int.MAX_VALUE)
+            if (seq > (done[m.id] ?: 0)) {
+                appendEvent(s, sec, "checkpoint") { put("member", m.id); put("upTo", seq); put("h", SpaceFiles.historyHash(log.events, seq)) }
+                changed = true
+            }
+        }
+        return changed
     }
 
     /** New space key for [recipients] only (the admin keeps it too); everyone re-seals their file with it on refresh. */

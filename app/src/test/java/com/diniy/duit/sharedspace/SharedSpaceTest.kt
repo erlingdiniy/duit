@@ -224,4 +224,35 @@ class SharedSpaceTest {
             assertTrue(bal.values.all { it == 0L })
         }
     }
+
+    @Test fun signedCheckpoints_protectHistory_forPhonesThatJoinLater() {
+        val bee = Device("B", "Badrul").apply { join() }
+        val cat = Device("C", "Chong").apply { join() }
+        approve(bee); approve(cat)
+        expense(bee, "dinner", 3_000, "A", "B")
+        // Admin revokes B with a signed hash of B's history up to the cut-off.
+        admin.add("revoke") { put("member", "B"); put("lastSeq", bee.events.size); put("h", SpaceFiles.historyHash(bee.events, bee.events.size)) }
+        expense(cat, "petrol", 1_000, "A", "C")
+        admin.add("checkpoint") { put("member", "C"); put("upTo", cat.events.size); put("h", SpaceFiles.historyHash(cat.events, cat.events.size)) }
+        var s = state(mapOf(0 to k0), log(admin, 0, k0), log(bee, 0, k0), log(cat, 0, k0))
+        assertEquals(setOf("B:dinner", "C:petrol"), s.expenses.map { it.key }.toSet()); assertTrue(s.warnings.isEmpty())
+
+        // B, already removed, re-signs a rewritten "dinner" with their own key. A phone with no cache (a new member) still catches it.
+        bee.events[1] = SignedEvent.create(bee.keys.private, 2, "expense", 1L) { put("id", "dinner"); put("title", "dinner"); put("amount", 900_000L); put("split", JSONArray(listOf("A", "B"))); put("day", 1L) }
+        s = state(mapOf(0 to k0), log(admin, 0, k0), log(bee, 0, k0), log(cat, 0, k0))
+        assertEquals(listOf("C:petrol"), s.expenses.map { it.key }); assertTrue(s.warnings.any { it.contains("Badrul") })
+        assertEquals(0L, s.balances.values.sum())
+
+        // C adds more after the checkpoint: accepted. An older copy of C's file: counted, with a warning.
+        val older = SpaceFiles.encodeLog(space, "C", 0, k0, cat.pub, cat.events.take(1))
+        expense(cat, "lunch", 500, "A", "C")
+        s = state(mapOf(0 to k0), log(admin, 0, k0), log(cat, 0, k0))
+        assertEquals(setOf("C:petrol", "C:lunch"), s.expenses.map { it.key }.toSet())
+        s = state(mapOf(0 to k0), log(admin, 0, k0), older)
+        assertTrue(s.warnings.any { it.contains("older copy") })
+        // C rewrites an entry the admin already checkpointed: left out for everyone.
+        cat.events[1] = SignedEvent.create(cat.keys.private, 2, "expense", 1L) { put("id", "petrol"); put("title", "petrol"); put("amount", 1L); put("split", JSONArray(listOf("A", "C"))); put("day", 1L) }
+        s = state(mapOf(0 to k0), log(admin, 0, k0), log(cat, 0, k0))
+        assertTrue(s.expenses.none { it.author == "C" }); assertTrue(s.warnings.any { it.contains("Chong") })
+    }
 }
