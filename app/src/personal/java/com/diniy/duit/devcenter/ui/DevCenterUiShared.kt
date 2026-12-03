@@ -217,10 +217,10 @@ internal fun <T> DevSegmentedBar(
                     .semantics(mergeDescendants = true) {
                         this.selected = isSelected
                     }
-                    .clickable(
-                        role = Role.Tab,
+                    .candyPressable(
+                        onClick = { onSelect(item) },
                         onClickLabel = labelOf(item),
-                        onClick = { onSelect(item) }
+                        role = Role.Tab
                     )
                     .padding(horizontal = 6.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center

@@ -314,7 +314,7 @@ fun DuitAppShell(
                         coroutineScope.launch {
                             runCatching {
                                 val now = System.currentTimeMillis()
-                                container.walletRepository.upsertWallet(
+                                val savedWalletId = container.walletRepository.upsertWallet(
                                     Wallet(
                                         id = 0L,
                                         name = name,
@@ -328,12 +328,49 @@ fun DuitAppShell(
                                         isArchived = false
                                     )
                                 )
+                                val starterLast4 = modules.starterCardLast4
+                                val starterBank = modules.starterCardBankName
+                                if (starterLast4 != null && starterBank != null) {
+                                    val preset = com.diniy.duit.feature.cards.MalaysianBankPresets.firstOrNull { it.bank == starterBank }
+                                        ?: com.diniy.duit.feature.cards.MalaysianBankPresets.first()
+                                    container.cardRepository.saveCard(
+                                        com.diniy.duit.data.local.entity.CardEntity(
+                                            name = starterBank,
+                                            kind = if (modules.starterCardIsCredit) {
+                                                com.diniy.duit.domain.cards.CardKind.CREDIT
+                                            } else {
+                                                com.diniy.duit.domain.cards.CardKind.DEBIT
+                                            },
+                                            bank = starterBank,
+                                            network = preset.defaultNetwork,
+                                            last4 = starterLast4,
+                                            expiryMonth = null,
+                                            expiryYear = null,
+                                            colorArgb = preset.primaryArgb,
+                                            walletId = if (modules.starterCardIsCredit) null else savedWalletId,
+                                            linkedDebtId = null,
+                                            creditLimitSen = null,
+                                            statementDay = null,
+                                            dueDays = null,
+                                            minPaymentBps = 500,
+                                            minPaymentFloorSen = 5_000L,
+                                            monthlyLimitSen = null,
+                                            cashbackBps = 0,
+                                            isArchived = false,
+                                            createdAtEpochMs = now
+                                        )
+                                    )
+                                }
                                 // Module choices are written before completion so a failed save retries them too.
                                 container.userPreferencesRepository.setDashboardSectionVisible(
                                     com.diniy.duit.domain.model.DashboardSectionKey.FINANCIAL_OVERVIEW,
                                     modules.showFinancialOverview
                                 )
                                 container.userPreferencesRepository.setCommissionTrackingEnabled(modules.trackCommission)
+                                if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) {
+                                    container.userPreferencesRepository.setCrashReportingEnabled(modules.enableCrashReporting)
+                                    container.userPreferencesRepository.setUsageAnalyticsEnabled(modules.enableUsageAnalytics)
+                                }
                                 container.userPreferencesRepository.setOnboardingCompleted(true)
                             }.onSuccess {
                                 if (enableNotifications) notificationViewModel.setMasterEnabled(true)

@@ -2,7 +2,7 @@ package com.diniy.duit.feature.planning
 
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.material.icons.rounded.ReceiptLong
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.ui.text.style.TextOverflow
 import com.diniy.duit.core.ui.components.candyToneFor
@@ -392,7 +392,7 @@ fun PlanningScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = androidx.compose.material.icons.Icons.Rounded.ReceiptLong,
+                                imageVector = Icons.AutoMirrored.Rounded.ReceiptLong,
                                 contentDescription = null,
                                 tint = colors.income,
                                 modifier = Modifier.size(19.dp)
@@ -434,7 +434,7 @@ fun PlanningScreen(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             CandyIconBlob(
-                                icon = androidx.compose.material.icons.Icons.Rounded.ReceiptLong,
+                                icon = Icons.AutoMirrored.Rounded.ReceiptLong,
                                 tone = CandyTone.Mint,
                                 size = 38.dp,
                                 tilt = -4f,

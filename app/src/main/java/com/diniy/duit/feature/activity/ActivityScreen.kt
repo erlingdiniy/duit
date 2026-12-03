@@ -31,11 +31,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoMode
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.HorizontalDivider
@@ -135,7 +135,7 @@ fun ActivityScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (onOpenReceiptVault != null) {
                         com.diniy.duit.core.ui.components.CandyMintIconButton(
-                            icon = Icons.Rounded.ReceiptLong,
+                            icon = Icons.AutoMirrored.Rounded.ReceiptLong,
                             contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_receipt_vault),
                             onClick = onOpenReceiptVault,
                             pressedTilt = 0f

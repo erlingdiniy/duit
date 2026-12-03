@@ -3,7 +3,6 @@ package com.diniy.duit.feature.onboarding
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,16 +24,23 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.diniy.duit.R
+import com.diniy.duit.core.locale.AppLanguage
+import com.diniy.duit.core.locale.tr
 import com.diniy.duit.core.ui.components.SpatialGlassPill
+import com.diniy.duit.core.ui.components.candyPressable
 import com.diniy.duit.core.ui.components.rememberDuitHaptic
 import com.diniy.duit.core.ui.theme.DuitTheme
 import com.diniy.duit.core.ui.theme.SpatialTheme
@@ -55,6 +61,10 @@ fun OnboardingThemePage(
     val colors = SpatialTheme.colors
     val typography = SpatialTheme.typography
     val haptic = rememberDuitHaptic()
+    val activity = LocalContext.current as? android.app.Activity
+    val currentLanguage = remember(activity) {
+        activity?.let { AppLanguage.current(it) } ?: AppLanguage.SYSTEM
+    }
     val previewDark = when (selectedMode) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.LIGHT -> false
@@ -66,17 +76,43 @@ fun OnboardingThemePage(
             .verticalScroll(rememberScrollState())
             .padding(vertical = 8.dp)
     ) {
-        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_make_it_yours), style = typography.screenHeading, color = colors.primaryText)
+        Text(stringResource(R.string.t_make_it_yours), style = typography.screenHeading, color = colors.primaryText)
         Text(
-            "Pick a look. You can change it any time in Settings › Appearance.",
+            stringResource(R.string.t_onboard_pick_look),
             style = typography.supportingInfo,
             color = colors.secondaryText
         )
-        Spacer(Modifier.height(16.dp))
-        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_appearance), style = typography.cardTitle, color = colors.primaryText)
+        Spacer(Modifier.height(14.dp))
+        Text(stringResource(R.string.settings_language), style = typography.cardTitle, color = colors.primaryText)
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            listOf(ThemeMode.SYSTEM to "Follow system", ThemeMode.LIGHT to "Light", ThemeMode.DARK to "Dark").forEach { (mode, label) ->
+            AppLanguage.entries.forEach { language ->
+                val label = when (language) {
+                    AppLanguage.SYSTEM -> stringResource(R.string.language_system)
+                    AppLanguage.ENGLISH -> "English"
+                    AppLanguage.MALAY -> "Bahasa Melayu"
+                }
+                SpatialGlassPill(
+                    label = label,
+                    selected = language == currentLanguage,
+                    onClick = {
+                        if (activity != null && language != currentLanguage) {
+                            AppLanguage.apply(activity, language)
+                        }
+                    },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        Text(stringResource(R.string.st_appearance), style = typography.cardTitle, color = colors.primaryText)
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            listOf(
+                ThemeMode.SYSTEM to stringResource(R.string.theme_mode_system),
+                ThemeMode.LIGHT to stringResource(R.string.theme_mode_light),
+                ThemeMode.DARK to stringResource(R.string.theme_mode_dark)
+            ).forEach { (mode, label) ->
                 SpatialGlassPill(
                     label = label,
                     selected = mode == selectedMode,
@@ -85,7 +121,7 @@ fun OnboardingThemePage(
                 )
             }
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(14.dp))
         ThemeChoiceCards(selectedTheme, previewDark) { theme ->
             haptic(HapticFeedbackType.TextHandleMove)
             onSelectTheme(theme)
@@ -93,12 +129,16 @@ fun OnboardingThemePage(
     }
 }
 
-/** The three theme cards, each drawn by its own theme. Shared by onboarding and Settings › Appearance. */
+/** The theme cards, each drawn by its own theme. Shared by onboarding and Settings › Appearance. */
 @Composable
 fun ThemeChoiceCards(selectedTheme: VisualTheme, previewDark: Boolean, onSelect: (VisualTheme) -> Unit) {
     val colors = SpatialTheme.colors
     listOf(VisualTheme.VERDE, VisualTheme.MONO, VisualTheme.LIQUID_GLASS, VisualTheme.CANDY_BUBBLE).forEach { theme ->
         val selected = theme == selectedTheme
+        val localizedLabel = tr(theme.label)
+        val localizedSummary = tr(theme.summary)
+        val useLabel = stringResource(R.string.t_onboard_use_theme, localizedLabel)
+        val a11yDesc = stringResource(R.string.t_onboard_theme_desc, localizedLabel, localizedSummary)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -110,9 +150,13 @@ fun ThemeChoiceCards(selectedTheme: VisualTheme, previewDark: Boolean, onSelect:
                 )
                 .semantics(mergeDescendants = true) {
                     this.selected = selected
-                    contentDescription = "${theme.label} theme. ${theme.summary}"
+                    contentDescription = a11yDesc
                 }
-                .clickable(role = Role.RadioButton, onClickLabel = "Use ${theme.label}") { onSelect(theme) }
+                .candyPressable(
+                    onClick = { onSelect(theme) },
+                    onClickLabel = useLabel,
+                    role = Role.RadioButton
+                )
         ) {
             ThemePreview(theme, previewDark)
             if (selected) {

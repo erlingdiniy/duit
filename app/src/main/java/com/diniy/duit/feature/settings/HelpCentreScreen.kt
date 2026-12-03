@@ -17,8 +17,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.automirrored.rounded.EventNote
 import androidx.compose.material.icons.rounded.Calculate
-import androidx.compose.material.icons.rounded.EventNote
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Forum
@@ -84,7 +84,7 @@ internal val HelpTopics = listOf(
             "The money stays in that wallet, but it's protected so Safe to Spend won't count it."
     ),
     HelpTopic(
-        "Budgets & Commitments", Icons.Rounded.EventNote, CandyTone.Peach,
+        "Budgets & Commitments", Icons.AutoMirrored.Rounded.EventNote, CandyTone.Peach,
         "Planning → Budgets: set a limit for everything or one category, per month or salary cycle. You'll be warned at 80% and 100%. " +
             "Planning → Bills: add bills with due dates and repeats, plus PayLater plans and debts. Record a payment when you pay; a repeating bill then moves to its next date."
     ),

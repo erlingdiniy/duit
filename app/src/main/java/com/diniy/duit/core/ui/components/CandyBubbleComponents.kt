@@ -184,7 +184,8 @@ fun candyToneFor(token: com.diniy.duit.domain.model.PrismaticAccentToken): Candy
 fun Modifier.candyPressable(
     onClick: () -> Unit,
     onClickLabel: String? = null,
-    pressedScale: Float = 0.97f
+    pressedScale: Float = 0.97f,
+    role: Role = Role.Button
 ): Modifier = composed {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -208,7 +209,7 @@ fun Modifier.candyPressable(
         .clickable(
             interactionSource = interaction,
             indication = null,
-            role = Role.Button,
+            role = role,
             onClickLabel = onClickLabel
         ) {
             haptic(HapticFeedbackType.TextHandleMove)

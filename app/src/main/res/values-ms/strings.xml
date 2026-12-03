@@ -2231,5 +2231,23 @@
     <string name="ui_no_unpaid_bills">Tiada bil belum dibayar</string>
     <string name="ui_weekly_spending_chart">Carta perbelanjaan mingguan</string>
     <string name="ui_weekly_spending_chart_hidden">Carta perbelanjaan mingguan, disembunyikan untuk privasi</string>
+    <string name="t_onboard_pick_look">Pilih gaya dan bahasa. Tukar bila-bila masa di Tetapan.</string>
+    <string name="theme_mode_system">Ikut sistem</string>
+    <string name="theme_mode_light">Cerah</string>
+    <string name="theme_mode_dark">Gelap</string>
+    <string name="t_onboard_done">Selesai</string>
+    <string name="t_onboard_get_started">Mulakan</string>
+    <string name="t_onboard_continue">Teruskan</string>
+    <string name="t_onboard_slide_label">Slaid %1$d daripada %2$d</string>
+    <string name="t_onboard_use_theme">Guna %1$s</string>
+    <string name="t_onboard_theme_desc">Tema %1$s. %2$s</string>
+    <string name="setup_card_toggle_title">Tambah kad bank (pilihan)</string>
+    <string name="setup_card_toggle_body">Pautkan kad Debit atau Kredit terus sekarang, atau tambah kemudian di Dompet &amp; Kad.</string>
+    <string name="setup_card_last4">4 digit terakhir</string>
+    <string name="setup_card_last4_error">Masukkan 4 digit terakhir kad anda, atau matikan tetapan kad pilihan.</string>
+    <string name="setup_card_type_debit">Debit</string>
+    <string name="setup_card_type_credit">Kredit</string>
+    <string name="setup_privacy_consent_title">Diagnostik &amp; analitik pilihan</string>
+    <string name="setup_privacy_consent_body">Kedua-duanya dimatikan secara lalai. Rekod kewangan, baki, dan resit tidak pernah dihantar.</string>
     <string name="ui_x_due">%1$d perlu dibayar</string>
 </resources>

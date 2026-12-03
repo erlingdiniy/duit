@@ -28,8 +28,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.LocalCafe
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Payments
-import androidx.compose.material.icons.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -280,7 +280,7 @@ private fun LiquidGlassPrototypeScreen(
                         val (amount, tone) = pair
                         val icon = when (idx % 4) {
                             0 -> Icons.Rounded.Payments
-                            1 -> Icons.Rounded.ReceiptLong
+                            1 -> Icons.AutoMirrored.Rounded.ReceiptLong
                             2 -> Icons.Rounded.LocalCafe
                             else -> Icons.Rounded.Savings
                         }

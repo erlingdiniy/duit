@@ -10,8 +10,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -132,21 +130,21 @@ fun OnboardingScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (pagerState.currentPage > 0) {
+                    val prevLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_previous_page)
                     Box(
                         modifier = Modifier
-                            .size(44.dp)
+                            .size(48.dp)
                             .clip(RoundedCornerShape(14.dp))
                             .background(colors.floatingNavSurface)
                             .border(BorderStroke(1.5.dp, ink), RoundedCornerShape(14.dp))
-                            .clickable(
-                                role = Role.Button,
-                                onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_previous_page)
-                            ) {
-                                haptic(HapticFeedbackType.TextHandleMove)
-                                coroutineScope.launch {
-                                    goTo(pagerState.currentPage - 1)
-                                }
-                            },
+                            .candyPressable(
+                                onClick = {
+                                    coroutineScope.launch {
+                                        goTo(pagerState.currentPage - 1)
+                                    }
+                                },
+                                onClickLabel = prevLabel
+                            ),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
@@ -157,30 +155,28 @@ fun OnboardingScreen(
                         )
                     }
                 } else if (isReplayTour) {
+                    val closeLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_close_tour)
                     Box(
                         modifier = Modifier
-                            .size(44.dp)
+                            .size(48.dp)
                             .clip(RoundedCornerShape(14.dp))
                             .background(colors.floatingNavSurface)
                             .border(BorderStroke(1.5.dp, ink), RoundedCornerShape(14.dp))
-                            .clickable(
-                                role = Role.Button,
-                                onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_close_tour)
-                            ) {
-                                haptic(HapticFeedbackType.TextHandleMove)
-                                onFinishTour()
-                            },
+                            .candyPressable(
+                                onClick = onFinishTour,
+                                onClickLabel = closeLabel
+                            ),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
-                            contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_close_tour),
+                            contentDescription = closeLabel,
                             tint = colors.primaryText,
                             modifier = Modifier.size(20.dp)
                         )
                     }
                 } else {
-                    Spacer(Modifier.width(44.dp))
+                    Spacer(Modifier.width(48.dp))
                 }
 
                 // Title badge if replaying from settings
@@ -201,21 +197,27 @@ fun OnboardingScreen(
 
                 // Skip button
                 if (!isLastPage) {
+                    val skipLabel = if (isReplayTour) {
+                        androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_close_tour)
+                    } else {
+                        androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_skip_to_setup_80c4)
+                    }
                     Box(
                         modifier = Modifier
+                            .heightIn(min = 48.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .clickable(
-                                role = Role.Button,
-                                onClickLabel = if (isReplayTour) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_close_tour) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_skip_to_setup_80c4)
-                            ) {
-                                haptic(HapticFeedbackType.TextHandleMove)
-                                if (isReplayTour) {
-                                    onFinishTour()
-                                } else {
-                                    onProceedToSetup()
-                                }
-                            }
-                            .padding(horizontal = 12.dp, vertical = 8.dp)
+                            .candyPressable(
+                                onClick = {
+                                    if (isReplayTour) {
+                                        onFinishTour()
+                                    } else {
+                                        onProceedToSetup()
+                                    }
+                                },
+                                onClickLabel = skipLabel
+                            )
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = if (isReplayTour) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_close) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_skip_3da4),
@@ -226,7 +228,7 @@ fun OnboardingScreen(
                         )
                     }
                 } else {
-                    Spacer(Modifier.width(44.dp))
+                    Spacer(Modifier.width(48.dp))
                 }
             }
 
@@ -272,9 +274,9 @@ fun OnboardingScreen(
 
                 // Primary Action Button (Next / Get Started / Done)
                 val buttonText = when {
-                    isLastPage && isReplayTour -> "Done"
-                    isLastPage -> "Get Started"
-                    else -> "Continue"
+                    isLastPage && isReplayTour -> androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_onboard_done)
+                    isLastPage -> androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_onboard_get_started)
+                    else -> androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_onboard_continue)
                 }
 
                 val primaryShape = RoundedCornerShape(24.dp)
@@ -474,6 +476,7 @@ private fun OnboardingProgressIndicator(
     ) {
         repeat(totalPages) { index ->
             val isSelected = index == currentPage
+            val slideLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_onboard_slide_label, index + 1, totalPages)
             val dotWidth by animateDpAsState(
                 targetValue = if (isSelected) 24.dp else 8.dp,
                 animationSpec = if (reducedMotion) androidx.compose.animation.core.snap() else spring(dampingRatio = 0.8f, stiffness = 400f),
@@ -486,14 +489,12 @@ private fun OnboardingProgressIndicator(
                     .width(dotWidth)
                     .clip(CircleShape)
                     .background(if (isSelected) colors.coral else colors.secondaryText.copy(alpha = 0.4f))
-                    .clickable(
-                        role = Role.Button,
-                        onClickLabel = "Slide ${index + 1} of $totalPages"
-                    ) {
-                        onDotClick(index)
-                    }
+                    .candyPressable(
+                        onClick = { onDotClick(index) },
+                        onClickLabel = slideLabel
+                    )
                     .semantics {
-                        contentDescription = "Slide ${index + 1} of $totalPages"
+                        contentDescription = slideLabel
                     }
             )
         }

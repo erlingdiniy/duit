@@ -41,8 +41,8 @@ import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.LinkOff
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.PictureAsPdf
-import androidx.compose.material.icons.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -305,7 +305,7 @@ fun ReceiptVaultScreen(
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    CandyIconBlob(Icons.Rounded.ReceiptLong, CandyTone.Sunny, size = 56.dp, solid = true)
+                                    CandyIconBlob(Icons.AutoMirrored.Rounded.ReceiptLong, CandyTone.Sunny, size = 56.dp, solid = true)
                                     Text(
                                         text = if (state.allReceipts.isEmpty()) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_receipts_saved_4e36) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_matching_receipts_78f0),
                                         style = type.sectionHeading,

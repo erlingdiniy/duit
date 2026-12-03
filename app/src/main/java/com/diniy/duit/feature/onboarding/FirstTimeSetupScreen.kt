@@ -10,7 +10,7 @@ import android.os.Build
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -69,17 +69,22 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.diniy.duit.BuildConfig
 import com.diniy.duit.core.currency.MyrFormatter
 import com.diniy.duit.core.ui.components.CandyBubbleCard
 import com.diniy.duit.core.ui.components.CandyIconBlob
 import com.diniy.duit.core.ui.components.CandyTone
 import com.diniy.duit.core.ui.components.PrismaticBackground
 import com.diniy.duit.core.ui.components.PrismaticTextField
+import com.diniy.duit.core.ui.components.SpatialGlassPill
 import com.diniy.duit.core.ui.components.candyPressable
 import com.diniy.duit.core.ui.components.rememberDuitHaptic
+import com.diniy.duit.core.ui.motion.DuitExpandableVisibility
 import com.diniy.duit.core.ui.theme.SpatialTheme
+import com.diniy.duit.domain.cards.CardLedger
 import com.diniy.duit.domain.model.PrismaticAccentToken
 import com.diniy.duit.domain.model.WalletType
+import com.diniy.duit.feature.cards.MalaysianBankPresets
 import com.diniy.duit.feature.notifications.ObservePermissionRefreshOnResume
 import com.diniy.duit.feature.notifications.rememberNotificationPermissionRequester
 
@@ -118,6 +123,12 @@ fun FirstTimeSetupScreen(
     var notificationsEnabled by rememberSaveable { mutableStateOf(false) }
     var showFinancialOverview by rememberSaveable { mutableStateOf(true) }
     var trackCommission by rememberSaveable { mutableStateOf(false) }
+    var addStarterCard by rememberSaveable { mutableStateOf(false) }
+    var starterCardBank by rememberSaveable { mutableStateOf(MalaysianBankPresets.first().bank) }
+    var starterCardLast4 by rememberSaveable { mutableStateOf("") }
+    var starterCardIsCredit by rememberSaveable { mutableStateOf(false) }
+    var enableCrashReporting by rememberSaveable { mutableStateOf(false) }
+    var enableUsageAnalytics by rememberSaveable { mutableStateOf(false) }
 
     val permissionRequester = rememberNotificationPermissionRequester(
         hasOsPermission = hasOsNotificationPermission,
@@ -336,6 +347,59 @@ fun FirstTimeSetupScreen(
                             checked = trackCommission,
                             onCheckedChange = { trackCommission = it }
                         )
+                        ModuleToggleRow(
+                            title = stringResource(R.string.setup_card_toggle_title),
+                            body = stringResource(R.string.setup_card_toggle_body),
+                            checked = addStarterCard,
+                            onCheckedChange = {
+                                addStarterCard = it
+                                validationError = null
+                            }
+                        )
+                        DuitExpandableVisibility(visible = addStarterCard) {
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    MalaysianBankPresets.take(6).forEach { preset ->
+                                        SpatialGlassPill(
+                                            label = preset.bank,
+                                            selected = starterCardBank == preset.bank,
+                                            onClick = { starterCardBank = preset.bank }
+                                        )
+                                    }
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    SpatialGlassPill(
+                                        label = stringResource(R.string.setup_card_type_debit),
+                                        selected = !starterCardIsCredit,
+                                        onClick = { starterCardIsCredit = false },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    SpatialGlassPill(
+                                        label = stringResource(R.string.setup_card_type_credit),
+                                        selected = starterCardIsCredit,
+                                        onClick = { starterCardIsCredit = true },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                                PrismaticTextField(
+                                    value = starterCardLast4,
+                                    onValueChange = { raw ->
+                                        starterCardLast4 = raw.filter(Char::isDigit).take(4)
+                                        validationError = null
+                                    },
+                                    label = stringResource(R.string.setup_card_last4),
+                                    placeholder = "4812",
+                                    singleLine = true,
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Number,
+                                        imeAction = ImeAction.Done
+                                    )
+                                )
+                            }
+                        }
                         Text(
                             text = stringResource(R.string.setup_modules_footer),
                             style = typography.caption,
@@ -459,6 +523,32 @@ fun FirstTimeSetupScreen(
                                 )
                             }
                         }
+
+                        if (BuildConfig.PUBLIC_EDITION) {
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                text = stringResource(R.string.setup_privacy_consent_title),
+                                style = typography.cardTitle.copy(fontSize = 14.sp),
+                                color = colors.primaryText
+                            )
+                            Text(
+                                text = stringResource(R.string.setup_privacy_consent_body),
+                                style = typography.caption,
+                                color = colors.secondaryText
+                            )
+                            ModuleToggleRow(
+                                title = stringResource(R.string.pr_crash_toggle_title),
+                                body = stringResource(R.string.pr_crash_toggle_desc),
+                                checked = enableCrashReporting,
+                                onCheckedChange = { enableCrashReporting = it }
+                            )
+                            ModuleToggleRow(
+                                title = stringResource(R.string.pr_analytics_toggle_title),
+                                body = stringResource(R.string.pr_analytics_toggle_desc),
+                                checked = enableUsageAnalytics,
+                                onCheckedChange = { enableUsageAnalytics = it }
+                            )
+                        }
                     }
                 }
 
@@ -469,6 +559,7 @@ fun FirstTimeSetupScreen(
             val finishLabel = stringResource(R.string.setup_finish)
             val nameRequired = stringResource(R.string.setup_error_name)
             val amountInvalid = stringResource(R.string.setup_error_amount)
+            val cardInvalid = stringResource(R.string.setup_card_last4_error)
             val primaryShape = RoundedCornerShape(24.dp)
             Box(
                 modifier = Modifier
@@ -497,6 +588,16 @@ fun FirstTimeSetupScreen(
                                     return@candyPressable
                                 }
                             }
+                            val resolvedLast4 = if (addStarterCard) {
+                                val cleaned = starterCardLast4.trim()
+                                if (!CardLedger.isValidLast4(cleaned)) {
+                                    validationError = cardInvalid
+                                    return@candyPressable
+                                }
+                                cleaned
+                            } else {
+                                null
+                            }
                             haptic(HapticFeedbackType.TextHandleMove)
                             onCompleteSetup(
                                 trimmedName,
@@ -506,7 +607,12 @@ fun FirstTimeSetupScreen(
                                 PrismaticAccentToken.AQUA,
                                 OnboardingModuleChoice(
                                     showFinancialOverview = showFinancialOverview,
-                                    trackCommission = trackCommission
+                                    trackCommission = trackCommission,
+                                    starterCardBankName = if (resolvedLast4 != null) starterCardBank else null,
+                                    starterCardLast4 = resolvedLast4,
+                                    starterCardIsCredit = starterCardIsCredit,
+                                    enableCrashReporting = if (BuildConfig.PUBLIC_EDITION) enableCrashReporting else false,
+                                    enableUsageAnalytics = if (BuildConfig.PUBLIC_EDITION) enableUsageAnalytics else false
                                 )
                             )
                         },
@@ -559,7 +665,12 @@ fun FirstTimeSetupScreen(
 /** Modules a new user chose during setup. Applied once to existing settings; changeable later in Settings. */
 data class OnboardingModuleChoice(
     val showFinancialOverview: Boolean,
-    val trackCommission: Boolean
+    val trackCommission: Boolean,
+    val starterCardBankName: String? = null,
+    val starterCardLast4: String? = null,
+    val starterCardIsCredit: Boolean = false,
+    val enableCrashReporting: Boolean = false,
+    val enableUsageAnalytics: Boolean = false
 )
 
 @Composable

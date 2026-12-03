@@ -12,8 +12,8 @@ import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Payments
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.PieChart
-import androidx.compose.material.icons.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.SwapHoriz
@@ -65,7 +65,7 @@ object OnboardingContent {
             id = 2,
             title = "Know where it goes",
             subtitle = "Track your money across all accounts",
-            heroIcon = Icons.Rounded.ReceiptLong,
+            heroIcon = Icons.AutoMirrored.Rounded.ReceiptLong,
             heroTone = CandyTone.Coral,
             items = listOf(
                 OnboardingSlideItem(
@@ -216,7 +216,7 @@ object FeatureGuideContent {
         FeatureGuideSection(
             id = 3,
             title = "Income, Expenses & Transfers",
-            icon = Icons.Rounded.ReceiptLong,
+            icon = Icons.AutoMirrored.Rounded.ReceiptLong,
             tone = CandyTone.Sunny,
             whatItDoes = "Records money going out, coming in and moving between your wallets, with a category and an optional note.",
             whyItIsUseful = "Keeps your ledger accurate. Transfers shift money between accounts without altering net income or expense totals.",
