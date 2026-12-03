@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>duit. companion</title>
+<style>
+  :root { --bg:#f4f6f1; --card:#fff; --ink:#17201a; --muted:#5b665e; --line:#dde3da; --accent:#1f6b45; --in:#1f6b45; --out:#a23a2a; --r:16px; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f1411; --card:#18201b; --ink:#e8efe9; --muted:#9aa79e; --line:#2a352e; --accent:#6fcf97; --in:#6fcf97; --out:#ef8a7a; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:1080px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:1.5rem; margin:0 0 4px; } h2 { font-size:1.1rem; margin:0 0 12px; }
+  p.lead { color:var(--muted); margin:0 0 20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:20px; margin-bottom:16px; }
+  label { display:block; font-weight:600; margin:12px 0 4px; }
+  input[type=password], input[type=search], select { width:100%; max-width:420px; min-height:44px; padding:8px 12px; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--ink); font:inherit; }
+  input[type=file] { min-height:44px; max-width:100%; }
+  button { min-height:44px; padding:8px 18px; border-radius:10px; border:1px solid var(--accent); background:var(--accent); color:var(--card); font:inherit; font-weight:600; cursor:pointer; }
+  button.ghost { background:transparent; color:var(--accent); }
+  button:focus-visible, input:focus-visible, select:focus-visible, [role=tab]:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-top:16px; }
+  .err { color:var(--out); font-weight:600; min-height:1.5em; margin:8px 0 0; }
+  .note { color:var(--muted); font-size:.9rem; }
+  [role=tablist] { display:flex; gap:4px; flex-wrap:wrap; border-bottom:1px solid var(--line); margin-bottom:16px; }
+  [role=tab] { background:none; border:none; border-bottom:3px solid transparent; border-radius:0; color:var(--muted); padding:8px 14px; }
+  [role=tab][aria-selected=true] { color:var(--ink); border-bottom-color:var(--accent); }
+  .big { font-size:2rem; font-weight:700; font-variant-numeric:tabular-nums; }
+  .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  td.num, th.num { text-align:right; white-space:nowrap; }
+  .in { color:var(--in); } .out { color:var(--out); }
+  .bar { height:8px; border-radius:4px; background:var(--accent); min-width:2px; }
+  .scroll { overflow-x:auto; }
+  [hidden] { display:none !important; }
+  @media (max-width:560px) { .hide-sm { display:none; } .big { font-size:1.6rem; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>duit. companion</h1>
+  <p class="lead">Read-only view of an encrypted duit. backup, on this computer only. Nothing is uploaded or saved.</p>
+
+  <section class="card" id="open-card" aria-labelledby="open-h">
+    <h2 id="open-h">Open a backup</h2>
+    <form id="open-form">
+      <label for="file">Backup file (.duitbackup)</label>
+      <input id="file" type="file" accept=".duitbackup,application/json" required>
+      <label for="pw">Backup password</label>
+      <input id="pw" type="password" autocomplete="off" required>
+      <div class="row"><button type="submit" id="open-btn">Open</button><span id="busy" class="note" role="status" aria-live="polite"></span></div>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+    <p class="note">Make the file in duit.: Settings → Backup &amp; Data → Create encrypted backup. Opening takes a few seconds because the password check is deliberately slow.</p>
+  </section>
+
+  <section id="app" hidden>
+    <div class="row" style="justify-content:space-between;margin:0 0 12px">
+      <span class="note" id="meta"></span>
+      <button class="ghost" id="close-btn" type="button">Close backup</button>
+    </div>
+    <div role="tablist" aria-label="Views">
+      <button role="tab" id="t-overview" aria-controls="p-overview" aria-selected="true">Overview</button>
+      <button role="tab" id="t-tx" aria-controls="p-tx" aria-selected="false" tabindex="-1">Transactions</button>
+      <button role="tab" id="t-wallets" aria-controls="p-wallets" aria-selected="false" tabindex="-1">Wallets</button>
+      <button role="tab" id="t-reports" aria-controls="p-reports" aria-selected="false" tabindex="-1">Reports</button>
+    </div>
+
+    <div role="tabpanel" id="p-overview" aria-labelledby="t-overview">
+      <div class="grid">
+        <div class="card"><div class="note">Total balance</div><div class="big" id="total"></div></div>
+        <div class="card"><div class="note" id="m-label">This month</div><div><span class="in" id="m-in"></span> in</div><div><span class="out" id="m-out"></span> out</div></div>
+      </div>
+      <div class="card"><h2>Latest transactions</h2><div class="scroll"><table id="latest"></table></div></div>
+    </div>
+
+    <div role="tabpanel" id="p-tx" aria-labelledby="t-tx" hidden>
+      <div class="card">
+        <label for="q">Search</label><input id="q" type="search" placeholder="Title, category or wallet">
+        <label for="type">Type</label>
+        <select id="type"><option value="">All</option><option value="EXPENSE">Expense</option><option value="INCOME">Income</option><option value="TRANSFER">Transfer</option></select>
+        <p class="note" id="tx-count" role="status" aria-live="polite"></p>
+        <div class="scroll"><table id="tx"></table></div>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="p-wallets" aria-labelledby="t-wallets" hidden>
+      <div class="card"><div class="scroll"><table id="wallets"></table></div></div>
+    </div>
+
+    <div role="tabpanel" id="p-reports" aria-labelledby="t-reports" hidden>
+      <div class="card">
+        <label for="month">Month</label><select id="month"></select>
+        <div class="grid" style="margin-top:12px">
+          <div><div class="note">Income</div><div class="big in" id="r-in"></div></div>
+          <div><div class="note">Spending</div><div class="big out" id="r-out"></div></div>
+          <div><div class="note">Net</div><div class="big" id="r-net"></div></div>
+        </div>
+        <h2 style="margin-top:20px">Spending by category</h2>
+        <div class="scroll"><table id="cats"></table></div>
+        <p class="note">Transfers between your own wallets are not counted as income or spending.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="duit-core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
