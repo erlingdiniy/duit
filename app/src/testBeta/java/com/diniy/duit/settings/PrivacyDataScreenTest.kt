@@ -36,8 +36,9 @@ class PrivacyDataScreenTest {
     val compose = createEmptyComposeRule()
 
     private val headings = listOf(
-        "Where your data lives", "Backup & restore", "PIN & fingerprint", "When you send feedback",
-        "Update checks", "Developer broadcasts", "Supporting duit.", "Managing & deleting your data"
+        "Where your data lives", "Backup, Sync & Shared Spaces", "PIN & fingerprint",
+        "Feedback, Ideas & Roadmap", "Update checks", "Developer broadcasts",
+        "Supporting duit.", "Managing & deleting your data"
     )
 
     @Test
