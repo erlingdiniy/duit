@@ -65,6 +65,9 @@ data class DevCenterUiState(
     val feedbackSearchQuery: String = "",
     val feedbackCategoryFilter: String = "All",
     val feedbackStatusFilter: FeedbackTriageStatus? = null,
+    val feedbackShowArchived: Boolean = false,
+    val community: DevCommunityState = DevCommunityState(),
+    val performance: DevPerformanceState = DevPerformanceState(),
     val feedbackPriorityFilter: FeedbackPriority? = null,
     val feedbackUnreadOnly: Boolean = false,
     val feedbackSortOrder: FeedbackSortOrder = FeedbackSortOrder.NEWEST,
@@ -131,10 +134,11 @@ data class DevCenterUiState(
             statusFilter = feedbackStatusFilter,
             priorityFilter = feedbackPriorityFilter,
             unreadOnly = feedbackUnreadOnly,
-            sortOrder = feedbackSortOrder
+            sortOrder = feedbackSortOrder,
+            showArchived = feedbackShowArchived
         )
 
-    val unreadFeedbackCount: Int get() = triagedFeedback.count { it.isUnread }
+    val unreadFeedbackCount: Int get() = triagedFeedback.count { it.isUnread && !it.triage.archived }
     val openBugReportCount: Int get() = triagedFeedback.count { it.isOpenBug }
 
     val tokenExpirationNotice: String?
@@ -443,6 +447,7 @@ class DevCenterViewModel(
         syncIso: String
     ) {
         val client = backendClient ?: return
+        loadCommunity() // pending-review count for Overview and More
         val dateRange = _uiState.value.analyticsDateRange
         val selectedRepo = _uiState.value.selectedGitHubRepo
         try {
@@ -1481,6 +1486,95 @@ class DevCenterViewModel(
         _uiState.update { it.copy(feedbackStatusFilter = status) }
     }
 
+    // --- Developer Center 4.0: community + performance (owner backend only; no local fallback data) ---
+    fun loadCommunity() {
+        authManager.recordUserActivity()
+        val client = backendClient
+        if (client == null || !_uiState.value.vault.isBackendEnrolled) {
+            _uiState.update { it.copy(community = it.community.copy(error = "Connect Mission Control in Settings first.", loadedOnce = true)) }
+            return
+        }
+        _uiState.update { it.copy(community = it.community.copy(isLoading = true, error = null)) }
+        scope.launch {
+            runCatching { client.fetchFeatureRequests() to client.fetchRoadmap() }
+                .onSuccess { (req, roadmap) ->
+                    _uiState.update {
+                        it.copy(community = DevCommunityState(requests = req.first, pendingReview = req.second, roadmap = roadmap, loadedOnce = true))
+                    }
+                }
+                .onFailure { err ->
+                    _uiState.update {
+                        it.copy(community = it.community.copy(isLoading = false, loadedOnce = true, error = DevCenterRedactor.redact(err.message)))
+                    }
+                }
+        }
+    }
+
+    private fun communityMutation(label: String, block: suspend (DevBackendClient) -> Unit) {
+        authManager.recordUserActivity()
+        val client = backendClient ?: return
+        _uiState.update { it.copy(community = it.community.copy(isLoading = true, error = null)) }
+        scope.launch {
+            runCatching { block(client) }
+                .onSuccess {
+                    _uiState.update { it.copy(statusBanner = label) }
+                    loadCommunity()
+                }
+                .onFailure { err ->
+                    _uiState.update {
+                        it.copy(community = it.community.copy(isLoading = false, error = DevCenterRedactor.redact(err.message)))
+                    }
+                }
+        }
+    }
+
+    fun moderateRequest(id: String, status: String? = null, plannedVersion: String? = null, mergeInto: String? = null) =
+        communityMutation("Feature request updated.") { client ->
+            val body = org.json.JSONObject()
+            if (mergeInto != null) { body.put("status", "merged"); body.put("mergedInto", mergeInto) }
+            status?.let { body.put("status", it) }
+            plannedVersion?.let { body.put("plannedVersion", it) }
+            client.patchFeatureRequest(id, body)
+        }
+
+    fun saveRoadmapItem(id: String?, title: String, description: String, stage: String, plannedVersion: String, targetDate: String, visible: Boolean, requestId: String) =
+        communityMutation(if (id == null) "Roadmap item added." else "Roadmap item saved.") { client ->
+            client.upsertRoadmap(
+                id,
+                org.json.JSONObject().apply {
+                    put("title", title); put("description", description); put("stage", stage)
+                    put("plannedVersion", plannedVersion); put("targetDate", targetDate)
+                    put("visible", visible); put("requestId", requestId)
+                }
+            )
+        }
+
+    fun deleteRoadmapItem(id: String) = communityMutation("Roadmap item deleted.") { it.deleteRoadmap(id) }
+
+    fun loadPerformance() {
+        authManager.recordUserActivity()
+        val client = backendClient
+        if (client == null || !_uiState.value.vault.isBackendEnrolled) {
+            _uiState.update { it.copy(performance = it.performance.copy(error = "Connect Mission Control in Settings first.", loadedOnce = true)) }
+            return
+        }
+        _uiState.update { it.copy(performance = it.performance.copy(isLoading = true, error = null)) }
+        scope.launch {
+            runCatching { client.fetchPerformance(_uiState.value.analyticsDateRange.days) }
+                .onSuccess { perf -> _uiState.update { it.copy(performance = perf) } }
+                .onFailure { err ->
+                    _uiState.update {
+                        it.copy(performance = it.performance.copy(isLoading = false, loadedOnce = true, error = DevCenterRedactor.redact(err.message)))
+                    }
+                }
+        }
+    }
+
+    fun setFeedbackShowArchived(show: Boolean) {
+        authManager.recordUserActivity()
+        _uiState.update { it.copy(feedbackShowArchived = show) }
+    }
+
     fun updateFeedbackPriorityFilter(priority: FeedbackPriority?) {
         authManager.recordUserActivity()
         _uiState.update { it.copy(feedbackPriorityFilter = priority) }
@@ -1502,7 +1596,8 @@ class DevCenterViewModel(
         priority: FeedbackPriority = item.triage.priority,
         status: FeedbackTriageStatus = item.triage.status,
         notes: String = item.triage.notes,
-        syncToSheetIfPermitted: Boolean = false
+        syncToSheetIfPermitted: Boolean = false,
+        archived: Boolean = item.triage.archived
     ) {
         authManager.recordUserActivity()
         val nowIso = isoUtcNow(nowMs())
@@ -1511,7 +1606,8 @@ class DevCenterViewModel(
             priority = priority,
             status = status,
             notes = notes.take(600),
-            updatedAtIso = nowIso
+            updatedAtIso = nowIso,
+            archived = archived
         )
         scope.launch {
             vault.saveFeedbackTriage(updated)
@@ -1524,7 +1620,8 @@ class DevCenterViewModel(
                         isUnread = !isRead,
                         priority = priority,
                         status = status,
-                        developerNotes = notes.take(600)
+                        developerNotes = notes.take(600),
+                        archived = archived
                     )
                 }.onSuccess {
                     note = "Synced triage (${status.label}, ${priority.label}) to Mission Control."
@@ -1591,7 +1688,7 @@ class DevCenterViewModel(
                         vault.saveFeedbackTriage(
                             item.triage.copy(
                                 isRead = true,
-                                status = if (item.triage.status == FeedbackTriageStatus.PENDING) FeedbackTriageStatus.IN_PROGRESS else item.triage.status,
+                                status = if (item.triage.status == FeedbackTriageStatus.NEW) FeedbackTriageStatus.REVIEWING else item.triage.status,
                                 linkedIssueNumber = issueNum.takeIf { it > 0 },
                                 linkedIssueUrl = issueUrl.takeIf { it.isNotBlank() },
                                 updatedAtIso = isoUtcNow(nowMs())
@@ -1621,7 +1718,7 @@ class DevCenterViewModel(
                 vault.saveFeedbackTriage(
                     item.triage.copy(
                         isRead = true,
-                        status = if (item.triage.status == FeedbackTriageStatus.PENDING) FeedbackTriageStatus.IN_PROGRESS else item.triage.status,
+                        status = if (item.triage.status == FeedbackTriageStatus.NEW) FeedbackTriageStatus.REVIEWING else item.triage.status,
                         linkedIssueNumber = created.number,
                         linkedIssueUrl = created.htmlUrl,
                         updatedAtIso = isoUtcNow(nowMs())

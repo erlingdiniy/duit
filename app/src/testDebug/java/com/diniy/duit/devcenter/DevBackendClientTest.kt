@@ -242,7 +242,7 @@ class DevBackendClientTest {
                             .put("killSwitches", JSONObject().put("customBroadcastsEnabled", true).put("releaseNotificationsEnabled", true))
                             .toString()
                     )
-                    url.endsWith("/v1/admin/feedback") -> DevHttpResponse(
+                    url.contains("/v1/admin/feedback?") -> DevHttpResponse(
                         200,
                         """{"items":[{"id":"fb_1","category":"Bug Report","message":"Widget text clipped","contactEmail":"u@x.dev","appVersion":"1.3.0","status":"pending","priority":"high","isUnread":true,"createdAt":$now}],"summary":{"unreadCount":1,"openBugCount":1,"openFeatureCount":0,"spamCount":0}}"""
                     )

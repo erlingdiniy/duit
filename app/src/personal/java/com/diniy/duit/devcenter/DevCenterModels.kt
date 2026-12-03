@@ -14,7 +14,10 @@ enum class DevCenterSection(val label: String) {
     GITHUB("GitHub"),
     INFRASTRUCTURE("Infrastructure"),
     AUDIT_LOGS("Audit Logs"),
-    SETTINGS("Settings")
+    SETTINGS("Settings"),
+    COMMUNITY("Community"),
+    PERFORMANCE("Performance"),
+    SECURITY("Security Center")
 }
 
 enum class AnalyticsDateRange(val days: Int, val label: String, val startDate: String) {
@@ -73,8 +76,20 @@ data class AnalyticsDashboardSnapshot(
     val crashesByDevice: List<AnalyticsRankedItem> = emptyList(),
     val quotaHourlyRemaining: Int? = null,
     val quotaDailyRemaining: Int? = null,
-    val isCached: Boolean = false
+    val isCached: Boolean = false,
+    /** False when GA4 did not return rolling DAU/WAU/MAU; the UI shows a dash, never 0. */
+    val activeCountsAvailable: Boolean = true,
+    /** Week-1 cohort retention from GA4; null = not enough data yet. */
+    val retentionWeek1Percent: Double? = null,
+    val languages: List<AnalyticsRankedItem> = emptyList(),
+    val newVsReturning: List<AnalyticsRankedItem> = emptyList(),
+    /** Users per feature (privacy-safe feature names only) and share of active users. */
+    val featureAdoption: List<FeatureAdoptionRow> = emptyList(),
+    /** fresh | stale | sync_error | never_synced, from the Worker. Blank for direct GA4 reads. */
+    val freshnessStatus: String = ""
 )
+
+data class FeatureAdoptionRow(val feature: String, val users: Long, val events: Long, val percentOfActive: Double?)
 
 sealed interface AnalyticsSourceState {
     data object Loading : AnalyticsSourceState

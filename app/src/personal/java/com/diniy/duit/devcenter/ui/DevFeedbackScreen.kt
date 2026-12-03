@@ -131,14 +131,15 @@ fun DevFeedbackScreen(
             item = detailItem,
             uiState = uiState,
             onDismiss = { selectedItemId = null },
-            onSaveTriage = { read, prio, status, notes, syncSheet ->
+            onSaveTriage = { read, prio, status, notes, syncSheet, archived ->
                 viewModel.updateFeedbackTriage(
                     item = detailItem,
                     isRead = read,
                     priority = prio,
                     status = status,
                     notes = notes,
-                    syncToSheetIfPermitted = syncSheet
+                    syncToSheetIfPermitted = syncSheet,
+                    archived = archived
                 )
             },
             onCreateIssue = { viewModel.createGitHubIssueFromFeedback(detailItem) },
@@ -235,7 +236,7 @@ fun DevFeedbackScreen(
                             DevMetricTile(
                                 title = "Open Bugs",
                                 value = uiState.openBugReportCount.toString(),
-                                sub = "$dupCount similar, ${uiState.spamFeedbackCount} spam",
+                                sub = "$dupCount similar, ${uiState.spamFeedbackCount} rejected",
                                 accentTint = if (uiState.openBugReportCount > 0) tokens.dangerTint else tokens.healthyTint,
                                 icon = Icons.Rounded.BugReport,
                                 modifier = Modifier.weight(1f).fillMaxHeight()
@@ -344,6 +345,21 @@ fun DevFeedbackScreen(
                                         labelOf = { it?.label ?: "All Status" },
                                         onSelect = viewModel::updateFeedbackStatusFilter
                                     )
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(min = 48.dp)
+                                            .toggleable(
+                                                value = uiState.feedbackShowArchived,
+                                                role = Role.Switch,
+                                                onValueChange = viewModel::setFeedbackShowArchived
+                                            ),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text("Show archive", style = MaterialTheme.typography.bodyMedium, color = colors.primaryText)
+                                        Switch(checked = uiState.feedbackShowArchived, onCheckedChange = null)
+                                    }
                                     Spacer(Modifier.height(6.dp))
                                     Text("Sort By", style = MaterialTheme.typography.labelLarge, color = colors.secondaryText)
                                     Spacer(Modifier.height(4.dp))
@@ -495,7 +511,8 @@ private fun FeedbackDetailDialog(
         priority: FeedbackPriority,
         status: FeedbackTriageStatus,
         notes: String,
-        syncSheet: Boolean
+        syncSheet: Boolean,
+        archived: Boolean
     ) -> Unit,
     onCreateIssue: () -> Unit,
     onOpenLinkedIssue: (String) -> Unit,
@@ -507,6 +524,7 @@ private fun FeedbackDetailDialog(
     var priority by remember(item.entry.id, triage.priority) { mutableStateOf(triage.priority) }
     var status by remember(item.entry.id, triage.status) { mutableStateOf(triage.status) }
     var notes by remember(item.entry.id, triage.notes) { mutableStateOf(triage.notes) }
+    var archived by remember(item.entry.id, triage.archived) { mutableStateOf(triage.archived) }
     val canSyncSheet = entry.sheetRowNumber != null &&
         uiState.vault.feedbackSheetId.isNotBlank() &&
         DevCenterAnalyticsOAuth.SHEETS_READWRITE_SCOPE in uiState.vault.googleGrantedScopes
@@ -549,10 +567,21 @@ private fun FeedbackDetailDialog(
                     labelOf = { it.label },
                     onSelect = { status = it }
                 )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .toggleable(value = archived, role = Role.Switch, onValueChange = { archived = it }),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Archived", style = MaterialTheme.typography.bodySmall)
+                    Switch(checked = archived, onCheckedChange = null)
+                }
                 PrismaticTextField(
                     value = notes,
                     onValueChange = { notes = it.take(600) },
-                    label = "Developer Notes",
+                    label = "Owner notes (private)",
                     placeholder = "Repro status, root cause, target release",
                     singleLine = false
                 )
@@ -607,7 +636,7 @@ private fun FeedbackDetailDialog(
         confirmButton = {
             TextButton(
                 onClick = {
-                    onSaveTriage(isRead, priority, status, notes, syncSheet)
+                    onSaveTriage(isRead, priority, status, notes, syncSheet, archived)
                     onDismiss()
                 },
                 modifier = Modifier.heightIn(min = 48.dp)
@@ -619,7 +648,7 @@ private fun FeedbackDetailDialog(
             TextButton(
                 onClick = {
                     isRead = !item.triage.isRead
-                    onSaveTriage(isRead, priority, status, notes, false)
+                    onSaveTriage(isRead, priority, status, notes, false, archived)
                     onDismiss()
                 },
                 modifier = Modifier.heightIn(min = 48.dp)

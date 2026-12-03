@@ -365,7 +365,7 @@ class DevBackendClient(
     }
 
     suspend fun fetchFeedback(): BackendFeedbackLoadResult {
-        val json = authorizedRequest("GET", "/v1/admin/feedback")
+        val json = authorizedRequest("GET", "/v1/admin/feedback?archived=all")
         val itemsArr = json.optJSONArray("items") ?: JSONArray()
         val summaryObj = json.optJSONObject("summary")
         val entries = mutableListOf<FeedbackEntry>()
@@ -395,7 +395,9 @@ class DevBackendClient(
                 notes = o.optString("developerNotes"),
                 linkedIssueNumber = o.takeIf { it.has("githubIssueNumber") && !it.isNull("githubIssueNumber") }?.optInt("githubIssueNumber"),
                 linkedIssueUrl = o.optString("githubIssueUrl").takeIf { it.isNotBlank() },
-                updatedAtIso = isoUtc(updatedMs)
+                updatedAtIso = isoUtc(updatedMs),
+                archived = o.optBoolean("archived", false),
+                duplicateOf = o.optString("duplicateOf")
             )
         }
         return BackendFeedbackLoadResult(
@@ -415,12 +417,14 @@ class DevBackendClient(
         isUnread: Boolean,
         priority: FeedbackPriority,
         status: FeedbackTriageStatus,
-        developerNotes: String
+        developerNotes: String,
+        archived: Boolean = false
     ) {
         val body = JSONObject().apply {
             put("isUnread", isUnread)
             put("priority", priorityToBackend(priority))
             put("status", status.apiValue)
+            put("archived", archived)
             put("developerNotes", developerNotes.take(1000))
         }
         authorizedRequest("PATCH", "/v1/admin/feedback/$feedbackId", body)
@@ -794,6 +798,28 @@ class DevBackendClient(
         )
     }
 
+    // --- Developer Center 4.0: community moderation, roadmap, performance ---
+    suspend fun fetchFeatureRequests(): Pair<List<FeatureRequestItem>, Int> =
+        DevCommunityParser.requests(authorizedRequest("GET", "/v1/admin/requests"))
+
+    suspend fun patchFeatureRequest(id: String, patch: JSONObject) {
+        authorizedRequest("PATCH", "/v1/admin/requests/${java.net.URLEncoder.encode(id, "UTF-8")}", patch)
+    }
+
+    suspend fun fetchRoadmap(): List<RoadmapItem> = DevCommunityParser.roadmap(authorizedRequest("GET", "/v1/admin/roadmap"))
+
+    suspend fun upsertRoadmap(id: String?, body: JSONObject) {
+        if (id.isNullOrBlank()) authorizedRequest("POST", "/v1/admin/roadmap", body)
+        else authorizedRequest("PATCH", "/v1/admin/roadmap/${java.net.URLEncoder.encode(id, "UTF-8")}", body)
+    }
+
+    suspend fun deleteRoadmap(id: String) {
+        authorizedRequest("DELETE", "/v1/admin/roadmap/${java.net.URLEncoder.encode(id, "UTF-8")}")
+    }
+
+    suspend fun fetchPerformance(windowDays: Int): DevPerformanceState =
+        DevCommunityParser.performance(authorizedRequest("GET", "/v1/admin/performance?window=$windowDays"))
+
     suspend fun fetchAuditLogs(): List<AuditLogEntry> {
         val json = authorizedRequest("GET", "/v1/admin/audit-logs")
         return parseAuditArray(json.optJSONArray("items") ?: JSONArray())
@@ -903,9 +929,28 @@ class DevBackendClient(
                 )
             }
         }
-        val dau = p.optLong("dau", 0L)
-        val wau = p.optLong("wau", 0L)
-        val mau = p.optLong("mau", activeUsers)
+        // Worker 4.0 sends null when GA4 did not answer; older snapshots used the window total for MAU.
+        val activeCountsAvailable = !p.isNull("dau") && !p.isNull("mau") && p.has("dau")
+        val dau = if (activeCountsAvailable) p.optLong("dau", 0L) else 0L
+        val wau = if (activeCountsAvailable) p.optLong("wau", 0L) else 0L
+        val mau = if (activeCountsAvailable) p.optLong("mau", activeUsers) else 0L
+        val retentionObj = p.optJSONObject("retention")
+        val week1 = retentionObj?.optJSONArray("weeks")?.optJSONObject(0)
+            ?.takeIf { it.has("percent") }?.optDouble("percent")
+        val adoption = buildList {
+            val arr = p.optJSONArray("featureAdoption") ?: JSONArray()
+            for (i in 0 until arr.length()) {
+                val r = arr.optJSONObject(i) ?: continue
+                add(
+                    FeatureAdoptionRow(
+                        feature = r.optString("feature"),
+                        users = r.optLong("users"),
+                        events = r.optLong("events"),
+                        percentOfActive = r.takeIf { it.has("percentOfActive") && !it.isNull("percentOfActive") }?.optDouble("percentOfActive")
+                    )
+                )
+            }
+        }
         val returningUsers = p.optLong("returningUsers", (activeUsers - newUsers).coerceAtLeast(0L))
         val exc = p.optJSONObject("exceptions")
         val breakdownArr = exc?.optJSONArray("breakdown") ?: JSONArray()
@@ -927,7 +972,8 @@ class DevBackendClient(
                 dateRange = dateRange,
                 activeUsers = activeUsers,
                 newUsers = newUsers,
-                returningRatePercent = p.optDouble("retentionRatePercent", 0.0).toInt(),
+                // "Returning" is the share of active users who are not new; real retention is the cohort value.
+                returningRatePercent = if (activeUsers > 0L) ((returningUsers * 100L) / activeUsers).toInt() else 0,
                 avgEngagementSeconds = p.optLong("avgEngagementSeconds", 0L),
                 growthTrend = growthSeries,
                 popularFeatures = parseRankedCountList(p.optJSONArray("features")),
@@ -956,7 +1002,17 @@ class DevBackendClient(
                 crashesByOsVersion = crashesByOs,
                 quotaHourlyRemaining = p.takeIf { it.has("quotaRemainingTokensPerHour") && !it.isNull("quotaRemainingTokensPerHour") }?.optInt("quotaRemainingTokensPerHour"),
                 quotaDailyRemaining = p.takeIf { it.has("quotaRemainingTokensPerDay") && !it.isNull("quotaRemainingTokensPerDay") }?.optInt("quotaRemainingTokensPerDay"),
-                isCached = false
+                isCached = false,
+                activeCountsAvailable = activeCountsAvailable,
+                retentionWeek1Percent = week1,
+                languages = parseRankedCountList(p.optJSONArray("languages")),
+                newVsReturning = parseRankedCountList(p.optJSONArray("newVsReturning")),
+                featureAdoption = adoption,
+                freshnessStatus = when {
+                    syncedMs <= 0L -> ""
+                    nowMs() - syncedMs > 26L * 3_600_000L -> "stale"
+                    else -> "fresh"
+                }
             )
         )
     }

@@ -125,6 +125,12 @@ fun DevOverviewScreen(
                     if (gaReady?.isCached == true) {
                         DevToneBadge(label = "Cached", tone = "cached")
                     }
+                    if (gaReady?.freshnessStatus == "stale") {
+                        DevToneBadge(label = "Analytics stale", tone = "warning")
+                    }
+                    if (uiState.community.pendingReview > 0) {
+                        DevToneBadge(label = "${uiState.community.pendingReview} requests to review", tone = "planned")
+                    }
                 }
                 Spacer(Modifier.height(6.dp))
                 DevKeyValueRow(
@@ -169,7 +175,7 @@ fun DevOverviewScreen(
                 DevMetricTile(
                     title = "Observed Users",
                     value = gaReady?.totalUsers?.toString() ?: "—",
-                    sub = gaReady?.let { "DAU ${it.dau}, WAU ${it.wau}" } ?: "Opted-in telemetry",
+                    sub = gaReady?.takeIf { it.activeCountsAvailable }?.let { "DAU ${it.dau}, WAU ${it.wau}" } ?: "Opted-in telemetry",
                     icon = Icons.Rounded.People,
                     modifier = Modifier
                         .weight(1f)

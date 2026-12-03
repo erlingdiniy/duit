@@ -14,6 +14,8 @@ object UsageAnalytics {
 
     fun logFeatureUsed(feature: AnalyticsFeature, nowMs: Long = 0L) = Unit
 
+    fun logStartup(durationMs: Long) = Unit
+
     fun logOnboardingCompleted(skipped: Boolean) = Unit
 
     fun logUpdatePromptAction(result: String) = Unit

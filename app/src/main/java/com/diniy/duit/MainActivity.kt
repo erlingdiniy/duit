@@ -93,6 +93,16 @@ class MainActivity : FragmentActivity() {
             }
         }
 
+        if (savedInstanceState == null && !startupReported) {
+            startupReported = true
+            // Process start to the first frame after setContent; sent only as a fast/ok/slow bucket with consent.
+            window.decorView.post {
+                com.diniy.duit.analytics.UsageAnalytics.logStartup(
+                    android.os.SystemClock.uptimeMillis() - android.os.Process.getStartUptimeMillis()
+                )
+            }
+        }
+
         setContent {
             val appSettings by container.userPreferencesRepository
                 .observeAppSettings()
@@ -244,3 +254,6 @@ class MainActivity : FragmentActivity() {
 /** The reminder occurrence date a Money Reminder notification carries, or null. */
 internal fun calendarEpochDayOf(intent: Intent): Long? =
     intent.getLongExtra(AndroidNotificationHelper.EXTRA_TARGET_EPOCH_DAY, Long.MIN_VALUE).takeIf { it != Long.MIN_VALUE }
+
+/** Once per process: a warm activity restart is not an app start. */
+private var startupReported = false

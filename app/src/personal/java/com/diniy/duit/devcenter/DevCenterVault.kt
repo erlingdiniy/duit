@@ -383,6 +383,8 @@ class DataStoreDevCenterStorage(context: Context) : DevCenterStorage {
                     put("isRead", rec.isRead)
                     put("priority", rec.priority.name)
                     put("status", rec.status.name)
+                    put("archived", rec.archived)
+                    put("duplicateOf", rec.duplicateOf)
                     put("notes", rec.notes)
                     rec.linkedIssueNumber?.let { put("linkedIssueNumber", it) }
                     rec.linkedIssueUrl?.let { put("linkedIssueUrl", it) }
@@ -411,7 +413,10 @@ class DataStoreDevCenterStorage(context: Context) : DevCenterStorage {
                             notes = obj.optString("notes"),
                             linkedIssueNumber = obj.takeIf { it.has("linkedIssueNumber") && !it.isNull("linkedIssueNumber") }?.optInt("linkedIssueNumber"),
                             linkedIssueUrl = obj.optString("linkedIssueUrl").takeIf { it.isNotBlank() },
-                            updatedAtIso = obj.optString("updatedAtIso")
+                            updatedAtIso = obj.optString("updatedAtIso"),
+                            archived = obj.optBoolean("archived", false) ||
+                                FeedbackTriageStatus.isLegacyArchived(obj.optString("status")),
+                            duplicateOf = obj.optString("duplicateOf")
                         )
                     )
                 }

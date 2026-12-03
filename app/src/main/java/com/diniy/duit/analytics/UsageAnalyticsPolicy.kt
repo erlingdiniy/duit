@@ -25,7 +25,21 @@ enum class AnalyticsFeature(val key: String) {
     INSIGHTS("insights"),
     BACKUP_AND_RESTORE("backup_and_restore"),
     WIDGETS("widgets"),
-    MONEY_REMINDERS("money_reminders");
+    MONEY_REMINDERS("money_reminders"),
+
+    // v12 modules (Developer Center 4.0 feature adoption). Names only, never content.
+    SMART_CARDS("smart_cards"),
+    SMART_AUTOMATION("smart_automation"),
+    RECEIPT_OCR("receipt_ocr"),
+    STATEMENT_IMPORT("statement_import"),
+    FINANCIAL_ASSISTANT("financial_assistant"),
+    FINANCIAL_HEALTH("financial_health"),
+    WEALTH("wealth"),
+    MALAYSIAN_FINANCE("malaysian_finance"),
+    BUSINESS_MODE("business_mode"),
+    SHARED_FINANCE("shared_finance"),
+    FINANCIAL_REPLAY("financial_replay"),
+    WIDGET_STUDIO("widget_studio");
 
     companion object {
         val ALL_KEYS: Set<String> = entries.map { it.key }.toSet()
@@ -40,7 +54,12 @@ enum class AnalyticsEventName(val wireName: String) {
     ONBOARDING_COMPLETED("onboarding_completed"),
     APP_UPDATED("app_updated"),
     UPDATE_PROMPT_ACTION("update_prompt_action"),
-    THEME_SELECTED("theme_selected")
+    THEME_SELECTED("theme_selected"),
+
+    // App start buckets. Bucket names only; no device or timing detail beyond the bucket.
+    PERF_START_FAST("perf_start_fast"),
+    PERF_START_OK("perf_start_ok"),
+    PERF_START_SLOW("perf_start_slow")
 }
 
 /**
@@ -63,7 +82,15 @@ object UsageAnalyticsPolicy {
     )
     val ALLOWED_CHANNELS: Set<String> = setOf("stable", "beta", "private_dev")
     val ALLOWED_RESULTS: Set<String> = setOf("completed", "skipped", "started", "installed", "dismissed", "available")
-    val ALLOWED_THEMES: Set<String> = setOf("liquid_glass", "candy_bubble", "mono")
+    val ALLOWED_THEMES: Set<String> = setOf("liquid_glass", "candy_bubble", "verde", "mono")
+
+    /** Start time (process start to first frame) as a coarse bucket; null for nonsense values. */
+    fun startupEvent(durationMs: Long): AnalyticsEventName? = when {
+        durationMs <= 0L || durationMs > 60_000L -> null
+        durationMs < 1_000L -> AnalyticsEventName.PERF_START_FAST
+        durationMs <= 2_500L -> AnalyticsEventName.PERF_START_OK
+        else -> AnalyticsEventName.PERF_START_SLOW
+    }
 
     private val APP_VERSION_REGEX = Regex("""^\d+\.\d+\.\d+(?:-(?:beta|dev)(?:\.\d+)?)?$""")
     private val SENSITIVE_VALUE_REGEX = Regex(

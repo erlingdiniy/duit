@@ -131,7 +131,10 @@ internal fun DevCenterSection.isMoreSubModule(): Boolean = when (this) {
     DevCenterSection.GITHUB,
     DevCenterSection.INFRASTRUCTURE,
     DevCenterSection.AUDIT_LOGS,
-    DevCenterSection.SETTINGS -> true
+    DevCenterSection.SETTINGS,
+    DevCenterSection.COMMUNITY,
+    DevCenterSection.PERFORMANCE,
+    DevCenterSection.SECURITY -> true
     DevCenterSection.OVERVIEW,
     DevCenterSection.ANALYTICS,
     DevCenterSection.FEEDBACK,
@@ -150,7 +153,10 @@ private enum class DevActiveScreenKey {
     GITHUB,
     INFRASTRUCTURE,
     AUDIT_LOGS,
-    SETTINGS
+    SETTINGS,
+    COMMUNITY,
+    PERFORMANCE,
+    SECURITY
 }
 
 private fun DevCenterSection.toScreenKey(): DevActiveScreenKey = when (this) {
@@ -165,6 +171,9 @@ private fun DevCenterSection.toScreenKey(): DevActiveScreenKey = when (this) {
     DevCenterSection.INFRASTRUCTURE -> DevActiveScreenKey.INFRASTRUCTURE
     DevCenterSection.AUDIT_LOGS -> DevActiveScreenKey.AUDIT_LOGS
     DevCenterSection.SETTINGS -> DevActiveScreenKey.SETTINGS
+    DevCenterSection.COMMUNITY -> DevActiveScreenKey.COMMUNITY
+    DevCenterSection.PERFORMANCE -> DevActiveScreenKey.PERFORMANCE
+    DevCenterSection.SECURITY -> DevActiveScreenKey.SECURITY
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -530,6 +539,25 @@ fun DeveloperCenterShell(
                                             uiState = uiState,
                                             authState = authState,
                                             viewModel = viewModel,
+                                            modifier = Modifier.fillMaxSize()
+                                        )
+                                        DevActiveScreenKey.COMMUNITY -> DevCommunityScreen(
+                                            uiState = uiState,
+                                            viewModel = viewModel,
+                                            onOpenSettings = { onOpenSubSection(DevCenterSection.SETTINGS) },
+                                            modifier = Modifier.fillMaxSize()
+                                        )
+                                        DevActiveScreenKey.PERFORMANCE -> DevPerformanceScreen(
+                                            uiState = uiState,
+                                            viewModel = viewModel,
+                                            onSelectDateRange = viewModel::selectAnalyticsDateRange,
+                                            onOpenSettings = { onOpenSubSection(DevCenterSection.SETTINGS) },
+                                            modifier = Modifier.fillMaxSize()
+                                        )
+                                        DevActiveScreenKey.SECURITY -> DevSecurityCenterScreen(
+                                            uiState = uiState,
+                                            onOpenSettings = { onOpenSubSection(DevCenterSection.SETTINGS) },
+                                            onOpenAuditLogs = { onOpenSubSection(DevCenterSection.AUDIT_LOGS) },
                                             modifier = Modifier.fillMaxSize()
                                         )
                                     }

@@ -15,6 +15,8 @@ import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Timeline
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,6 +29,7 @@ import com.diniy.duit.core.ui.components.PrismaticButton
 import com.diniy.duit.core.ui.components.PrismaticButtonVariant
 import com.diniy.duit.core.ui.components.SpatialGlassCard
 import com.diniy.duit.core.ui.components.SpatialGlassTier
+import com.diniy.duit.core.ui.theme.SpatialTheme
 import com.diniy.duit.devcenter.AnalyticsDateRange
 import com.diniy.duit.devcenter.AnalyticsSourceState
 import com.diniy.duit.devcenter.DevCenterUiState
@@ -207,8 +210,9 @@ fun DevAnalyticsScreen(
                     ) {
                         DevMetricTile(
                             title = "DAU / WAU / MAU",
-                            value = "${snap.dau} / ${snap.wau} / ${snap.mau}",
-                            sub = "Retention ${snap.dauPerMauPercent}%",
+                            value = if (snap.activeCountsAvailable) "${snap.dau} / ${snap.wau} / ${snap.mau}" else "—",
+                            sub = snap.retentionWeek1Percent?.let { "Week-1 retention ${"%.1f".format(it)}%" }
+                                ?: if (snap.activeCountsAvailable) "Stickiness ${snap.dauPerMauPercent}%" else "Not reported by GA4",
                             icon = Icons.Rounded.Timeline,
                             accentTint = tokens.healthyTint,
                             modifier = Modifier.weight(1f).fillMaxHeight()
@@ -244,11 +248,30 @@ fun DevAnalyticsScreen(
 
                 item(key = "an_features") {
                     SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
-                        DevSectionTitle("Feature Usage")
+                        DevSectionTitle(if (snap.featureAdoption.isNotEmpty()) "Feature Adoption" else "Feature Usage")
                         Spacer(Modifier.height(8.dp))
-                        DevRankedBarList(
-                            rows = snap.popularFeatures.map { Triple(it.label, it.count, "${it.count} uses, ${it.users} users") },
-                            accent = tokens.primaryAccent
+                        if (snap.featureAdoption.isNotEmpty()) {
+                            DevRankedBarList(
+                                rows = snap.featureAdoption.map { f ->
+                                    Triple(
+                                        f.feature.replace('_', ' '),
+                                        f.users,
+                                        "${f.users} users" + (f.percentOfActive?.let { " (${"%.1f".format(it)}%)" } ?: "")
+                                    )
+                                },
+                                accent = tokens.primaryAccent
+                            )
+                        } else {
+                            DevRankedBarList(
+                                rows = snap.popularFeatures.map { Triple(it.label, it.count, "${it.count} uses, ${it.users} users") },
+                                accent = tokens.primaryAccent
+                            )
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = "Opted-in users only. Owner and QA devices are excluded.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = SpatialTheme.colors.secondaryText
                         )
                     }
                 }
@@ -307,6 +330,13 @@ fun DevAnalyticsScreen(
                             DevRankedBarList(
                                 rows = snap.deviceModels.map { Triple(it.label, it.users, "${it.users} users") },
                                 accent = tokens.warningTint
+                            )
+                        }
+                        if (snap.languages.isNotEmpty()) {
+                            Spacer(Modifier.height(10.dp))
+                            DevRankedBarList(
+                                rows = snap.languages.map { Triple("Language ${it.label}", it.users, "${it.users} users") },
+                                accent = tokens.secondaryAccent
                             )
                         }
                     }

@@ -23,8 +23,8 @@ import org.robolectric.annotation.Config
 class UsageAnalyticsPolicyTest {
 
     @Test
-    fun allNineteenFeaturesAreAllowlistedAndProduceCleanParams() {
-        assertEquals(19, AnalyticsFeature.entries.size)
+    fun allThirtyOneFeaturesAreAllowlistedAndProduceCleanParams() {
+        assertEquals(31, AnalyticsFeature.entries.size)
         for (feature in AnalyticsFeature.entries) {
             val params = UsageAnalyticsPolicy.buildFeatureUsedParams(
                 feature = feature,
@@ -165,5 +165,21 @@ class UsageAnalyticsPolicyTest {
         )
         val decoded = BackupSerializer.decodePayload(header, json)
         assertFalse(decoded.preferences.appSettings.usageAnalyticsEnabled)
+    }
+
+    @Test
+    fun v12ModulesVerdeThemeAndStartupBucketsArePrivacySafe() {
+        val v12 = listOf(
+            "smart_cards", "smart_automation", "receipt_ocr", "statement_import", "financial_assistant", "financial_health",
+            "wealth", "malaysian_finance", "business_mode", "shared_finance", "financial_replay", "widget_studio"
+        )
+        assertTrue(AnalyticsFeature.ALL_KEYS.containsAll(v12))
+        assertEquals("verde", UsageAnalyticsPolicy.sanitizeParams(mapOf("theme" to "verde"))["theme"])
+        assertNull(UsageAnalyticsPolicy.sanitizeParams(mapOf("theme" to "RM 1200"))["theme"])
+        assertEquals(AnalyticsEventName.PERF_START_FAST, UsageAnalyticsPolicy.startupEvent(640))
+        assertEquals(AnalyticsEventName.PERF_START_OK, UsageAnalyticsPolicy.startupEvent(2_500))
+        assertEquals(AnalyticsEventName.PERF_START_SLOW, UsageAnalyticsPolicy.startupEvent(4_000))
+        assertNull(UsageAnalyticsPolicy.startupEvent(0))
+        assertNull(UsageAnalyticsPolicy.startupEvent(120_000))
     }
 }

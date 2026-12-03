@@ -69,11 +69,35 @@ enum class HubTool(val group: String, val title: String, val subtitle: String) {
     FINANCIAL_FREEDOM("Planning", "Financial Freedom", "Your FI number and a projected timeline")
 }
 
+/** Feature-adoption bucket for each tool; calculators roll up into their module. */
+val HubTool.analyticsFeature: com.diniy.duit.analytics.AnalyticsFeature?
+    get() = when (this) {
+        HubTool.HEALTH -> com.diniy.duit.analytics.AnalyticsFeature.FINANCIAL_HEALTH
+        HubTool.NET_WORTH -> com.diniy.duit.analytics.AnalyticsFeature.WEALTH
+        HubTool.BUSINESS -> com.diniy.duit.analytics.AnalyticsFeature.BUSINESS_MODE
+        HubTool.AUTO_BACKUP, HubTool.DEVICE_SYNC -> com.diniy.duit.analytics.AnalyticsFeature.BACKUP_AND_RESTORE
+        HubTool.CARDS -> com.diniy.duit.analytics.AnalyticsFeature.SMART_CARDS
+        HubTool.SCAN_RECEIPT -> com.diniy.duit.analytics.AnalyticsFeature.RECEIPT_OCR
+        HubTool.IMPORT_CSV -> com.diniy.duit.analytics.AnalyticsFeature.STATEMENT_IMPORT
+        HubTool.ASSISTANT -> com.diniy.duit.analytics.AnalyticsFeature.FINANCIAL_ASSISTANT
+        HubTool.MONTHLY_REPLAY -> com.diniy.duit.analytics.AnalyticsFeature.FINANCIAL_REPLAY
+        HubTool.SHARED_FINANCE -> com.diniy.duit.analytics.AnalyticsFeature.SHARED_FINANCE
+        HubTool.AUTOMATION -> com.diniy.duit.analytics.AnalyticsFeature.SMART_AUTOMATION
+        HubTool.SALARY, HubTool.MTD, HubTool.ROAD_TAX, HubTool.PTPTN, HubTool.INCOME_TAX, HubTool.ZAKAT ->
+            com.diniy.duit.analytics.AnalyticsFeature.MALAYSIAN_FINANCE
+        HubTool.DEBT_DASHBOARD, HubTool.DEBT_PAYOFF -> com.diniy.duit.analytics.AnalyticsFeature.BILLS_AND_DEBT
+        HubTool.EMERGENCY_FUND, HubTool.FINANCIAL_FREEDOM, HubTool.LIFE_GOALS -> com.diniy.duit.analytics.AnalyticsFeature.SAVINGS_GOALS
+        HubTool.LIFE, HubTool.BILL_SPLIT, HubTool.HOUSING_LOAN, HubTool.CAR_LOAN, HubTool.AFFORDABILITY -> null
+    }
+
 @Composable
 fun FinancialHubScreen(onBack: () -> Unit, initialTool: HubTool? = null) {
     var tool by rememberSaveable { mutableStateOf(initialTool) }
     var query by rememberSaveable { mutableStateOf("") }
     val open = tool
+    androidx.compose.runtime.LaunchedEffect(open) {
+        open?.analyticsFeature?.let { com.diniy.duit.analytics.UsageAnalytics.logFeatureUsed(it) }
+    }
     if (open != null) {
         // Opened straight into one tool (from Settings): Back leaves the Hub entirely.
         HubToolScreen(open, onBack = { if (initialTool != null) onBack() else tool = null })

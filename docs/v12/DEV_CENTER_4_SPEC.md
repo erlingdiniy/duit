@@ -1,0 +1,25 @@
+# Developer Center 4.0 — approved specification (owner, 2026-12-03)
+
+Approved scope. Future sessions must not ask for it again. Code: Android `app/src/personal/java/.../devcenter`
+(owner-only, Owner Mode enrollment) + backend `C:\Users\SV\Documents\duit-developer-console` (Cloudflare Worker + D1,
+GA4/Remote Config sync through GitHub Actions keyless WIF). Reuse; never rebuild the infrastructure.
+
+1. **Keep**: the 11 existing modules, Workers, D1, Firebase, GA4, GitHub Actions, keyless WIF, automatic auth, Owner Mode enrollment.
+2. **Mission Control**: DAU/WAU/MAU, new users, active versions, retention, crash-free users/sessions, pending feedback, feature adoption, latest release, notification dispatch status, backend health, quota usage; date range, refresh, data freshness, links to modules; unavailable ≠ zero.
+3. **Analytics**: DAU/WAU/MAU, new vs returning, engagement, retention, app/Android version, device model, country (aggregate), language, theme. Respect opt-in consent. No financial records or PII.
+4. **Feature adoption** (aggregate, privacy-safe names, exclude internal/QA): transactions, wallets & Smart Cards, budgets & savings, Smart Automation, receipt OCR, statement import, Financial Assistant, Financial Health, wealth, Malaysian finance, Business Mode, Shared Finance, Financial Replay, Widget Studio, backup & restore. Never amounts, account ids, notification text, merchants, receipt contents, space names.
+5. **Performance**: startup, rendering, slow interactions, stability, by version, by device category — only from supported integrations; no mandatory telemetry; never fabricate.
+6. **Crash/ANR**: trends, affected users/versions, crash-free, ANR where supported, issue status/severity where available, links to Firebase Console otherwise. No financial data in diagnostics.
+7. **Feedback**: bug/feature/general; search, filters, priority, statuses New/Reviewing/Planned/In Progress/Resolved/Rejected, owner notes, duplicate grouping, archive and resolution history. Keep existing records.
+8. **Feature requests + voting** (public): submit, published list, vote, moderation, duplicate prevention, status, planned release. Rate limits, privacy-preserving identity, no mandatory account, never expose private feedback or owner notes.
+9. **Notification Center**: title/message, preview, immediate and scheduled dispatch, deep links, drafts, history, supported targeting, dispatch status, duplicate prevention. Dispatch ≠ delivery. Explicit confirmation for public broadcasts. No public test notifications during development.
+10. **Release Manager**: current release, history, version/code, APK checksum, download URL, notes, OTA status, workflow status, release notification status, read-only readiness checks. Keep signing/OTA workflows; no credentials in the APK; never auto-publish.
+11. **Remote Config / flags**: enablement, module visibility, experiments, staged rollout where supported, maintenance message, minimum version (where already safe), history, confirmation. Safe offline defaults; never bypass local security or server authorization; isolated test configs in development.
+12. **Public roadmap**: upcoming / in progress / completed, planned version, public description, optional date, visibility; public without internal data; linked to approved feature requests.
+13. **Infrastructure**: Workers, D1, Firebase, GA4, GitHub Actions, WIF, FCM, OTA endpoint, free-tier usage when a reliable API exists; warnings near verified limits; RM0; never enable billing.
+14. **Security Center**: Owner Mode enrollment, Keystore credentials, auto session renewal, server-side authorization, device revocation and management, sensitive-operation confirmation, audit logs, rate limits, FLAG_SECURE. A hidden menu or local biometric is never backend authorization; no admin credentials in the APK.
+15. **Developer Settings**: preferences, refresh, display, owner device info, connection status, diagnostics, session management. No repeated OAuth/PAT/API-key/manual login.
+16. **UI**: five destinations Overview, Analytics, Inbox, Notify, More (rest grouped under More); Liquid Glass, Candy Bubble 2.0, Verde., Mono.; light/dark/system; EN + BM; duit-design-system. App-wide UI/IA overhaul is separate and later.
+17. **Constraints**: existing repos/infra, RM0, keep production data and enrollment, isolated branches, staging or mocked infra for destructive/admin tests, never deploy unapproved production backend changes, never touch live Remote Config without authorization, no public test broadcasts, no fabricated analytics, no fake integration screens. Document provider limits with an official-console fallback.
+18. **Execution**: autonomous, token-efficient; ADB with explicit serial; QA on `com.diniy.duit.bench` only; never modify `com.diniy.duit.beta`.
+19. **Completion**: all feasible items; FEATURE_MATRIX statuses; evidence, API limits, costs, deployment steps; then continue remaining v12 tasks. No merge, signing, production deploy or public publishing.

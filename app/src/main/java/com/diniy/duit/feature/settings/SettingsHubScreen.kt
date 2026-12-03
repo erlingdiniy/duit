@@ -46,6 +46,7 @@ import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.LocalCafe
+import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.DashboardCustomize
@@ -127,7 +128,8 @@ enum class SettingsHubRoute {
     INTELLIGENCE,
     CARDS,
     AUTO_BACKUP,
-    DEVICE_SYNC
+    DEVICE_SYNC,
+    COMMUNITY
 }
 
 @Composable
@@ -152,6 +154,9 @@ fun SettingsHubContainerScreen(
     androidx.compose.runtime.LaunchedEffect(route) {
         if (route == SettingsHubRoute.BACKUP_RESTORE) {
             com.diniy.duit.analytics.UsageAnalytics.logFeatureUsed(com.diniy.duit.analytics.AnalyticsFeature.BACKUP_AND_RESTORE)
+        }
+        if (route == SettingsHubRoute.WIDGETS) {
+            com.diniy.duit.analytics.UsageAnalytics.logFeatureUsed(com.diniy.duit.analytics.AnalyticsFeature.WIDGET_STUDIO)
         }
     }
 
@@ -242,6 +247,9 @@ fun SettingsHubContainerScreen(
         SettingsHubRoute.ABOUT -> AboutDuitScreen(
             onBack = { onNavigateRoute(SettingsHubRoute.HUB) },
             onOpenOwnerMode = onOpenDeveloperCenter
+        )
+        SettingsHubRoute.COMMUNITY -> com.diniy.duit.feature.community.PublicCommunityScreen(
+            onBack = { onNavigateRoute(SettingsHubRoute.HUB) }
         )
         SettingsHubRoute.HELP_CENTRE -> HelpCentreScreen(
             onBack = { onNavigateRoute(SettingsHubRoute.HUB) },
@@ -572,6 +580,15 @@ private fun SettingsHubOverviewScreen(
                             subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_quick_guides_for_every_part_of_duit),
                             onClick = { onSelectRoute(SettingsHubRoute.HELP_CENTRE) }
                         )
+                        if (com.diniy.duit.feature.community.publicCommunityAvailable(androidx.compose.ui.platform.LocalContext.current)) {
+                            SettingsGroupedRowItem(
+                                icon = Icons.Rounded.Lightbulb,
+                                accent = colors.sunny,
+                                title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.cm_settings_row),
+                                subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.cm_settings_row_sub),
+                                onClick = { onSelectRoute(SettingsHubRoute.COMMUNITY) }
+                            )
+                        }
                         if (com.diniy.duit.BuildConfig.FEEDBACK_URL.isNotEmpty()) {
                             SettingsGroupedRowItem(
                                 icon = Icons.Rounded.Forum,

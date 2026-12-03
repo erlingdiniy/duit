@@ -20,6 +20,9 @@ import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.MonitorHeart
 import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.Settings
@@ -128,7 +131,27 @@ fun DevMoreHubScreen(
         )
     )
 
+    val community = uiState.community
+    val communityRows = listOf(
+        MoreModuleRowData(
+            section = DevCenterSection.COMMUNITY,
+            title = "Feature Requests & Roadmap",
+            detail = if (community.loadedOnce) "${community.requests.size} requests, ${community.roadmap.size} roadmap items" else "Moderate votes and the public roadmap",
+            icon = Icons.Rounded.Lightbulb,
+            tint = tokens.secondaryAccent,
+            badgeLabel = community.pendingReview.takeIf { it > 0 }?.let { "$it new" },
+            badgeTone = "warning"
+        )
+    )
+
     val reliabilityRows = listOf(
+        MoreModuleRowData(
+            section = DevCenterSection.PERFORMANCE,
+            title = "Performance",
+            detail = "App start by version, stability",
+            icon = Icons.Rounded.Speed,
+            tint = tokens.primaryAccent
+        ),
         MoreModuleRowData(
             section = DevCenterSection.CRASH_REPORTS,
             title = "Crash Reports",
@@ -156,6 +179,13 @@ fun DevMoreHubScreen(
 
     val adminRows = listOf(
         MoreModuleRowData(
+            section = DevCenterSection.SECURITY,
+            title = "Security Center",
+            detail = "Owner device, sessions, protections",
+            icon = Icons.Rounded.Shield,
+            tint = tokens.healthyTint
+        ),
+        MoreModuleRowData(
             section = DevCenterSection.SETTINGS,
             title = "Settings",
             detail = settingsDetail,
@@ -175,6 +205,13 @@ fun DevMoreHubScreen(
             MoreModuleGroupCard(
                 title = "Delivery",
                 rows = deliveryRows,
+                onOpenSection = onOpenSection
+            )
+        }
+        item(key = "more_community") {
+            MoreModuleGroupCard(
+                title = "Community",
+                rows = communityRows,
                 onOpenSection = onOpenSection
             )
         }

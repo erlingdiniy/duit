@@ -97,6 +97,20 @@ object UsageAnalytics {
         dispatchEvent(AnalyticsEventName.FEATURE_USED, params)
     }
 
+    /** Consent-gated; one event per cold start, bucket only. */
+    fun logStartup(durationMs: Long) {
+        if (!collectionEnabled) return
+        val event = UsageAnalyticsPolicy.startupEvent(durationMs) ?: return
+        dispatchEvent(
+            event,
+            UsageAnalyticsPolicy.buildDefaultEventParams(
+                versionName = BuildConfig.VERSION_NAME,
+                isPrivateDev = isOwnerInternalAnalytics(),
+                isQaTest = BuildConfig.ANALYTICS_QA_TEST
+            )
+        )
+    }
+
     fun logOnboardingCompleted(skipped: Boolean) {
         if (!collectionEnabled) return
         val params = UsageAnalyticsPolicy.buildOnboardingCompletedParams(

@@ -43,6 +43,16 @@ object DevFeedbackTriageEngine {
             }
         }
 
+        // Owner-marked duplicates from the server join the same group as their target.
+        entries.forEach { e ->
+            val target = triageMap[e.id]?.duplicateOf?.takeIf { it.isNotBlank() && it != e.id } ?: return@forEach
+            val gid = groupOf[target] ?: groupOf[e.id] ?: "dup-${groupSeq++}"
+            groupOf[target] = gid
+            groupOf[e.id] = gid
+            relatedOf.getOrPut(e.id) { mutableListOf() }.add(target)
+            relatedOf.getOrPut(target) { mutableListOf() }.add(e.id)
+        }
+
         return entries.map { entry ->
             val rec = triageMap[entry.id] ?: FeedbackTriageRecord(
                 feedbackId = entry.id,
@@ -66,7 +76,8 @@ object DevFeedbackTriageEngine {
         statusFilter: FeedbackTriageStatus?,
         priorityFilter: FeedbackPriority?,
         unreadOnly: Boolean,
-        sortOrder: FeedbackSortOrder
+        sortOrder: FeedbackSortOrder,
+        showArchived: Boolean = false
     ): List<TriagedFeedbackItem> {
         val cleanQuery = searchQuery.trim().lowercase()
         val filtered = items.filter { item ->
@@ -79,7 +90,9 @@ object DevFeedbackTriageEngine {
                 item.entry.appVersion.lowercase().contains(cleanQuery) ||
                 item.triage.notes.lowercase().contains(cleanQuery) ||
                 item.entry.category.lowercase().contains(cleanQuery)
-            catOk && statusOk && prioOk && unreadOk && queryOk
+            // The archive is its own view: archived items never mix into the inbox.
+            val archiveOk = item.triage.archived == showArchived
+            catOk && statusOk && prioOk && unreadOk && queryOk && archiveOk
         }
 
         return when (sortOrder) {

@@ -12,25 +12,31 @@ enum class FeedbackPriority(val label: String, val rank: Int) {
     }
 }
 
+/** Developer Center 4.0 feedback workflow. Archive is a separate flag ([FeedbackTriageRecord.archived]). */
 enum class FeedbackTriageStatus(val label: String, val sheetStatus: String, val apiValue: String) {
-    PENDING("Pending", "New", "pending"),
-    IN_PROGRESS("In Progress", "Reviewed", "in_progress"),
+    NEW("New", "New", "new"),
+    REVIEWING("Reviewing", "Reviewed", "reviewing"),
+    PLANNED("Planned", "Planned", "planned"),
+    IN_PROGRESS("In Progress", "In Progress", "in_progress"),
     RESOLVED("Resolved", "Done", "resolved"),
-    ARCHIVED("Archived", "Won't Fix", "archived"),
-    SPAM("Spam", "Spam", "spam");
+    REJECTED("Rejected", "Won't Fix", "rejected");
 
     companion object {
+        /** 3.0 values (pending, archived, spam) still sit in the vault and old sheets. */
+        fun isLegacyArchived(raw: String?): Boolean = raw?.trim()?.lowercase() in setOf("archived", "spam")
+
         fun fromStored(raw: String?, fallbackSheetStatus: String = ""): FeedbackTriageStatus {
             val clean = raw?.trim().orEmpty()
             entries.firstOrNull {
                 it.name.equals(clean, ignoreCase = true) || it.apiValue.equals(clean, ignoreCase = true)
             }?.let { return it }
-            return when (fallbackSheetStatus.trim().lowercase()) {
-                "done", "resolved" -> RESOLVED
-                "reviewed", "planned", "in progress" -> IN_PROGRESS
-                "won't fix", "wont fix", "archived" -> ARCHIVED
-                "spam" -> SPAM
-                else -> PENDING
+            return when (clean.lowercase().ifBlank { fallbackSheetStatus.trim().lowercase() }) {
+                "done", "resolved", "archived" -> RESOLVED
+                "reviewed", "reviewing" -> REVIEWING
+                "planned" -> PLANNED
+                "in progress", "in_progress" -> IN_PROGRESS
+                "won't fix", "wont fix", "spam", "rejected" -> REJECTED
+                else -> NEW
             }
         }
     }
@@ -47,11 +53,18 @@ data class FeedbackTriageRecord(
     val feedbackId: String,
     val isRead: Boolean = false,
     val priority: FeedbackPriority = FeedbackPriority.NORMAL,
-    val status: FeedbackTriageStatus = FeedbackTriageStatus.PENDING,
+    val status: FeedbackTriageStatus = FeedbackTriageStatus.NEW,
     val notes: String = "",
     val linkedIssueNumber: Int? = null,
     val linkedIssueUrl: String? = null,
-    val updatedAtIso: String = ""
+    val updatedAtIso: String = "",
+    val archived: Boolean = false,
+    /** Owner-marked duplicate (server side), on top of the local similarity clusters. */
+    val duplicateOf: String = ""
+)
+
+val OPEN_FEEDBACK_STATUSES = setOf(
+    FeedbackTriageStatus.NEW, FeedbackTriageStatus.REVIEWING, FeedbackTriageStatus.PLANNED, FeedbackTriageStatus.IN_PROGRESS
 )
 
 data class TriagedFeedbackItem(
@@ -62,7 +75,7 @@ data class TriagedFeedbackItem(
 ) {
     val isUnread: Boolean get() = !triage.isRead
     val isBug: Boolean get() = entry.category == "Bug Report"
-    val isOpenBug: Boolean get() = isBug && (triage.status == FeedbackTriageStatus.PENDING || triage.status == FeedbackTriageStatus.IN_PROGRESS)
+    val isOpenBug: Boolean get() = isBug && !triage.archived && triage.status in OPEN_FEEDBACK_STATUSES
     val hasContactEmail: Boolean get() = entry.email.isNotBlank()
 }
 
