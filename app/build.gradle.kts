@@ -117,6 +117,7 @@ require(personalVersionCode == expectedPersonalCode && personalVersionCode >= 1_
 android {
     namespace = "com.diniy.duit"
     compileSdk = 35
+    sourceSets.getByName("main").java.srcDir("../shared-wear/src/main/java")
 
     defaultConfig {
         applicationId = "com.diniy.duit"
@@ -547,6 +548,8 @@ dependencies {
 
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.play.services.wearable)
+    implementation(libs.kotlinx.coroutines.play.services)
 
     // Phase 8, 20C & 20D: FCM, Crashlytics & Analytics strictly for beta and private betaDev. Offline personal/debug/release exclude Firebase SDK.
     "betaImplementation"(platform(libs.firebase.bom))

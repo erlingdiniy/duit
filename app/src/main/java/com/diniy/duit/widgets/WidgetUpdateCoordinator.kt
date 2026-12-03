@@ -41,6 +41,8 @@ class GlanceWidgetUpdateCoordinator(
         runCatching { DuitCommitmentsWidget().updateAll(appContext) }
         runCatching { DuitBuddyWidget().updateAll(appContext) }
         runCatching { DuitPrivacyWidget().updateAll(appContext) }
+        // The watch gets the same (masked when needed) summary whenever widgets refresh; no extra wake-ups.
+        runCatching { (appContext as? DuitApplication)?.container?.widgetDataProvider?.loadSnapshot()?.let { com.diniy.duit.wear.WearBridge.publish(appContext, it) } }
         Unit
     }
 

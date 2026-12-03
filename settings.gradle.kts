@@ -23,3 +23,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "duit"
 include(":app")
+include(":wear")

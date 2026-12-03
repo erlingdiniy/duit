@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">duit.</string>
+    <string name="safe_to_spend">Selamat Dibelanja</string>
+    <string name="tap_to_show">Ketik untuk lihat</string>
+    <string name="hidden_on_phone">Disembunyikan oleh tetapan privasi telefon</string>
+    <string name="open_phone">Buka duit. di telefon untuk hantar ringkasan</string>
+    <string name="total">Jumlah %1$s</string>
+    <string name="updated">Dikemas kini %1$s</string>
+    <string name="quick_expense">Perbelanjaan pantas</string>
+    <string name="send">Hantar ke telefon</string>
+    <string name="back">Kembali</string>
+    <string name="sending">Menghantar…</string>
+    <string name="sent">Dalam peti masuk telefon. Semak dalam duit.</string>
+    <string name="no_phone">Telefon tidak bersambung. Tiada apa dihantar.</string>
+    <string name="no_ack">Dihantar, tetapi telefon tidak mengesahkan. Semak peti masuk dalam duit.</string>
+    <string name="minus">Kurang</string>
+</resources>

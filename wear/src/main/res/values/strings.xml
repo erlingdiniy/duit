@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">duit.</string>
+    <string name="safe_to_spend">Safe to Spend</string>
+    <string name="tap_to_show">Tap to show</string>
+    <string name="hidden_on_phone">Hidden by privacy settings on your phone</string>
+    <string name="open_phone">Open duit. on your phone to send a summary</string>
+    <string name="total">Total %1$s</string>
+    <string name="updated">Updated %1$s</string>
+    <string name="quick_expense">Quick expense</string>
+    <string name="send">Send to phone</string>
+    <string name="back">Back</string>
+    <string name="sending">Sending…</string>
+    <string name="sent">In the phone inbox. Review it in duit.</string>
+    <string name="no_phone">Phone not connected. Nothing was sent.</string>
+    <string name="no_ack">Sent, but the phone did not confirm. Check the inbox in duit.</string>
+    <string name="minus">Less</string>
+</resources>

@@ -334,7 +334,7 @@ internal fun LazyListScope.automationTool() = item(key = "automation") {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         val sign = if (type == TransactionType.INCOME) "+" else "-"
                         Text("$sign${money(item.amountSen)} · ${item.merchant.ifBlank { "Unknown merchant" }}", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
-                        Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_x_confidence_x_d8ac, (com.diniy.duit.domain.automation.Kind.entries.firstOrNull { it.name == item.kind }?.label ?: "Payment"), (Providers.forKey(item.providerKey)?.displayName ?: item.providerKey), item.confidence))
+                        Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_x_confidence_x_d8ac, (com.diniy.duit.domain.automation.Kind.entries.firstOrNull { it.name == item.kind }?.label ?: "Payment"), (Providers.forKey(item.providerKey)?.displayName ?: if (item.providerKey == com.diniy.duit.wear.WearBridge.PROVIDER_KEY) "Wear OS" else item.providerKey), item.confidence))
                         val wallet = wallets.getOrNull(walletIndex)
                         PrismaticButton(
                             text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_wallet_x_38ad, (wallet?.name ?: "Add a wallet first")),

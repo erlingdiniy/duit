@@ -21,3 +21,16 @@ node --test companions/web/core.test.cjs
 ```
 `fixtures/synthetic-sample.duitbackup` (password `sample-pass`, made-up data) is written by the app's
 `CompanionFixtureTest` with the real `BackupCryptoEngine` (`DUIT_WRITE_FIXTURE=1`).
+
+## Wear OS (`:wear` module, `shared-wear/` protocol)
+- Watch shows Safe to Spend hidden as `RM •••` until tapped; when the phone masks widget amounts (Privacy Mode,
+  Hide Balances, Always-Mask, or App Lock) the phone sends no amounts at all.
+- The phone publishes the summary only when widgets refresh (no extra alarms); the watch reads it only while open.
+- Quick expense (+RM1/+RM5/+RM10 steps) goes to the phone's **Automation Inbox** for review, never straight into the
+  ledger. Random 128-bit ids make replays harmless (unique fingerprint); amount limited to RM100,000.
+- Pairing and transport are the Wear OS Data Layer (paired devices only, same app id and signing key).
+- Built ids: `debug` = `com.diniy.duit`, `benchmark` = `com.diniy.duit.bench` (debug key). No watch build exists for
+  production `com.diniy.duit.beta`: it would need the production signing key.
+- Verified: protocol and phone receiver unit tests (inbox insert, replay, bad input), `:wear:assembleBenchmark`.
+- **Not verified on devices:** no Wear OS emulator image is installed, and pairing an emulator watch needs the
+  Wear OS app with a Google sign-in on the phone.
