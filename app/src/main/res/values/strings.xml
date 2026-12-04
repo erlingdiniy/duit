@@ -2297,4 +2297,10 @@
     <string name="auto_step2_hide">Hide supported apps</string>
     <string name="auto_step3_title">3. Review detected transactions (%1$d)</string>
     <string name="auto_step4_title">4. Auto-save mode</string>
+    <string name="st_personalization">Personalization</string>
+    <string name="st_automation">Automation</string>
+    <string name="st_data_devices">Data &amp; Devices</string>
+    <string name="st_qa_preview_onboarding">Preview full onboarding</string>
+    <string name="st_qa_preview_onboarding_sub">Safe QA replay — resets nothing</string>
+    <string name="ex_space_tools_count">%1$d tools in this space</string>
 </resources>

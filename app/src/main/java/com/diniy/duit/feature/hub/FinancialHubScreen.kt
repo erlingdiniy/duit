@@ -248,14 +248,45 @@ fun FinancialHubScreen(
         }
     }
 
-    val matches = remember(availableTools, query, context) {
+    val spaceScopedTools = remember(availableTools, activeSpace) {
+        when (activeSpace) {
+            FinancialSpaceMode.PERSONAL -> availableTools
+            FinancialSpaceMode.BUSINESS -> availableTools.filter {
+                it in setOf(
+                    HubTool.BUSINESS,
+                    HubTool.SCAN_RECEIPT,
+                    HubTool.RECEIPT_VAULT,
+                    HubTool.IMPORT_CSV,
+                    HubTool.CARDS,
+                    HubTool.MONTHLY_REPLAY,
+                    HubTool.TAX_POCKET,
+                    HubTool.SALARY,
+                    HubTool.MTD,
+                    HubTool.INCOME_TAX
+                )
+            }
+            FinancialSpaceMode.SHARED -> availableTools.filter {
+                it in setOf(
+                    HubTool.SHARED_FINANCE,
+                    HubTool.BILL_SPLIT,
+                    HubTool.LIFE,
+                    HubTool.LIFE_GOALS
+                )
+            }
+        }
+    }
+
+    val matches = remember(availableTools, spaceScopedTools, query, context) {
         val q = query.trim()
-        availableTools.filter {
-            q.isBlank() ||
+        if (q.isBlank()) {
+            spaceScopedTools
+        } else {
+            availableTools.filter {
                 it.title.contains(q, true) || it.subtitle.contains(q, true) || it.group.contains(q, true) ||
-                com.diniy.duit.core.locale.ModelText.get(context, it.title).contains(q, true) ||
-                com.diniy.duit.core.locale.ModelText.get(context, it.subtitle).contains(q, true) ||
-                com.diniy.duit.core.locale.ModelText.get(context, it.group).contains(q, true)
+                    com.diniy.duit.core.locale.ModelText.get(context, it.title).contains(q, true) ||
+                    com.diniy.duit.core.locale.ModelText.get(context, it.subtitle).contains(q, true) ||
+                    com.diniy.duit.core.locale.ModelText.get(context, it.group).contains(q, true)
+            }
         }
     }
 
@@ -299,13 +330,8 @@ fun FinancialHubScreen(
             item(key = "hub_space_switcher", contentType = "space_switcher") {
                 DuitStaggeredEntrance(index = 0) {
                     SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
-                        Text(
-                            text = stringResource(R.string.ex_space_switcher),
-                            style = typography.caption,
-                            color = colors.secondaryText
-                        )
                         Row(
-                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                            modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             FinancialSpaceMode.entries.forEach { mode ->
@@ -323,34 +349,34 @@ fun FinancialHubScreen(
                             }
                         }
                         if (activeSpace != FinancialSpaceMode.PERSONAL) {
-                            val bannerText = when (activeSpace) {
-                                FinancialSpaceMode.BUSINESS -> stringResource(R.string.ex_business_space_banner)
-                                FinancialSpaceMode.SHARED -> stringResource(R.string.ex_shared_space_banner)
-                                FinancialSpaceMode.PERSONAL -> ""
-                            }
                             val ctaLabel = when (activeSpace) {
                                 FinancialSpaceMode.BUSINESS -> stringResource(R.string.ex_open_business_mode)
                                 FinancialSpaceMode.SHARED -> stringResource(R.string.ex_open_shared_finance)
                                 FinancialSpaceMode.PERSONAL -> ""
                             }
-                            Text(
-                                text = bannerText,
-                                style = typography.caption,
-                                color = colors.secondaryText,
-                                modifier = Modifier.padding(top = 10.dp)
-                            )
-                            PrismaticButton(
-                                text = ctaLabel,
-                                onClick = {
-                                    tool = if (activeSpace == FinancialSpaceMode.BUSINESS) {
-                                        HubTool.BUSINESS
-                                    } else {
-                                        HubTool.SHARED_FINANCE
-                                    }
-                                },
-                                variant = PrismaticButtonVariant.Primary,
-                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.ex_space_tools_count, matches.size),
+                                    style = typography.caption,
+                                    color = colors.secondaryText,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                PrismaticButton(
+                                    text = ctaLabel,
+                                    onClick = {
+                                        tool = if (activeSpace == FinancialSpaceMode.BUSINESS) {
+                                            HubTool.BUSINESS
+                                        } else {
+                                            HubTool.SHARED_FINANCE
+                                        }
+                                    },
+                                    variant = PrismaticButtonVariant.Primary
+                                )
+                            }
                         }
                     }
                 }

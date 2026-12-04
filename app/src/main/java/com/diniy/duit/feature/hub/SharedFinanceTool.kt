@@ -134,17 +134,19 @@ internal fun LazyListScope.sharedFinanceTool() = item(key = "sharedfinance") {
                 PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { mode = "list"; invite = null })
             }
             else -> {
-                InputsCard {
-                    Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_share_expenses_with_family_housemate))
-                    PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_create_a_shared_space), modifier = Modifier.fillMaxWidth(), onClick = { mode = "create" })
-                    PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_join_with_an_invite), variant = PrismaticButtonVariant.Secondary, modifier = Modifier.fillMaxWidth(), onClick = { mode = "join" })
-                }
                 spaces.forEach { s ->
                     HubRow(
                         s.name,
                         if (s.isAdmin) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.sf_space_manage)
                         else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.sf_space_member_as, s.myName)
                     ) { openId = s.id }
+                }
+                InputsCard {
+                    if (spaces.isEmpty()) {
+                        Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_share_expenses_with_family_housemate))
+                    }
+                    PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_create_a_shared_space), modifier = Modifier.fillMaxWidth(), onClick = { mode = "create" })
+                    PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_join_with_an_invite), variant = PrismaticButtonVariant.Secondary, modifier = Modifier.fillMaxWidth(), onClick = { mode = "join" })
                 }
             }
         }

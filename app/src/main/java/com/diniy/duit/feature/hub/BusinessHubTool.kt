@@ -54,8 +54,8 @@ internal fun LazyListScope.businessTool() = item(key = "business") {
     val space = spaces.firstOrNull { it.id == spaceId } ?: spaces.firstOrNull()
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_business_spaces_keep_business_money_))
         if (spaces.isEmpty() || spaceId == -1L) {
+            Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_business_spaces_keep_business_money_))
             NewSpaceForm(onCreate = { name, reg, sst -> scope.launch { runCatching { spaceId = repo.saveSpace(null, name, reg, sst) }.onFailure { error = it.message } } })
             if (spaces.isNotEmpty()) PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { spaceId = null })
         } else if (space != null) {

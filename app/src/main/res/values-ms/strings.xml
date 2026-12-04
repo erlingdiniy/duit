@@ -2298,4 +2298,10 @@
     <string name="auto_step2_hide">Sembunyi aplikasi disokong</string>
     <string name="auto_step3_title">3. Semak transaksi dikesan (%1$d)</string>
     <string name="auto_step4_title">4. Mod simpanan automatik</string>
+    <string name="st_personalization">Pemperibadian</string>
+    <string name="st_automation">Automasi</string>
+    <string name="st_data_devices">Data &amp; Peranti</string>
+    <string name="st_qa_preview_onboarding">Pratonton pengenalan penuh</string>
+    <string name="st_qa_preview_onboarding_sub">Main semula QA selamat — tiada data dipadam</string>
+    <string name="ex_space_tools_count">%1$d alat dalam ruang ini</string>
 </resources>

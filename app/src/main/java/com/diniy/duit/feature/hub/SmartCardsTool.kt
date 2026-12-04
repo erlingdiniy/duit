@@ -83,7 +83,9 @@ internal fun LazyListScope.smartCardsTool() = item(key = "cards") {
     val monthStart = today.withDayOfMonth(1)
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_cards_are_tracked_inside_duit_only_l))
+        if (cards.isEmpty()) {
+            Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_cards_are_tracked_inside_duit_only_l))
+        }
         // Reminders first: payments due and cards expiring soon.
         val reminders = cards.mapNotNull { card ->
             val es = entries.filter { it.cardId == card.id }
