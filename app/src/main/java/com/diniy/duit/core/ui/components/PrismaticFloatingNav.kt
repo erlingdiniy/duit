@@ -56,6 +56,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
@@ -1081,7 +1082,8 @@ fun SpatialQuickAddSheet(
     onSelectTransactionType: (TransactionType) -> Unit,
     /** Null hides the Commission tile (public edition with Commission Tracking off). */
     onOpenCommissionTools: (() -> Unit)?,
-    onOpenCategories: () -> Unit
+    onOpenCategories: () -> Unit,
+    onScanReceipt: (() -> Unit)? = null
 ) {
     val colors = SpatialTheme.colors
     val spacing = SpatialTheme.spacing
@@ -1165,22 +1167,73 @@ fun SpatialQuickAddSheet(
                     },
                     modifier = Modifier.weight(1f)
                 )
-                if (onOpenCommissionTools != null) QuickAddTile(
-                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_commission),
-                    subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_income_sales_gp_payout),
-                    accentColor = colors.lavender,
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Rounded.Calculate,
-                            contentDescription = null,
-                            tint = colors.lavender
-                        )
-                    },
-                    onClick = {
-                        closeThen { onOpenCommissionTools() }
-                    },
-                    modifier = Modifier.weight(1f)
-                )
+                if (onOpenCommissionTools != null) {
+                    QuickAddTile(
+                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_commission),
+                        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_income_sales_gp_payout),
+                        accentColor = colors.lavender,
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Rounded.Calculate,
+                                contentDescription = null,
+                                tint = colors.lavender
+                            )
+                        },
+                        onClick = {
+                            closeThen { onOpenCommissionTools() }
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+                } else if (onScanReceipt != null) {
+                    QuickAddTile(
+                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.qa_scan_receipt),
+                        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.qa_scan_receipt_sub),
+                        accentColor = colors.peach,
+                        icon = {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.ReceiptLong,
+                                contentDescription = null,
+                                tint = if (colors.isDark) colors.peach else Color(0xFFB45309)
+                            )
+                        },
+                        onClick = {
+                            closeThen { onScanReceipt() }
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+
+            if (onOpenCommissionTools != null && onScanReceipt != null) {
+                val scanTint = if (colors.isDark) colors.peach else Color(0xFFB45309)
+                if (isPure) {
+                    PureQuickActionTile(
+                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.qa_scan_receipt),
+                        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.qa_scan_receipt_sub),
+                        accentColor = colors.peach,
+                        icon = Icons.AutoMirrored.Rounded.ReceiptLong,
+                        iconTint = scanTint,
+                        onClick = { closeThen { onScanReceipt() } },
+                        onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.qa_scan_receipt_a11y),
+                        modifier = Modifier.fillMaxWidth(),
+                        row = true
+                    )
+                } else {
+                    SpatialCompactListRow(
+                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.qa_scan_receipt),
+                        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.qa_scan_receipt_sub),
+                        leadingBadgeColor = colors.peach,
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.ReceiptLong,
+                                contentDescription = null,
+                                tint = scanTint,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        },
+                        onClick = { closeThen { onScanReceipt() } }
+                    )
+                }
             }
 
             val categoriesIcon: @Composable () -> Unit = {
@@ -1232,6 +1285,7 @@ fun PureQuickActionSheetOverlay(
     /** Null hides the Commission tile (public edition with Commission Tracking off). */
     onOpenCommissionTools: (() -> Unit)?,
     onOpenCategories: () -> Unit,
+    onScanReceipt: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val colors = SpatialTheme.colors
@@ -1491,6 +1545,7 @@ fun PureQuickActionSheetOverlay(
                                 )
                             }
 
+                            val scanTint = if (isVerdeSheet) colors.primaryText else if (colors.isDark) colors.peach else Color(0xFFB45309)
                             if (onOpenCommissionTools != null) {
                                 Row(
                                     modifier = Modifier
@@ -1526,6 +1581,63 @@ fun PureQuickActionSheetOverlay(
                                             triggerAction { onOpenCommissionTools() }
                                         },
                                         onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_open_commission_tools_2721),
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .fillMaxHeight()
+                                    )
+                                }
+                                if (onScanReceipt != null) {
+                                    PureQuickActionTile(
+                                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.qa_scan_receipt),
+                                        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.qa_scan_receipt_sub),
+                                        accentColor = colors.peach,
+                                        icon = Icons.AutoMirrored.Rounded.ReceiptLong,
+                                        iconTint = scanTint,
+                                        spec = tileSpec,
+                                        onClick = {
+                                            haptic(HapticFeedbackType.TextHandleMove)
+                                            triggerAction { onScanReceipt() }
+                                        },
+                                        onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.qa_scan_receipt_a11y),
+                                        modifier = Modifier.fillMaxWidth(),
+                                        row = true
+                                    )
+                                }
+                            } else if (onScanReceipt != null) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(IntrinsicSize.Max),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    PureQuickActionTile(
+                                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_transfer),
+                                        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_between_wallets),
+                                        accentColor = colors.skyBlue,
+                                        icon = Icons.Rounded.SwapHoriz,
+                                        iconTint = if (isVerdeSheet) colors.savings else if (colors.isDark) colors.skyBlue else Color(0xFF0369A1),
+                                        spec = tileSpec,
+                                        onClick = {
+                                            haptic(HapticFeedbackType.TextHandleMove)
+                                            triggerAction { onSelectTransactionType(TransactionType.TRANSFER) }
+                                        },
+                                        onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_transfer_between_wallets_4d48),
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .fillMaxHeight()
+                                    )
+                                    PureQuickActionTile(
+                                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.qa_scan_receipt),
+                                        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.qa_scan_receipt_sub),
+                                        accentColor = colors.peach,
+                                        icon = Icons.AutoMirrored.Rounded.ReceiptLong,
+                                        iconTint = scanTint,
+                                        spec = tileSpec,
+                                        onClick = {
+                                            haptic(HapticFeedbackType.TextHandleMove)
+                                            triggerAction { onScanReceipt() }
+                                        },
+                                        onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.qa_scan_receipt_a11y),
                                         modifier = Modifier
                                             .weight(1f)
                                             .fillMaxHeight()

@@ -2286,4 +2286,15 @@
     <string name="card_secondary_color">Accent color</string>
     <string name="card_recorded_label">Tracked</string>
     <string name="ui_x_due">%1$d due</string>
+    <string name="qa_scan_receipt">Scan Receipt</string>
+    <string name="qa_scan_receipt_sub">Extract merchant &amp; total</string>
+    <string name="qa_scan_receipt_a11y">Scan a receipt to record a transaction</string>
+    <string name="wallet_group_cash_bank">Cash &amp; Bank Accounts</string>
+    <string name="wallet_group_ewallets">E-Wallets</string>
+    <string name="auto_step1_title">1. Enable auto-tracking</string>
+    <string name="auto_step2_title">2. Choose banks &amp; e-wallets</string>
+    <string name="auto_step2_show">Show %1$d supported apps</string>
+    <string name="auto_step2_hide">Hide supported apps</string>
+    <string name="auto_step3_title">3. Review detected transactions (%1$d)</string>
+    <string name="auto_step4_title">4. Auto-save mode</string>
 </resources>

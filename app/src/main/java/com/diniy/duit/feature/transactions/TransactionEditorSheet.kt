@@ -326,7 +326,7 @@ fun TransactionEditorSheet(
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             if (activeWallets.isEmpty() && activeCards.none { it.kind == CardKind.CREDIT }) {
                 PrismaticGlassCard(
@@ -418,7 +418,7 @@ fun TransactionEditorSheet(
                 modifier = Modifier.fillMaxWidth(),
                 tier = GlassCardTier.Standard,
                 accentTint = typeAccent,
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),

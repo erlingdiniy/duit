@@ -1527,16 +1527,24 @@ fun DuitAppShell(
                 }
             }
             if (visualTheme == com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS) {
+                val openScanReceipt: () -> Unit = {
+                    walletsSubTool = com.diniy.duit.feature.hub.HubTool.SCAN_RECEIPT
+                }
                 com.diniy.duit.core.ui.components.PureQuickActionSheetOverlay(
                     visible = showQuickAddSheet,
                     onDismiss = { showQuickAddSheet = false },
                     onSelectTransactionType = openNewTransaction,
                     onOpenCommissionTools = quickAddCommissionCallback,
-                    onOpenCategories = quickAddCategoriesCallback
+                    onOpenCategories = quickAddCategoriesCallback,
+                    onScanReceipt = openScanReceipt
                 )
             }
             }
         }
+    }
+
+    val quickActionScanReceipt: () -> Unit = {
+        walletsSubTool = com.diniy.duit.feature.hub.HubTool.SCAN_RECEIPT
     }
 
     if (showQuickAddSheet && visualTheme.isMatte) {
@@ -1544,7 +1552,8 @@ fun DuitAppShell(
             onDismiss = { showQuickAddSheet = false },
             onSelectTransactionType = openNewTransaction,
             onOpenCommissionTools = quickAddCommissionCallback,
-            onOpenCategories = quickAddCategoriesCallback
+            onOpenCategories = quickAddCategoriesCallback,
+            onScanReceipt = quickActionScanReceipt
         )
     }
 
@@ -1553,7 +1562,8 @@ fun DuitAppShell(
             onDismiss = { showQuickAddSheet = false },
             onSelectTransactionType = openNewTransaction,
             onOpenCommissionTools = quickAddCommissionCallback,
-            onOpenCategories = quickAddCategoriesCallback
+            onOpenCategories = quickAddCategoriesCallback,
+            onScanReceipt = quickActionScanReceipt
         )
     }
 

@@ -339,11 +339,9 @@ fun HomeScreen(
 
                 val hiddenSections = uiState.appSettings.hiddenDashboardSections
                 val rawOrder = uiState.appSettings.dashboardSectionOrder
-                val orderedSections = if (rawOrder.isEmpty()) {
-                    DashboardSectionKey.entries.toList()
-                } else {
-                    rawOrder
-                }
+                val defaultOrder = DashboardSectionKey.entries.toList()
+                val orderedSections = if (rawOrder.isEmpty()) defaultOrder else rawOrder
+                val hasCustomOrder = rawOrder.isNotEmpty() && rawOrder != defaultOrder
 
                 orderedSections.filter { it !in hiddenSections }.forEach { section ->
                     when (section) {
@@ -453,39 +451,45 @@ fun HomeScreen(
                             }
                         }
 
-                        // Optional Dashboard Studio: Secondary Savings & Obligations Bento
+                        // Optional Dashboard Studio: Secondary Savings & Obligations Bento (only when configured)
                         DashboardSectionKey.SECONDARY_METRICS -> {
-                            item(key = "secondary_metrics", contentType = "metrics") {
-                                SpatialSecondaryFinancialBento(
-                                    totalBalanceSen = uiState.summary.totalBalanceSen,
-                                    walletCount = uiState.summary.walletCount,
-                                    savingsBalanceSen = uiState.summary.savingsBalanceSen,
-                                    goalAllocatedSen = uiState.summary.goalAllocatedSen,
-                                    activeGoalsCount = uiState.summary.activeGoalsCount,
-                                    currentCycleReservedSen = uiState.summary.upcomingCommitmentsUnreservedSen,
-                                    upcomingFutureBillsSen = uiState.summary.upcomingFutureCommitmentsSen,
-                                    upcomingFutureCount = uiState.summary.upcomingFutureCommitmentsCount,
-                                    upcomingCount = uiState.summary.upcomingCommitmentsCount,
-                                    onOpenSavingsGoals = onOpenSavingsGoals,
-                                    onOpenCommitments = onOpenCommitments,
-                                    onOpenAllWallets = onOpenWallets
-                                )
+                            val hasSecondaryActivity = uiState.summary.activeGoalsCount > 0 ||
+                                uiState.summary.upcomingCommitmentsCount > 0 ||
+                                uiState.summary.upcomingFutureCommitmentsCount > 0 ||
+                                uiState.summary.savingsBalanceSen > 0L
+                            if (hasSecondaryActivity) {
+                                item(key = "secondary_metrics", contentType = "metrics") {
+                                    SpatialSecondaryFinancialBento(
+                                        totalBalanceSen = uiState.summary.totalBalanceSen,
+                                        walletCount = uiState.summary.walletCount,
+                                        savingsBalanceSen = uiState.summary.savingsBalanceSen,
+                                        goalAllocatedSen = uiState.summary.goalAllocatedSen,
+                                        activeGoalsCount = uiState.summary.activeGoalsCount,
+                                        currentCycleReservedSen = uiState.summary.upcomingCommitmentsUnreservedSen,
+                                        upcomingFutureBillsSen = uiState.summary.upcomingFutureCommitmentsSen,
+                                        upcomingFutureCount = uiState.summary.upcomingFutureCommitmentsCount,
+                                        upcomingCount = uiState.summary.upcomingCommitmentsCount,
+                                        onOpenSavingsGoals = onOpenSavingsGoals,
+                                        onOpenCommitments = onOpenCommitments,
+                                        onOpenAllWallets = onOpenWallets
+                                    )
+                                }
                             }
                         }
 
                         // Quick actions live cleanly inside the trailing + Quick Action sheet.
                         DashboardSectionKey.QUICK_ACTIONS -> Unit
 
-                        // Optional Dashboard Studio: Explore / Overview Shortcut
+                        // Explore has its own primary tab; show on Home only if the user explicitly reorders it.
                         DashboardSectionKey.FINANCIAL_OVERVIEW -> {
-                            if (onOpenFinancialHub != null && !uiState.isSamplePreview) {
+                            if (hasCustomOrder && onOpenFinancialHub != null && !uiState.isSamplePreview) {
                                 item(key = "financial_overview", contentType = "financial_overview") {
                                     com.diniy.duit.feature.hub.HomeFinancialOverviewCard(onOpenHub = onOpenFinancialHub)
                                 }
                             }
                         }
 
-                        // Wallets (first-run empty state CTA or quick Wallets preview linking to Wallets tab)
+                        // First-run wallet onboarding CTA when empty; Wallets tab owns the full account list.
                         DashboardSectionKey.WALLETS -> {
                             if (uiState.wallets.isEmpty() && uiState.archivedWallets.isEmpty() && !uiState.isSamplePreview) {
                                 item(key = "empty_ledger", contentType = "empty") {
@@ -500,7 +504,7 @@ fun HomeScreen(
                                         onSecondaryActionClick = { onToggleSamplePreview(true) }
                                     )
                                 }
-                            } else {
+                            } else if (hasCustomOrder) {
                                 item(key = "wallets_preview_section", contentType = "wallets_preview") {
                                     SpatialWalletsPreviewSection(
                                         activeWallets = uiState.wallets,

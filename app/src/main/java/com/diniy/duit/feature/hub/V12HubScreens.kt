@@ -297,31 +297,58 @@ internal fun LazyListScope.automationTool() = item(key = "automation") {
     val lifecycle = LocalLifecycleOwner.current
     LaunchedEffect(lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { access = hasNotificationAccess(context) } }
 
+    var showSupportedApps by rememberSaveable { mutableStateOf(false) }
+
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // Step 1: Enable auto-tracking (Notification Access)
         InputsCard {
-            Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_recording_mode), style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
-            AutomationMode.entries.forEach { m ->
-                PrismaticButton(
-                    text = m.label,
-                    onClick = { repo.setMode(m) },
-                    variant = if (mode == m) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-            Caption(mode.description)
-            if (mode != AutomationMode.OFF) {
-                Caption(if (access) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_notification_access_is_on_35b5) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_notification_access_is_off_duit_ca_c9be))
-                PrismaticButton(
-                    text = if (access) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_manage_notification_access_d410) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_allow_notification_access_05f8),
-                    variant = PrismaticButtonVariant.Secondary,
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                )
-            }
+            Text(
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.auto_step1_title),
+                style = SpatialTheme.typography.cardTitle,
+                color = SpatialTheme.colors.primaryText
+            )
+            Caption(
+                if (access) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_notification_access_is_on_35b5)
+                else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_notification_access_is_off_duit_ca_c9be)
+            )
+            PrismaticButton(
+                text = if (access) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_manage_notification_access_d410)
+                else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_allow_notification_access_05f8),
+                variant = if (access) PrismaticButtonVariant.Secondary else PrismaticButtonVariant.Primary,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            )
             Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_only_notifications_from_the_apps_bel))
         }
 
-        SpatialGlassSection(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_automation_inbox_x_c64a, pending.size)) {
+        // Step 2: Supported banks & e-wallets (collapsible to avoid wall-of-text clutter)
+        InputsCard {
+            Text(
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.auto_step2_title),
+                style = SpatialTheme.typography.cardTitle,
+                color = SpatialTheme.colors.primaryText
+            )
+            PrismaticButton(
+                text = if (showSupportedApps) {
+                    androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.auto_step2_hide)
+                } else {
+                    androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.auto_step2_show, Providers.all.size)
+                },
+                variant = PrismaticButtonVariant.Ghost,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { showSupportedApps = !showSupportedApps }
+            )
+            com.diniy.duit.core.ui.motion.DuitExpandableVisibility(visible = showSupportedApps) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Providers.all.forEach { p ->
+                        Caption("${p.displayName} · " + (if (p.packageVerified) "app ID checked on Google Play" else "app ID unverified") + " · " + if (p.formatValidated) "formats validated" else "Beta: message formats not yet validated, always reviewed by you")
+                    }
+                }
+            }
+        }
+
+        // Step 3: Review detected transactions
+        SpatialGlassSection(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.auto_step3_title, pending.size)) {
             if (pending.isEmpty()) Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_nothing_to_review))
             pending.forEach { item ->
                 var walletIndex by rememberSaveable(item.id) {
@@ -366,6 +393,24 @@ internal fun LazyListScope.automationTool() = item(key = "automation") {
             }
         }
 
+        // Step 4: Auto-save mode & learned rules
+        InputsCard {
+            Text(
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.auto_step4_title),
+                style = SpatialTheme.typography.cardTitle,
+                color = SpatialTheme.colors.primaryText
+            )
+            AutomationMode.entries.forEach { m ->
+                PrismaticButton(
+                    text = m.label,
+                    onClick = { repo.setMode(m) },
+                    variant = if (mode == m) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            Caption(mode.description)
+        }
+
         if (rules.isNotEmpty()) {
             SpatialGlassSection(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_rules)) {
                 SpatialGlassCard(modifier = Modifier.fillMaxWidth()) {
@@ -374,16 +419,6 @@ internal fun LazyListScope.automationTool() = item(key = "automation") {
                         HubRow("\"${r.matchText}\" → $cat", if (r.source == "USER") "Your rule · tap to delete" else "Learned from your choices · tap to delete") {
                             scope.launch { repo.deleteRule(r.id) }
                         }
-                    }
-                }
-            }
-        }
-
-        SpatialGlassSection(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_supported_apps)) {
-            SpatialGlassCard(modifier = Modifier.fillMaxWidth()) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Providers.all.forEach { p ->
-                        Caption("${p.displayName} · " + (if (p.packageVerified) "app ID checked on Google Play" else "app ID unverified") + " · " + if (p.formatValidated) "formats validated" else "Beta: message formats not yet validated, always reviewed by you")
                     }
                 }
             }

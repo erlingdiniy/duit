@@ -114,8 +114,19 @@ fun WalletsAndCardsScreen(
 
     var showAddWalletSheet by rememberSaveable { mutableStateOf(false) }
 
-    val liquidWallets = remember(uiState.wallets) {
-        uiState.wallets.filter { !it.isExcludedFromSafeToSpend }
+    val cashAndBankWallets = remember(uiState.wallets) {
+        uiState.wallets.filter { !it.isExcludedFromSafeToSpend && (it.type == WalletType.BANK || it.type == WalletType.CASH) }
+    }
+    val eWallets = remember(uiState.wallets) {
+        uiState.wallets.filter { !it.isExcludedFromSafeToSpend && it.type == WalletType.EWALLET }
+    }
+    val otherLiquidWallets = remember(uiState.wallets) {
+        uiState.wallets.filter {
+            !it.isExcludedFromSafeToSpend &&
+                it.type != WalletType.BANK &&
+                it.type != WalletType.CASH &&
+                it.type != WalletType.EWALLET
+        }
     }
     val protectedWallets = remember(uiState.wallets) {
         uiState.wallets.filter { it.isExcludedFromSafeToSpend }
@@ -224,17 +235,16 @@ fun WalletsAndCardsScreen(
             }
         }
 
-        item(key = "spending_wallets_header", contentType = "section_header") {
-            DuitStaggeredEntrance(index = 2) {
-                SpatialGlassSection(
-                    title = stringResource(R.string.nav_wallets),
-                    actionLabel = stringResource(R.string.t_add_wallet),
-                    onActionClick = { showAddWalletSheet = true }
-                ) {}
+        if (uiState.wallets.isEmpty()) {
+            item(key = "wallets_empty_header", contentType = "section_header") {
+                DuitStaggeredEntrance(index = 2) {
+                    SpatialGlassSection(
+                        title = stringResource(R.string.nav_wallets),
+                        actionLabel = stringResource(R.string.t_add_wallet),
+                        onActionClick = { showAddWalletSheet = true }
+                    ) {}
+                }
             }
-        }
-
-        if (liquidWallets.isEmpty() && protectedWallets.isEmpty()) {
             item(key = "no_wallets", contentType = "empty_state") {
                 PrismaticEmptyStateCard(
                     iconRes = R.drawable.ic_solar_wallet,
@@ -245,12 +255,56 @@ fun WalletsAndCardsScreen(
                 )
             }
         } else {
-            items(liquidWallets, key = { "w_${it.id}" }, contentType = { "wallet_row" }) { wallet ->
-                WalletAccountRow(wallet = wallet, onClick = { onSelectWallet(wallet) })
+            var addActionPlaced = false
+            if (cashAndBankWallets.isNotEmpty()) {
+                val showAdd = !addActionPlaced.also { addActionPlaced = true }
+                item(key = "cash_bank_header", contentType = "section_header") {
+                    DuitStaggeredEntrance(index = 2) {
+                        SpatialGlassSection(
+                            title = stringResource(R.string.wallet_group_cash_bank),
+                            actionLabel = if (showAdd) stringResource(R.string.t_add_wallet) else null,
+                            onActionClick = if (showAdd) ({ showAddWalletSheet = true }) else null
+                        ) {}
+                    }
+                }
+                items(cashAndBankWallets, key = { "w_cb_${it.id}" }, contentType = { "wallet_row" }) { wallet ->
+                    WalletAccountRow(wallet = wallet, onClick = { onSelectWallet(wallet) })
+                }
+            }
+            if (eWallets.isNotEmpty()) {
+                val showAdd = !addActionPlaced.also { addActionPlaced = true }
+                item(key = "ewallets_header", contentType = "section_header") {
+                    SpatialGlassSection(
+                        title = stringResource(R.string.wallet_group_ewallets),
+                        actionLabel = if (showAdd) stringResource(R.string.t_add_wallet) else null,
+                        onActionClick = if (showAdd) ({ showAddWalletSheet = true }) else null
+                    ) {}
+                }
+                items(eWallets, key = { "w_ew_${it.id}" }, contentType = { "wallet_row" }) { wallet ->
+                    WalletAccountRow(wallet = wallet, onClick = { onSelectWallet(wallet) })
+                }
+            }
+            if (otherLiquidWallets.isNotEmpty()) {
+                val showAdd = !addActionPlaced.also { addActionPlaced = true }
+                item(key = "other_wallets_header", contentType = "section_header") {
+                    SpatialGlassSection(
+                        title = stringResource(R.string.nav_wallets),
+                        actionLabel = if (showAdd) stringResource(R.string.t_add_wallet) else null,
+                        onActionClick = if (showAdd) ({ showAddWalletSheet = true }) else null
+                    ) {}
+                }
+                items(otherLiquidWallets, key = { "w_ot_${it.id}" }, contentType = { "wallet_row" }) { wallet ->
+                    WalletAccountRow(wallet = wallet, onClick = { onSelectWallet(wallet) })
+                }
             }
             if (protectedWallets.isNotEmpty()) {
+                val showAdd = !addActionPlaced
                 item(key = "protected_wallets_header", contentType = "section_header") {
-                    SpatialGlassSection(title = stringResource(R.string.home_protected_savings)) {}
+                    SpatialGlassSection(
+                        title = stringResource(R.string.home_protected_savings),
+                        actionLabel = if (showAdd) stringResource(R.string.t_add_wallet) else null,
+                        onActionClick = if (showAdd) ({ showAddWalletSheet = true }) else null
+                    ) {}
                 }
                 items(protectedWallets, key = { "pw_${it.id}" }, contentType = { "wallet_row" }) { wallet ->
                     WalletAccountRow(wallet = wallet, onClick = { onSelectWallet(wallet) })

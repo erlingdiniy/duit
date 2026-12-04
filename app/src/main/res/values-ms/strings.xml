@@ -2287,4 +2287,15 @@
     <string name="card_secondary_color">Warna aksen</string>
     <string name="card_recorded_label">Direkod</string>
     <string name="ui_x_due">%1$d perlu dibayar</string>
+    <string name="qa_scan_receipt">Imbas Resit</string>
+    <string name="qa_scan_receipt_sub">Baca kedai &amp; jumlah</string>
+    <string name="qa_scan_receipt_a11y">Imbas resit untuk rekod transaksi</string>
+    <string name="wallet_group_cash_bank">Tunai &amp; Akaun Bank</string>
+    <string name="wallet_group_ewallets">Dompet Elektronik</string>
+    <string name="auto_step1_title">1. Aktifkan penjejakan auto</string>
+    <string name="auto_step2_title">2. Pilih bank &amp; dompet elektronik</string>
+    <string name="auto_step2_show">Lihat %1$d aplikasi disokong</string>
+    <string name="auto_step2_hide">Sembunyi aplikasi disokong</string>
+    <string name="auto_step3_title">3. Semak transaksi dikesan (%1$d)</string>
+    <string name="auto_step4_title">4. Mod simpanan automatik</string>
 </resources>

@@ -36,6 +36,7 @@ import androidx.compose.material.icons.automirrored.rounded.CallReceived
 import androidx.compose.material.icons.rounded.Add
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.SwapHoriz
@@ -384,7 +385,8 @@ fun VerdeQuickActionSheet(
     onSelectTransactionType: (TransactionType) -> Unit,
     /** Null hides the Commission tile (Commission Tracking off). */
     onOpenCommissionTools: (() -> Unit)?,
-    onOpenCategories: () -> Unit
+    onOpenCategories: () -> Unit,
+    onScanReceipt: (() -> Unit)? = null
 ) {
     val colors = SpatialTheme.colors
     val typography = SpatialTheme.typography
@@ -416,42 +418,84 @@ fun VerdeQuickActionSheet(
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 VerdeActionTile("Transfer", "Between wallets", Icons.Rounded.SwapHoriz, VerdeTileStyle.Card,
                     Modifier.weight(1f)) { closeThen { onSelectTransactionType(TransactionType.TRANSFER) } }
-                if (onOpenCommissionTools != null) {
-                    VerdeActionTile("Commission", "Sales, profit & payout", Icons.Rounded.Calculate, VerdeTileStyle.Card,
-                        Modifier.weight(1f)) { closeThen { onOpenCommissionTools() } }
-                } else {
-                    Spacer(Modifier.weight(1f))
+                when {
+                    onOpenCommissionTools != null -> VerdeActionTile(
+                        title = "Commission",
+                        subtitle = "Sales, profit & payout",
+                        icon = Icons.Rounded.Calculate,
+                        style = VerdeTileStyle.Card,
+                        modifier = Modifier.weight(1f)
+                    ) { closeThen { onOpenCommissionTools() } }
+                    onScanReceipt != null -> VerdeActionTile(
+                        title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.qa_scan_receipt),
+                        subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.qa_scan_receipt_sub),
+                        icon = Icons.AutoMirrored.Rounded.ReceiptLong,
+                        style = VerdeTileStyle.Card,
+                        modifier = Modifier.weight(1f)
+                    ) { closeThen { onScanReceipt() } }
+                    else -> Spacer(Modifier.weight(1f))
                 }
             }
             val haptic = rememberDuitHaptic()
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(colors.baseSurface)
-                    .clickable(role = Role.Button, onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_manage_categories_eceed)) {
+            if (onOpenCommissionTools != null && onScanReceipt != null) {
+                VerdeQuickActionPillRow(
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.qa_scan_receipt),
+                    subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.qa_scan_receipt_sub),
+                    icon = Icons.AutoMirrored.Rounded.ReceiptLong,
+                    onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.qa_scan_receipt_a11y),
+                    onClick = {
                         haptic(HapticFeedbackType.TextHandleMove)
-                        closeThen { onOpenCategories() }
+                        closeThen { onScanReceipt() }
                     }
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    Modifier.size(40.dp).clip(CircleShape).background(colors.elevatedSurface),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Rounded.Category, contentDescription = null, tint = colors.primaryText, modifier = Modifier.size(20.dp))
-                }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_manage_categories), style = typography.cardTitle, color = colors.primaryText)
-                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_income_expense_categories), style = typography.caption, color = colors.secondaryText)
-                }
-                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = colors.secondaryText)
-                Spacer(Modifier.width(8.dp))
+                )
             }
+            VerdeQuickActionPillRow(
+                title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_manage_categories),
+                subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_income_expense_categories),
+                icon = Icons.Rounded.Category,
+                onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_manage_categories_eceed),
+                onClick = {
+                    haptic(HapticFeedbackType.TextHandleMove)
+                    closeThen { onOpenCategories() }
+                }
+            )
         }
+    }
+}
+
+@Composable
+private fun VerdeQuickActionPillRow(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    onClickLabel: String,
+    onClick: () -> Unit
+) {
+    val colors = SpatialTheme.colors
+    val typography = SpatialTheme.typography
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clip(RoundedCornerShape(50))
+            .background(colors.baseSurface)
+            .clickable(role = Role.Button, onClickLabel = onClickLabel, onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            Modifier.size(40.dp).clip(CircleShape).background(colors.elevatedSurface),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icon, contentDescription = null, tint = colors.primaryText, modifier = Modifier.size(20.dp))
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = typography.cardTitle, color = colors.primaryText)
+            Text(subtitle, style = typography.caption, color = colors.secondaryText)
+        }
+        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = colors.secondaryText)
+        Spacer(Modifier.width(8.dp))
     }
 }
 
