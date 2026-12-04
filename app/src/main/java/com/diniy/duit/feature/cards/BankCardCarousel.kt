@@ -434,7 +434,7 @@ internal fun BankCardFaceTile(
         "%02d/%02d".format(card.expiryMonth, card.expiryYear % 100)
     } else ""
 
-    val shape = RoundedCornerShape(if (visualTheme == VisualTheme.MONO) 18.dp else 22.dp)
+    val shape = RoundedCornerShape(22.dp)
     val surfaceModifier = modifier
         .aspectRatio(1.66f)
         .clip(shape)

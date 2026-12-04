@@ -185,14 +185,25 @@ class Phase6ASpatialDesignSystemTest {
         assertTrue(expressiveMs > balancedMs)
         assertTrue(maximumMs > expressiveMs)
 
-        // Centralized DuitMotion profiles distinguish all 4 visual identities & snap under reducedMotion
+        // Centralized DuitMotion profiles distinguish all 3 active visual identities & snap under reducedMotion
         val candyProfile = com.diniy.duit.core.ui.motion.DuitMotion.profileFor(
             com.diniy.duit.domain.model.VisualTheme.CANDY_BUBBLE, AnimationIntensity.MAXIMUM
         )
-        val monoProfile = com.diniy.duit.core.ui.motion.DuitMotion.profileFor(
-            com.diniy.duit.domain.model.VisualTheme.MONO, AnimationIntensity.BALANCED
+        val pureProfile = com.diniy.duit.core.ui.motion.DuitMotion.profileFor(
+            com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS, AnimationIntensity.BALANCED
         )
-        assertTrue(candyProfile.pressDamping < monoProfile.pressDamping)
+        val verdeProfile = com.diniy.duit.core.ui.motion.DuitMotion.profileFor(
+            com.diniy.duit.domain.model.VisualTheme.VERDE, AnimationIntensity.BALANCED
+        )
+        assertTrue(candyProfile.pressDamping < pureProfile.pressDamping)
+        assertTrue(pureProfile.pressDamping < verdeProfile.pressDamping)
+        assertTrue(
+            com.diniy.duit.core.ui.motion.DuitMotion.logoRevealSpring<Float>(
+                reducedMotion = true,
+                theme = com.diniy.duit.domain.model.VisualTheme.CANDY_BUBBLE,
+                intensity = AnimationIntensity.MAXIMUM
+            ) is androidx.compose.animation.core.SnapSpec
+        )
         assertTrue(
             com.diniy.duit.core.ui.motion.DuitMotion.pressSpring<Float>(
                 reducedMotion = true,

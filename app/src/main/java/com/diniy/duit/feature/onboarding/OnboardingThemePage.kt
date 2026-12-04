@@ -133,7 +133,7 @@ fun OnboardingThemePage(
 @Composable
 fun ThemeChoiceCards(selectedTheme: VisualTheme, previewDark: Boolean, onSelect: (VisualTheme) -> Unit) {
     val colors = SpatialTheme.colors
-    listOf(VisualTheme.VERDE, VisualTheme.MONO, VisualTheme.LIQUID_GLASS, VisualTheme.CANDY_BUBBLE).forEach { theme ->
+    VisualTheme.activeEntries.forEach { theme ->
         val selected = theme == selectedTheme
         val localizedLabel = tr(theme.label)
         val localizedSummary = tr(theme.summary)

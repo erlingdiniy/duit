@@ -1,5 +1,6 @@
 package com.diniy.duit.core.ui.motion
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ContentTransform
@@ -16,9 +17,12 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,8 +33,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.diniy.duit.core.ui.components.LocalMotionPreferences
@@ -57,10 +64,10 @@ data class DuitPhysicsProfile(
 )
 
 /**
- * Centralized Signature Motion Engine (v12.0.0 Experience Overhaul).
+ * Centralized Signature Motion Engine (v12.0.0 Experience Refinement).
  *
  * All transitions, springs, keypads, cards, and staggered entrances query this engine so each
- * of duit.'s 4 visual identities maintains its unmistakable physical character while obeying
+ * of duit.'s 3 active visual identities maintains its unmistakable physical character while obeying
  * [AnimationIntensity] (Minimal / Balanced / Expressive / Maximum) and instantaneously snapping
  * whenever user or system Reduced Motion is active.
  */
@@ -91,22 +98,22 @@ object DuitMotion {
 
         return when (theme) {
             VisualTheme.CANDY_BUBBLE -> DuitPhysicsProfile(
-                pressDamping = (0.72f + bounceDelta).coerceIn(0.56f, 0.95f),
+                pressDamping = (0.70f + bounceDelta).coerceIn(0.54f, 0.95f),
                 pressStiffness = Spring.StiffnessMedium * stiffnessMult,
                 cardDamping = (0.74f + bounceDelta).coerceIn(0.58f, 0.96f),
                 cardStiffness = Spring.StiffnessMediumLow * stiffnessMult,
-                expandDamping = (0.80f + bounceDelta * 0.5f).coerceIn(0.65f, 1.0f),
+                expandDamping = (0.78f + bounceDelta * 0.5f).coerceIn(0.64f, 1.0f),
                 expandStiffness = Spring.StiffnessMediumLow * stiffnessMult,
                 entranceOffsetDp = 18f * offsetScale,
                 staggerStepMs = (36 * intensity.durationScale).toInt().coerceIn(0, 56),
                 durationScale = intensity.durationScale
             )
             VisualTheme.LIQUID_GLASS -> DuitPhysicsProfile(
-                pressDamping = (0.84f + bounceDelta * 0.6f).coerceIn(0.68f, 0.98f),
+                pressDamping = (0.80f + bounceDelta * 0.6f).coerceIn(0.66f, 0.98f),
                 pressStiffness = Spring.StiffnessMedium * stiffnessMult,
-                cardDamping = (0.86f + bounceDelta * 0.5f).coerceIn(0.70f, 1.0f),
+                cardDamping = (0.84f + bounceDelta * 0.5f).coerceIn(0.68f, 1.0f),
                 cardStiffness = Spring.StiffnessLow * stiffnessMult * 1.35f,
-                expandDamping = (0.88f + bounceDelta * 0.4f).coerceIn(0.74f, 1.0f),
+                expandDamping = (0.86f + bounceDelta * 0.4f).coerceIn(0.72f, 1.0f),
                 expandStiffness = Spring.StiffnessLow * 1.4f,
                 entranceOffsetDp = 16f * offsetScale,
                 staggerStepMs = (32 * intensity.durationScale).toInt().coerceIn(0, 50),
@@ -123,6 +130,7 @@ object DuitMotion {
                 staggerStepMs = (24 * intensity.durationScale).toInt().coerceIn(0, 40),
                 durationScale = intensity.durationScale
             )
+            @Suppress("DEPRECATION")
             VisualTheme.MONO -> DuitPhysicsProfile(
                 pressDamping = Spring.DampingRatioNoBouncy,
                 pressStiffness = Spring.StiffnessHigh * stiffnessMult,
@@ -174,6 +182,41 @@ object DuitMotion {
         return spring(dampingRatio = p.expandDamping, stiffness = p.expandStiffness)
     }
 
+    /** Expressive logo/wordmark entrance spring tailored to Candy, Pure, and Verde. */
+    fun <T> logoRevealSpring(
+        reducedMotion: Boolean,
+        theme: VisualTheme,
+        intensity: AnimationIntensity
+    ): FiniteAnimationSpec<T> {
+        if (reducedMotion) return snap()
+        val damping = when (theme) {
+            VisualTheme.CANDY_BUBBLE -> 0.62f
+            VisualTheme.LIQUID_GLASS -> 0.78f
+            else -> 0.88f
+        }
+        val stiffness = Spring.StiffnessLow * (if (intensity == AnimationIntensity.SUBTLE) 1.4f else 1.05f)
+        return spring(dampingRatio = damping, stiffness = stiffness)
+    }
+
+    /** Fluid container transform spring for card detail sheets, editors, and modal expansions. */
+    fun <T> sheetContainerSpring(
+        reducedMotion: Boolean,
+        theme: VisualTheme,
+        intensity: AnimationIntensity
+    ): FiniteAnimationSpec<T> {
+        if (reducedMotion) return snap()
+        val p = profileFor(theme, intensity)
+        return spring(dampingRatio = p.cardDamping, stiffness = p.cardStiffness * 1.08f)
+    }
+
+    @Composable
+    fun <T> pressSpring(): FiniteAnimationSpec<T> {
+        val reduced = rememberReducedMotionEnabled()
+        val theme = LocalVisualTheme.current
+        val intensity = LocalMotionPreferences.current.animationIntensity
+        return remember(reduced, theme, intensity) { pressSpring(reduced, theme, intensity) }
+    }
+
     @Composable
     fun <T> cardSpring(): FiniteAnimationSpec<T> {
         val reduced = rememberReducedMotionEnabled()
@@ -191,6 +234,14 @@ object DuitMotion {
     }
 
     @Composable
+    fun <T> sheetContainerSpring(): FiniteAnimationSpec<T> {
+        val reduced = rememberReducedMotionEnabled()
+        val theme = LocalVisualTheme.current
+        val intensity = LocalMotionPreferences.current.animationIntensity
+        return remember(reduced, theme, intensity) { sheetContainerSpring(reduced, theme, intensity) }
+    }
+
+    @Composable
     fun <T> keypadSpring(): FiniteAnimationSpec<T> {
         val reduced = rememberReducedMotionEnabled()
         val theme = LocalVisualTheme.current
@@ -203,11 +254,20 @@ object DuitMotion {
         }
     }
 
+    fun counterContentTransform(
+        reducedMotion: Boolean,
+        intensity: AnimationIntensity
+    ): ContentTransform {
+        if (reducedMotion) return EnterTransition.None togetherWith ExitTransition.None
+        val dur = (190 * intensity.durationScale).toInt().coerceIn(80, 260)
+        return (slideInVertically(tween(dur)) { it / 4 } + fadeIn(animationSpec = tween(dur))) togetherWith
+            (slideOutVertically(tween((dur * 0.65f).toInt())) { -it / 5 } + fadeOut(animationSpec = tween((dur * 0.6f).toInt())))
+    }
+
     @Composable
     fun counterContentTransform(reducedMotion: Boolean): ContentTransform {
-        if (reducedMotion) return EnterTransition.None togetherWith ExitTransition.None
-        val dur = (180 * LocalMotionPreferences.current.animationIntensity.durationScale).toInt().coerceIn(80, 260)
-        return fadeIn(animationSpec = tween(dur)) togetherWith fadeOut(animationSpec = tween(dur / 2))
+        val intensity = LocalMotionPreferences.current.animationIntensity
+        return remember(reducedMotion, intensity) { counterContentTransform(reducedMotion, intensity) }
     }
 
     fun directionalSlideTransform(
@@ -219,6 +279,44 @@ object DuitMotion {
         val dir = if (forward) 1 else -1
         return (slideInHorizontally(animationSpec = tween(durationMs)) { it / 5 * dir } + fadeIn(tween(durationMs))) togetherWith
             (slideOutHorizontally(animationSpec = tween(durationMs)) { -it / 7 * dir } + fadeOut(tween((durationMs * 0.7f).toInt())))
+    }
+}
+
+/** Smooth tabular numeral display with directional vertical transition, obeying Reduce Motion. */
+@Composable
+fun DuitAnimatedCounterText(
+    text: String,
+    style: TextStyle,
+    color: Color,
+    modifier: Modifier = Modifier,
+    maxLines: Int = 1
+) {
+    val reducedMotion = rememberReducedMotionEnabled()
+    if (reducedMotion) {
+        Text(
+            text = text,
+            style = style,
+            color = color,
+            maxLines = maxLines,
+            overflow = TextOverflow.Ellipsis,
+            modifier = modifier
+        )
+        return
+    }
+    val transform = DuitMotion.counterContentTransform(reducedMotion = false)
+    AnimatedContent(
+        targetState = text,
+        transitionSpec = { transform },
+        label = "duit_counter_text",
+        modifier = modifier
+    ) { value ->
+        Text(
+            text = value,
+            style = style,
+            color = color,
+            maxLines = maxLines,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 

@@ -90,6 +90,7 @@ data class ResolvedWidgetTheme(
             ThemeMode.SYSTEM -> DayNightColorProvider(day = light, night = dark)
         }
 
+        @Suppress("DEPRECATION")
         fun forThemeMode(
             mode: ThemeMode,
             visual: com.diniy.duit.domain.model.VisualTheme = com.diniy.duit.domain.model.VisualTheme.CANDY_BUBBLE

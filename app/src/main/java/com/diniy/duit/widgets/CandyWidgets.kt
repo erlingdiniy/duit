@@ -59,12 +59,14 @@ internal fun candyBackground(tone: CandyWidgetTone, mode: ThemeMode): Int = when
 }
 
 /** Matte widgets (Verde. olive, Mono. black/white): one flat card per mode, no bubbles or illustrations. */
+@Suppress("DEPRECATION")
 internal fun matteSurface(snapshot: DuitWidgetsSnapshot): Int = if (snapshot.visualTheme == com.diniy.duit.domain.model.VisualTheme.MONO)
     byMode(snapshot.themeMode, R.drawable.bg_widget_surface_mono_light, R.drawable.bg_widget_surface_mono_dark, R.drawable.bg_widget_surface_mono_auto)
 else
     byMode(snapshot.themeMode, R.drawable.bg_widget_surface_verde_light, R.drawable.bg_widget_surface_verde_dark, R.drawable.bg_widget_surface_verde_auto)
 
 /** Single bar fill for matte widgets: lime in Verde., ink in Mono. */
+@Suppress("DEPRECATION")
 internal fun matteBar(snapshot: DuitWidgetsSnapshot): Int = if (snapshot.visualTheme == com.diniy.duit.domain.model.VisualTheme.MONO)
     byMode(snapshot.themeMode, R.drawable.bg_mono_bar_light, R.drawable.bg_mono_bar_dark, R.drawable.bg_mono_bar_auto)
 else R.drawable.bg_verde_bar_lime
@@ -73,6 +75,7 @@ internal val DuitWidgetsSnapshot.isMatte: Boolean
     get() = visualTheme.isMatte
 
 /** Matte bar track (flat tile colour) for Verde. and Mono. */
+@Suppress("DEPRECATION")
 internal fun matteTrack(snapshot: DuitWidgetsSnapshot): Int = if (snapshot.visualTheme == com.diniy.duit.domain.model.VisualTheme.MONO)
     byMode(snapshot.themeMode, R.drawable.bg_widget_tile_mono_light, R.drawable.bg_widget_tile_mono_dark, R.drawable.bg_widget_tile_mono_auto)
 else byMode(snapshot.themeMode, R.drawable.bg_widget_tile_verde_light, R.drawable.bg_widget_tile_verde_dark, R.drawable.bg_widget_tile_verde_auto)

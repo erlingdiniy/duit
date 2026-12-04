@@ -59,7 +59,6 @@ import com.diniy.duit.core.ui.components.PrismaticBackground
 import com.diniy.duit.core.ui.components.candyPressable
 import com.diniy.duit.core.ui.components.rememberDuitHaptic
 import com.diniy.duit.core.ui.components.rememberSpatialScreenPadding
-import com.diniy.duit.core.ui.theme.CandyDisplayFamily
 import com.diniy.duit.core.ui.theme.SpatialTheme
 import com.diniy.duit.feature.notifications.ObservePermissionRefreshOnResume
 import com.diniy.duit.feature.notifications.openAppNotificationSettings
@@ -118,7 +117,7 @@ fun AppPermissionsScreen(
                     Column {
                         Text(
                             text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_app_permissions),
-                            style = typography.screenHeading.copy(fontFamily = CandyDisplayFamily),
+                            style = typography.screenHeading,
                             color = colors.primaryText,
                             modifier = Modifier.semantics { heading() }
                         )

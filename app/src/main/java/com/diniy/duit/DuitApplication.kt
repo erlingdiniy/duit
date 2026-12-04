@@ -236,6 +236,7 @@ class DuitContainer(private val application: Application) {
             com.diniy.duit.notifications.DeveloperBroadcasts.initialize(application)
             runCatching { com.diniy.duit.widgets.QuickEntryShortcuts.publish(application) }
             runCatching { com.diniy.duit.config.RemoteAppConfig.initialize(application) }
+            runCatching { preferencesDataStore.migrateLegacyThemePreferencesIfNeeded() }
             val initialSettings = runCatching {
                 userPreferencesRepository.observeAppSettings().first()
             }.getOrNull()

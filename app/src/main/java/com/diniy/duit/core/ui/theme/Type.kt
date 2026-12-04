@@ -147,6 +147,13 @@ val LocalSpatialTypography = staticCompositionLocalOf { DefaultSpatialTypography
 
 /** Material3 Typography bridged to [DefaultSpatialTypography] so every screen shares one hierarchy. */
 val DuitTypography = Typography(
+    displayLarge = TextStyle(
+        fontFamily = CandyBodyFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 57.sp,
+        lineHeight = 64.sp,
+        fontFeatureSettings = "tnum"
+    ),
     displayMedium = DefaultSpatialTypography.heroBalance,
     displaySmall = TextStyle(
         fontFamily = CandyBodyFamily,
@@ -155,6 +162,12 @@ val DuitTypography = Typography(
         lineHeight = 36.sp,
         letterSpacing = (-0.6).sp,
         fontFeatureSettings = "tnum"
+    ),
+    headlineLarge = TextStyle(
+        fontFamily = CandyDisplayFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 32.sp,
+        lineHeight = 40.sp
     ),
     headlineMedium = DefaultSpatialTypography.screenHeading,
     headlineSmall = DefaultSpatialTypography.cardBalance,
@@ -193,22 +206,7 @@ val DuitTypography = Typography(
 )
 
 /**
- * Public edition: fills the two Material slots [DuitTypography] leaves at the platform default, so
- * DatePicker headlines (headlineLarge) and the TimePicker clock (displayLarge) use the bundled fonts
- * instead of the phone maker's system font. Sizes are Material's own defaults, so layouts don't shift.
+ * Alias preserved for public-edition typography tests; all editions now share the bundled
+ * display + tabular body hierarchy across every Material3 typography slot.
  */
-val DuitPublicTypography = DuitTypography.copy(
-    displayLarge = TextStyle(
-        fontFamily = CandyBodyFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 57.sp,
-        lineHeight = 64.sp,
-        fontFeatureSettings = "tnum"
-    ),
-    headlineLarge = TextStyle(
-        fontFamily = CandyDisplayFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 32.sp,
-        lineHeight = 40.sp
-    )
-)
+val DuitPublicTypography = DuitTypography

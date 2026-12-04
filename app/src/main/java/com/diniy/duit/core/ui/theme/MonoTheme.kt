@@ -41,7 +41,11 @@ val VerdeMatteTokens = MatteTokens(
 
 val LocalMatteTokens = staticCompositionLocalOf { VerdeMatteTokens }
 
-/** Mono. (duit. 12): Swiss minimalism. Black and white surfaces; colour only where money meaning needs it. */
+/**
+ * Archived monochrome internal preset (retained for safe migration and non-destructive archival in v12.0.0).
+ * User-facing UI routes exclusively through the 3 active themes (Candy Bubble, Pure, Verde.).
+ */
+@Suppress("DEPRECATION")
 object MonoPalette {
     val Ink = Color(0xFF0A0A0A)
     val Paper = Color(0xFFFFFFFF)

@@ -59,7 +59,6 @@ import com.diniy.duit.core.ui.components.PrismaticBackground
 import com.diniy.duit.core.ui.components.candyPressable
 import com.diniy.duit.core.ui.components.rememberDuitHaptic
 import com.diniy.duit.core.ui.components.rememberSpatialScreenPadding
-import com.diniy.duit.core.ui.theme.CandyDisplayFamily
 import com.diniy.duit.core.ui.theme.SpatialTheme
 import com.diniy.duit.feature.onboarding.FeatureGuideContent
 import com.diniy.duit.feature.onboarding.FeatureGuideSection
@@ -108,7 +107,7 @@ fun FeatureGuideScreen(
                     Column {
                         Text(
                             text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_feature_guide),
-                            style = typography.screenHeading.copy(fontFamily = CandyDisplayFamily),
+                            style = typography.screenHeading,
                             color = colors.primaryText,
                             modifier = Modifier.semantics { heading() }
                         )
@@ -167,10 +166,7 @@ fun FeatureGuideScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_replay_welcome_tour),
-                                style = typography.cardTitle.copy(
-                                    fontFamily = CandyDisplayFamily,
-                                    fontSize = 17.sp
-                                ),
+                                style = typography.cardTitle.copy(fontSize = 17.sp),
                                 color = colors.primaryText
                             )
                             Spacer(Modifier.height(2.dp))
@@ -236,10 +232,7 @@ fun FeatureGuideScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.qa_preview_full_onboarding_title),
-                                    style = typography.cardTitle.copy(
-                                        fontFamily = CandyDisplayFamily,
-                                        fontSize = 17.sp
-                                    ),
+                                    style = typography.cardTitle.copy(fontSize = 17.sp),
                                     color = colors.primaryText
                                 )
                                 Spacer(Modifier.height(2.dp))

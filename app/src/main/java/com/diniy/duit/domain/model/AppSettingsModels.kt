@@ -7,17 +7,48 @@ enum class VisualTheme(
     CANDY_BUBBLE("Candy Bubble", "Playful pastel cards, sticker outlines & soft shadows"),
     LIQUID_GLASS("Pure", "Translucent optical glass, bevel refraction & specular rims"),
     VERDE("Verde.", "Pale olive surfaces, lime actions & calm, scannable cards"),
-    MONO("Mono.", "Black and white Swiss minimalism, strong type & a precise grid");
+    @Deprecated("Archived internal theme; migrated automatically to active themes in v12.0.0.")
+    MONO("Mono.", "Archived monochrome preset");
 
-    /** Pure, Verde. and Mono. share the clean layout (no stickers, tilts or decor). Optical glass stays Pure-only. */
+    /** Pure and Verde. share the clean layout (no stickers, tilts or decor). Optical glass stays Pure-only. */
     val isClean: Boolean get() = this != CANDY_BUBBLE
 
-    /** Verde. and Mono. share the solid matte material and editorial/bento layouts; colours come from their own tokens. */
+    /** Solid matte surface and editorial/bento layout without optical blur. */
+    @Suppress("DEPRECATION")
     val isMatte: Boolean get() = this == VERDE || this == MONO
+
+    companion object {
+        /** User-facing themes shown across Onboarding, Appearance Studio, and Settings. */
+        val activeEntries: List<VisualTheme> = listOf(VERDE, LIQUID_GLASS, CANDY_BUBBLE)
+
+        @Suppress("DEPRECATION")
+        fun resolveActive(rawName: String?, previousValidName: String? = null): VisualTheme {
+            val direct = activeEntries.firstOrNull { it.name == rawName }
+            if (direct != null) return direct
+            if (rawName == MONO.name) {
+                val previous = activeEntries.firstOrNull { it.name == previousValidName }
+                if (previous != null) return previous
+            }
+            return CANDY_BUBBLE
+        }
+    }
 }
 
 /** Widget Studio: widgets can follow the app or use their own design and colour mode. */
-enum class WidgetStyle(val label: String) { FOLLOW_APP("Follow app"), CANDY_BUBBLE("Candy"), VERDE("Verde."), MONO("Mono.") }
+enum class WidgetStyle(val label: String) {
+    FOLLOW_APP("Follow app"),
+    CANDY_BUBBLE("Candy"),
+    VERDE("Verde."),
+    @Deprecated("Archived widget style; migrated automatically to Follow app in v12.0.0.")
+    MONO("Mono.");
+
+    companion object {
+        val activeEntries: List<WidgetStyle> = listOf(FOLLOW_APP, CANDY_BUBBLE, VERDE)
+
+        fun resolveActive(rawName: String?): WidgetStyle =
+            activeEntries.firstOrNull { it.name == rawName } ?: FOLLOW_APP
+    }
+}
 
 enum class WidgetAppearance(val label: String) { FOLLOW_APP("Follow app"), SYSTEM("System"), LIGHT("Light"), DARK("Dark") }
 
@@ -142,12 +173,13 @@ data class AppSettingsSnapshot(
             WidgetAppearance.DARK -> ThemeMode.DARK
         }
 
-    /** Design the widgets render in. Pure has no widget skin of its own, so it uses Candy as before; Verde. and Mono. have matte skins. */
+    /** Design the widgets render in. Pure has no widget skin of its own, so it uses Candy; Verde. uses its matte skin. */
+    @Suppress("DEPRECATION")
     val effectiveWidgetVisualTheme: VisualTheme
         get() = when (widgetStyle) {
-            WidgetStyle.FOLLOW_APP -> visualTheme
+            WidgetStyle.FOLLOW_APP -> if (visualTheme == VisualTheme.MONO) VisualTheme.CANDY_BUBBLE else visualTheme
             WidgetStyle.CANDY_BUBBLE -> VisualTheme.CANDY_BUBBLE
             WidgetStyle.VERDE -> VisualTheme.VERDE
-            WidgetStyle.MONO -> VisualTheme.MONO
+            WidgetStyle.MONO -> if (visualTheme == VisualTheme.MONO) VisualTheme.CANDY_BUBBLE else visualTheme
         }
 }

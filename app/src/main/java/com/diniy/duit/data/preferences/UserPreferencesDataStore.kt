@@ -33,6 +33,7 @@ class UserPreferencesDataStore(context: Context) {
     private object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val VISUAL_THEME = stringPreferencesKey("visual_theme")
+        val LAST_VALID_VISUAL_THEME = stringPreferencesKey("last_valid_visual_theme")
         val WIDGET_STYLE = stringPreferencesKey("widget_style")
         val WIDGET_APPEARANCE = stringPreferencesKey("widget_appearance")
         val WIDGET_GOAL_ID = androidx.datastore.preferences.core.longPreferencesKey("widget_goal_id")
@@ -72,7 +73,10 @@ class UserPreferencesDataStore(context: Context) {
         }
         .map { prefs ->
             val theme = ThemeMode.entries.firstOrNull { it.name == prefs[Keys.THEME_MODE] } ?: ThemeMode.SYSTEM
-            val visualTheme = VisualTheme.entries.firstOrNull { it.name == prefs[Keys.VISUAL_THEME] } ?: VisualTheme.CANDY_BUBBLE
+            val visualTheme = VisualTheme.resolveActive(
+                rawName = prefs[Keys.VISUAL_THEME],
+                previousValidName = prefs[Keys.LAST_VALID_VISUAL_THEME]
+            )
             val glass = GlassIntensity.entries.firstOrNull { it.name == prefs[Keys.GLASS_INTENSITY] } ?: GlassIntensity.BALANCED
             val anim = AnimationIntensity.entries.firstOrNull { it.name == prefs[Keys.ANIMATION_INTENSITY] } ?: AnimationIntensity.BALANCED
             val hidden = prefs[Keys.HIDDEN_DASHBOARD_SECTIONS]
@@ -134,8 +138,7 @@ class UserPreferencesDataStore(context: Context) {
                 crashReportingEnabled = prefs[Keys.CRASH_REPORTING_ENABLED] ?: false,
                 usageAnalyticsEnabled = prefs[Keys.USAGE_ANALYTICS_ENABLED] ?: false,
                 hasCompletedOnboarding = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
-                widgetStyle = com.diniy.duit.domain.model.WidgetStyle.entries.firstOrNull { it.name == prefs[Keys.WIDGET_STYLE] }
-                    ?: com.diniy.duit.domain.model.WidgetStyle.FOLLOW_APP,
+                widgetStyle = com.diniy.duit.domain.model.WidgetStyle.resolveActive(prefs[Keys.WIDGET_STYLE]),
                 widgetAppearance = com.diniy.duit.domain.model.WidgetAppearance.entries.firstOrNull { it.name == prefs[Keys.WIDGET_APPEARANCE] }
                     ?: com.diniy.duit.domain.model.WidgetAppearance.FOLLOW_APP,
                 widgetGoalId = prefs[Keys.WIDGET_GOAL_ID]?.takeIf { it > 0L },
@@ -179,7 +182,8 @@ class UserPreferencesDataStore(context: Context) {
     }
 
     suspend fun setWidgetStyle(style: com.diniy.duit.domain.model.WidgetStyle) {
-        dataStore.edit { it[Keys.WIDGET_STYLE] = style.name }
+        val safe = com.diniy.duit.domain.model.WidgetStyle.resolveActive(style.name)
+        dataStore.edit { it[Keys.WIDGET_STYLE] = safe.name }
     }
 
     suspend fun setWidgetAppearance(appearance: com.diniy.duit.domain.model.WidgetAppearance) {
@@ -191,7 +195,35 @@ class UserPreferencesDataStore(context: Context) {
     }
 
     suspend fun setVisualTheme(theme: VisualTheme) {
-        dataStore.edit { it[Keys.VISUAL_THEME] = theme.name }
+        dataStore.edit { prefs ->
+            val safe = VisualTheme.resolveActive(theme.name, prefs[Keys.LAST_VALID_VISUAL_THEME])
+            prefs[Keys.VISUAL_THEME] = safe.name
+            prefs[Keys.LAST_VALID_VISUAL_THEME] = safe.name
+        }
+    }
+
+    /**
+     * Safely migrates any archived Mono. preference/widget style stored by older QA builds to the
+     * user's previous valid theme or the default Candy Bubble theme without touching financial data.
+     */
+    @Suppress("DEPRECATION")
+    suspend fun migrateLegacyThemePreferencesIfNeeded() {
+        dataStore.edit { prefs ->
+            val rawVisual = prefs[Keys.VISUAL_THEME]
+            if (rawVisual == VisualTheme.MONO.name) {
+                val migrated = VisualTheme.resolveActive(rawVisual, prefs[Keys.LAST_VALID_VISUAL_THEME])
+                prefs[Keys.VISUAL_THEME] = migrated.name
+                prefs[Keys.LAST_VALID_VISUAL_THEME] = migrated.name
+            } else if (rawVisual != null) {
+                val active = VisualTheme.activeEntries.firstOrNull { it.name == rawVisual }
+                if (active != null) {
+                    prefs[Keys.LAST_VALID_VISUAL_THEME] = active.name
+                }
+            }
+            if (prefs[Keys.WIDGET_STYLE] == com.diniy.duit.domain.model.WidgetStyle.MONO.name) {
+                prefs[Keys.WIDGET_STYLE] = com.diniy.duit.domain.model.WidgetStyle.FOLLOW_APP.name
+            }
+        }
     }
 
     suspend fun setGlassIntensity(intensity: GlassIntensity) {
@@ -353,7 +385,14 @@ class UserPreferencesDataStore(context: Context) {
     suspend fun applyPortableSettings(snapshot: AppSettingsSnapshot) {
         dataStore.edit { prefs ->
             prefs[Keys.THEME_MODE] = snapshot.themeMode.name
-            prefs[Keys.VISUAL_THEME] = snapshot.visualTheme.name
+            val safeVisual = VisualTheme.resolveActive(
+                rawName = snapshot.visualTheme.name,
+                previousValidName = prefs[Keys.LAST_VALID_VISUAL_THEME]
+            )
+            prefs[Keys.VISUAL_THEME] = safeVisual.name
+            prefs[Keys.LAST_VALID_VISUAL_THEME] = safeVisual.name
+            val safeWidgetStyle = com.diniy.duit.domain.model.WidgetStyle.resolveActive(snapshot.widgetStyle.name)
+            prefs[Keys.WIDGET_STYLE] = safeWidgetStyle.name
             prefs[Keys.GLASS_INTENSITY] = snapshot.glassIntensity.name
             prefs[Keys.HAPTIC_FEEDBACK_ENABLED] = snapshot.hapticFeedbackEnabled
             prefs[Keys.REDUCE_MOTION] = snapshot.reduceMotion

@@ -80,15 +80,20 @@ class VerdeThemeTest {
         assertEquals(VisualTheme.VERDE, custom.effectiveWidgetVisualTheme)
     }
 
+    @Suppress("DEPRECATION")
     @Test
-    fun monoWidgetSkinHasItsOwnMatteSurfaces() {
-        val app = com.diniy.duit.domain.model.AppSettingsSnapshot(widgetStyle = com.diniy.duit.domain.model.WidgetStyle.MONO)
-        assertEquals(VisualTheme.MONO, app.effectiveWidgetVisualTheme)
-        assertEquals(R.drawable.bg_widget_surface_mono_light, ResolvedWidgetTheme.forThemeMode(ThemeMode.LIGHT, VisualTheme.MONO).surfaceBgRes)
-        assertEquals(R.drawable.bg_widget_tile_mono_auto, ResolvedWidgetTheme.forThemeMode(ThemeMode.SYSTEM, VisualTheme.MONO).tileBgRes)
-        // Following the app in Mono. no longer falls back to the Candy skin.
-        assertEquals(R.drawable.bg_widget_surface_mono_dark,
-            ResolvedWidgetTheme.forThemeMode(ThemeMode.DARK, com.diniy.duit.domain.model.AppSettingsSnapshot(visualTheme = VisualTheme.MONO).effectiveWidgetVisualTheme).surfaceBgRes)
+    fun legacyMonoWidgetStyleFallsBackSafelyToActiveAppTheme() {
+        val app = com.diniy.duit.domain.model.AppSettingsSnapshot(
+            visualTheme = VisualTheme.VERDE,
+            widgetStyle = com.diniy.duit.domain.model.WidgetStyle.MONO
+        )
+        assertEquals(VisualTheme.VERDE, app.effectiveWidgetVisualTheme)
+        val defaultFallback = com.diniy.duit.domain.model.AppSettingsSnapshot(
+            visualTheme = VisualTheme.MONO,
+            widgetStyle = com.diniy.duit.domain.model.WidgetStyle.FOLLOW_APP
+        )
+        assertEquals(VisualTheme.CANDY_BUBBLE, defaultFallback.effectiveWidgetVisualTheme)
+        assertEquals(R.drawable.bg_widget_surface_auto, ResolvedWidgetTheme.forThemeMode(ThemeMode.SYSTEM, defaultFallback.effectiveWidgetVisualTheme).surfaceBgRes)
     }
 
     @Test

@@ -155,7 +155,7 @@ internal fun WidgetStudioScreen(
                     color = colors.secondaryText
                 )
                 Spacer(Modifier.height(10.dp))
-                StudioChoiceRow(com.diniy.duit.domain.model.WidgetStyle.entries, app.widgetStyle, { it.label }, onSetWidgetStyle)
+                StudioChoiceRow(com.diniy.duit.domain.model.WidgetStyle.activeEntries, app.widgetStyle, { it.label }, onSetWidgetStyle)
                 Spacer(Modifier.height(14.dp))
                 Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_colour_mode), style = typography.cardTitle, color = colors.primaryText)
                 Spacer(Modifier.height(8.dp))

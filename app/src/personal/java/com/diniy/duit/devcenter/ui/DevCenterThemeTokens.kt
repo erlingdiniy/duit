@@ -53,19 +53,18 @@ import com.diniy.duit.core.ui.components.PrismaticButtonVariant
 import com.diniy.duit.core.ui.components.SpatialGlassCard
 import com.diniy.duit.core.ui.components.SpatialGlassTier
 import com.diniy.duit.core.ui.components.rememberReducedMotionEnabled
-import com.diniy.duit.core.ui.theme.CandyBodyFamily
 import com.diniy.duit.core.ui.theme.LocalVisualTheme
 import com.diniy.duit.core.ui.theme.SpatialTheme
 import com.diniy.duit.domain.model.VisualTheme
 
 /**
- * Semantic Developer Center theme tokens adapting Candy Bubble 2.0 and Pure Liquid Glass,
- * with a clean seam ready for future Mono. high-contrast monochrome support.
+ * Semantic Developer Center theme tokens adapting Candy Bubble 2.0, Pure Liquid Glass, and Verde.
  */
 enum class DevVisualSurfaceStyle {
     CANDY_BUBBLE,
     LIQUID_GLASS,
     VERDE,
+    @Deprecated("Archived internal preset")
     MONO_READY
 }
 
@@ -109,18 +108,15 @@ data class DevCenterThemeTokens(
 @Composable
 internal fun rememberDevThemeTokens(): DevCenterThemeTokens {
     val colors = SpatialTheme.colors
+    val typography = SpatialTheme.typography
     val visual = LocalVisualTheme.current
-    val kpiBase = TextStyle(
-        fontFamily = CandyBodyFamily,
-        fontWeight = FontWeight.ExtraBold,
+    val kpiBase = typography.largeBalance.copy(
         fontSize = 24.sp,
         lineHeight = 30.sp,
         letterSpacing = (-0.4).sp,
         fontFeatureSettings = "tnum"
     )
-    val kpiCompact = TextStyle(
-        fontFamily = CandyBodyFamily,
-        fontWeight = FontWeight.ExtraBold,
+    val kpiCompact = typography.cardBalance.copy(
         fontSize = 18.sp,
         lineHeight = 24.sp,
         letterSpacing = (-0.2).sp,
@@ -150,6 +146,7 @@ internal fun rememberDevThemeTokens(): DevCenterThemeTokens {
             skeletonBaseColor = colors.baseSurface,
             skeletonHighlightColor = colors.elevatedSurface
         )
+        @Suppress("DEPRECATION")
         VisualTheme.VERDE, VisualTheme.MONO -> DevCenterThemeTokens(
             style = DevVisualSurfaceStyle.VERDE,
             primaryAccent = colors.primaryAction,
@@ -163,8 +160,8 @@ internal fun rememberDevThemeTokens(): DevCenterThemeTokens {
             sectionSpacingDp = 12,
             gridGapDp = 10,
             contentHorizontalPaddingDp = 16,
-            kpiTextStyle = kpiBase.copy(fontFamily = com.diniy.duit.core.ui.theme.VerdeFamily, fontWeight = FontWeight.Bold),
-            compactKpiTextStyle = kpiCompact.copy(fontFamily = com.diniy.duit.core.ui.theme.VerdeFamily, fontWeight = FontWeight.Bold),
+            kpiTextStyle = kpiBase,
+            compactKpiTextStyle = kpiCompact,
             navContainerColor = colors.floatingNavSurface,
             navIndicatorColor = colors.coral,
             navActiveContentColor = colors.onCoral,

@@ -180,7 +180,7 @@ fun candyToneFor(token: com.diniy.duit.domain.model.PrismaticAccentToken): Candy
     com.diniy.duit.domain.model.PrismaticAccentToken.SLATE -> CandyTone.Sunny
 }
 
-/** Spring "squish" on press for any clickable element. No motion under Reduce Motion. */
+/** Spring press feedback tailored per theme (Candy squash-stretch, Pure fluid, Verde crisp). No motion under Reduce Motion. */
 fun Modifier.candyPressable(
     onClick: () -> Unit,
     onClickLabel: String? = null,
@@ -191,20 +191,30 @@ fun Modifier.candyPressable(
     val pressed by interaction.collectIsPressedAsState()
     val reduced = rememberReducedMotionEnabled()
     val haptic = rememberDuitHaptic()
-    val motion = SpatialTheme.motion
-    val scale by animateFloatAsState(
-        targetValue = if (pressed && !reduced) pressedScale else 1f,
-        animationSpec = prismaticSpring(
-            reducedMotion = reduced,
-            dampingRatio = motion.pressDampingRatio,
-            stiffness = motion.pressStiffness
-        ),
+    val visualTheme = com.diniy.duit.core.ui.theme.LocalVisualTheme.current
+    val intensity = LocalMotionPreferences.current.animationIntensity
+    val pressSpec = remember(reduced, visualTheme, intensity) {
+        com.diniy.duit.core.ui.motion.DuitMotion.pressSpring<Float>(reduced, visualTheme, intensity)
+    }
+    val progress by animateFloatAsState(
+        targetValue = if (pressed && !reduced) 1f else 0f,
+        animationSpec = pressSpec,
         label = "candy_press"
     )
+    val isCandy = visualTheme == com.diniy.duit.domain.model.VisualTheme.CANDY_BUBBLE
     this
         .graphicsLayer {
-            scaleX = scale
-            scaleY = scale
+            if (!reduced) {
+                val p = progress.coerceIn(0f, 1.15f)
+                if (isCandy) {
+                    scaleX = 1f + (pressedScale * 1.03f - 1f) * p
+                    scaleY = 1f + (pressedScale * 0.95f - 1f) * p
+                } else {
+                    val s = 1f + (pressedScale - 1f) * p
+                    scaleX = s
+                    scaleY = s
+                }
+            }
         }
         .clickable(
             interactionSource = interaction,

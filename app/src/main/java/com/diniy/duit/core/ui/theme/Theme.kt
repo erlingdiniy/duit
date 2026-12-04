@@ -201,48 +201,50 @@ fun DuitTheme(
         ThemeMode.DARK -> true
     }
 
-    val colorScheme = when (visualTheme) {
+    val effectiveTheme = com.diniy.duit.domain.model.VisualTheme.resolveActive(visualTheme.name)
+    val colorScheme = when (effectiveTheme) {
         VisualTheme.CANDY_BUBBLE -> if (isDark) DarkColorScheme else LightColorScheme
         VisualTheme.LIQUID_GLASS -> if (isDark) LiquidGlassDarkColorScheme else LiquidGlassLightColorScheme
         VisualTheme.VERDE -> if (isDark) VerdeDarkColorScheme else VerdeLightColorScheme
+        @Suppress("DEPRECATION")
         VisualTheme.MONO -> if (isDark) MonoDarkColorScheme else MonoLightColorScheme
     }
-    val baseSpatialColors = when (visualTheme) {
+    val baseSpatialColors = when (effectiveTheme) {
         VisualTheme.CANDY_BUBBLE -> if (isDark) DarkSpatialColors else LightSpatialColors
         VisualTheme.LIQUID_GLASS -> if (isDark) LiquidGlassDarkSpatialColors else LiquidGlassLightSpatialColors
         VisualTheme.VERDE -> if (isDark) VerdeDarkSpatialColors else VerdeLightSpatialColors
+        @Suppress("DEPRECATION")
         VisualTheme.MONO -> if (isDark) MonoDarkSpatialColors else MonoLightSpatialColors
     }
-    val spatialColors = if (visualTheme == VisualTheme.LIQUID_GLASS) {
+    val spatialColors = if (effectiveTheme == VisualTheme.LIQUID_GLASS) {
         baseSpatialColors.withGlassIntensity(glassIntensity)
     } else {
         baseSpatialColors
     }
     val glassTokens = spatialColors.toPrismaticGlassTokens()
-    val isVerde = visualTheme.isMatte
-    val isMono = visualTheme == VisualTheme.MONO
+    val isVerde = effectiveTheme.isMatte
 
     CompositionLocalProvider(
         LocalPrismaticGlass provides glassTokens,
-        LocalVisualTheme provides visualTheme,
+        LocalVisualTheme provides effectiveTheme,
         // Verde. reuses the clean Pure layouts but always as solid surfaces: no blur, glass or refraction.
         LocalGlassIntensity provides if (isVerde) GlassIntensity.SUBTLE else glassIntensity,
         LocalSpatialColors provides spatialColors,
-        LocalSpatialTypography provides if (isMono) MonoSpatialTypography else if (isVerde) VerdeSpatialTypography else DefaultSpatialTypography,
-        LocalMatteTokens provides if (isMono) (if (isDark) MonoDarkMatteTokens else MonoLightMatteTokens) else VerdeMatteTokens,
+        LocalSpatialTypography provides if (isVerde) VerdeSpatialTypography else DefaultSpatialTypography,
+        LocalMatteTokens provides VerdeMatteTokens,
         LocalSpatialSpacing provides SpatialSpacingTokens(),
-        LocalSpatialGeometry provides if (isMono) MonoGeometry else if (isVerde) VerdeGeometry else SpatialGeometryTokens(),
-        LocalSpatialMotion provides when (visualTheme) {
+        LocalSpatialGeometry provides if (isVerde) VerdeGeometry else SpatialGeometryTokens(),
+        LocalSpatialMotion provides when (effectiveTheme) {
             VisualTheme.CANDY_BUBBLE -> ThemeMotion.Candy
             VisualTheme.LIQUID_GLASS -> ThemeMotion.Pure
             VisualTheme.VERDE -> ThemeMotion.Verde
+            @Suppress("DEPRECATION")
             VisualTheme.MONO -> ThemeMotion.Mono
         }
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = when {
-                isMono -> MonoTypography
                 isVerde -> VerdeTypography
                 com.diniy.duit.BuildConfig.PUBLIC_EDITION -> DuitPublicTypography
                 else -> DuitTypography
@@ -251,10 +253,11 @@ fun DuitTheme(
         ) {
             // Shape-safe touch feedback for every plain `clickable` (no rectangular ripple boxes).
             // Character per theme: Candy presses deeper, Pure barely dims, Verde. is crisp and short.
-            val indication = when (visualTheme) {
+            val indication = when (effectiveTheme) {
                 VisualTheme.CANDY_BUBBLE -> com.diniy.duit.core.ui.components.DuitPressIndication(6f, 0.88f, colorScheme.primary)
                 VisualTheme.LIQUID_GLASS -> com.diniy.duit.core.ui.components.DuitPressIndication(3f, 0.92f, colorScheme.primary)
                 VisualTheme.VERDE -> com.diniy.duit.core.ui.components.DuitPressIndication(4f, 0.82f, colorScheme.primary)
+                @Suppress("DEPRECATION")
                 VisualTheme.MONO -> com.diniy.duit.core.ui.components.DuitPressIndication(2f, 0.85f, colorScheme.primary)
             }
             CompositionLocalProvider(androidx.compose.foundation.LocalIndication provides indication, content = content)
