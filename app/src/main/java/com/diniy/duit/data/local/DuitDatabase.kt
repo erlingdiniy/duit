@@ -100,7 +100,7 @@ import com.diniy.duit.data.local.entity.WalletEntity
         com.diniy.duit.data.local.entity.AssetCashflowEntity::class,
         com.diniy.duit.data.local.entity.SyncRecordEntity::class
     ],
-    version = 20,
+    version = 21,
     exportSchema = true
 )
 @TypeConverters(DuitTypeConverters::class)
@@ -715,6 +715,13 @@ abstract class DuitDatabase : RoomDatabase() {
             }
         }
 
+        /** v12.0.0: add nullable `appearanceJson` on `cards` for visual presets & app-private card artwork specs. */
+        val MIGRATION_20_21 = object : Migration(20, 21) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE cards ADD COLUMN appearanceJson TEXT DEFAULT NULL")
+            }
+        }
+
         /** Triggers are not part of Room's schema, so they are (re)created on every open: fresh installs included. */
         val SYNC_TRIGGERS_CALLBACK = object : RoomDatabase.Callback() {
             override fun onOpen(db: SupportSQLiteDatabase) = SyncRecords.ensureTriggers(db)
@@ -749,7 +756,8 @@ abstract class DuitDatabase : RoomDatabase() {
                         MIGRATION_16_17,
                         MIGRATION_17_18,
                         MIGRATION_18_19,
-                        MIGRATION_19_20
+                        MIGRATION_19_20,
+                        MIGRATION_20_21
                     )
                     .addCallback(SYNC_TRIGGERS_CALLBACK)
                     .build()

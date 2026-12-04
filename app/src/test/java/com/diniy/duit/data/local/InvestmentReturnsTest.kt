@@ -50,7 +50,7 @@ class InvestmentReturnsTest {
             }
             s.execSQL("INSERT INTO assets VALUES (1, 'ASB', 'ASB', 1000000, 900000, '', 0, 1, 1)")
         }
-        val db = Room.databaseBuilder(ctx, DuitDatabase::class.java, name).addMigrations(DuitDatabase.MIGRATION_17_18, DuitDatabase.MIGRATION_18_19, DuitDatabase.MIGRATION_19_20).allowMainThreadQueries().build()
+        val db = Room.databaseBuilder(ctx, DuitDatabase::class.java, name).addMigrations(DuitDatabase.MIGRATION_17_18, DuitDatabase.MIGRATION_18_19, DuitDatabase.MIGRATION_19_20, DuitDatabase.MIGRATION_20_21).allowMainThreadQueries().build()
         try {
             val repo = WealthRepository(db)
             assertEquals(1, repo.observeAssets().first().size)

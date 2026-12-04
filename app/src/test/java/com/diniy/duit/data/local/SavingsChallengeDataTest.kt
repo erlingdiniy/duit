@@ -83,7 +83,7 @@ class SavingsChallengeDataTest {
         // Room validates every table against the v11 entities after migrating.
         val db = Room.databaseBuilder(context, DuitDatabase::class.java, dbFile.absolutePath)
             .setJournalMode(RoomDatabase.JournalMode.TRUNCATE)
-            .addMigrations(DuitDatabase.MIGRATION_10_11, DuitDatabase.MIGRATION_11_12, DuitDatabase.MIGRATION_12_13, DuitDatabase.MIGRATION_13_14, DuitDatabase.MIGRATION_14_15, DuitDatabase.MIGRATION_15_16, DuitDatabase.MIGRATION_16_17, DuitDatabase.MIGRATION_17_18, DuitDatabase.MIGRATION_18_19, DuitDatabase.MIGRATION_19_20)
+            .addMigrations(DuitDatabase.MIGRATION_10_11, DuitDatabase.MIGRATION_11_12, DuitDatabase.MIGRATION_12_13, DuitDatabase.MIGRATION_13_14, DuitDatabase.MIGRATION_14_15, DuitDatabase.MIGRATION_15_16, DuitDatabase.MIGRATION_16_17, DuitDatabase.MIGRATION_17_18, DuitDatabase.MIGRATION_18_19, DuitDatabase.MIGRATION_19_20, DuitDatabase.MIGRATION_20_21)
             .allowMainThreadQueries().build()
         try {
             val repo = OfflineFirstFinanceRepository(db)

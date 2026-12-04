@@ -1,8 +1,10 @@
 package com.diniy.duit.backup
 
+import com.diniy.duit.data.cards.CardArtworkStorage
 import com.diniy.duit.data.local.dao.BackupDao
 import com.diniy.duit.data.receipt.ReceiptFileStorage
 import com.diniy.duit.data.repository.UserPreferencesRepository
+import com.diniy.duit.domain.cards.CardAppearanceSpec
 import com.diniy.duit.notifications.NotificationHistoryRepository
 import com.diniy.duit.notifications.NotificationPreferencesRepository
 import com.diniy.duit.notifications.ReminderScheduler
@@ -27,7 +29,8 @@ class BackupRestoreCoordinator(
     private val reminderScheduler: ReminderScheduler,
     private val widgetUpdateCoordinator: WidgetUpdateCoordinator,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val receiptFileStorage: ReceiptFileStorage? = null
+    private val receiptFileStorage: ReceiptFileStorage? = null,
+    private val cardArtworkStorage: CardArtworkStorage? = null
 ) {
 
     suspend fun loadStorageSummary(): LedgerStorageSummary = withContext(ioDispatcher) {
@@ -78,6 +81,20 @@ class BackupRestoreCoordinator(
                     }
                 }
             }
+            val cardArtworkFiles = buildMap<String, ByteArray> {
+                val artStorage = cardArtworkStorage ?: return@buildMap
+                val names = ledger.cards.mapNotNull { CardAppearanceSpec.fromJsonOrNull(it.appearanceJson)?.imageFileName }.distinct()
+                val totalArtBytes = names.sumOf { artStorage.storedFileSize(it) }
+                if (totalArtBytes > CardArtworkStorage.MAX_BACKUP_ARTWORK_BYTES) {
+                    throw BackupFormatException(
+                        "Backup not created: card artwork totals ${BackupCryptoEngine.ceilMb(totalArtBytes)} MB, " +
+                            "above the ${BackupCryptoEngine.ceilMb(CardArtworkStorage.MAX_BACKUP_ARTWORK_BYTES)} MB artwork limit."
+                    )
+                }
+                names.forEach { fileName ->
+                    artStorage.readFileBytes(fileName)?.let { put(fileName, it) }
+                }
+            }
             val appSettings = userPreferencesRepository.observeAppSettings().first()
             val notifSettings = notificationPreferencesRepository.observeSettings().first()
             val sec = securityRepository.observeSecurityConfig().first()
@@ -95,7 +112,8 @@ class BackupRestoreCoordinator(
                 ledger = ledger,
                 preferences = portablePrefs,
                 createdAtEpochMs = nowMs,
-                receiptFiles = receiptFiles
+                receiptFiles = receiptFiles,
+                cardArtworkFiles = cardArtworkFiles
             )
     }
 
@@ -176,8 +194,14 @@ class BackupRestoreCoordinator(
             )
         }
 
-        // Stage receipt files first: a write failure aborts before any Room or live-file change.
+        // Stage attachment & card artwork files first: a write failure aborts before any Room or live-file change.
         val staging = receiptFileStorage?.stageRestoredFiles(bundle.receiptFiles)
+        val artStaging = try {
+            cardArtworkStorage?.stageRestoredFiles(bundle.cardArtworkFiles)
+        } catch (t: Throwable) {
+            staging?.let { receiptFileStorage?.discardStagedRestore(it) }
+            throw t
+        }
         // Once Room commit starts, run commit/preference swap non-cancellably so navigation cannot split state.
         withContext(NonCancellable) {
             try {
@@ -185,9 +209,11 @@ class BackupRestoreCoordinator(
                 backupDao.replaceAllLedgerDataAtomically(bundle.ledger)
             } catch (t: Throwable) {
                 staging?.let { receiptFileStorage?.discardStagedRestore(it) }
+                artStaging?.let { cardArtworkStorage?.discardStagedRestore(it) }
                 throw t
             }
             staging?.let { receiptFileStorage?.commitStagedRestore(it) }
+            artStaging?.let { cardArtworkStorage?.commitStagedRestore(it) }
 
             val validWalletIds = bundle.ledger.wallets.map { it.id }.toSet()
             val sanitizedAppSettings = bundle.preferences.appSettings.let { prefs ->
@@ -237,6 +263,7 @@ class BackupRestoreCoordinator(
     suspend fun deleteAllFinancialData() = withContext(ioDispatcher) {
         backupDao.deleteAllLedgerDataAtomically()
         receiptFileStorage?.clearAllFiles()
+        cardArtworkStorage?.clearAllFiles()
         userPreferencesRepository.setDefaultWalletId(null)
         reminderScheduler.enqueueImmediateSync()
         widgetUpdateCoordinator.refreshAllWidgetsNow()

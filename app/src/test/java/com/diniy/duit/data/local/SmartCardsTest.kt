@@ -123,10 +123,33 @@ class SmartCardsTest {
             }
             s.execSQL("INSERT INTO wallets VALUES (1, 'Main', 'CASH', 5000, 0, 'CORAL', 1, 1, 1, 0)")
         }
-        val m = Room.databaseBuilder(ctx, DuitDatabase::class.java, name).addMigrations(DuitDatabase.MIGRATION_16_17, DuitDatabase.MIGRATION_17_18, DuitDatabase.MIGRATION_18_19, DuitDatabase.MIGRATION_19_20).allowMainThreadQueries().build()
+        val m = Room.databaseBuilder(ctx, DuitDatabase::class.java, name).addMigrations(DuitDatabase.MIGRATION_16_17, DuitDatabase.MIGRATION_17_18, DuitDatabase.MIGRATION_18_19, DuitDatabase.MIGRATION_19_20, DuitDatabase.MIGRATION_20_21).allowMainThreadQueries().build()
         try {
             assertEquals(5_000L, m.walletDao().observeAll().first().single().balanceSen)
             assertTrue(m.cardDao().activeCards().isEmpty())
+        } finally { m.close(); file.delete() }
+    }
+
+    @Test fun migration20to21PreservesCardsAndAddsAppearanceColumn() = runBlocking {
+        val name = "mig_20_21_${UUID.randomUUID()}.db"
+        val file = ctx.getDatabasePath(name).also { it.parentFile?.mkdirs() }
+        val entities = JSONObject(File("schemas/com.diniy.duit.data.local.DuitDatabase/20.json").readText()).getJSONObject("database").getJSONArray("entities")
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { s ->
+            s.version = 20
+            for (i in 0 until entities.length()) {
+                val e = entities.getJSONObject(i); val t = e.getString("tableName")
+                s.execSQL(e.getString("createSql").replace("\${TABLE_NAME}", t))
+                e.optJSONArray("indices")?.let { ix -> for (j in 0 until ix.length()) s.execSQL(ix.getJSONObject(j).getString("createSql").replace("\${TABLE_NAME}", t)) }
+            }
+            s.execSQL("INSERT INTO wallets VALUES (1, 'Bank', 'BANK', 25000, 0, 'AQUA', 1, 1, 1, 0)")
+            s.execSQL("INSERT INTO cards VALUES (7, 'Maybank Debit', 'DEBIT', 'Maybank', 'VISA', '4812', 12, 2028, 4280291874, 1, NULL, NULL, NULL, NULL, 500, 5000, NULL, 0, 0, 1)")
+        }
+        val m = Room.databaseBuilder(ctx, DuitDatabase::class.java, name).addMigrations(DuitDatabase.MIGRATION_20_21).allowMainThreadQueries().build()
+        try {
+            val migrated = m.cardDao().activeCards().single()
+            assertEquals("Maybank Debit", migrated.name)
+            assertEquals("4812", migrated.last4)
+            assertEquals(null, migrated.appearanceJson)
         } finally { m.close(); file.delete() }
     }
 }

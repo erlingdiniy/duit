@@ -37,6 +37,16 @@ class CardRepository(
 
     suspend fun archive(card: CardEntity) = dao.upsertCard(card.copy(isArchived = true))
 
+    suspend fun updateAppearance(cardId: Long, colorArgb: Long, appearanceJson: String?) {
+        val current = requireNotNull(dao.getCard(cardId)) { "Card not found" }
+        dao.upsertCard(current.copy(colorArgb = colorArgb, appearanceJson = appearanceJson))
+    }
+
+    suspend fun referencedArtworkFileNames(): Set<String> =
+        dao.allCards().mapNotNull {
+            com.diniy.duit.domain.cards.CardAppearanceSpec.fromJsonOrNull(it.appearanceJson)?.imageFileName
+        }.toSet()
+
     /**
      * Records one card movement. [payFromWalletId] is required for credit-card repayments (the wallet the money
      * leaves). Returns the card entry id, or -1 when [submissionId] was already recorded.

@@ -82,6 +82,9 @@ class DuitContainer(private val application: Application) {
     val receiptFileStorage: com.diniy.duit.data.receipt.ReceiptFileStorage by lazy {
         com.diniy.duit.data.receipt.ReceiptFileStorage(application)
     }
+    val cardArtworkStorage: com.diniy.duit.data.cards.CardArtworkStorage by lazy {
+        com.diniy.duit.data.cards.CardArtworkStorage(application)
+    }
     val receiptRepository: com.diniy.duit.data.repository.ReceiptRepository by lazy {
         com.diniy.duit.data.repository.OfflineFirstReceiptRepository(database.receiptDao(), receiptFileStorage)
     }
@@ -196,7 +199,8 @@ class DuitContainer(private val application: Application) {
             securityRepository = securityRepository,
             reminderScheduler = reminderScheduler,
             widgetUpdateCoordinator = widgetUpdateCoordinator,
-            receiptFileStorage = receiptFileStorage
+            receiptFileStorage = receiptFileStorage,
+            cardArtworkStorage = cardArtworkStorage
         )
     }
 

@@ -47,7 +47,7 @@ class SyncRecordsTest {
 
     /** A new table must be either tracked or deliberately excluded here, so sync can't silently miss it. */
     @Test fun everyLedgerTableIsTracked() {
-        val tables = JSONObject(File("$schemaDir/20.json").readText()).getJSONObject("database").getJSONArray("entities")
+        val tables = JSONObject(File("$schemaDir/21.json").readText()).getJSONObject("database").getJSONArray("entities")
             .let { a -> (0 until a.length()).map { a.getJSONObject(it).getString("tableName") } }.toSet()
         assertEquals(tables - setOf("notification_history", "sync_records"), SyncRecords.TABLES.toSet())
     }
@@ -66,7 +66,7 @@ class SyncRecordsTest {
             s.execSQL("INSERT INTO wallets (id, name, type, balanceSen, isExcludedFromSafeToSpend, accentToken, createdAtEpochMs, updatedAtEpochMs, isIncludedInTotalBalance, isArchived) VALUES (1, 'Cash', 'CASH', 5000, 0, 'AQUA', 1, 1, 1, 0)")
             s.execSQL("INSERT INTO wallets (id, name, type, balanceSen, isExcludedFromSafeToSpend, accentToken, createdAtEpochMs, updatedAtEpochMs, isIncludedInTotalBalance, isArchived) VALUES (2, 'MAE', 'BANK', 9000, 0, 'AQUA', 1, 1, 1, 0)")
         }
-        val db = Room.databaseBuilder(ctx, DuitDatabase::class.java, name).addMigrations(DuitDatabase.MIGRATION_18_19, DuitDatabase.MIGRATION_19_20)
+        val db = Room.databaseBuilder(ctx, DuitDatabase::class.java, name).addMigrations(DuitDatabase.MIGRATION_18_19, DuitDatabase.MIGRATION_19_20, DuitDatabase.MIGRATION_20_21)
             .addCallback(DuitDatabase.SYNC_TRIGGERS_CALLBACK).allowMainThreadQueries()
         .setQueryExecutor { it.run() }.setTransactionExecutor { it.run() }.build() // inline: no Room work left running after close()
         try {
@@ -147,7 +147,7 @@ class SyncRecordsTest {
             s.execSQL("INSERT INTO challenge_skipped_slots (challengeId, slotIndex) VALUES (1, 2)")
             s.execSQL("INSERT INTO sync_records (tableName, rowId, syncId, updatedAtMs, deleted) VALUES ('challenge_skipped_slots', 1, '11112222333344445555666677778888', 100, 0)")
         }
-        val db = Room.databaseBuilder(ctx, DuitDatabase::class.java, name).addMigrations(DuitDatabase.MIGRATION_19_20)
+        val db = Room.databaseBuilder(ctx, DuitDatabase::class.java, name).addMigrations(DuitDatabase.MIGRATION_19_20, DuitDatabase.MIGRATION_20_21)
             .addCallback(DuitDatabase.SYNC_TRIGGERS_CALLBACK).allowMainThreadQueries()
             .setQueryExecutor { it.run() }.setTransactionExecutor { it.run() }.build()
         try {

@@ -8,15 +8,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -25,24 +21,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.diniy.duit.DuitApplication
+import com.diniy.duit.R
 import com.diniy.duit.core.currency.MyrFormatter
 import com.diniy.duit.core.ui.components.PrismaticButton
 import com.diniy.duit.core.ui.components.PrismaticButtonVariant
 import com.diniy.duit.core.ui.components.PrismaticMoneyField
 import com.diniy.duit.core.ui.components.PrismaticTextField
-import com.diniy.duit.core.ui.components.SpatialGlassCard
 import com.diniy.duit.core.ui.components.candyPressable
 import com.diniy.duit.core.ui.state.LocalPrivacySettings
 import com.diniy.duit.core.ui.state.PrivacyMask
@@ -52,8 +43,11 @@ import com.diniy.duit.data.local.entity.CardEntryEntity
 import com.diniy.duit.domain.cards.CardKind
 import com.diniy.duit.domain.cards.CardLedger
 import com.diniy.duit.domain.cards.EntryKind
+import com.diniy.duit.domain.model.AppSettingsSnapshot
 import com.diniy.duit.domain.model.DebtDirection
 import com.diniy.duit.domain.model.TransactionType
+import com.diniy.duit.feature.cards.CardAppearanceEditorSheet
+import com.diniy.duit.feature.cards.PremiumBankCardFace
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.launch
@@ -70,38 +64,12 @@ internal fun cardLiabilities(cards: List<CardEntity>, entries: List<CardEntryEnt
 @Composable
 private fun money(sen: Long) = PrivacyMask.formatBalance(sen, LocalPrivacySettings.current)
 
-@Composable
-private fun CardFace(card: CardEntity, subtitle: String) {
-    val base = Color(card.colorArgb)
-    val expiry = if (card.expiryMonth != null && card.expiryYear != null) "%02d/%02d".format(card.expiryMonth, card.expiryYear % 100) else ""
-    Box(
-        Modifier.fillMaxWidth().aspectRatio(1.586f).clip(RoundedCornerShape(18.dp))
-            .background(Brush.linearGradient(listOf(base, base.copy(alpha = 0.78f).compositeOverBlack())))
-            .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(18.dp))
-            .clearAndSetSemantics { contentDescription = "${card.name}, ${card.kind.lowercase()} card ending ${card.last4}${if (expiry.isNotEmpty()) ", expires $expiry" else ""}. $subtitle" }
-            .padding(20.dp)
-    ) {
-        Column(Modifier.align(Alignment.TopStart)) {
-            Text(card.bank.ifBlank { androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_card_4d4c) }, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-            Text(card.name, color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp)
-        }
-        Text(card.kind.lowercase().replaceFirstChar { it.uppercase() }, color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp, modifier = Modifier.align(Alignment.TopEnd))
-        Box(Modifier.align(Alignment.CenterStart).size(width = 42.dp, height = 30.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xFFD4AF37).copy(alpha = 0.85f)))
-        Column(Modifier.align(Alignment.BottomStart)) {
-            Text("••••  ••••  ••••  ${card.last4}", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.sp)
-            Text(listOf(expiry, subtitle).filter { it.isNotEmpty() }.joinToString("   "), color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
-        }
-        Text(card.network, color = Color.White, fontWeight = FontWeight.Black, fontSize = 15.sp, modifier = Modifier.align(Alignment.BottomEnd))
-    }
-}
-
-private fun Color.compositeOverBlack() = Color(red * 0.6f, green * 0.6f, blue * 0.6f, 1f)
-
 @OptIn(ExperimentalLayoutApi::class)
 internal fun LazyListScope.smartCardsTool() = item(key = "cards") {
     val c = (LocalContext.current.applicationContext as DuitApplication).container
     val repo = c.cardRepository
     val scope = rememberCoroutineScope()
+    val appSettings by c.userPreferencesRepository.observeAppSettings().collectAsState(initial = AppSettingsSnapshot())
     val cards by repo.dao.observeCards().collectAsState(initial = emptyList())
     val entries by repo.dao.observeEntries().collectAsState(initial = emptyList())
     val wallets by c.walletRepository.observeActiveWallets().collectAsState(initial = emptyList())
@@ -109,6 +77,7 @@ internal fun LazyListScope.smartCardsTool() = item(key = "cards") {
     val debts by c.obligationRepository.observeDebts().collectAsState(initial = emptyList())
     var editing by rememberSaveable { mutableStateOf<Long?>(null) } // -1 = new
     var openCard by rememberSaveable { mutableStateOf<Long?>(null) }
+    var customizingCardId by rememberSaveable { mutableStateOf<Long?>(null) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     val today = LocalDate.now()
     val monthStart = today.withDayOfMonth(1)
@@ -149,9 +118,14 @@ internal fun LazyListScope.smartCardsTool() = item(key = "cards") {
             val es = entries.filter { it.cardId == card.id }
             val wallet = wallets.firstOrNull { it.id == card.walletId }
             val outstanding = CardLedger.outstandingSen(es)
-            val subtitle = if (card.kind == CardKind.CREDIT) "Owe ${PrivacyMask.formatBalance(outstanding, LocalPrivacySettings.current)}" else wallet?.let { "${it.name} ${PrivacyMask.formatBalance(it.balanceSen, LocalPrivacySettings.current)}" } ?: ""
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.fillMaxWidth()) { CardFace(card, subtitle) }
+                PremiumBankCardFace(
+                    card = card,
+                    cardEntries = es,
+                    linkedWallet = wallet,
+                    isDefault = card.id == appSettings.defaultCardId,
+                    onClick = { customizingCardId = card.id; error = null }
+                )
                 val rows = mutableListOf<Pair<String, String>>()
                 if (card.kind == CardKind.CREDIT) {
                     rows += "Outstanding" to money(outstanding)
@@ -176,6 +150,12 @@ internal fun LazyListScope.smartCardsTool() = item(key = "cards") {
                     PrismaticButton(text = if (openCard == card.id) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_close_bbfa) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_add_history_e6ea), variant = PrismaticButtonVariant.Secondary, modifier = Modifier.weight(1f), onClick = { openCard = if (openCard == card.id) null else card.id })
                     PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_edit), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = { editing = card.id; error = null })
                 }
+                PrismaticButton(
+                    text = stringResource(R.string.card_customize_look),
+                    variant = PrismaticButtonVariant.Ghost,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { customizingCardId = card.id; error = null }
+                )
                 if (openCard == card.id) {
                     CardEntryForm(card, wallets.map { it.id to it.name }, categories.filter { it.type == TransactionType.EXPENSE && !it.isArchived }.map { it.id to it.name }) { kind, amount, merchant, cat, payFrom ->
                         scope.launch {
@@ -193,6 +173,22 @@ internal fun LazyListScope.smartCardsTool() = item(key = "cards") {
                     PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_archive_card), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { scope.launch { repo.archive(card); openCard = null } })
                 }
             }
+        }
+    }
+
+    customizingCardId?.let { targetId ->
+        val card = cards.firstOrNull { it.id == targetId }
+        if (card != null) {
+            val es = entries.filter { it.cardId == card.id }
+            val wallet = wallets.firstOrNull { it.id == card.walletId }
+            val isDefault = card.id == appSettings.defaultCardId
+            CardAppearanceEditorSheet(
+                card = card,
+                cardEntries = es,
+                linkedWallet = wallet,
+                isDefault = isDefault,
+                onDismiss = { customizingCardId = null }
+            )
         }
     }
 }
@@ -266,7 +262,8 @@ private fun CardForm(existing: CardEntity?, wallets: List<Pair<Long, String>>, d
                     if (kind == CardKind.CREDIT) debts.getOrNull(debtIndex)?.first else null,
                     if (kind == CardKind.CREDIT) sen(limit) else null, if (kind == CardKind.CREDIT) stmtDay.toIntOrNull() else null,
                     if (kind == CardKind.CREDIT) dueDays.toIntOrNull() ?: 20 else null, bps(minPct) ?: 500, 5_000,
-                    sen(monthly)?.takeIf { it > 0 }, bps(cashback) ?: 0, false, existing?.createdAtEpochMs ?: 0))
+                    sen(monthly)?.takeIf { it > 0 }, bps(cashback) ?: 0, false, existing?.createdAtEpochMs ?: 0,
+                    appearanceJson = existing?.appearanceJson))
             })
             PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = onCancel)
         }

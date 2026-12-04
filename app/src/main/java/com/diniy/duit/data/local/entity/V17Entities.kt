@@ -43,7 +43,9 @@ data class CardEntity(
     val monthlyLimitSen: Long?,
     val cashbackBps: Int,
     val isArchived: Boolean,
-    val createdAtEpochMs: Long
+    val createdAtEpochMs: Long,
+    /** Optional JSON-encoded [CardAppearanceSpec] for custom styles and app-private card artwork. */
+    val appearanceJson: String? = null
 )
 
 @Entity(

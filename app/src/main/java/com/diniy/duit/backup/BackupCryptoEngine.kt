@@ -42,9 +42,9 @@ object BackupCryptoEngine {
 
     const val MAGIC = "DUIT_ENCRYPTED_BACKUP"
     const val CURRENT_FORMAT_VERSION = 1
-    // v10 adds money reminders, v11 savings challenges, v12 receipt vault, v13 little wins milestones, v14 tax relief entries.
+    // v10-v20 history: reminders, challenges, receipts, milestones, tax, cards, assets, sync; v21 adds CardEntity.appearanceJson.
     // Older backups still restore; older apps refuse newer backups instead of silently dropping data.
-    const val CURRENT_DB_SCHEMA_VERSION = 20
+    const val CURRENT_DB_SCHEMA_VERSION = 21
     const val KDF_ALGORITHM = "PBKDF2WithHmacSHA256"
     const val CIPHER_ALGORITHM = "AES/GCM/NoPadding"
     const val DEFAULT_ITERATIONS = 150_000

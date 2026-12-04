@@ -16,6 +16,8 @@ interface CardDao {
 
     @Query("SELECT * FROM cards WHERE isArchived = 0") suspend fun activeCards(): List<CardEntity>
 
+    @Query("SELECT * FROM cards") suspend fun allCards(): List<CardEntity>
+
     @Query("SELECT * FROM cards WHERE id = :id") suspend fun getCard(id: Long): CardEntity?
 
     @Upsert suspend fun upsertCard(card: CardEntity): Long

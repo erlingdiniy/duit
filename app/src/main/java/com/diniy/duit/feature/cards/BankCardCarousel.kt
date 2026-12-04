@@ -207,6 +207,7 @@ fun BankCardCarouselSection(
 
     var inspectedCardId by rememberSaveable { mutableStateOf<Long?>(null) }
     var editingCardId by rememberSaveable { mutableStateOf<Long?>(null) } // -1L = new card
+    var customizingCardId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     if (orderedCards.isEmpty()) {
         SpatialGlassCard(
@@ -273,18 +274,22 @@ fun BankCardCarouselSection(
                 val linkedWallet = card.walletId?.let { walletsById[it] }
                 val isDefault = card.id == defaultCardId || (defaultCardId == null && page == 0)
 
+                val parallaxOffset = if (!reducedMotion && orderedCards.size > 1) {
+                    (pagerState.currentPage - page) + pagerState.currentPageOffsetFraction
+                } else 0f
+
                 BankCardFaceTile(
                     card = card,
                     cardEntries = cardEntries,
                     linkedWallet = linkedWallet,
                     isDefault = isDefault,
+                    parallaxFraction = parallaxOffset,
                     onClick = { inspectedCardId = card.id },
                     modifier = Modifier
                         .fillMaxWidth()
                         .graphicsLayer {
                             if (!reducedMotion && orderedCards.size > 1) {
-                                val pageOffset = (pagerState.currentPage - page) + pagerState.currentPageOffsetFraction
-                                val frac = abs(pageOffset).coerceIn(0f, 1f)
+                                val frac = abs(parallaxOffset).coerceIn(0f, 1f)
                                 val scale = 1f - frac * 0.04f
                                 scaleX = scale
                                 scaleY = scale
@@ -367,6 +372,10 @@ fun BankCardCarouselSection(
                 inspectedCardId = null
                 editingCardId = inspectedCard.id
             },
+            onCustomizeAppearance = {
+                inspectedCardId = null
+                customizingCardId = inspectedCard.id
+            },
             onOpenFullManager = {
                 inspectedCardId = null
                 onOpenCardsManager()
@@ -375,13 +384,35 @@ fun BankCardCarouselSection(
         )
     }
 
+    val targetCustomize = customizingCardId
+    if (targetCustomize != null && !isSamplePreview) {
+        val card = cards.firstOrNull { it.id == targetCustomize }
+        if (card != null) {
+            val cardEntries = remember(entries, card.id) { entries.filter { it.cardId == card.id } }
+            val linkedWallet = card.walletId?.let { walletsById[it] }
+            val isDefault = card.id == defaultCardId || (defaultCardId == null && orderedCards.firstOrNull()?.id == card.id)
+            CardAppearanceEditorSheet(
+                card = card,
+                cardEntries = cardEntries,
+                linkedWallet = linkedWallet,
+                isDefault = isDefault,
+                onDismiss = { customizingCardId = null }
+            )
+        }
+    }
+
     val targetEdit = editingCardId
     if (targetEdit != null && !isSamplePreview) {
         val existing = if (targetEdit > 0L) cards.firstOrNull { it.id == targetEdit } else null
         BankCardEditorSheet(
             existing = existing,
             wallets = wallets,
-            onDismiss = { editingCardId = null }
+            onDismiss = { editingCardId = null },
+            onCustomizeAppearance = if (existing != null) ({
+                val id = existing.id
+                editingCardId = null
+                customizingCardId = id
+            }) else null
         )
     }
 }
@@ -393,223 +424,18 @@ internal fun BankCardFaceTile(
     linkedWallet: Wallet?,
     isDefault: Boolean,
     onClick: (() -> Unit)? = null,
+    parallaxFraction: Float = 0f,
     modifier: Modifier = Modifier
 ) {
-    val visualTheme = LocalVisualTheme.current
-    val privacy = LocalPrivacySettings.current
-    val preset = MalaysianBankPresets.firstOrNull { card.bank.contains(it.bank, ignoreCase = true) }
-    val baseColor = Color(card.colorArgb)
-    val secondaryColor = preset?.let { Color(it.secondaryArgb) }
-        ?: Color(baseColor.red * 0.56f, baseColor.green * 0.56f, baseColor.blue * 0.56f, 1f)
-
-    val isCredit = card.kind == CardKind.CREDIT
-    val primaryLabel: String
-    val primaryAmount: String
-    val secondaryCaption: String
-
-    if (isCredit) {
-        val owed = CardLedger.outstandingSen(cardEntries)
-        val available = CardLedger.availableCreditSen(card, cardEntries)
-        primaryLabel = stringResource(R.string.card_outstanding)
-        primaryAmount = PrivacyMask.formatBalance(owed, privacy)
-        secondaryCaption = available?.let {
-            "${stringResource(R.string.card_available_credit)}: ${PrivacyMask.formatBalance(it, privacy)}"
-        } ?: ""
-    } else {
-        primaryLabel = linkedWallet?.name ?: stringResource(R.string.card_linked_wallet_bal)
-        primaryAmount = linkedWallet?.let { PrivacyMask.formatBalance(it.balanceSen, privacy) } ?: "—"
-        val spentThisMonth = CardLedger.spendingSen(
-            cardEntries,
-            LocalDate.now().withDayOfMonth(1),
-            LocalDate.now()
-        )
-        secondaryCaption = if (spentThisMonth > 0L) {
-            "Month: ${PrivacyMask.formatBalance(spentThisMonth, privacy)}"
-        } else {
-            ""
-        }
-    }
-
-    val expiry = if (card.expiryMonth != null && card.expiryYear != null) {
-        "%02d/%02d".format(card.expiryMonth, card.expiryYear % 100)
-    } else ""
-
-    val shape = RoundedCornerShape(22.dp)
-    val surfaceModifier = modifier
-        .aspectRatio(1.66f)
-        .clip(shape)
-        .background(Brush.linearGradient(listOf(baseColor, secondaryColor)))
-        .drawBehind {
-            drawCircle(
-                color = Color.White.copy(alpha = 0.08f),
-                radius = size.width * 0.42f,
-                center = Offset(size.width * 0.92f, size.height * 0.14f)
-            )
-            drawCircle(
-                color = Color.White.copy(alpha = 0.05f),
-                radius = size.width * 0.28f,
-                center = Offset(size.width * 0.12f, size.height * 0.95f)
-            )
-        }
-        .border(BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)), shape)
-        .then(
-            if (onClick != null) {
-                Modifier.candyPressable(
-                    onClick = onClick,
-                    onClickLabel = stringResource(R.string.ui_open_x, card.name)
-                )
-            } else {
-                Modifier
-            }
-        )
-        .clearAndSetSemantics {
-            contentDescription = buildString {
-                append("${card.bank.ifBlank { card.name }} ${card.name}, ${card.kind.lowercase()} card ending ${card.last4}")
-                if (isDefault) append(", default")
-                append(". $primaryLabel: $primaryAmount")
-                if (secondaryCaption.isNotEmpty()) append(". $secondaryCaption")
-            }
-        }
-        .padding(18.dp)
-
-    Box(modifier = surfaceModifier) {
-        // Top row: Bank/Name on left, Kind + Default badge on right
-        Row(
-            modifier = Modifier.fillMaxWidth().align(Alignment.TopStart),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top
-        ) {
-            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                Text(
-                    text = card.bank.ifBlank { card.name },
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                if (card.bank.isNotBlank() && card.name != card.bank) {
-                    Text(
-                        text = card.name,
-                        color = Color.White.copy(alpha = 0.80f),
-                        fontSize = 12.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (isDefault) {
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(Color(0xFFFFD54F).copy(alpha = 0.25f))
-                            .padding(horizontal = 8.dp, vertical = 3.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.card_default_badge),
-                            color = Color(0xFFFFF8E1),
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                }
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(Color.White.copy(alpha = 0.16f))
-                        .padding(horizontal = 8.dp, vertical = 3.dp)
-                ) {
-                    Text(
-                        text = card.kind.lowercase().replaceFirstChar { it.uppercase() },
-                        color = Color.White,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-            }
-        }
-
-        // Middle: Stylized EMV chip + prominent figure
-        Row(
-            modifier = Modifier.fillMaxWidth().align(Alignment.CenterStart),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(width = 38.dp, height = 26.dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(
-                        Brush.linearGradient(listOf(Color(0xFFE7C55A), Color(0xFFB58927)))
-                    )
-                    .border(0.75.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(6.dp))
-            )
-            Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    text = primaryLabel,
-                    color = Color.White.copy(alpha = 0.78f),
-                    fontSize = 11.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = primaryAmount,
-                    color = Color.White,
-                    fontSize = 19.sp,
-                    fontWeight = FontWeight.Bold,
-                    style = SpatialTheme.typography.transactionAmount,
-                    maxLines = 1
-                )
-                if (secondaryCaption.isNotEmpty()) {
-                    Text(
-                        text = secondaryCaption,
-                        color = Color.White.copy(alpha = 0.78f),
-                        fontSize = 11.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-        }
-
-        // Bottom row: Masked last4 + expiry + network mark
-        Row(
-            modifier = Modifier.fillMaxWidth().align(Alignment.BottomStart),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Bottom
-        ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "••••  ••••  ••••  ${card.last4}",
-                    color = Color.White,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = 1.sp,
-                    style = SpatialTheme.typography.transactionAmount
-                )
-                if (expiry.isNotEmpty()) {
-                    Text(
-                        text = expiry,
-                        color = Color.White.copy(alpha = 0.78f),
-                        fontSize = 12.sp
-                    )
-                }
-            }
-            Text(
-                text = card.network,
-                color = Color.White,
-                fontWeight = FontWeight.Black,
-                fontSize = 14.sp
-            )
-        }
-    }
+    PremiumBankCardFace(
+        card = card,
+        cardEntries = cardEntries,
+        linkedWallet = linkedWallet,
+        isDefault = isDefault,
+        parallaxFraction = parallaxFraction,
+        onClick = onClick,
+        modifier = modifier
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -626,6 +452,7 @@ private fun BankCardDetailSheet(
     onMoveLeft: () -> Unit,
     onMoveRight: () -> Unit,
     onEdit: () -> Unit,
+    onCustomizeAppearance: () -> Unit,
     onOpenFullManager: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -684,6 +511,11 @@ private fun BankCardDetailSheet(
                     Icon(Icons.Rounded.ChevronRight, contentDescription = stringResource(R.string.card_move_right))
                 }
                 if (!isReadOnlyPreview) {
+                    SpatialGlassPill(
+                        label = stringResource(R.string.card_customize_look),
+                        selected = false,
+                        onClick = onCustomizeAppearance
+                    )
                     IconButton(onClick = onEdit) {
                         Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.t_edit))
                     }
@@ -867,7 +699,8 @@ fun BankCardEditorSheet(
     existing: CardEntity?,
     wallets: List<Wallet>,
     onDismiss: () -> Unit,
-    onSaved: (Long) -> Unit = {}
+    onSaved: (Long) -> Unit = {},
+    onCustomizeAppearance: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val container = (context.applicationContext as DuitApplication).container
@@ -994,6 +827,15 @@ fun BankCardEditorSheet(
                 Text(err, style = typography.caption, color = colors.expense)
             }
 
+            if (onCustomizeAppearance != null) {
+                PrismaticButton(
+                    text = stringResource(R.string.card_customize_look),
+                    variant = PrismaticButtonVariant.Secondary,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onCustomizeAppearance
+                )
+            }
+
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PrismaticButton(
                     text = stringResource(R.string.common_cancel),
@@ -1026,7 +868,8 @@ fun BankCardEditorSheet(
                             monthlyLimitSen = existing?.monthlyLimitSen,
                             cashbackBps = existing?.cashbackBps ?: 0,
                             isArchived = existing?.isArchived ?: false,
-                            createdAtEpochMs = existing?.createdAtEpochMs ?: 0L
+                            createdAtEpochMs = existing?.createdAtEpochMs ?: 0L,
+                            appearanceJson = existing?.appearanceJson
                         )
                         scope.launch {
                             runCatching { container.cardRepository.saveCard(candidate) }

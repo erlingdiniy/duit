@@ -7,7 +7,7 @@
 
 const MAGIC = 'DUIT_ENCRYPTED_BACKUP';
 const MAX_BYTES = 32 * 1024 * 1024;
-const MAX_SCHEMA = 20;
+const MAX_SCHEMA = 21;
 
 class BackupError extends Error {}
 
