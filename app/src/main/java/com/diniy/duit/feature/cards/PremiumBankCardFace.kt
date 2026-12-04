@@ -34,6 +34,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -83,6 +84,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -190,17 +192,18 @@ fun PremiumBankCardFace(
     val angleRad = (spec.gradientAngleDeg * PI / 180.0).toFloat()
     val blurPx = with(LocalDensity.current) { spec.blurDp.dp.toPx() }
 
+    val latestOnCropGesture by rememberUpdatedState(onCropGesture)
     val baseModifier = modifier
         .fillMaxWidth()
         .aspectRatio(1.586f)
         .clip(shape)
         .then(
             if (onCropGesture != null && hasCustomPhoto) {
-                Modifier.pointerInput(hasCustomPhoto, spec.zoomScale) {
+                Modifier.pointerInput(hasCustomPhoto) {
                     detectTransformGestures { _, pan, zoom, _ ->
                         val dx = if (size.width > 0) pan.x / size.width else 0f
                         val dy = if (size.height > 0) pan.y / size.height else 0f
-                        onCropGesture(dx, dy, zoom)
+                        latestOnCropGesture?.invoke(dx, dy, zoom)
                     }
                 }
             } else Modifier
@@ -232,15 +235,23 @@ fun PremiumBankCardFace(
             modifier = Modifier.fillMaxSize()
         ) { _ ->
             Box(Modifier.fillMaxSize()) {
-                if (hasCustomPhoto && activeBitmap != null) {
+                val customBitmap = activeBitmap?.takeIf { hasCustomPhoto }
+                if (customBitmap != null) {
                     val imageMod = Modifier
                         .fillMaxSize()
                         .graphicsLayer {
-                            val z = spec.zoomScale.coerceIn(1f, 3f)
-                            scaleX = z
-                            scaleY = z
-                            translationX = spec.cropOffsetX * size.width * 0.45f
-                            translationY = spec.cropOffsetY * size.height * 0.45f
+                            val requestedZoom = spec.zoomScale.coerceIn(1f, 3f)
+                            val minCoverZoom = 1f + maxOf(
+                                abs(spec.cropOffsetX).coerceIn(0f, 1f),
+                                abs(spec.cropOffsetY).coerceIn(0f, 1f)
+                            ) * 0.90f
+                            val effectiveZoom = maxOf(requestedZoom, minCoverZoom)
+                            val maxShiftX = size.width * (effectiveZoom - 1f) * 0.5f
+                            val maxShiftY = size.height * (effectiveZoom - 1f) * 0.5f
+                            scaleX = effectiveZoom
+                            scaleY = effectiveZoom
+                            translationX = (spec.cropOffsetX * size.width * 0.45f).coerceIn(-maxShiftX, maxShiftX)
+                            translationY = (spec.cropOffsetY * size.height * 0.45f).coerceIn(-maxShiftY, maxShiftY)
                             if (blurPx > 0.5f && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                                 renderEffect = RenderEffect
                                     .createBlurEffect(blurPx, blurPx, Shader.TileMode.CLAMP)
@@ -248,7 +259,7 @@ fun PremiumBankCardFace(
                             }
                         }
                     Image(
-                        bitmap = activeBitmap.asImageBitmap(),
+                        bitmap = customBitmap.asImageBitmap(),
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         modifier = imageMod

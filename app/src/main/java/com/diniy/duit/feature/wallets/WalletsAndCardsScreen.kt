@@ -183,7 +183,7 @@ fun WalletsAndCardsScreen(
                         leftMetric = SpatialBentoMetricItem(
                             label = stringResource(R.string.home_total_balance),
                             amountSen = uiState.summary.totalBalanceSen,
-                            caption = stringResource(R.string.ui_across_many_wallets, uiState.wallets.size),
+                            caption = if (uiState.wallets.size == 1) stringResource(R.string.ui_wallet_count_one) else stringResource(R.string.ui_across_many_wallets, uiState.wallets.size),
                             accentColor = colors.skyBlue
                         ),
                         rightMetric = SpatialBentoMetricItem(
