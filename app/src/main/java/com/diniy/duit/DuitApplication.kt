@@ -207,6 +207,17 @@ class DuitContainer(private val application: Application) {
         _pendingWidgetDeepLink.value = target
     }
 
+    private val _qaOnboardingPreviewRequested = MutableStateFlow(false)
+    val qaOnboardingPreviewRequested: StateFlow<Boolean> = _qaOnboardingPreviewRequested.asStateFlow()
+
+    fun requestQaOnboardingPreview() {
+        _qaOnboardingPreviewRequested.value = true
+    }
+
+    fun consumeQaOnboardingPreview() {
+        _qaOnboardingPreviewRequested.value = false
+    }
+
     fun initializeNotificationsAndObservers() {
         val reminderTables = setOf(
             "commitments",
@@ -223,6 +234,8 @@ class DuitContainer(private val application: Application) {
         applicationScope.launch(Dispatchers.IO) {
             androidNotificationHelper.ensureChannelsCreated()
             com.diniy.duit.notifications.DeveloperBroadcasts.initialize(application)
+            runCatching { com.diniy.duit.widgets.QuickEntryShortcuts.publish(application) }
+            runCatching { com.diniy.duit.config.RemoteAppConfig.initialize(application) }
             val initialSettings = runCatching {
                 userPreferencesRepository.observeAppSettings().first()
             }.getOrNull()
@@ -348,8 +361,6 @@ open class DuitApplication : Application() {
         container = DuitContainer(this)
         if (shouldInitializeBackgroundServices()) {
             container.initializeNotificationsAndObservers()
-            com.diniy.duit.widgets.QuickEntryShortcuts.publish(this)
-            com.diniy.duit.config.RemoteAppConfig.initialize(this)
         }
         ProcessLifecycleOwner.get().lifecycle.addObserver(
             object : DefaultLifecycleObserver {

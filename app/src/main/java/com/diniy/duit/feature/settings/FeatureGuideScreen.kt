@@ -72,6 +72,7 @@ import com.diniy.duit.feature.onboarding.FeatureGuideSection
 fun FeatureGuideScreen(
     onBack: () -> Unit,
     onReplayTour: () -> Unit,
+    onPreviewFullOnboarding: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val colors = SpatialTheme.colors
@@ -185,6 +186,76 @@ fun FeatureGuideScreen(
                             contentDescription = null,
                             tint = colors.secondaryText
                         )
+                    }
+                }
+            }
+
+            if (onPreviewFullOnboarding != null) {
+                item(key = "qa_preview_full_onboarding_card") {
+                    CandyBubbleCard(
+                        tone = CandyTone.Mint,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .candyPressable(
+                                    onClick = {
+                                        haptic(HapticFeedbackType.TextHandleMove)
+                                        onPreviewFullOnboarding()
+                                    },
+                                    onClickLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.qa_preview_full_onboarding_title)
+                                )
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(14.dp)
+                        ) {
+                            val isLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
+                            Box(
+                                modifier = Modifier
+                                    .size(if (isLiquidGlass) 44.dp else 48.dp)
+                                    .clip(RoundedCornerShape(if (isLiquidGlass) 14.dp else 16.dp))
+                                    .background(
+                                        if (isLiquidGlass) colors.primaryAction.copy(alpha = if (colors.isDark) 0.16f else 0.10f)
+                                        else colors.floatingNavSurface
+                                    )
+                                    .then(
+                                        if (isLiquidGlass) Modifier
+                                        else Modifier.border(BorderStroke(2.dp, colors.sticker), RoundedCornerShape(16.dp))
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.AutoStories,
+                                    contentDescription = null,
+                                    tint = if (isLiquidGlass) colors.primaryAction else colors.aqua,
+                                    modifier = Modifier.size(if (isLiquidGlass) 24.dp else 26.dp)
+                                )
+                            }
+
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.qa_preview_full_onboarding_title),
+                                    style = typography.cardTitle.copy(
+                                        fontFamily = CandyDisplayFamily,
+                                        fontSize = 17.sp
+                                    ),
+                                    color = colors.primaryText
+                                )
+                                Spacer(Modifier.height(2.dp))
+                                Text(
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.qa_preview_full_onboarding_subtitle),
+                                    style = typography.supportingInfo.copy(fontSize = 13.sp),
+                                    color = colors.secondaryText
+                                )
+                            }
+
+                            Icon(
+                                imageVector = Icons.Rounded.ChevronRight,
+                                contentDescription = null,
+                                tint = colors.secondaryText
+                            )
+                        }
                     }
                 }
             }

@@ -81,6 +81,7 @@ fun OnboardingScreen(
     onProceedToSetup: () -> Unit,
     modifier: Modifier = Modifier,
     isReplayTour: Boolean = false,
+    allowCloseOnFirstPage: Boolean = isReplayTour,
     /** First-run only: "Make it yours" theme step, shown as page 2 right after Welcome. */
     themePage: (@Composable () -> Unit)? = null,
     /** True when returning from wallet setup with Back, so the tour reopens on its last page. */
@@ -103,12 +104,12 @@ fun OnboardingScreen(
     val haptic = rememberDuitHaptic()
     val isLastPage = pagerState.currentPage == pageCount - 1
 
-    BackHandler(enabled = pagerState.currentPage > 0 || isReplayTour) {
+    BackHandler(enabled = pagerState.currentPage > 0 || allowCloseOnFirstPage) {
         if (pagerState.currentPage > 0) {
             coroutineScope.launch {
                 goTo(pagerState.currentPage - 1)
             }
-        } else if (isReplayTour) {
+        } else if (allowCloseOnFirstPage) {
             onFinishTour()
         }
     }
@@ -154,7 +155,7 @@ fun OnboardingScreen(
                             modifier = Modifier.size(20.dp)
                         )
                     }
-                } else if (isReplayTour) {
+                } else if (allowCloseOnFirstPage) {
                     val closeLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_close_tour)
                     Box(
                         modifier = Modifier

@@ -2249,5 +2249,7 @@
     <string name="setup_card_type_credit">Kredit</string>
     <string name="setup_privacy_consent_title">Diagnostik &amp; analitik pilihan</string>
     <string name="setup_privacy_consent_body">Kedua-duanya dimatikan secara lalai. Rekod kewangan, baki, dan resit tidak pernah dihantar.</string>
+    <string name="qa_preview_full_onboarding_title">Pratonton onboarding penuh (QA)</string>
+    <string name="qa_preview_full_onboarding_subtitle">Cuba aliran alu-aluan, tema &amp; bahasa, dan tetapan awal dengan selamat tanpa mengubah data QA anda</string>
     <string name="ui_x_due">%1$d perlu dibayar</string>
 </resources>

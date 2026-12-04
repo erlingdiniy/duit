@@ -156,7 +156,7 @@ fun LiquidGlassSurface(
         isScrolling = backdropState?.isScrolling == true,
         reduceMotion = reducedMotion
     )
-    val animatedRefract by animateFloatAsState(
+    val animatedRefractState = animateFloatAsState(
         targetValue = targetRefract,
         animationSpec = tween(durationMillis = if (reducedMotion) 0 else 160),
         label = "lg_refract_governor"
@@ -264,7 +264,7 @@ fun LiquidGlassSurface(
                         thicknessPx = thicknessPx,
                         blurPx = blurPx,
                         spec = spec,
-                        refractFactor = animatedRefract,
+                        refractFactor = animatedRefractState.value,
                         touchPos = touchPosition,
                         touchAlpha = touchAlpha
                     )

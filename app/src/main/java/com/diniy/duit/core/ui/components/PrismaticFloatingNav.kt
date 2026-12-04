@@ -184,15 +184,6 @@ fun PrismaticFloatingBottomBar(
         )
     }
     val useRaisedChromaticLens = isLiquidHigh && resolvedTier == LiquidGlassTier.FullAgsl && !hasCenterAction
-    val lensTrackBackdrop = rememberLiquidGlassBackdropState(
-        initialQualityMode = desiredQualityMode
-    )
-    androidx.compose.runtime.SideEffect {
-        if (lensTrackBackdrop.qualityMode != desiredQualityMode) {
-            lensTrackBackdrop.qualityMode = desiredQualityMode
-        }
-    }
-    val frostedBarLayer = rememberGraphicsLayer()
     val reducedMotion = rememberReducedMotionEnabled()
     val performHaptic = rememberDuitHaptic()
     val density = LocalDensity.current
@@ -252,17 +243,17 @@ fun PrismaticFloatingBottomBar(
     }
 
     val isLensLifted = hasGlassEffects && (isDragging || tapLiftPulse) && !reducedMotion
-    val lensLift by animateFloatAsState(
+    val lensLiftState = animateFloatAsState(
         targetValue = if (isLensLifted) (if (isLiquidHigh) 1f else 0.35f) else 0f,
         animationSpec = if (isLensLifted) LiquidGlassSprings.Lift else LiquidGlassSprings.Settle,
         label = "nav_lens_lift"
     )
-    val lensJelly by animateFloatAsState(
+    val lensJellyState = animateFloatAsState(
         targetValue = if (isLiquidHigh && !reducedMotion) jellyTarget else 0f,
         animationSpec = LiquidGlassSprings.Jelly,
         label = "nav_lens_jelly"
     )
-    val barSwell by animateFloatAsState(
+    val barSwellState = animateFloatAsState(
         targetValue = if (isLiquidHigh && isDragging && !reducedMotion) 1.018f else 1f,
         animationSpec = if (isDragging) LiquidGlassSprings.Press else LiquidGlassSprings.Release,
         label = "nav_bar_swell"
@@ -385,37 +376,29 @@ fun PrismaticFloatingBottomBar(
                         val lensSpec = remember(colors, glassIntensity) {
                             LiquidGlassPresets.floatingNavLens(colors, glassIntensity)
                         }
-                        val lensScaleX = (1f + 0.06f * lensLift) * (1f + lensJelly)
-                        val lensScaleY = (1f + 0.10f * lensLift) * (1f - lensJelly * 0.50f)
                         LiquidGlassSurface(
                             backdropState = backdropState,
                             spec = lensSpec,
                             qualityModeOverride = desiredQualityMode,
                             modifier = Modifier
-                                .offset {
-                                    IntOffset(
-                                        x = (animatedSlot.value * slotWidthPx).roundToInt(),
-                                        y = 0
-                                    )
-                                }
                                 .width(slotWidthDp)
                                 .height(indicatorHeightDp)
                                 .graphicsLayer {
-                                    scaleX = lensScaleX
-                                    scaleY = lensScaleY
+                                    translationX = animatedSlot.value * slotWidthPx
+                                    val lift = lensLiftState.value
+                                    val jelly = lensJellyState.value
+                                    scaleX = (1f + 0.06f * lift) * (1f + jelly)
+                                    scaleY = (1f + 0.10f * lift) * (1f - jelly * 0.50f)
                                 }
                         ) {}
                     } else if (!useLiquidGlass) {
                         Box(
                             modifier = Modifier
-                                .offset {
-                                    IntOffset(
-                                        x = (animatedSlot.value * slotWidthPx).roundToInt(),
-                                        y = 0
-                                    )
-                                }
                                 .width(slotWidthDp)
                                 .height(indicatorHeightDp)
+                                .graphicsLayer {
+                                    translationX = animatedSlot.value * slotWidthPx
+                                }
                                 .clip(activeIndicatorShape)
                                 .background(colors.coral)
                         )
@@ -438,7 +421,7 @@ fun PrismaticFloatingBottomBar(
                                     isSelected = idx == activeHighlightIndex,
                                     reducedMotion = reducedMotion,
                                     useLiquidGlass = useLiquidGlass,
-                                    lensLift = lensLift,
+                                    lensLift = if (hasGlassEffects) lensLiftState.value else 0f,
                                     onClick = {
                                         if (idx != selectedIndex) {
                                             performHaptic(HapticFeedbackType.SegmentTick)
@@ -468,7 +451,7 @@ fun PrismaticFloatingBottomBar(
                                     isSelected = idx == activeHighlightIndex,
                                     reducedMotion = reducedMotion,
                                     useLiquidGlass = useLiquidGlass,
-                                    lensLift = lensLift,
+                                    lensLift = if (hasGlassEffects) lensLiftState.value else 0f,
                                     onClick = {
                                         if (idx != selectedIndex) {
                                             performHaptic(HapticFeedbackType.SegmentTick)
@@ -487,7 +470,7 @@ fun PrismaticFloatingBottomBar(
                                     solidLiquidMode = isLiquidLow,
                                     reducedMotion = reducedMotion,
                                     useLiquidGlass = useLiquidGlass,
-                                    lensLift = lensLift,
+                                    lensLift = if (hasGlassEffects) lensLiftState.value else 0f,
                                     onClick = {
                                         if (index != selectedIndex) {
                                             performHaptic(HapticFeedbackType.SegmentTick)
@@ -505,12 +488,23 @@ fun PrismaticFloatingBottomBar(
 
         val capsuleSurface: @Composable (Modifier) -> Unit = { capsuleMod ->
             if (useRaisedChromaticLens) {
+                val lensTrackBackdrop = rememberLiquidGlassBackdropState(
+                    initialQualityMode = desiredQualityMode
+                )
+                androidx.compose.runtime.SideEffect {
+                    if (lensTrackBackdrop.qualityMode != desiredQualityMode) {
+                        lensTrackBackdrop.qualityMode = desiredQualityMode
+                    }
+                }
+                val frostedBarLayer = rememberGraphicsLayer()
                 val barSpec = remember(colors, glassIntensity) {
                     LiquidGlassPresets.floatingNavBar(colors, glassIntensity)
                 }
                 val innerPadH = if (hasTrailingQuickAdd) 6.dp else 8.dp
                 val innerPadV = 6.dp
                 val barHeightDp = with(density) { rowHeightPx.toDp() } + innerPadV * 2
+                val lensLift = lensLiftState.value
+                val lensJelly = lensJellyState.value
                 val motionBoost = (lensLift + abs(lensJelly) * 4f).coerceIn(0f, 1f)
                 val lensSpec = remember(colors, glassIntensity, motionBoost) {
                     LiquidGlassPresets.floatingNavLens(
@@ -624,7 +618,7 @@ fun PrismaticFloatingBottomBar(
                     spec = barSpec,
                     qualityModeOverride = desiredQualityMode,
                     modifier = capsuleMod.graphicsLayer {
-                        scaleX = barSwell
+                        scaleX = barSwellState.value
                         scaleY = 1f
                     },
                     content = barContent

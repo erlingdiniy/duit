@@ -145,6 +145,7 @@ android {
         buildConfigField("boolean", "ANALYTICS_QA_TEST", "false")
         buildConfigField("String", "DEV_ANALYTICS_OAUTH_CLIENT_ID", "\"\"")
         buildConfigField("String", "DEV_BACKEND_URL", "\"\"")
+        buildConfigField("boolean", "QA_ONBOARDING_PREVIEW", "false")
     }
 
     signingConfigs {
@@ -223,6 +224,7 @@ android {
             applicationIdSuffix = ".bench"
             matchingFallbacks += listOf("release")
             buildConfigField("boolean", "DEVELOPER_CENTER_ENABLED", "false")
+            buildConfigField("boolean", "QA_ONBOARDING_PREVIEW", "true")
         }
         // Everyday sideload build: release speed (R8), same app ID and debug key as the debug build,
         // so it installs over the existing app and keeps its data.

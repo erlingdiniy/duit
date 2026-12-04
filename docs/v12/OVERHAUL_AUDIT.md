@@ -49,7 +49,7 @@ Baseline checkpoint: **CP22** (`2181882` on `feat/v12-dev`). Schema frozen at **
 
 ---
 
-## 4. Overhaul Execution Log (CP23–CP29)
+## 4. Overhaul Execution Log (CP23–CP30)
 
 - **CP23 (`f9e7f96`) — Audit & Signature Motion System**: Created `core/ui/motion/DuitMotion.kt` with calibrated spring/easing physics across all 4 visual themes (`CANDY_BUBBLE`, `LIQUID_GLASS`, `VERDE`, `MONO`), exposed `AnimationIntensity` (`MINIMAL`..`MAXIMUM`) + `reduceMotion` `snap()` overrides live in `MainActivity.kt`, upgraded `DuitPressIndication` to spring feedback, and updated `SpatialAnimatedCounterText` for privacy-masking-safe counter transitions.
 - **CP24 (`79cdc05`) — Information Architecture & Destination Reorganization**: Reorganized primary navigation to **Home | Wallets | Activity | Explore** with preserved trailing Quick Action `+` (never centered); built unified `WalletsAndCardsScreen.kt` (Tab 2); promoted `FinancialHubScreen.kt` (Tab 4 Explore) with 6 cohesive groups, **Favorites** pinning, **Financial Space** switcher (`Personal` / `Business` / `Shared`), and EN/BM tool search; removed `Money tools` bloat from Settings and structured 9 clean Settings groups with interactive Appearance Motion controls; verified clean back navigation from `PlanningScreen.kt` and `InsightsScreen.kt`.
@@ -57,7 +57,8 @@ Baseline checkpoint: **CP22** (`2181882` on `feat/v12-dev`). Schema frozen at **
 - **CP26 (`59006ad`) — Rapid `<10s` Keypad Transaction Flow & Activity Polish**: Rebuilt `TransactionEditorSheet.kt` around an in-sheet spring keypad, per-type last-used wallet/category smart defaults, horizontal pills, optional Smart Card picker (`CardRepository.record`, zero double-counting), collapsible **More details** accordion, and idempotent `submissionId`; added filter chips and conditional pending Auto Tracking review card in `ActivityScreen.kt`.
 - **CP27 (`8618f02`) — First-Time Experience & Compiler Cleanup**: Added 18 EN/BM onboarding strings (`2,250` EN / `2,249` MS keys), replaced raw `.clickable` with shape-safe `.candyPressable` (48dp touch targets) in `OnboardingScreen.kt`, `OnboardingThemePage.kt`, and `DevCenterUiShared.kt`, added `AppLanguage` selection inline on `OnboardingThemePage`, added optional collapsed starter Bank Card + opt-in Crashlytics/Analytics toggles (default OFF) in `FirstTimeSetupScreen.kt`, and eliminated all 9 Kotlin compiler deprecation warnings.
 - **CP28 (`24baa85`) — Performance Pass, Autonomous Emulator QA & Defect Resolution**: Added `@Immutable` across 6 screen `UiState` models, added `contentType` keys in `WalletsAndCardsScreen` & `FinancialHubScreen` `LazyColumn`s, fast-pathed `DuitStaggeredEntrance(index <= 0 || reducedMotion)`, captured 24 screenshots + 2 MP4 motion clips across all 4 themes Light/Dark, BM under R8, `2.0x` font scale, `320dp` compact width, and `800dp` tablet, and benchmarked with hardware GPU (`-gpu host`).
-- **CP29 (Current) — Final Test Isolation, Full Regression & Documentation**: Restored `Verde` press damping invariant (`ThemeMotion.Verde.pressDampingRatio = Spring.DampingRatioNoBouncy`), added `app/src/test/resources/robolectric.properties` (`application=android.app.Application`) + `DuitApplication.shouldInitializeBackgroundServices()` test hook to eliminate `:app:testBetaUnitTest` Robolectric executor crashes without altering production behavior, re-verified all Android & Node suites + APKs + isolation checks, and staged final consolidated QA APKs.
+- **CP29 (`96a388f`) — Final Test Isolation, Full Regression & Documentation**: Restored `Verde` press damping invariant (`ThemeMotion.Verde.pressDampingRatio = Spring.DampingRatioNoBouncy`), added `app/src/test/resources/robolectric.properties` (`application=android.app.Application`) + `DuitApplication.shouldInitializeBackgroundServices()` test hook to eliminate `:app:testBetaUnitTest` Robolectric executor crashes without altering production behavior, re-verified all Android & Node suites + APKs + isolation checks, and staged final consolidated QA APKs.
+- **CP30 (Current) — Physical Device 120 Hz Performance Optimization & QA Onboarding Preview**: Tested `com.diniy.duit.bench` directly on Xiaomi `2602DPT53G` (`120.00 Hz`, Skia Vulkan), root-caused startup/memory deltas, added non-destructive `benchmark`-only full onboarding preview (`BuildConfig.QA_ONBOARDING_PREVIEW` + `duit_qa_onboarding_preview` + Feature Guide card), shipped 6 zero-redesign optimizations (draw-phase `BankCardCarousel`, `PrismaticFloatingNav`, `LiquidGlassBackdrop`; `rememberSaveable` `DuitStaggeredEntrance`; removed `glassScrollPulse++` recomposition storm & gated `GraphicsLayer` allocations; skipped hidden-tab `drawContent()`; offloaded `QuickEntryShortcuts` & `RemoteAppConfig` to `Dispatchers.IO`), and re-verified full Debug (`412/412`) + Beta (`438/442`) + Xiaomi 120 Hz metrics across all 4 themes Light & Dark.
 
 ---
 
@@ -80,3 +81,28 @@ Baseline checkpoint: **CP22** (`2181882` on `feat/v12-dev`). Schema frozen at **
 - **Motion Recordings (`docs/v12/recordings/` — 2 clips)**:
   - `01_tabs_and_carousel.mp4` (`1,119,270` bytes): Bottom pill navigation transitions, `BankCardCarousel` swipe with parallax, Explore search & Financial Space switching.
   - `02_rapid_keypad_flow.mp4` (`1,183,003` bytes): Quick Action `+` spring sheet entrance, tactile keypad amount entry, category/wallet selection, transaction commit.
+
+---
+
+## 7. Physical Device 120 Hz Performance Checkpoint (CP30 — Xiaomi `2602DPT53G`)
+
+Measured on physical Xiaomi `2602DPT53G` (`Android 17 / API 37`, `1268x2756`, `120.00 Hz` `modeId 3`, Skia Vulkan, `com.diniy.duit.bench` v`12.0.0` / `12000000`, `com.diniy.duit.beta` untouched):
+
+### Root-Cause Findings
+- **Cold Start (`231 ms → 255 ms`)**: ART dexopt state was `arm64 [status=speed-profile] [reason=baseline]`. Controlled 5x settled runs showed `243 ms` median (`239–248 ms`); moving `QuickEntryShortcuts.publish` & `RemoteAppConfig.initialize` off the main thread in `DuitApplication.onCreate` lowered 5x settled median to **`201 ms`** (`184–215 ms`, **-17.3%**). Dynamic shortcuts (`add_income`, `add_expense`, `add_transfer`) verified via `dumpsys shortcut` with zero startup errors.
+- **Memory (`104 → 144 → 63.9/78.2 MB`)**: Controlled same-PID `dumpsys meminfo` + `dumpsys gfxinfo` GPU cache confirmed the jump is transient foreground `Graphics` (`4x 1268x2756` BLAST swapchain `55.1 MB` + Vulkan `GrVkTextureRenderTarget` scratch layers, dropping to `0 MB` in BG `78.2 MB` PSS), not a Java heap leak. Removing `glassScrollPulse++` scroll recomposition, gating `GraphicsLayer` allocations (`rememberLiquidGlassBackdropState`, `lensTrackBackdrop`, `frostedBarLayer`) strictly to `LIQUID_GLASS`, and skipping `drawContent()` on transparent keep-alive tabs halved `GrVkTextureRenderTarget` scratch targets (`28 → 14` at `FG T+5.0s`) and cut `FG T+1.5s` PSS by **-11.2%** (`125,216 → 111,191 KB`).
+
+### Measured 120 Hz Frame Timing (Modern `FrameTimeline` vs Legacy)
+Note: Android 120 Hz pipelined `FrameTimeline` uses `~13.3 ms` presentation deadlines (`Janky frames`), whereas `Janky frames (legacy)` counts raw `>8.33/16 ms` frames strictly; both are recorded separately below:
+- **Isolated 4-Theme Light & Dark Scroll + Carousel + Tab Cycle (CP30)**:
+  - `Verde.` Light: **0.14%** modern / `15.61%` legacy (`p50=7ms`, `p99=20ms`, `GPU p50/p99=2/7ms`, `Graphics 85,038 KB`, `TOTAL PSS 163,700 KB`)
+  - `Verde.` Dark: **0.22%** modern / `15.73%` legacy (`p50=9ms`, `p99=23ms`, `GPU p50/p99=3/8ms`, `Graphics 84,870 KB`, `TOTAL PSS 163,533 KB`)
+  - `Mono.` Light: **0.21%** modern / `28.61%` legacy (`p50=9ms`, `p99=19ms`, `GPU p50/p99=3/11ms`, `Graphics 88,226 KB`, `TOTAL PSS 167,031 KB`)
+  - `Mono.` Dark: **0.51%** modern / `21.31%` legacy (`p50=9ms`, `p99=26ms`, `GPU p50/p99=2/7ms`, `Graphics 85,030 KB`, `TOTAL PSS 164,341 KB`)
+  - `Pure` Light (`LIQUID_GLASS`): **0.15%** modern / `53.13%` legacy (`p50=12ms`, `p99=21ms`, `GPU p50/p99=5/12ms`, `Graphics 120,022 KB`, `TOTAL PSS 209,727 KB`)
+  - `Pure` Dark (`LIQUID_GLASS`): **0.15%** modern / `53.20%` legacy (`p50=12ms`, `p99=24ms`, `GPU p50/p99=5/11ms`, `Graphics 119,562 KB`, `TOTAL PSS 209,853 KB`)
+  - `Candy Bubble` Light: **0.18%** modern / `25.80%` legacy (`p50=10ms`, `p99=16ms`, `GPU p50/p99=4/8ms`, `Graphics 120,054 KB`, `TOTAL PSS 203,048 KB`)
+  - `Candy Bubble` Dark: **0.18%** modern / `40.02%` legacy (`p50=10ms`, `p99=23ms`, `GPU p50/p99=4/14ms`, `Graphics 134,054 KB`, `TOTAL PSS 216,787 KB`)
+- **Quick Action `+` & Keypad (CP30)**: **0.76%** modern (`6/785`) / `16.69%` legacy, `p50=10ms`, `p99=31ms` (improved from `1.26%` modern, `p99=44ms` pre-CP30).
+- **Safe QA Full Onboarding Preview (`benchmark`-only)**: `BuildConfig.QA_ONBOARDING_PREVIEW = true` + `duit_qa_onboarding_preview` intent + Feature Guide card verified non-destructively on device (`0.73%` modern / `8.62%` legacy).
+- **Remaining Limitations**: `Pure` AGSL backdrop refraction/blur and `Candy Bubble` outline/shadow layers retain `~35–49 MB` higher `Graphics` PSS vs matte `Verde.`/`Mono.`; Reduce Motion and `GlassIntensity.SUBTLE` fallback remain verified by unit tests (`Phase6ASpatialDesignSystemTest`, `LiquidGlassArchitectureTest`) and await live physical toggle check once unlocked; real bank notifications/PDFs, thermal-receipt OCR, live Google Drive sync/Shared Finance & camera QR, physical Wear OS pairing, and LHDN e-PCB cross-check remain unverified externally.

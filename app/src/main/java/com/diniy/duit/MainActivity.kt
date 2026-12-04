@@ -73,6 +73,12 @@ class MainActivity : FragmentActivity() {
                 com.diniy.duit.analytics.UsageAnalytics.logQaVerificationBatch(applicationContext)
             }
         }
+        if (BuildConfig.QA_ONBOARDING_PREVIEW && savedInstanceState == null) {
+            if (intent?.getBooleanExtra("duit_qa_onboarding_preview", false) == true) {
+                intent.removeExtra("duit_qa_onboarding_preview")
+                container.requestQaOnboardingPreview()
+            }
+        }
 
         // Phase 10B.3: mirror the saved theme into the per-app night mode (Android 12+) so the
         // system splash and launch window use the right theme from the very first frame, even
@@ -231,6 +237,10 @@ class MainActivity : FragmentActivity() {
         }
         WidgetDeepLink.extract(intent)?.let { target ->
             container.setPendingWidgetDeepLink(target)
+        }
+        if (BuildConfig.QA_ONBOARDING_PREVIEW && intent.getBooleanExtra("duit_qa_onboarding_preview", false)) {
+            intent.removeExtra("duit_qa_onboarding_preview")
+            container.requestQaOnboardingPreview()
         }
     }
 

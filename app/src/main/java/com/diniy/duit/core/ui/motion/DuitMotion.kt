@@ -22,7 +22,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -231,7 +235,8 @@ fun DuitStaggeredEntrance(
     content: @Composable () -> Unit
 ) {
     val reducedMotion = rememberReducedMotionEnabled()
-    if (reducedMotion || index <= 0) {
+    var hasFinishedEntrance by rememberSaveable(entranceKey, index) { mutableStateOf(false) }
+    if (reducedMotion || index <= 0 || hasFinishedEntrance) {
         content()
         return
     }
@@ -241,16 +246,20 @@ fun DuitStaggeredEntrance(
     val progress = remember(entranceKey, reducedMotion) { Animatable(0f) }
 
     LaunchedEffect(entranceKey, reducedMotion) {
-        if (reducedMotion) {
-            progress.snapTo(1f)
-            return@LaunchedEffect
+        try {
+            if (reducedMotion) {
+                progress.snapTo(1f)
+                return@LaunchedEffect
+            }
+            val waitMs = clampedIndex * profile.staggerStepMs
+            if (waitMs > 0) delay(waitMs.toLong())
+            progress.animateTo(
+                targetValue = 1f,
+                animationSpec = spring(dampingRatio = profile.cardDamping, stiffness = profile.cardStiffness)
+            )
+        } finally {
+            hasFinishedEntrance = true
         }
-        val waitMs = clampedIndex * profile.staggerStepMs
-        if (waitMs > 0) delay(waitMs.toLong())
-        progress.animateTo(
-            targetValue = 1f,
-            animationSpec = spring(dampingRatio = profile.cardDamping, stiffness = profile.cardStiffness)
-        )
     }
 
     Box(

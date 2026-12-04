@@ -2248,5 +2248,7 @@
     <string name="setup_card_type_credit">Credit</string>
     <string name="setup_privacy_consent_title">Optional diagnostics &amp; analytics</string>
     <string name="setup_privacy_consent_body">Both default to Off. Financial records, balances, and receipts are never sent.</string>
+    <string name="qa_preview_full_onboarding_title">Preview full onboarding (QA)</string>
+    <string name="qa_preview_full_onboarding_subtitle">Walk through welcome, theme &amp; language, and first-time setup safely without changing your QA data</string>
     <string name="ui_x_due">%1$d due</string>
 </resources>

@@ -14,6 +14,7 @@ import androidx.compose.ui.zIndex
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.key
 import androidx.compose.foundation.layout.size
@@ -169,36 +170,13 @@ fun DuitAppShell(
     var calendarFocusDay by rememberSaveable { mutableStateOf<Long?>(null) }
     var showNotificationSettings by rememberSaveable { mutableStateOf(false) }
     var showReplayTour by rememberSaveable { mutableStateOf(false) }
+    var qaOnboardingPreviewStage by rememberSaveable { mutableStateOf<OnboardingStage?>(null) }
+    var qaPreviewTourFromSetup by rememberSaveable { mutableStateOf(false) }
     var activePinFlowMode by rememberSaveable { mutableStateOf<PinFlowMode?>(null) }
     var requestedPlanningTab by rememberSaveable { mutableStateOf<PlanningSectionTab?>(null) }
     var requestCommissionSection by rememberSaveable { mutableStateOf(false) }
     val celebrate = com.diniy.duit.core.ui.components.LocalCandyCelebrate.current
-    var glassScrollPulse by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     val glassIntensity = com.diniy.duit.core.ui.theme.LocalGlassIntensity.current
-    val glassBackdropState = com.diniy.duit.core.ui.glass.rememberLiquidGlassBackdropState(
-        initialQualityMode = com.diniy.duit.core.ui.glass.LiquidGlassCapabilities.qualityModeFor(glassIntensity)
-    )
-    androidx.compose.runtime.SideEffect {
-        val targetMode = com.diniy.duit.core.ui.glass.LiquidGlassCapabilities.qualityModeFor(glassIntensity)
-        if (glassBackdropState.qualityMode != targetMode) {
-            glassBackdropState.qualityMode = targetMode
-        }
-    }
-    LaunchedEffect(glassScrollPulse) {
-        if (glassScrollPulse > 0) {
-            glassBackdropState.isScrolling = true
-            kotlinx.coroutines.delay(140L)
-            glassBackdropState.isScrolling = false
-        }
-    }
-    val fabScrollConnection = remember {
-        object : NestedScrollConnection {
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (kotlin.math.abs(available.y) > 1.5f) glassScrollPulse++
-                return Offset.Zero
-            }
-        }
-    }
 
     val pendingDeepLink by container.pendingNotificationDeepLink.collectAsStateWithLifecycle()
     val pendingWidgetDeepLink by container.pendingWidgetDeepLink.collectAsStateWithLifecycle()
@@ -270,6 +248,18 @@ fun DuitAppShell(
         }
     }
 
+    if (com.diniy.duit.BuildConfig.QA_ONBOARDING_PREVIEW) {
+        val qaPreviewRequested by container.qaOnboardingPreviewRequested.collectAsStateWithLifecycle()
+        LaunchedEffect(qaPreviewRequested) {
+            if (qaPreviewRequested) {
+                container.consumeQaOnboardingPreview()
+                showSettingsHub = false
+                qaPreviewTourFromSetup = false
+                qaOnboardingPreviewStage = OnboardingStage.TOUR
+            }
+        }
+    }
+
     if (showReplayTour) {
         // Replay is view-only: it never touches data, permissions, PIN or the completion flag.
         OnboardingScreen(
@@ -278,6 +268,43 @@ fun DuitAppShell(
             isReplayTour = true
         )
         return
+    }
+
+    if (com.diniy.duit.BuildConfig.QA_ONBOARDING_PREVIEW) {
+        when (qaOnboardingPreviewStage) {
+            OnboardingStage.TOUR -> {
+                OnboardingScreen(
+                    onFinishTour = { qaOnboardingPreviewStage = null },
+                    onProceedToSetup = { qaOnboardingPreviewStage = OnboardingStage.SETUP },
+                    isReplayTour = false,
+                    allowCloseOnFirstPage = true,
+                    startAtLastPage = qaPreviewTourFromSetup,
+                    themePage = {
+                        com.diniy.duit.feature.onboarding.OnboardingThemePage(
+                            selectedTheme = settingsState.appSettings.visualTheme,
+                            selectedMode = settingsState.appSettings.themeMode,
+                            onSelectTheme = settingsViewModel::setVisualTheme,
+                            onSelectMode = settingsViewModel::setThemeMode
+                        )
+                    }
+                )
+                return
+            }
+            OnboardingStage.SETUP -> {
+                androidx.activity.compose.BackHandler {
+                    qaPreviewTourFromSetup = true
+                    qaOnboardingPreviewStage = OnboardingStage.TOUR
+                }
+                FirstTimeSetupScreen(
+                    hasOsNotificationPermission = notificationState.hasOsPermission,
+                    onPermissionUpdated = notificationViewModel::refreshPermissionAndSync,
+                    onCompleteSetup = { _, _, _, _, _, _ -> qaOnboardingPreviewStage = null },
+                    onSkipSetup = { qaOnboardingPreviewStage = null }
+                )
+                return
+            }
+            else -> Unit
+        }
     }
 
     when (onboardingStage) {
@@ -551,6 +578,15 @@ fun DuitAppShell(
             onVerifyPin = lockManager::verifyCurrentPin,
             viewModel = settingsViewModel,
             onReplayTour = { showReplayTour = true },
+            onPreviewFullOnboarding = if (com.diniy.duit.BuildConfig.QA_ONBOARDING_PREVIEW) {
+                {
+                    showSettingsHub = false
+                    qaPreviewTourFromSetup = false
+                    qaOnboardingPreviewStage = OnboardingStage.TOUR
+                }
+            } else {
+                null
+            },
             hasOsNotificationPermission = notificationState.hasOsPermission,
             onPermissionUpdated = notificationViewModel::refreshPermissionAndSync,
             onOpenDeveloperCenter = { showDeveloperCenter = true }
@@ -917,10 +953,45 @@ fun DuitAppShell(
             val layoutDirection = LocalLayoutDirection.current
             val enableLiquidChrome = !useNavigationRail &&
                 visualTheme == com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+            val glassBackdropState = if (enableLiquidChrome) {
+                com.diniy.duit.core.ui.glass.rememberLiquidGlassBackdropState(
+                    initialQualityMode = com.diniy.duit.core.ui.glass.LiquidGlassCapabilities.qualityModeFor(glassIntensity)
+                ).also { state ->
+                    androidx.compose.runtime.SideEffect {
+                        val targetMode = com.diniy.duit.core.ui.glass.LiquidGlassCapabilities.qualityModeFor(glassIntensity)
+                        if (state.qualityMode != targetMode) {
+                            state.qualityMode = targetMode
+                        }
+                    }
+                }
+            } else {
+                null
+            }
+            val fabScrollConnection = remember(glassBackdropState, coroutineScope) {
+                if (glassBackdropState == null) {
+                    null
+                } else {
+                    var idleJob: kotlinx.coroutines.Job? = null
+                    object : NestedScrollConnection {
+                        override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                            if (kotlin.math.abs(available.y) > 1.5f) {
+                                if (!glassBackdropState.isScrolling) {
+                                    glassBackdropState.isScrolling = true
+                                }
+                                idleJob?.cancel()
+                                idleJob = coroutineScope.launch {
+                                    kotlinx.coroutines.delay(140L)
+                                    glassBackdropState.isScrolling = false
+                                }
+                            }
+                            return Offset.Zero
+                        }
+                    }
+                }
+            }
 
             androidx.compose.runtime.CompositionLocalProvider(
-                com.diniy.duit.core.ui.glass.LocalLiquidGlassBackdrop provides
-                    if (enableLiquidChrome) glassBackdropState else null
+                com.diniy.duit.core.ui.glass.LocalLiquidGlassBackdrop provides glassBackdropState
             ) {
             Scaffold(
                 containerColor = Color.Transparent,
@@ -956,7 +1027,7 @@ fun DuitAppShell(
                 )
 
                 Row(
-                    modifier = if (enableLiquidChrome) {
+                    modifier = if (glassBackdropState != null) {
                         Modifier
                             .fillMaxSize()
                             .liquidGlassBackdropSource(glassBackdropState)
@@ -978,7 +1049,13 @@ fun DuitAppShell(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxSize()
-                            .nestedScroll(fabScrollConnection)
+                            .then(
+                                if (fabScrollConnection != null) {
+                                    Modifier.nestedScroll(fabScrollConnection)
+                                } else {
+                                    Modifier
+                                }
+                            )
                     ) {
                         // Phase 11K: NavHost still owns the route and back stack (Back, deep links,
                         // tab requests); it renders nothing itself.
@@ -1025,7 +1102,7 @@ fun DuitAppShell(
                                 if (tab in visitedTabs) {
                                     key(tab) {
                                         val selected = tab == currentRoute
-                                        val tabProgress by animateFloatAsState(
+                                        val tabProgressState = animateFloatAsState(
                                             targetValue = if (selected) 1f else 0f,
                                             animationSpec = com.diniy.duit.core.ui.motion.DuitMotion.cardSpring(),
                                             label = "tab_progress"
@@ -1036,12 +1113,18 @@ fun DuitAppShell(
                                                 .fillMaxSize()
                                                 .zIndex(if (selected) 1f else 0f)
                                                 .graphicsLayer {
+                                                    val tabProgress = tabProgressState.value
                                                     alpha = tabProgress.coerceIn(0f, 1f)
                                                     if (!reducedMotion && transitionDir != 0 && tabProgress < 0.999f) {
                                                         val offset = (1f - tabProgress.coerceIn(0f, 1.05f)) * slidePx * transitionDir
                                                         translationX = if (selected) offset else -offset
                                                     } else {
                                                         translationX = 0f
+                                                    }
+                                                }
+                                                .drawWithContent {
+                                                    if (tabProgressState.value > 0.001f) {
+                                                        drawContent()
                                                     }
                                                 }
                                                 .then(

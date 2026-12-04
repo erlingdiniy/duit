@@ -146,6 +146,7 @@ fun SettingsHubContainerScreen(
     onVerifyPin: suspend (String) -> Boolean,
     viewModel: SettingsViewModel,
     onReplayTour: () -> Unit = {},
+    onPreviewFullOnboarding: (() -> Unit)? = null,
     hasOsNotificationPermission: Boolean = false,
     onPermissionUpdated: () -> Unit = {},
     onOpenDeveloperCenter: () -> Unit = {}
@@ -282,7 +283,8 @@ fun SettingsHubContainerScreen(
         )
         SettingsHubRoute.FEATURE_GUIDE -> FeatureGuideScreen(
             onBack = { onNavigateRoute(SettingsHubRoute.HUB) },
-            onReplayTour = onReplayTour
+            onReplayTour = onReplayTour,
+            onPreviewFullOnboarding = onPreviewFullOnboarding
         )
         SettingsHubRoute.FINANCIAL_HUB -> com.diniy.duit.feature.hub.FinancialHubScreen(
             onBack = { onNavigateRoute(SettingsHubRoute.HUB) }

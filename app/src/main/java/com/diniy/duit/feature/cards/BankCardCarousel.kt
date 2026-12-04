@@ -273,7 +273,6 @@ fun BankCardCarouselSection(
                 val linkedWallet = card.walletId?.let { walletsById[it] }
                 val isDefault = card.id == defaultCardId || (defaultCardId == null && page == 0)
 
-                val pageOffset = ((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction)
                 BankCardFaceTile(
                     card = card,
                     cardEntries = cardEntries,
@@ -284,6 +283,7 @@ fun BankCardCarouselSection(
                         .fillMaxWidth()
                         .graphicsLayer {
                             if (!reducedMotion && orderedCards.size > 1) {
+                                val pageOffset = (pagerState.currentPage - page) + pagerState.currentPageOffsetFraction
                                 val frac = abs(pageOffset).coerceIn(0f, 1f)
                                 val scale = 1f - frac * 0.04f
                                 scaleX = scale
