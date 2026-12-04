@@ -319,7 +319,7 @@ class SettingsViewModel(
         }
     }
 
-    fun confirmRestoreBackup() {
+    fun confirmRestoreBackup(onRestored: () -> Unit = {}) {
         if (busyFlow.value) return
         val stage = restoreStageFlow.value as? RestoreStage.PreviewReady ?: return
         viewModelScope.launch {
@@ -340,6 +340,7 @@ class SettingsViewModel(
                     if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) "Backup restored cleanly (${countLabel(preview.transactionCount, "transaction", "transactions")}, ${countLabel(preview.walletCount, "wallet", "wallets")})."
                     else "Backup restored cleanly (${preview.transactionCount} transactions, ${preview.walletCount} wallets)."
                     ) to null
+                onRestored()
             }.onFailure { err ->
                 busyFlow.value = false
                 if (err !is BackupException) {

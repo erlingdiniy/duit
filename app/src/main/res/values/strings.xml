@@ -2250,5 +2250,15 @@
     <string name="setup_privacy_consent_body">Both default to Off. Financial records, balances, and receipts are never sent.</string>
     <string name="qa_preview_full_onboarding_title">Preview full onboarding (QA)</string>
     <string name="qa_preview_full_onboarding_subtitle">Walk through welcome, theme &amp; language, and first-time setup safely without changing your QA data</string>
+    <string name="welcome_tagline">Your money, simplified.</string>
+    <string name="welcome_restore_backup">Restore Backup</string>
+    <string name="welcome_qa_restore_preview">QA Preview: Backup decrypted and inspected safely without overwriting your QA ledger.</string>
+    <string name="setup_title_v2">Set up your money</string>
+    <string name="setup_subtitle_v2">Start with one wallet. Add more anytime.</string>
+    <string name="setup_skip_short">Skip Setup</string>
+    <string name="onboard_ready_title">You\'re ready</string>
+    <string name="onboard_ready_wallet_summary">%1$s is ready (%2$s). Start logging anytime.</string>
+    <string name="onboard_ready_skipped_summary">No wallet added yet. You can add one or restore a backup anytime.</string>
+    <string name="onboard_enter_home">Open duit.</string>
     <string name="ui_x_due">%1$d due</string>
 </resources>

@@ -2251,5 +2251,15 @@
     <string name="setup_privacy_consent_body">Kedua-duanya dimatikan secara lalai. Rekod kewangan, baki, dan resit tidak pernah dihantar.</string>
     <string name="qa_preview_full_onboarding_title">Pratonton onboarding penuh (QA)</string>
     <string name="qa_preview_full_onboarding_subtitle">Cuba aliran alu-aluan, tema &amp; bahasa, dan tetapan awal dengan selamat tanpa mengubah data QA anda</string>
+    <string name="welcome_tagline">Wang anda, lebih ringkas.</string>
+    <string name="welcome_restore_backup">Pulihkan Sandaran</string>
+    <string name="welcome_qa_restore_preview">Pratonton QA: Sandaran dibuka dengan selamat tanpa mengubah data QA anda.</string>
+    <string name="setup_title_v2">Sediakan wang anda</string>
+    <string name="setup_subtitle_v2">Mulakan dengan satu dompet. Tambah lagi bila-bila masa.</string>
+    <string name="setup_skip_short">Langkau Tetapan</string>
+    <string name="onboard_ready_title">Anda sudah sedia</string>
+    <string name="onboard_ready_wallet_summary">%1$s sedia (%2$s). Mula rekod bila-bila masa.</string>
+    <string name="onboard_ready_skipped_summary">Tiada dompet ditambah lagi. Anda boleh tambah atau pulihkan sandaran bila-bila masa.</string>
+    <string name="onboard_enter_home">Buka duit.</string>
     <string name="ui_x_due">%1$d perlu dibayar</string>
 </resources>

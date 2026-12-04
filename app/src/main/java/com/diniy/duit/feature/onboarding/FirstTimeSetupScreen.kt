@@ -2,11 +2,8 @@ package com.diniy.duit.feature.onboarding
 
 import com.diniy.duit.R
 import androidx.compose.ui.res.stringResource
-import com.diniy.duit.core.ui.components.CandyStatusBadge
-import com.diniy.duit.core.ui.components.PrismaticButton
-import com.diniy.duit.core.ui.components.PrismaticButtonVariant
+import com.diniy.duit.core.ui.components.rememberReducedMotionEnabled
 import androidx.compose.ui.semantics.role
-import android.os.Build
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -14,7 +11,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,38 +25,34 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawOutline
-import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -72,7 +64,6 @@ import androidx.compose.ui.unit.sp
 import com.diniy.duit.BuildConfig
 import com.diniy.duit.core.currency.MyrFormatter
 import com.diniy.duit.core.ui.components.CandyBubbleCard
-import com.diniy.duit.core.ui.components.CandyIconBlob
 import com.diniy.duit.core.ui.components.CandyTone
 import com.diniy.duit.core.ui.components.PrismaticBackground
 import com.diniy.duit.core.ui.components.PrismaticTextField
@@ -85,17 +76,15 @@ import com.diniy.duit.domain.cards.CardLedger
 import com.diniy.duit.domain.model.PrismaticAccentToken
 import com.diniy.duit.domain.model.WalletType
 import com.diniy.duit.feature.cards.MalaysianBankPresets
-import com.diniy.duit.feature.notifications.ObservePermissionRefreshOnResume
-import com.diniy.duit.feature.notifications.rememberNotificationPermissionRequester
 
 /**
- * First-Time Setup screen for genuine new users.
- * Guides the user to create their primary wallet and configure optional preferences.
+ * Step 3 of onboarding ("Set up your money"): calm, focused wallet & optional starter card setup
+ * with local privacy assurance and independent optional diagnostics opt-ins.
  */
 @Composable
 fun FirstTimeSetupScreen(
-    hasOsNotificationPermission: Boolean,
-    onPermissionUpdated: () -> Unit,
+    hasOsNotificationPermission: Boolean = false,
+    onPermissionUpdated: () -> Unit = {},
     onCompleteSetup: (
         walletName: String,
         walletType: WalletType,
@@ -105,13 +94,15 @@ fun FirstTimeSetupScreen(
         modules: OnboardingModuleChoice
     ) -> Unit,
     modifier: Modifier = Modifier,
-    /** Lets a new user who wants to restore a backup skip wallet creation. */
     onSkipSetup: (() -> Unit)? = null,
+    onBack: (() -> Unit)? = null,
+    onClosePreview: (() -> Unit)? = null,
     errorMessage: String? = null
 ) {
+    @Suppress("UNUSED_VARIABLE") val unusedPermission = hasOsNotificationPermission to onPermissionUpdated
     val colors = SpatialTheme.colors
-    // Sticker outlines belong to Candy Bubble only; Pure and Verde. stay clean.
-    val ink = if (com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean) androidx.compose.ui.graphics.Color.Transparent else colors.sticker
+    val isClean = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
+    val ink = if (isClean) Color.Transparent else colors.sticker
     val typography = SpatialTheme.typography
     val haptic = rememberDuitHaptic()
     val scrollState = rememberScrollState()
@@ -120,21 +111,12 @@ fun FirstTimeSetupScreen(
     var selectedWalletType by rememberSaveable { mutableStateOf(WalletType.CASH) }
     var openingBalanceInput by rememberSaveable { mutableStateOf("") }
     var validationError by rememberSaveable { mutableStateOf<String?>(null) }
-    var notificationsEnabled by rememberSaveable { mutableStateOf(false) }
-    var showFinancialOverview by rememberSaveable { mutableStateOf(true) }
-    var trackCommission by rememberSaveable { mutableStateOf(false) }
     var addStarterCard by rememberSaveable { mutableStateOf(false) }
     var starterCardBank by rememberSaveable { mutableStateOf(MalaysianBankPresets.first().bank) }
     var starterCardLast4 by rememberSaveable { mutableStateOf("") }
     var starterCardIsCredit by rememberSaveable { mutableStateOf(false) }
     var enableCrashReporting by rememberSaveable { mutableStateOf(false) }
     var enableUsageAnalytics by rememberSaveable { mutableStateOf(false) }
-
-    val permissionRequester = rememberNotificationPermissionRequester(
-        hasOsPermission = hasOsNotificationPermission,
-        onPermissionUpdated = onPermissionUpdated
-    )
-    ObservePermissionRefreshOnResume(onResumeAfterPause = onPermissionUpdated)
 
     PrismaticBackground(modifier = modifier.fillMaxSize()) {
         Column(
@@ -143,55 +125,90 @@ fun FirstTimeSetupScreen(
                 .statusBarsPadding()
                 .navigationBarsPadding()
                 .imePadding()
-                .padding(horizontal = 20.dp, vertical = 12.dp)
+                .padding(horizontal = 24.dp, vertical = 16.dp)
         ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (onBack != null) {
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(colors.floatingNavSurface)
+                            .then(if (isClean) Modifier else Modifier.border(BorderStroke(1.5.dp, ink), RoundedCornerShape(14.dp)))
+                            .candyPressable(onClick = onBack, onClickLabel = stringResource(R.string.t_back)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.t_back), tint = colors.primaryText, modifier = Modifier.size(20.dp))
+                    }
+                } else {
+                    Spacer(Modifier.width(48.dp))
+                }
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(colors.floatingNavSurface.copy(alpha = 0.8f))
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    repeat(4) { i ->
+                        Box(
+                            Modifier
+                                .height(8.dp)
+                                .width(if (i == 2) 24.dp else 8.dp)
+                                .clip(CircleShape)
+                                .background(if (i == 2) colors.coral else colors.secondaryText.copy(alpha = 0.4f))
+                        )
+                    }
+                }
+                if (onClosePreview != null) {
+                    IconButton(onClick = onClosePreview) {
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.common_close), tint = colors.primaryText)
+                    }
+                } else {
+                    Spacer(Modifier.width(48.dp))
+                }
+            }
+
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .verticalScroll(scrollState),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Spacer(Modifier.height(8.dp))
-
-                // Hero Header
-                CandyIconBlob(
-                    icon = Icons.Rounded.AccountBalanceWallet,
-                    tone = CandyTone.Mint,
-                    size = 72.dp,
-                )
+                Spacer(Modifier.height(4.dp))
 
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = stringResource(R.string.setup_title),
-                        style = typography.screenHeading.copy(
-                            fontFamily = SpatialTheme.typography.screenHeading.fontFamily, // theme display font (Fredoka in Candy/Pure, Plus Jakarta in Verde.)
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.Bold
-                        ),
+                        text = stringResource(R.string.setup_title_v2),
+                        style = typography.screenHeading,
                         color = colors.primaryText,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.semantics { heading() }
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = stringResource(R.string.setup_subtitle),
-                        style = typography.supportingInfo.copy(fontSize = 14.sp),
+                        text = stringResource(R.string.setup_subtitle_v2),
+                        style = typography.supportingInfo,
                         color = colors.secondaryText,
                         textAlign = TextAlign.Center
                     )
                 }
 
-                // Currency Badge
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(12.dp))
                         .background(colors.floatingNavSurface)
-                        .border(BorderStroke(1.5.dp, ink), RoundedCornerShape(12.dp))
-                        .padding(horizontal = 14.dp, vertical = 6.dp)
+                        .then(if (isClean) Modifier else Modifier.border(BorderStroke(1.5.dp, ink), RoundedCornerShape(12.dp)))
+                        .padding(horizontal = 12.dp, vertical = 5.dp)
                 ) {
                     Text(
                         text = stringResource(R.string.setup_currency),
@@ -209,13 +226,6 @@ fun FirstTimeSetupScreen(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        Text(
-                            text = stringResource(R.string.setup_account_details),
-                            style = typography.cardTitle.copy(fontSize = 16.sp),
-                            color = colors.primaryText
-                        )
-
-                        // Wallet Name Input
                         PrismaticTextField(
                             value = walletName,
                             onValueChange = {
@@ -229,7 +239,6 @@ fun FirstTimeSetupScreen(
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
                         )
 
-                        // Account Type Selector
                         Text(
                             text = stringResource(R.string.setup_account_type),
                             style = typography.caption.copy(fontWeight = FontWeight.Bold),
@@ -257,7 +266,7 @@ fun FirstTimeSetupScreen(
                                         .clip(pillShape)
                                         .background(if (isSelected) colors.coral else colors.floatingNavSurface)
                                         .border(
-                                            BorderStroke(1.5.dp, if (isSelected) ink else colors.secondaryText.copy(alpha = 0.3f)),
+                                            BorderStroke(if (isClean) 1.dp else 1.5.dp, if (isSelected && !isClean) ink else if (isSelected) Color.Transparent else colors.divider),
                                             pillShape
                                         )
                                         .candyPressable(
@@ -296,7 +305,6 @@ fun FirstTimeSetupScreen(
                             }
                         }
 
-                        // Opening Balance Input
                         PrismaticTextField(
                             value = openingBalanceInput,
                             onValueChange = {
@@ -315,7 +323,7 @@ fun FirstTimeSetupScreen(
                     }
                 }
 
-                // Onboarding 3.0: pick the modules this user wants; maps onto existing settings only.
+                // Optional starter card (collapsed by default)
                 CandyBubbleCard(
                     tone = CandyTone.Neutral,
                     modifier = Modifier.fillMaxWidth()
@@ -324,29 +332,6 @@ fun FirstTimeSetupScreen(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Text(
-                            text = stringResource(R.string.setup_modules_title),
-                            style = typography.cardTitle.copy(fontSize = 16.sp),
-                            color = colors.primaryText,
-                            modifier = Modifier.semantics { heading() }
-                        )
-                        Text(
-                            text = stringResource(R.string.setup_modules_body),
-                            style = typography.caption,
-                            color = colors.secondaryText
-                        )
-                        ModuleToggleRow(
-                            title = stringResource(R.string.setup_module_overview),
-                            body = stringResource(R.string.setup_module_overview_body),
-                            checked = showFinancialOverview,
-                            onCheckedChange = { showFinancialOverview = it }
-                        )
-                        ModuleToggleRow(
-                            title = stringResource(R.string.setup_module_commission),
-                            body = stringResource(R.string.setup_module_commission_body),
-                            checked = trackCommission,
-                            onCheckedChange = { trackCommission = it }
-                        )
                         ModuleToggleRow(
                             title = stringResource(R.string.setup_card_toggle_title),
                             body = stringResource(R.string.setup_card_toggle_body),
@@ -400,95 +385,18 @@ fun FirstTimeSetupScreen(
                                 )
                             }
                         }
-                        Text(
-                            text = stringResource(R.string.setup_modules_footer),
-                            style = typography.caption,
-                            color = colors.secondaryText
-                        )
                     }
                 }
 
-                // Optional Preferences Card
+                // Local-first privacy & independent optional consent controls
                 CandyBubbleCard(
                     tone = CandyTone.Neutral,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text(
-                            text = stringResource(R.string.setup_preferences),
-                            style = typography.cardTitle.copy(fontSize = 16.sp),
-                            color = colors.primaryText
-                        )
-
-                        // Notification Toggle Row
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Row(
-                                modifier = Modifier.weight(1f),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(36.dp)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(colors.floatingNavSurface)
-                                        .border(BorderStroke(1.5.dp, ink), RoundedCornerShape(12.dp)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Notifications,
-                                        contentDescription = null,
-                                        tint = colors.sunny,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-
-                                Column {
-                                    Text(
-                                        text = stringResource(R.string.setup_reminders),
-                                        style = typography.cardTitle.copy(fontSize = 14.sp),
-                                        color = colors.primaryText
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.setup_reminders_body),
-                                        style = typography.caption,
-                                        color = colors.secondaryText
-                                    )
-                                }
-                            }
-
-                            // Shows the real Android permission state, never an assumed "on".
-                            CandyStatusBadge(
-                                text = if (hasOsNotificationPermission) stringResource(R.string.common_allowed) else stringResource(R.string.common_not_allowed),
-                                tone = if (hasOsNotificationPermission) CandyTone.Mint else CandyTone.Neutral
-                            )
-                        }
-                        if (!hasOsNotificationPermission) {
-                            // Asked once, only when the user chooses it; "Not Now" is respected.
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                PrismaticButton(
-                                    text = stringResource(R.string.setup_enable_notifications),
-                                    onClick = {
-                                        notificationsEnabled = true
-                                        permissionRequester.requestOrOpenSettings()
-                                    },
-                                    modifier = Modifier.weight(1f)
-                                )
-                                PrismaticButton(
-                                    text = stringResource(R.string.common_not_now),
-                                    onClick = { notificationsEnabled = false },
-                                    variant = PrismaticButtonVariant.Ghost
-                                )
-                            }
-                        }
-                        // App Lock Notice
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
@@ -499,7 +407,7 @@ fun FirstTimeSetupScreen(
                                     .size(36.dp)
                                     .clip(RoundedCornerShape(12.dp))
                                     .background(colors.floatingNavSurface)
-                                    .border(BorderStroke(1.5.dp, ink), RoundedCornerShape(12.dp)),
+                                    .then(if (isClean) Modifier else Modifier.border(BorderStroke(1.5.dp, ink), RoundedCornerShape(12.dp))),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
@@ -509,7 +417,6 @@ fun FirstTimeSetupScreen(
                                     modifier = Modifier.size(18.dp)
                                 )
                             }
-
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = stringResource(R.string.setup_security),
@@ -525,12 +432,6 @@ fun FirstTimeSetupScreen(
                         }
 
                         if (BuildConfig.PUBLIC_EDITION) {
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                text = stringResource(R.string.setup_privacy_consent_title),
-                                style = typography.cardTitle.copy(fontSize = 14.sp),
-                                color = colors.primaryText
-                            )
                             Text(
                                 text = stringResource(R.string.setup_privacy_consent_body),
                                 style = typography.caption,
@@ -552,120 +453,83 @@ fun FirstTimeSetupScreen(
                     }
                 }
 
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(4.dp))
             }
 
-            // Finish Setup Button
-            val finishLabel = stringResource(R.string.setup_finish)
+            val finishLabel = stringResource(R.string.t_onboard_continue)
             val nameRequired = stringResource(R.string.setup_error_name)
             val amountInvalid = stringResource(R.string.setup_error_amount)
             val cardInvalid = stringResource(R.string.setup_card_last4_error)
-            val primaryShape = RoundedCornerShape(24.dp)
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-                    .drawBehind {
-                        val o = 3.dp.toPx()
-                        val outline = primaryShape.createOutline(size, layoutDirection, this)
-                        translate(left = 0f, top = o) { drawOutline(outline, ink) }
+            OnboardingPrimaryCta(
+                label = finishLabel,
+                icon = Icons.AutoMirrored.Rounded.ArrowForward,
+                onClick = {
+                    val trimmedName = walletName.trim()
+                    if (trimmedName.isEmpty()) {
+                        validationError = nameRequired
+                        return@OnboardingPrimaryCta
                     }
-                    .clip(primaryShape)
-                    .background(colors.coral)
-                    .border(BorderStroke(2.dp, ink), primaryShape)
-                    .candyPressable(
-                        onClick = {
-                            val trimmedName = walletName.trim()
-                            if (trimmedName.isEmpty()) {
-                                validationError = nameRequired
-                                return@candyPressable
-                            }
-                            val balanceSen = if (openingBalanceInput.isBlank()) {
-                                0L
-                            } else {
-                                MyrFormatter.parseToSen(openingBalanceInput) ?: run {
-                                    validationError = amountInvalid
-                                    return@candyPressable
-                                }
-                            }
-                            val resolvedLast4 = if (addStarterCard) {
-                                val cleaned = starterCardLast4.trim()
-                                if (!CardLedger.isValidLast4(cleaned)) {
-                                    validationError = cardInvalid
-                                    return@candyPressable
-                                }
-                                cleaned
-                            } else {
-                                null
-                            }
-                            haptic(HapticFeedbackType.TextHandleMove)
-                            onCompleteSetup(
-                                trimmedName,
-                                selectedWalletType,
-                                balanceSen,
-                                notificationsEnabled,
-                                PrismaticAccentToken.AQUA,
-                                OnboardingModuleChoice(
-                                    showFinancialOverview = showFinancialOverview,
-                                    trackCommission = trackCommission,
-                                    starterCardBankName = if (resolvedLast4 != null) starterCardBank else null,
-                                    starterCardLast4 = resolvedLast4,
-                                    starterCardIsCredit = starterCardIsCredit,
-                                    enableCrashReporting = if (BuildConfig.PUBLIC_EDITION) enableCrashReporting else false,
-                                    enableUsageAnalytics = if (BuildConfig.PUBLIC_EDITION) enableUsageAnalytics else false
-                                )
-                            )
-                        },
-                        onClickLabel = finishLabel
-                    )
-                    .semantics {
-                        role = Role.Button
-                        contentDescription = finishLabel
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = finishLabel,
-                        style = typography.buttonLabel.copy(
-                            fontFamily = SpatialTheme.typography.screenHeading.fontFamily, // theme display font (Fredoka in Candy/Pure, Plus Jakarta in Verde.)
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = colors.onCoral
-                    )
-                    Icon(
-                        imageVector = Icons.Rounded.Check,
-                        contentDescription = null,
-                        tint = colors.onCoral,
-                        modifier = Modifier.size(20.dp)
+                    val balanceSen = if (openingBalanceInput.isBlank()) {
+                        0L
+                    } else {
+                        MyrFormatter.parseToSen(openingBalanceInput) ?: run {
+                            validationError = amountInvalid
+                            return@OnboardingPrimaryCta
+                        }
+                    }
+                    val resolvedLast4 = if (addStarterCard) {
+                        val cleaned = starterCardLast4.trim()
+                        if (!CardLedger.isValidLast4(cleaned)) {
+                            validationError = cardInvalid
+                            return@OnboardingPrimaryCta
+                        }
+                        cleaned
+                    } else {
+                        null
+                    }
+                    haptic(HapticFeedbackType.TextHandleMove)
+                    onCompleteSetup(
+                        trimmedName,
+                        selectedWalletType,
+                        balanceSen,
+                        false,
+                        PrismaticAccentToken.AQUA,
+                        OnboardingModuleChoice(
+                            showFinancialOverview = false,
+                            trackCommission = false,
+                            starterCardBankName = if (resolvedLast4 != null) starterCardBank else null,
+                            starterCardLast4 = resolvedLast4,
+                            starterCardIsCredit = starterCardIsCredit,
+                            enableCrashReporting = if (BuildConfig.PUBLIC_EDITION) enableCrashReporting else false,
+                            enableUsageAnalytics = if (BuildConfig.PUBLIC_EDITION) enableUsageAnalytics else false
+                        )
                     )
                 }
-            }
+            )
             if (errorMessage != null) {
                 Text(
                     text = errorMessage,
                     style = typography.caption,
                     color = colors.error,
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
                 )
             }
             if (onSkipSetup != null) {
-                androidx.compose.material3.TextButton(onClick = onSkipSetup, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.setup_later), style = typography.caption, color = colors.secondaryText)
+                androidx.compose.material3.TextButton(
+                    onClick = onSkipSetup,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                ) {
+                    Text(stringResource(R.string.setup_skip_short), style = typography.caption, color = colors.secondaryText)
                 }
             }
         }
     }
 }
 
-/** Modules a new user chose during setup. Applied once to existing settings; changeable later in Settings. */
+/** Modules configured after initial onboarding. */
 data class OnboardingModuleChoice(
-    val showFinancialOverview: Boolean,
-    val trackCommission: Boolean,
+    val showFinancialOverview: Boolean = false,
+    val trackCommission: Boolean = false,
     val starterCardBankName: String? = null,
     val starterCardLast4: String? = null,
     val starterCardIsCredit: Boolean = false,
@@ -694,7 +558,6 @@ private fun ModuleToggleRow(
             Text(text = title, style = typography.cardTitle.copy(fontSize = 14.sp), color = colors.primaryText)
             Text(text = body, style = typography.caption, color = colors.secondaryText)
         }
-        // Row owns the toggle semantics; the switch is visual only.
         Switch(checked = checked, onCheckedChange = null)
     }
 }

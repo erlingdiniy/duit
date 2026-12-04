@@ -222,59 +222,12 @@ internal fun BackupAndRestoreScreen(
         )
     }
 
-    when (val stage = uiState.restoreStage) {
-        RestoreStage.Idle -> Unit
-        is RestoreStage.AwaitingPassword -> {
-            BackupPasswordUnlockDialog(
-                fileName = stage.fileName,
-                createdAtLabel = DateTimeFormatters.formatTimestamp(stage.header.createdAtEpochMs),
-                schemaVersion = stage.header.dbSchemaVersion,
-                errorMessage = uiState.errorMessage,
-                onDismiss = viewModel::cancelRestoreFlow,
-                onDecrypt = { pwd -> viewModel.decryptSelectedBackup(pwd) }
-            )
-        }
-        is RestoreStage.PreviewReady -> {
-            val preview = stage.bundle.preview
-            AlertDialog(
-                onDismissRequest = viewModel::cancelRestoreFlow,
-                title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_confirm_backup_restore)) },
-                text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(
-                            "File: ${stage.fileName}\n" +
-                                "Created: ${DateTimeFormatters.formatTimestamp(preview.createdAtEpochMs)}\n" +
-                                "Format v${preview.formatVersion} · Schema v${preview.dbSchemaVersion}"
-                        )
-                        HorizontalDivider(color = glass.glassBorderSubtle)
-                        Text(
-                            "• Wallets: ${preview.walletCount}\n" +
-                                "• Transactions: ${preview.transactionCount}\n" +
-                                "• Commitments: ${preview.commitmentCount}\n" +
-                                "• PayLater Plans: ${preview.payLaterPlanCount}\n" +
-                                "• Debts: ${preview.debtCount}\n" +
-                                "• Savings Goals: ${preview.savingsGoalCount}\n" +
-                                "• Budgets: ${preview.budgetCount} · Commissions: ${preview.commissionCount}",
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                        Text(
-                            "Warning: Restoring replaces all current financial records atomically. Current device PIN and biometric settings remain preserved.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
-                },
-                confirmButton = {
-                    TextButton(onClick = { gateOrExecute(ProtectedAction.RESTORE_CONFIRM) }) {
-                        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_restore_replace), color = MaterialTheme.colorScheme.error)
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = viewModel::cancelRestoreFlow) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
-                }
-            )
-        }
-    }
+    BackupRestoreDialogsHost(
+        uiState = uiState,
+        onCancel = viewModel::cancelRestoreFlow,
+        onDecrypt = { pwd -> viewModel.decryptSelectedBackup(pwd) },
+        onConfirmRestore = { gateOrExecute(ProtectedAction.RESTORE_CONFIRM) }
+    )
 
     pendingCsvWarningFull?.let { fullExport ->
         AlertDialog(
@@ -532,7 +485,80 @@ private fun BackupPasswordCreateDialog(
 }
 
 @Composable
-private fun BackupPasswordUnlockDialog(
+internal fun BackupRestoreDialogsHost(
+    uiState: SettingsHubUiState,
+    onCancel: () -> Unit,
+    onDecrypt: (CharArray) -> Unit,
+    onConfirmRestore: () -> Unit,
+    isQaPreview: Boolean = false
+) {
+    val glass = LocalPrismaticGlass.current
+    when (val stage = uiState.restoreStage) {
+        RestoreStage.Idle -> Unit
+        is RestoreStage.AwaitingPassword -> {
+            BackupPasswordUnlockDialog(
+                fileName = stage.fileName,
+                createdAtLabel = DateTimeFormatters.formatTimestamp(stage.header.createdAtEpochMs),
+                schemaVersion = stage.header.dbSchemaVersion,
+                errorMessage = uiState.errorMessage,
+                onDismiss = onCancel,
+                onDecrypt = onDecrypt
+            )
+        }
+        is RestoreStage.PreviewReady -> {
+            val preview = stage.bundle.preview
+            AlertDialog(
+                onDismissRequest = onCancel,
+                title = { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_confirm_backup_restore)) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            "File: ${stage.fileName}\n" +
+                                "Created: ${DateTimeFormatters.formatTimestamp(preview.createdAtEpochMs)}\n" +
+                                "Format v${preview.formatVersion} · Schema v${preview.dbSchemaVersion}"
+                        )
+                        HorizontalDivider(color = glass.glassBorderSubtle)
+                        Text(
+                            "• Wallets: ${preview.walletCount}\n" +
+                                "• Transactions: ${preview.transactionCount}\n" +
+                                "• Commitments: ${preview.commitmentCount}\n" +
+                                "• PayLater Plans: ${preview.payLaterPlanCount}\n" +
+                                "• Debts: ${preview.debtCount}\n" +
+                                "• Savings Goals: ${preview.savingsGoalCount}\n" +
+                                "• Budgets: ${preview.budgetCount} · Commissions: ${preview.commissionCount}",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        Text(
+                            if (isQaPreview) {
+                                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.welcome_qa_restore_preview)
+                            } else {
+                                "Warning: Restoring replaces all current financial records atomically. Current device PIN and biometric settings remain preserved."
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (isQaPreview) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                        )
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = onConfirmRestore) {
+                        Text(
+                            text = androidx.compose.ui.res.stringResource(
+                                if (isQaPreview) com.diniy.duit.R.string.t_continue_export else com.diniy.duit.R.string.t_restore_replace
+                            ),
+                            color = if (isQaPreview) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                        )
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = onCancel) { Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel)) }
+                }
+            )
+        }
+    }
+}
+
+@Composable
+internal fun BackupPasswordUnlockDialog(
     fileName: String,
     createdAtLabel: String,
     schemaVersion: Int,
@@ -637,7 +663,7 @@ private suspend fun writeBytesToUri(context: Context, uri: Uri, bytes: ByteArray
     } ?: error("Unable to open destination file for writing.")
 }
 
-private suspend fun readBytesFromUri(context: Context, uri: Uri): ByteArray = withContext(Dispatchers.IO) {
+internal suspend fun readBytesFromUri(context: Context, uri: Uri): ByteArray = withContext(Dispatchers.IO) {
     // Declared size may be missing or wrong; readBoundedBackup enforces the limit while reading too.
     val declaredSize = runCatching {
         context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { c ->
@@ -650,7 +676,7 @@ private suspend fun readBytesFromUri(context: Context, uri: Uri): ByteArray = wi
     } ?: error("Unable to read selected file.")
 }
 
-private fun resolveDisplayName(context: Context, uri: Uri): String {
+internal fun resolveDisplayName(context: Context, uri: Uri): String {
     val cursor = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
     cursor?.use {
         if (it.moveToFirst()) {

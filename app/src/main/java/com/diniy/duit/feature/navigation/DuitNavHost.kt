@@ -224,6 +224,27 @@ fun DuitAppShell(
     var setupSaving by remember { mutableStateOf(false) }
     var tourFromSetup by rememberSaveable { mutableStateOf(false) }
     var setupError by remember { mutableStateOf<String?>(null) }
+    var onboardingReadySummary by rememberSaveable { mutableStateOf<String?>(null) }
+    var qaReadySummary by rememberSaveable { mutableStateOf<String?>(null) }
+    val onboardContext = androidx.compose.ui.platform.LocalContext.current
+    val onboardBackupPicker = androidx.activity.compose.rememberLauncherForActivityResult(
+        contract = androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            coroutineScope.launch {
+                runCatching { com.diniy.duit.feature.settings.readBytesFromUri(onboardContext, uri) }
+                    .onSuccess { raw ->
+                        settingsViewModel.inspectSelectedBackup(
+                            rawBytes = raw,
+                            fileName = com.diniy.duit.feature.settings.resolveDisplayName(onboardContext, uri)
+                        )
+                    }
+                    .onFailure {
+                        settingsViewModel.reportError(it.message ?: "Unable to read selected backup file.")
+                    }
+            }
+        }
+    }
     LaunchedEffect(Unit) {
         if (onboardingStage != OnboardingStage.UNKNOWN) return@LaunchedEffect
         val prefs = container.userPreferencesRepository
@@ -274,11 +295,20 @@ fun DuitAppShell(
         when (qaOnboardingPreviewStage) {
             OnboardingStage.TOUR -> {
                 OnboardingScreen(
-                    onFinishTour = { qaOnboardingPreviewStage = null },
-                    onProceedToSetup = { qaOnboardingPreviewStage = OnboardingStage.SETUP },
+                    onFinishTour = {
+                        settingsViewModel.cancelRestoreFlow()
+                        qaOnboardingPreviewStage = null
+                    },
+                    onProceedToSetup = {
+                        settingsViewModel.cancelRestoreFlow()
+                        qaOnboardingPreviewStage = OnboardingStage.SETUP
+                    },
                     isReplayTour = false,
                     allowCloseOnFirstPage = true,
                     startAtLastPage = qaPreviewTourFromSetup,
+                    onRestoreBackup = { onboardBackupPicker.launch(arrayOf("*/*")) },
+                    statusError = settingsState.errorMessage,
+                    onDismissStatusError = settingsViewModel::clearFeedback,
                     themePage = {
                         com.diniy.duit.feature.onboarding.OnboardingThemePage(
                             selectedTheme = settingsState.appSettings.visualTheme,
@@ -288,18 +318,54 @@ fun DuitAppShell(
                         )
                     }
                 )
+                com.diniy.duit.feature.settings.BackupRestoreDialogsHost(
+                    uiState = settingsState,
+                    onCancel = settingsViewModel::cancelRestoreFlow,
+                    onDecrypt = { pwd -> settingsViewModel.decryptSelectedBackup(pwd) },
+                    onConfirmRestore = {
+                        settingsViewModel.cancelRestoreFlow()
+                        qaOnboardingPreviewStage = null
+                        celebrate("QA preview: backup validated safely")
+                    },
+                    isQaPreview = true
+                )
                 return
             }
             OnboardingStage.SETUP -> {
-                androidx.activity.compose.BackHandler {
+                val closePreview = { qaOnboardingPreviewStage = null }
+                val backToTheme = {
                     qaPreviewTourFromSetup = true
                     qaOnboardingPreviewStage = OnboardingStage.TOUR
                 }
+                androidx.activity.compose.BackHandler(onBack = backToTheme)
+                val walletReadyFmt = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.onboard_ready_wallet_summary)
+                val skippedSummary = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.onboard_ready_skipped_summary)
                 FirstTimeSetupScreen(
                     hasOsNotificationPermission = notificationState.hasOsPermission,
                     onPermissionUpdated = notificationViewModel::refreshPermissionAndSync,
-                    onCompleteSetup = { _, _, _, _, _, _ -> qaOnboardingPreviewStage = null },
-                    onSkipSetup = { qaOnboardingPreviewStage = null }
+                    onCompleteSetup = { name, _, balanceSen, _, _, _ ->
+                        qaReadySummary = String.format(
+                            walletReadyFmt,
+                            name,
+                            com.diniy.duit.core.currency.MyrFormatter.format(balanceSen)
+                        )
+                        qaOnboardingPreviewStage = OnboardingStage.READY
+                    },
+                    onSkipSetup = {
+                        qaReadySummary = skippedSummary
+                        qaOnboardingPreviewStage = OnboardingStage.READY
+                    },
+                    onBack = backToTheme,
+                    onClosePreview = closePreview
+                )
+                return
+            }
+            OnboardingStage.READY -> {
+                androidx.activity.compose.BackHandler { qaOnboardingPreviewStage = OnboardingStage.SETUP }
+                com.diniy.duit.feature.onboarding.OnboardingReadyScreen(
+                    summaryText = qaReadySummary ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.onboard_ready_skipped_summary),
+                    onEnterHome = { qaOnboardingPreviewStage = null },
+                    onClosePreview = { qaOnboardingPreviewStage = null }
                 )
                 return
             }
@@ -313,6 +379,9 @@ fun DuitAppShell(
                 onFinishTour = { onboardingStage = OnboardingStage.SETUP },
                 onProceedToSetup = { onboardingStage = OnboardingStage.SETUP },
                 startAtLastPage = tourFromSetup,
+                onRestoreBackup = { onboardBackupPicker.launch(arrayOf("*/*")) },
+                statusError = settingsState.errorMessage,
+                onDismissStatusError = settingsViewModel::clearFeedback,
                 themePage = {
                     // Saved immediately; the app theme (and this onboarding) switches at once.
                     com.diniy.duit.feature.onboarding.OnboardingThemePage(
@@ -323,14 +392,27 @@ fun DuitAppShell(
                     )
                 }
             )
+            com.diniy.duit.feature.settings.BackupRestoreDialogsHost(
+                uiState = settingsState,
+                onCancel = settingsViewModel::cancelRestoreFlow,
+                onDecrypt = { pwd -> settingsViewModel.decryptSelectedBackup(pwd) },
+                onConfirmRestore = {
+                    settingsViewModel.confirmRestoreBackup(
+                        onRestored = { onboardingStage = OnboardingStage.DONE }
+                    )
+                }
+            )
             return
         }
         OnboardingStage.SETUP -> {
-            // System Back returns to the tour instead of leaving the app mid-setup.
-            androidx.activity.compose.BackHandler {
+            // System Back returns to step 2 instead of leaving the app mid-setup.
+            val backToTheme = {
                 tourFromSetup = true
                 onboardingStage = OnboardingStage.TOUR
             }
+            androidx.activity.compose.BackHandler(onBack = backToTheme)
+            val walletReadyFmt = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.onboard_ready_wallet_summary)
+            val skippedSummary = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.onboard_ready_skipped_summary)
             FirstTimeSetupScreen(
                 hasOsNotificationPermission = notificationState.hasOsPermission,
                 onPermissionUpdated = notificationViewModel::refreshPermissionAndSync,
@@ -388,7 +470,6 @@ fun DuitAppShell(
                                         )
                                     )
                                 }
-                                // Module choices are written before completion so a failed save retries them too.
                                 container.userPreferencesRepository.setDashboardSectionVisible(
                                     com.diniy.duit.domain.model.DashboardSectionKey.FINANCIAL_OVERVIEW,
                                     modules.showFinancialOverview
@@ -402,7 +483,12 @@ fun DuitAppShell(
                             }.onSuccess {
                                 if (enableNotifications) notificationViewModel.setMasterEnabled(true)
                                 com.diniy.duit.analytics.UsageAnalytics.logOnboardingCompleted(skipped = false)
-                                onboardingStage = OnboardingStage.DONE
+                                onboardingReadySummary = String.format(
+                                    walletReadyFmt,
+                                    name,
+                                    com.diniy.duit.core.currency.MyrFormatter.format(balanceSen)
+                                )
+                                onboardingStage = OnboardingStage.READY
                             }.onFailure {
                                 setupError = "Couldn't save your wallet. Please try again."
                             }
@@ -414,10 +500,21 @@ fun DuitAppShell(
                     coroutineScope.launch {
                         runCatching { container.userPreferencesRepository.setOnboardingCompleted(true) }
                         com.diniy.duit.analytics.UsageAnalytics.logOnboardingCompleted(skipped = true)
-                        onboardingStage = OnboardingStage.DONE
+                        onboardingReadySummary = skippedSummary
+                        onboardingStage = OnboardingStage.READY
                     }
                 },
+                onBack = backToTheme,
                 errorMessage = setupError
+            )
+            return
+        }
+        OnboardingStage.READY -> {
+            // Setup already persisted on step 3; Back enters Home instead of duplicating wallets.
+            androidx.activity.compose.BackHandler { onboardingStage = OnboardingStage.DONE }
+            com.diniy.duit.feature.onboarding.OnboardingReadyScreen(
+                summaryText = onboardingReadySummary ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.onboard_ready_skipped_summary),
+                onEnterHome = { onboardingStage = OnboardingStage.DONE }
             )
             return
         }
