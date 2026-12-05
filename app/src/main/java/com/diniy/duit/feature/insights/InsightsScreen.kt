@@ -642,7 +642,8 @@ private fun InsightsSectionPillBar(
         com.diniy.duit.domain.model.GlassIntensity.SUBTLE
     // Verde.: pill track with a lime selected pill (approved mockup).
     val isVerdeTabs = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isMatte
-    val tabsScroll = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.15f
+    // Keep every tab sized to its full label in EN and BM (avoid cutting "Commitments" to "Commitme...").
+    val tabsScroll = true
     val trackShape = RoundedCornerShape(if (isLiquidGlass && !isVerdeTabs) 16.dp else geometry.radiusPill)
     val itemShape = RoundedCornerShape(if (isLiquidGlass && !isVerdeTabs) 12.dp else geometry.radiusPill)
 

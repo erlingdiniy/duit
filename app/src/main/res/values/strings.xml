@@ -685,7 +685,7 @@
     <string name="t_feature_guide">Feature Guide</string>
     <string name="t_learn_how_to_use_duit">Learn how to use duit.</string>
     <string name="t_replay_welcome_tour">Replay Welcome Tour</string>
-    <string name="t_review_the_5_screen_interactive_intr">Review the 5-screen interactive intro without touching your data.</string>
+    <string name="t_review_the_5_screen_interactive_intr">Review the interactive duit. tour without touching your data.</string>
     <string name="t_what_it_does">WHAT IT DOES</string>
     <string name="t_why_it_is_useful">WHY IT IS USEFUL</string>
     <string name="t_how_to_use_it">HOW TO USE IT</string>
