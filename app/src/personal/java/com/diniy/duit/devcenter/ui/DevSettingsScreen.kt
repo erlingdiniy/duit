@@ -1,6 +1,6 @@
 package com.diniy.duit.devcenter.ui
 
-import androidx.compose.animation.AnimatedVisibility
+import com.diniy.duit.core.ui.motion.DuitExpandableVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -407,7 +407,7 @@ fun DevSettingsScreen(
                     }
                 }
 
-                AnimatedVisibility(visible = googleExpanded) {
+                DuitExpandableVisibility(visible = googleExpanded) {
                     Column {
                         Spacer(Modifier.height(8.dp))
                         PrismaticTextField(
@@ -490,7 +490,7 @@ fun DevSettingsScreen(
                                 style = MaterialTheme.typography.labelLarge
                             )
                         }
-                        AnimatedVisibility(visible = showManualAnalyticsToken) {
+                        DuitExpandableVisibility(visible = showManualAnalyticsToken) {
                             Column {
                                 SecretInputField(
                                     value = analyticsTokenInput,
@@ -548,7 +548,7 @@ fun DevSettingsScreen(
                     }
                 }
 
-                AnimatedVisibility(visible = githubExpanded) {
+                DuitExpandableVisibility(visible = githubExpanded) {
                     Column {
                         Spacer(Modifier.height(8.dp))
                         Text(
@@ -669,7 +669,7 @@ fun DevSettingsScreen(
                     )
                 }
 
-                AnimatedVisibility(visible = feedbackExpanded) {
+                DuitExpandableVisibility(visible = feedbackExpanded) {
                     Column {
                         Spacer(Modifier.height(8.dp))
                         PrismaticTextField(
@@ -763,7 +763,7 @@ fun DevSettingsScreen(
                         )
                     }
                 }
-                AnimatedVisibility(visible = showEmergencySwitches) {
+                DuitExpandableVisibility(visible = showEmergencySwitches) {
                     Column {
                         Spacer(Modifier.height(8.dp))
                         KillSwitchRow(

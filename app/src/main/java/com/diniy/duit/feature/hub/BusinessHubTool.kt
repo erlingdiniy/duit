@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -19,11 +21,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.diniy.duit.DuitApplication
+import com.diniy.duit.R
 import com.diniy.duit.core.currency.MyrFormatter
 import com.diniy.duit.core.export.ReportDoc
 import com.diniy.duit.core.export.ReportFiles
+import com.diniy.duit.core.ui.components.CandyTone
+import com.diniy.duit.core.ui.components.FeatureFirstTimeGuideCard
 import com.diniy.duit.core.ui.components.PrismaticButton
 import com.diniy.duit.core.ui.components.PrismaticButtonVariant
 import com.diniy.duit.core.ui.components.PrismaticMoneyField
@@ -40,7 +46,7 @@ import java.time.YearMonth
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 
-private enum class BizTab(val label: String) { OVERVIEW("Overview"), DOCUMENTS("Documents"), CONTACTS("Contacts"), ITEMS("Stock"), CASH("Cash") }
+private enum class BizTab(val label: String) { OVERVIEW("Overview"), DOCUMENTS("Invoices & Docs"), CONTACTS("Customers & Suppliers"), ITEMS("Stock"), CASH("Cash Flow") }
 
 @OptIn(ExperimentalLayoutApi::class)
 internal fun LazyListScope.businessTool() = item(key = "business") {
@@ -55,7 +61,21 @@ internal fun LazyListScope.businessTool() = item(key = "business") {
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (spaces.isEmpty() || spaceId == -1L) {
-            Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_business_spaces_keep_business_money_))
+            if (spaces.isEmpty()) {
+                FeatureFirstTimeGuideCard(
+                    icon = Icons.Rounded.Storefront,
+                    title = stringResource(R.string.guide_biz_title),
+                    description = stringResource(R.string.guide_biz_desc),
+                    highlights = listOf(
+                        stringResource(R.string.guide_biz_h1),
+                        stringResource(R.string.guide_biz_h2),
+                        stringResource(R.string.guide_biz_h3)
+                    ),
+                    tone = CandyTone.Sunny
+                )
+            } else {
+                Caption(stringResource(R.string.t_business_spaces_keep_business_money_))
+            }
             NewSpaceForm(onCreate = { name, reg, sst -> scope.launch { runCatching { spaceId = repo.saveSpace(null, name, reg, sst) }.onFailure { error = it.message } } })
             if (spaces.isNotEmpty()) PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), onClick = { spaceId = null })
         } else if (space != null) {

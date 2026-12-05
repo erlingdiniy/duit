@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CreditCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -30,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import com.diniy.duit.DuitApplication
 import com.diniy.duit.R
 import com.diniy.duit.core.currency.MyrFormatter
+import com.diniy.duit.core.ui.components.CandyTone
+import com.diniy.duit.core.ui.components.FeatureFirstTimeGuideCard
 import com.diniy.duit.core.ui.components.PrismaticButton
 import com.diniy.duit.core.ui.components.PrismaticButtonVariant
 import com.diniy.duit.core.ui.components.PrismaticMoneyField
@@ -83,8 +87,18 @@ internal fun LazyListScope.smartCardsTool() = item(key = "cards") {
     val monthStart = today.withDayOfMonth(1)
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (cards.isEmpty()) {
-            Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_cards_are_tracked_inside_duit_only_l))
+        if (cards.isEmpty() && editing == null) {
+            FeatureFirstTimeGuideCard(
+                icon = Icons.Rounded.CreditCard,
+                title = stringResource(R.string.guide_cards_title),
+                description = stringResource(R.string.guide_cards_desc),
+                highlights = listOf(
+                    stringResource(R.string.guide_cards_h1),
+                    stringResource(R.string.guide_cards_h2),
+                    stringResource(R.string.guide_cards_h3)
+                ),
+                tone = CandyTone.Sky
+            )
         }
         // Reminders first: payments due and cards expiring soon.
         val reminders = cards.mapNotNull { card ->

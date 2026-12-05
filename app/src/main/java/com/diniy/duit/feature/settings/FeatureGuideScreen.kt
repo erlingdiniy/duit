@@ -1,15 +1,9 @@
 package com.diniy.duit.feature.settings
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,12 +40,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.diniy.duit.R
 import com.diniy.duit.core.ui.components.CandyBubbleCard
 import com.diniy.duit.core.ui.components.CandyIconBlob
 import com.diniy.duit.core.ui.components.CandyTone
@@ -59,6 +56,7 @@ import com.diniy.duit.core.ui.components.PrismaticBackground
 import com.diniy.duit.core.ui.components.candyPressable
 import com.diniy.duit.core.ui.components.rememberDuitHaptic
 import com.diniy.duit.core.ui.components.rememberSpatialScreenPadding
+import com.diniy.duit.core.ui.motion.DuitExpandableVisibility
 import com.diniy.duit.core.ui.theme.SpatialTheme
 import com.diniy.duit.feature.onboarding.FeatureGuideContent
 import com.diniy.duit.feature.onboarding.FeatureGuideSection
@@ -289,6 +287,7 @@ private fun FeatureGuideSectionCard(
 ) {
     val colors = SpatialTheme.colors
     val typography = SpatialTheme.typography
+    val title = stringResource(section.titleRes)
 
     CandyBubbleCard(
         tone = section.tone,
@@ -297,11 +296,12 @@ private fun FeatureGuideSectionCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(
+                .candyPressable(
                     role = Role.Button,
-                    onClickLabel = if (isExpanded) "Collapse ${section.title}" else "Expand ${section.title}",
+                    onClickLabel = stringResource(if (isExpanded) R.string.t_collapse_9cf1 else R.string.t_expand_9869),
                     onClick = onToggleExpand
                 )
+                .semantics { stateDescription = if (isExpanded) "Expanded" else "Collapsed" }
                 .padding(16.dp)
         ) {
             Row(
@@ -317,12 +317,13 @@ private fun FeatureGuideSectionCard(
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "${section.id}. ${section.title}",
+                        text = "${section.id}. $title",
                         style = typography.cardTitle.copy(
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         ),
-                        color = colors.primaryText
+                        color = colors.primaryText,
+                        modifier = Modifier.semantics { heading() }
                     )
                 }
 
@@ -333,11 +334,7 @@ private fun FeatureGuideSectionCard(
                 )
             }
 
-            AnimatedVisibility(
-                visible = isExpanded,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically()
-            ) {
+            DuitExpandableVisibility(visible = isExpanded) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -353,7 +350,7 @@ private fun FeatureGuideSectionCard(
                             .padding(12.dp)
                     ) {
                         Text(
-                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_what_it_does),
+                            text = stringResource(R.string.t_what_it_does),
                             style = typography.caption.copy(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 11.sp,
@@ -363,7 +360,7 @@ private fun FeatureGuideSectionCard(
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = section.whatItDoes,
+                            text = stringResource(section.whatItDoesRes),
                             style = typography.supportingInfo.copy(fontSize = 13.sp, lineHeight = 18.sp),
                             color = colors.primaryText
                         )
@@ -378,7 +375,7 @@ private fun FeatureGuideSectionCard(
                             .padding(12.dp)
                     ) {
                         Text(
-                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_why_it_is_useful),
+                            text = stringResource(R.string.t_why_it_is_useful),
                             style = typography.caption.copy(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 11.sp,
@@ -388,7 +385,7 @@ private fun FeatureGuideSectionCard(
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = section.whyItIsUseful,
+                            text = stringResource(section.whyItIsUsefulRes),
                             style = typography.supportingInfo.copy(fontSize = 13.sp, lineHeight = 18.sp),
                             color = colors.primaryText
                         )
@@ -404,7 +401,7 @@ private fun FeatureGuideSectionCard(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_how_to_use_it),
+                            text = stringResource(R.string.t_how_to_use_it),
                             style = typography.caption.copy(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 11.sp,
@@ -412,7 +409,7 @@ private fun FeatureGuideSectionCard(
                             ),
                             color = colors.secondaryText
                         )
-                        section.steps.forEachIndexed { index, step ->
+                        section.stepResIds.forEachIndexed { index, stepRes ->
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.Top,
@@ -437,7 +434,7 @@ private fun FeatureGuideSectionCard(
                                     )
                                 }
                                 Text(
-                                    text = step,
+                                    text = stringResource(stepRes),
                                     style = typography.supportingInfo.copy(fontSize = 13.sp, lineHeight = 18.sp),
                                     color = colors.primaryText,
                                     modifier = Modifier.weight(1f)

@@ -31,6 +31,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.DateRange
+import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -57,6 +58,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.diniy.duit.R
+import com.diniy.duit.core.ui.components.CandyTone
+import com.diniy.duit.core.ui.components.FeatureFirstTimeGuideCard
 import com.diniy.duit.core.ui.components.PrismaticButton
 import com.diniy.duit.core.ui.components.PrismaticButtonVariant
 import com.diniy.duit.core.ui.components.PrismaticEmptyStateCard
@@ -285,6 +288,55 @@ fun InsightsScreen(
 
             when (selectedTab) {
                 InsightsSectionTab.OVERVIEW -> {
+                    item(key = "insights_qa_summary", contentType = "qa_summary") {
+                        val topCat = uiState.categoryBreakdown.firstOrNull()
+                        SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    text = androidx.compose.ui.res.stringResource(R.string.ins_qa_title),
+                                    style = typography.cardTitle,
+                                    color = colors.primaryText
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = androidx.compose.ui.res.stringResource(R.string.ins_qa_spent_q),
+                                        style = typography.supportingInfo,
+                                        color = colors.secondaryText,
+                                        modifier = Modifier.weight(1f).padding(end = 8.dp)
+                                    )
+                                    Text(
+                                        text = maskedAmount(uiState.overview.totalExpenseSen),
+                                        style = typography.transactionAmount,
+                                        color = colors.expense
+                                    )
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = androidx.compose.ui.res.stringResource(R.string.ins_qa_top_q),
+                                        style = typography.supportingInfo,
+                                        color = colors.secondaryText,
+                                        modifier = Modifier.weight(1f).padding(end = 8.dp)
+                                    )
+                                    Text(
+                                        text = topCat?.let {
+                                            "${it.categoryName} · ${maskedAmount(it.amountSen)}"
+                                        } ?: androidx.compose.ui.res.stringResource(R.string.ins_qa_top_empty),
+                                        style = typography.caption,
+                                        color = colors.primaryText
+                                    )
+                                }
+                            }
+                        }
+                    }
+
                     item(key = "financial_overview", contentType = "overview") {
                         FinancialOverviewHeroCard(
                             overview = uiState.overview,
@@ -334,27 +386,28 @@ fun InsightsScreen(
                         uiState.overview.totalExpenseSen == 0L
                     ) {
                         item(key = "empty_records", contentType = "empty") {
-                            PrismaticEmptyStateCard(
-                                iconRes = R.drawable.ic_solar_insights,
-                                title = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_nothing_to_chart_for_this_period_2c11) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_insights_build_from_real_history_7881),
-                                message = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) {
-                                    "Insights appear once you record income or expenses in ${uiState.periodCashflow.periodLabel}. Try another period with the arrows above, or add a transaction."
-                                } else {
-                                    "Charts and breakdowns reflect your recorded transactions, daily sales, and commissions."
-                                },
-                                actionLabel = when {
-                                    uiState.isSamplePreview -> null
-                                    com.diniy.duit.BuildConfig.PUBLIC_EDITION -> "Add Transaction"
-                                    else -> "View Sample"
-                                },
-                                onActionClick = when {
-                                    uiState.isSamplePreview -> null
-                                    com.diniy.duit.BuildConfig.PUBLIC_EDITION -> onAddTransaction
-                                    else -> onEnablePreview
-                                },
-                                secondaryActionLabel = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION && !uiState.isSamplePreview) "View Sample" else null,
-                                onSecondaryActionClick = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION && !uiState.isSamplePreview) onEnablePreview else null
-                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FeatureFirstTimeGuideCard(
+                                    icon = Icons.Rounded.Insights,
+                                    title = androidx.compose.ui.res.stringResource(R.string.guide_insights_title),
+                                    description = androidx.compose.ui.res.stringResource(R.string.guide_insights_desc),
+                                    highlights = listOf(
+                                        androidx.compose.ui.res.stringResource(R.string.guide_insights_h1),
+                                        androidx.compose.ui.res.stringResource(R.string.guide_insights_h2)
+                                    ),
+                                    actionLabel = if (!uiState.isSamplePreview) androidx.compose.ui.res.stringResource(R.string.t_quick_add_transaction_0a42) else null,
+                                    onAction = if (!uiState.isSamplePreview) onAddTransaction else null,
+                                    tone = CandyTone.Mint
+                                )
+                                if (!uiState.isSamplePreview) {
+                                    PrismaticButton(
+                                        text = androidx.compose.ui.res.stringResource(R.string.t_view_sample_74dc),
+                                        onClick = onEnablePreview,
+                                        variant = PrismaticButtonVariant.Ghost,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
+                            }
                         }
                     }
                 }

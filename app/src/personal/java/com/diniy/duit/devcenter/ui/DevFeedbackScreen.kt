@@ -3,7 +3,7 @@ package com.diniy.duit.devcenter.ui
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
+import com.diniy.duit.core.ui.motion.DuitExpandableVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -331,7 +331,7 @@ fun DevFeedbackScreen(
                                     maxLines = 1
                                 )
                             }
-                            AnimatedVisibility(visible = showMoreFilters) {
+                            DuitExpandableVisibility(visible = showMoreFilters) {
                                 Column {
                                     Spacer(Modifier.height(8.dp))
                                     HorizontalDivider(color = colors.divider.copy(alpha = 0.65f))

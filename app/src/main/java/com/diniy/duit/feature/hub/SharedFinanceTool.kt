@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -26,12 +28,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.diniy.duit.DuitApplication
+import com.diniy.duit.R
+import com.diniy.duit.core.ui.components.CandyTone
+import com.diniy.duit.core.ui.components.FeatureFirstTimeGuideCard
 import com.diniy.duit.core.ui.components.PrismaticButton
 import com.diniy.duit.core.ui.components.PrismaticButtonVariant
 import com.diniy.duit.core.ui.components.PrismaticMoneyField
@@ -141,10 +147,20 @@ internal fun LazyListScope.sharedFinanceTool() = item(key = "sharedfinance") {
                         else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.sf_space_member_as, s.myName)
                     ) { openId = s.id }
                 }
+                if (spaces.isEmpty()) {
+                    FeatureFirstTimeGuideCard(
+                        icon = Icons.Rounded.Group,
+                        title = stringResource(R.string.guide_shared_title),
+                        description = stringResource(R.string.guide_shared_desc),
+                        highlights = listOf(
+                            stringResource(R.string.guide_shared_h1),
+                            stringResource(R.string.guide_shared_h2),
+                            stringResource(R.string.guide_shared_h3)
+                        ),
+                        tone = CandyTone.Sky
+                    )
+                }
                 InputsCard {
-                    if (spaces.isEmpty()) {
-                        Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_share_expenses_with_family_housemate))
-                    }
                     PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_create_a_shared_space), modifier = Modifier.fillMaxWidth(), onClick = { mode = "create" })
                     PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_join_with_an_invite), variant = PrismaticButtonVariant.Secondary, modifier = Modifier.fillMaxWidth(), onClick = { mode = "join" })
                 }

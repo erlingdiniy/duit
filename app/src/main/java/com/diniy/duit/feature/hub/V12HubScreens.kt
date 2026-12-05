@@ -15,6 +15,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
+import androidx.compose.material.icons.rounded.AutoMode
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,6 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.contentDescription
@@ -34,7 +39,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.diniy.duit.DuitApplication
+import com.diniy.duit.R
 import com.diniy.duit.core.currency.MyrFormatter
+import com.diniy.duit.core.ui.components.CandyTone
+import com.diniy.duit.core.ui.components.FeatureFirstTimeGuideCard
 import com.diniy.duit.core.ui.components.PrismaticButton
 import com.diniy.duit.core.ui.components.PrismaticButtonVariant
 import com.diniy.duit.core.ui.components.PrismaticMoneyField
@@ -92,6 +100,22 @@ internal fun LazyListScope.healthTool() = item(key = "health") {
     val recurring = remember(txs) { FinancialIntelligence.recurring(txs) }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        val lastAnswer = if (forecast.endSen >= 0L) {
+            stringResource(R.string.guide_health_will_last_yes, money(forecast.endSen))
+        } else {
+            stringResource(R.string.guide_health_will_last_no, money(-forecast.endSen))
+        }
+        FeatureFirstTimeGuideCard(
+            icon = Icons.Rounded.Favorite,
+            title = stringResource(R.string.guide_health_qa_title),
+            description = lastAnswer,
+            highlights = listOf(
+                "${stringResource(R.string.guide_health_actual_today)}: ${money(forecast.startSen)}",
+                "${stringResource(R.string.guide_health_projected_30d)}: ${money(forecast.endSen)}",
+                stringResource(R.string.guide_health_note_actual_vs_proj)
+            ),
+            tone = if (forecast.endSen >= 0L) CandyTone.Mint else CandyTone.Coral
+        )
         if (!score.hasEnoughData) {
             ResultCard(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_health_score_6036), listOf(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_status_bae7) to androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_not_enough_history_7917)), note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_record_at_least_30_days_of_inc_1d8c))
         } else {
@@ -163,6 +187,19 @@ internal fun LazyListScope.netWorthTool() = item(key = "networth") {
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (assets.isEmpty() && !showForm) {
+            FeatureFirstTimeGuideCard(
+                icon = Icons.AutoMirrored.Rounded.TrendingUp,
+                title = stringResource(R.string.guide_networth_title),
+                description = stringResource(R.string.guide_networth_desc),
+                highlights = listOf(
+                    stringResource(R.string.guide_networth_h1),
+                    stringResource(R.string.guide_networth_h2),
+                    stringResource(R.string.guide_networth_h3)
+                ),
+                tone = CandyTone.Mint
+            )
+        }
         ResultCard(
             "Net worth ${money(nw.netWorthSen)}",
             listOf(
@@ -306,6 +343,19 @@ internal fun LazyListScope.automationTool() = item(key = "automation") {
     val expenseCategories = remember(categories) { categories.filter { it.type == TransactionType.EXPENSE && !it.isArchived } }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (!access && pending.isEmpty()) {
+            FeatureFirstTimeGuideCard(
+                icon = Icons.Rounded.AutoMode,
+                title = stringResource(R.string.guide_auto_title),
+                description = stringResource(R.string.guide_auto_desc),
+                highlights = listOf(
+                    stringResource(R.string.guide_auto_h1),
+                    stringResource(R.string.guide_auto_h2),
+                    stringResource(R.string.guide_auto_h3)
+                ),
+                tone = CandyTone.Sunny
+            )
+        }
         // Plain-language privacy reassurance (distinct from standard app notifications)
         InputsCard {
             Text(

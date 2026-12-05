@@ -40,8 +40,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.CreditCard
+import androidx.compose.material.icons.rounded.Handshake
+import androidx.compose.material.icons.rounded.PieChart
+import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -65,6 +70,7 @@ import com.diniy.duit.R
 import com.diniy.duit.core.currency.MyrFormatter
 import com.diniy.duit.core.ui.state.maskedAmount
 import com.diniy.duit.core.ui.state.maskedBalance
+import com.diniy.duit.core.ui.components.FeatureFirstTimeGuideCard
 import com.diniy.duit.core.ui.components.GlassCardTier
 import com.diniy.duit.core.ui.components.PrismaticBadge
 import com.diniy.duit.core.ui.components.PrismaticButton
@@ -567,18 +573,22 @@ fun PlanningScreen(
 
                     if (activeGoalProgress.isEmpty() && inactiveGoalProgress.isEmpty()) {
                         item(key = "savings_empty", contentType = "empty") {
-                            PrismaticEmptyStateCard(
-                                iconRes = R.drawable.ic_solar_planning,
-                                title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_start_your_first_savings_goal),
-                                message = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_save_for_something_that_matters_li_692e)
-                                else "Reserve funds inside spending wallets or link money held in protected savings vaults without double-counting.",
-                                actionLabel = if (!uiState.isSamplePreview) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_create_goal_8327) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_view_sample_74dc),
-                                onActionClick = {
-                                    if (!uiState.isSamplePreview) {
+                            FeatureFirstTimeGuideCard(
+                                icon = Icons.Rounded.Savings,
+                                title = androidx.compose.ui.res.stringResource(R.string.guide_savings_title),
+                                description = androidx.compose.ui.res.stringResource(R.string.guide_savings_desc),
+                                highlights = listOf(
+                                    androidx.compose.ui.res.stringResource(R.string.guide_savings_h1),
+                                    androidx.compose.ui.res.stringResource(R.string.guide_savings_h2)
+                                ),
+                                actionLabel = if (!uiState.isSamplePreview) androidx.compose.ui.res.stringResource(R.string.t_create_goal_8327) else null,
+                                onAction = if (!uiState.isSamplePreview) {
+                                    {
                                         editingGoalId = null
                                         showGoalEditor = true
                                     }
-                                }
+                                } else null,
+                                tone = CandyTone.Sunny
                             )
                         }
                     } else {
@@ -701,21 +711,33 @@ fun PlanningScreen(
 
                     if (periodBudgets.isEmpty()) {
                         item(key = "budgets_empty", contentType = "empty") {
-                            PrismaticEmptyStateCard(
-                                iconRes = R.drawable.ic_solar_planning,
-                                title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_no_budgets_for_x_2487, uiState.budgetOverview.periodLabel),
-                                message = if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_set_a_limit_for_all_spending_or_fo_bfc7)
-                                else "Create an overall cap or category spending limits. Budgets never modify wallet balances or Safe to Spend.",
-                                actionLabel = if (!uiState.isSamplePreview) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_create_budget_3cf8) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_view_sample_74dc),
-                                onActionClick = {
-                                    if (!uiState.isSamplePreview) {
-                                        editingBudgetId = null
-                                        showBudgetEditor = true
-                                    }
-                                },
-                                secondaryActionLabel = if (!uiState.isSamplePreview) "View Sample" else null,
-                                onSecondaryActionClick = if (!uiState.isSamplePreview) onEnablePreview else null
-                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FeatureFirstTimeGuideCard(
+                                    icon = Icons.Rounded.PieChart,
+                                    title = androidx.compose.ui.res.stringResource(R.string.guide_budget_title),
+                                    description = androidx.compose.ui.res.stringResource(R.string.guide_budget_desc),
+                                    highlights = listOf(
+                                        androidx.compose.ui.res.stringResource(R.string.guide_budget_h1),
+                                        androidx.compose.ui.res.stringResource(R.string.guide_budget_h2)
+                                    ),
+                                    actionLabel = if (!uiState.isSamplePreview) androidx.compose.ui.res.stringResource(R.string.t_create_budget_3cf8) else null,
+                                    onAction = if (!uiState.isSamplePreview) {
+                                        {
+                                            editingBudgetId = null
+                                            showBudgetEditor = true
+                                        }
+                                    } else null,
+                                    tone = CandyTone.Coral
+                                )
+                                if (!uiState.isSamplePreview) {
+                                    PrismaticButton(
+                                        text = androidx.compose.ui.res.stringResource(R.string.t_view_sample_74dc),
+                                        onClick = onEnablePreview,
+                                        variant = PrismaticButtonVariant.Ghost,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
+                            }
                         }
                     } else {
                         items(
@@ -817,17 +839,22 @@ fun PlanningScreen(
 
                     if (activeCommitments.isEmpty()) {
                         item(key = "commitments_empty", contentType = "empty") {
-                            PrismaticEmptyStateCard(
-                                iconRes = R.drawable.ic_solar_planning,
-                                title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_recurring_or_fixed_commitments),
-                                message = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_rent_subscriptions_bills_insuran),
-                                actionLabel = if (!uiState.isSamplePreview) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_commitment_0f04) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_view_sample_74dc),
-                                onActionClick = {
-                                    if (!uiState.isSamplePreview) {
+                            FeatureFirstTimeGuideCard(
+                                icon = Icons.Rounded.CalendarToday,
+                                title = androidx.compose.ui.res.stringResource(R.string.guide_bills_title),
+                                description = androidx.compose.ui.res.stringResource(R.string.guide_bills_desc),
+                                highlights = listOf(
+                                    androidx.compose.ui.res.stringResource(R.string.guide_bills_h1),
+                                    androidx.compose.ui.res.stringResource(R.string.guide_bills_h2)
+                                ),
+                                actionLabel = if (!uiState.isSamplePreview) androidx.compose.ui.res.stringResource(R.string.t_add_commitment_0f04) else null,
+                                onAction = if (!uiState.isSamplePreview) {
+                                    {
                                         editingCommitmentId = null
                                         showCommitmentEditor = true
                                     }
-                                }
+                                } else null,
+                                tone = CandyTone.Sky
                             )
                         }
                     } else {
@@ -900,17 +927,22 @@ fun PlanningScreen(
 
                     if (activePayLater.isEmpty()) {
                         item(key = "paylater_empty", contentType = "empty") {
-                            PrismaticEmptyStateCard(
-                                iconRes = R.drawable.ic_solar_planning,
-                                title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_paylater_plans),
-                                message = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_track_spaylater_atome_instalment_pla),
-                                actionLabel = if (!uiState.isSamplePreview) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_plan_47b2) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_view_sample_74dc),
-                                onActionClick = {
-                                    if (!uiState.isSamplePreview) {
+                            FeatureFirstTimeGuideCard(
+                                icon = Icons.Rounded.CreditCard,
+                                title = androidx.compose.ui.res.stringResource(R.string.guide_paylater_title),
+                                description = androidx.compose.ui.res.stringResource(R.string.guide_paylater_desc),
+                                highlights = listOf(
+                                    androidx.compose.ui.res.stringResource(R.string.guide_paylater_h1),
+                                    androidx.compose.ui.res.stringResource(R.string.guide_paylater_h2)
+                                ),
+                                actionLabel = if (!uiState.isSamplePreview) androidx.compose.ui.res.stringResource(R.string.t_add_plan_47b2) else null,
+                                onAction = if (!uiState.isSamplePreview) {
+                                    {
                                         editingPayLaterId = null
                                         showPayLaterEditor = true
                                     }
-                                }
+                                } else null,
+                                tone = CandyTone.Peach
                             )
                         }
                     } else {
@@ -1008,17 +1040,22 @@ fun PlanningScreen(
 
                     if (activeDebts.isEmpty()) {
                         item(key = "debts_empty", contentType = "empty") {
-                            PrismaticEmptyStateCard(
-                                iconRes = R.drawable.ic_solar_planning,
-                                title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_active_debts_recorded),
-                                message = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_separate_money_you_owe_from_receivab),
-                                actionLabel = if (!uiState.isSamplePreview) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_debt_0b99) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_view_sample_74dc),
-                                onActionClick = {
-                                    if (!uiState.isSamplePreview) {
+                            FeatureFirstTimeGuideCard(
+                                icon = Icons.Rounded.Handshake,
+                                title = androidx.compose.ui.res.stringResource(R.string.guide_debts_title),
+                                description = androidx.compose.ui.res.stringResource(R.string.guide_debts_desc),
+                                highlights = listOf(
+                                    androidx.compose.ui.res.stringResource(R.string.guide_debts_h1),
+                                    androidx.compose.ui.res.stringResource(R.string.guide_debts_h2)
+                                ),
+                                actionLabel = if (!uiState.isSamplePreview) androidx.compose.ui.res.stringResource(R.string.t_add_debt_0b99) else null,
+                                onAction = if (!uiState.isSamplePreview) {
+                                    {
                                         editingDebtId = null
                                         showDebtEditor = true
                                     }
-                                }
+                                } else null,
+                                tone = CandyTone.Mint
                             )
                         }
                     } else {

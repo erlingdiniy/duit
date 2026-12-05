@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CreditScore
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -27,13 +30,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.diniy.duit.DuitApplication
+import com.diniy.duit.R
 import com.diniy.duit.core.currency.MyrFormatter
 import com.diniy.duit.core.export.ReportDoc
 import com.diniy.duit.core.export.ReportFiles
+import com.diniy.duit.core.ui.components.CandyTone
+import com.diniy.duit.core.ui.components.FeatureFirstTimeGuideCard
 import com.diniy.duit.core.ui.components.PrismaticButton
 import com.diniy.duit.core.ui.components.PrismaticButtonVariant
 import com.diniy.duit.core.ui.components.PrismaticMoneyField
@@ -78,6 +85,38 @@ internal fun LazyListScope.replayTool() = item(key = "replay") {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_previous), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), enabled = offset < 60, onClick = { offset++ })
             PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_next), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), enabled = offset > 0, onClick = { offset-- })
+        }
+        val changeLine = r.expenseChangePct?.let { pct ->
+            when {
+                pct < 0 -> stringResource(R.string.replay_qa_spend_less, (-pct).toString(), prevLabel)
+                pct > 0 -> stringResource(R.string.replay_qa_spend_more, pct.toString(), prevLabel)
+                else -> stringResource(R.string.replay_qa_spend_same, prevLabel)
+            }
+        }
+        val biggestLine = r.topCategories.firstOrNull()?.let { (cat, amt) ->
+            stringResource(R.string.replay_qa_biggest, cat, money(amt))
+        }
+        if (r.transactionCount == 0) {
+            FeatureFirstTimeGuideCard(
+                icon = Icons.Rounded.History,
+                title = stringResource(R.string.guide_replay_title),
+                description = stringResource(R.string.guide_replay_desc),
+                highlights = listOf(
+                    stringResource(R.string.guide_replay_h1),
+                    stringResource(R.string.guide_replay_h2)
+                ),
+                tone = CandyTone.Sky
+            )
+        } else if (changeLine != null || biggestLine != null) {
+            InputsCard {
+                Text(
+                    text = stringResource(R.string.replay_qa_title),
+                    style = SpatialTheme.typography.cardTitle,
+                    color = colors.primaryText
+                )
+                changeLine?.let { Caption(it) }
+                biggestLine?.let { Caption(it) }
+            }
         }
         val summary = listOf(
             "Income" to money(r.incomeSen), "Spending" to money(r.expenseSen), "Net" to money(r.netSen),
@@ -205,7 +244,18 @@ internal fun LazyListScope.debtDashboardTool() = item(key = "debtdash") {
             listOf("Debts" to money(owe.sumOf { it.originalAmountSen - it.paidSen }), "PayLater" to money(pl.sumOf { it.purchaseAmountSen + it.feeOrInterestSen - it.paidSen }), "Monthly repayments" to money(minimums), "Open accounts" to rows.size.toString()),
             note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_from_your_planning_bills_recor_4423)
         )
-        if (rows.isEmpty()) Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_unpaid_debts_or_paylater_plans_ni)) else {
+        if (rows.isEmpty()) {
+            FeatureFirstTimeGuideCard(
+                icon = Icons.Rounded.CreditScore,
+                title = stringResource(R.string.guide_debtdash_title),
+                description = stringResource(R.string.guide_debtdash_desc),
+                highlights = listOf(
+                    stringResource(R.string.guide_debtdash_h1),
+                    stringResource(R.string.guide_debtdash_h2)
+                ),
+                tone = CandyTone.Coral
+            )
+        } else {
             InputsCard {
                 Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_optional_add_each_yearly_rate_duit_d))
                 rows.forEach { (r, _) -> PercentField(rates[r.first] ?: "", { rates[r.first] = it }, r.second) }

@@ -1,7 +1,11 @@
 package com.diniy.duit.feature.onboarding
 
+import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
+import androidx.compose.material.icons.rounded.AutoMode
 import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.CreditCard
@@ -12,12 +16,13 @@ import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Payments
-import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.PieChart
 import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.diniy.duit.R
 import com.diniy.duit.core.ui.components.CandyTone
 
 data class OnboardingSlideItem(
@@ -177,171 +182,123 @@ object OnboardingContent {
 
 data class FeatureGuideSection(
     val id: Int,
-    val title: String,
+    @StringRes val titleRes: Int,
     val icon: ImageVector,
     val tone: CandyTone,
-    val whatItDoes: String,
-    val whyItIsUseful: String,
-    val steps: List<String>
+    @StringRes val whatItDoesRes: Int,
+    @StringRes val whyItIsUsefulRes: Int,
+    val stepResIds: List<Int>
 )
 
 object FeatureGuideContent {
     val sections = listOf(
         FeatureGuideSection(
             id = 1,
-            title = "Home & Safe to Spend",
+            titleRes = R.string.fg_1_title,
             icon = Icons.Rounded.Dashboard,
             tone = CandyTone.Coral,
-            whatItDoes = "Shows your total balance, Safe to Spend, your wallets, upcoming bills and recent activity.",
-            whyItIsUseful = "Safe to Spend leaves out protected savings and the bills, instalments and debt repayments due in your current salary cycle, so you can see what is free to use.",
-            steps = listOf(
-                "Check the Safe to Spend hero card at the top of the Home tab.",
-                "Review upcoming bills due in the current salary cycle.",
-                "Tap Hide on the Safe to Spend card to mask amounts when others can see your screen."
-            )
+            whatItDoesRes = R.string.fg_1_what,
+            whyItIsUsefulRes = R.string.fg_1_why,
+            stepResIds = listOf(R.string.fg_1_s1, R.string.fg_1_s2, R.string.fg_1_s3)
         ),
         FeatureGuideSection(
             id = 2,
-            title = "Wallets & Accounts",
+            titleRes = R.string.fg_2_title,
             icon = Icons.Rounded.AccountBalanceWallet,
             tone = CandyTone.Mint,
-            whatItDoes = "Tracks individual accounts including physical cash, bank accounts, e-wallets, and dedicated savings vaults.",
-            whyItIsUseful = "Shows where your money sits. Savings vault wallets are kept out of Safe to Spend.",
-            steps = listOf(
-                "On Home, find Wallets and tap Add wallet.",
-                "Choose account type (Cash, Bank, e-Wallet, or Savings) and initial balance.",
-                "Tap any wallet to view its transaction history or edit account details."
-            )
+            whatItDoesRes = R.string.fg_2_what,
+            whyItIsUsefulRes = R.string.fg_2_why,
+            stepResIds = listOf(R.string.fg_2_s1, R.string.fg_2_s2, R.string.fg_2_s3)
         ),
         FeatureGuideSection(
             id = 3,
-            title = "Income, Expenses & Transfers",
+            titleRes = R.string.fg_3_title,
             icon = Icons.AutoMirrored.Rounded.ReceiptLong,
             tone = CandyTone.Sunny,
-            whatItDoes = "Records money going out, coming in and moving between your wallets, with a category and an optional note.",
-            whyItIsUseful = "Keeps your ledger accurate. Transfers shift money between accounts without altering net income or expense totals.",
-            steps = listOf(
-                "Tap the floating coral + button to open Quick Add.",
-                "Pick Expense, Income, or Transfer, then type the RM amount.",
-                "Select the category and wallet, then tap Save."
-            )
+            whatItDoesRes = R.string.fg_3_what,
+            whyItIsUsefulRes = R.string.fg_3_why,
+            stepResIds = listOf(R.string.fg_3_s1, R.string.fg_3_s2, R.string.fg_3_s3)
         ),
         FeatureGuideSection(
             id = 4,
-            title = "Commission Tracking",
-            icon = Icons.Rounded.Calculate,
-            tone = CandyTone.Mint,
-            whatItDoes = "Tracks your commission: sales, gross profit and what has been paid out.",
-            whyItIsUseful = "Useful if part of your income is commission. Pending commission is not counted in Safe to Spend until it is received.",
-            steps = listOf(
-                "Tap + then Commission, or open Planning → Bills → Salary & commission.",
-                "Add a commission with its source, and log daily sales if you track them.",
-                "When a payout arrives, record the payment to credit the wallet you choose."
-            )
+            titleRes = R.string.fg_4_title,
+            icon = Icons.Rounded.AutoMode,
+            tone = CandyTone.Sky,
+            whatItDoesRes = R.string.fg_4_what,
+            whyItIsUsefulRes = R.string.fg_4_why,
+            stepResIds = listOf(R.string.fg_4_s1, R.string.fg_4_s2, R.string.fg_4_s3)
         ),
         FeatureGuideSection(
             id = 5,
-            title = "Savings Goals & Protected Savings",
-            icon = Icons.Rounded.Savings,
-            tone = CandyTone.Coral,
-            whatItDoes = "Lets you save towards a target amount, with an optional target date and a progress ring.",
-            whyItIsUseful = "Money set aside for goals and savings vaults is kept out of Safe to Spend, so you don't spend it by accident.",
-            steps = listOf(
-                "Open the Planning tab, then Goals.",
-                "Tap + New Goal and set the target amount.",
-                "Tap Add Funds to move money from a wallet towards the goal."
-            )
+            titleRes = R.string.fg_5_title,
+            icon = Icons.Rounded.PieChart,
+            tone = CandyTone.Mint,
+            whatItDoesRes = R.string.fg_5_what,
+            whyItIsUsefulRes = R.string.fg_5_why,
+            stepResIds = listOf(R.string.fg_5_s1, R.string.fg_5_s2, R.string.fg_5_s3)
         ),
         FeatureGuideSection(
             id = 6,
-            title = "Budgets",
-            icon = Icons.Rounded.Category,
-            tone = CandyTone.Sunny,
-            whatItDoes = "Sets a spending limit for a period, overall or for one category, and shows how much is used.",
-            whyItIsUseful = "Warns you at 80% and 100% of a limit so you can slow down before overspending.",
-            steps = listOf(
-                "Open the Planning tab, then Budgets.",
-                "Select a category (e.g. Food, Transport, Entertainment) and set a monthly limit.",
-                "Watch the bar fill as you record expenses."
-            )
+            titleRes = R.string.fg_6_title,
+            icon = Icons.Rounded.Savings,
+            tone = CandyTone.Coral,
+            whatItDoesRes = R.string.fg_6_what,
+            whyItIsUsefulRes = R.string.fg_6_why,
+            stepResIds = listOf(R.string.fg_6_s1, R.string.fg_6_s2, R.string.fg_6_s3)
         ),
         FeatureGuideSection(
             id = 7,
-            title = "Bills & Commitments",
+            titleRes = R.string.fg_7_title,
             icon = Icons.Rounded.Payments,
-            tone = CandyTone.Sky,
-            whatItDoes = "Keeps track of bills like rent, utilities, insurance and subscriptions, with due dates and optional repeats.",
-            whyItIsUseful = "Bills due in your current salary cycle are set aside from Safe to Spend. Later bills are shown but not deducted yet.",
-            steps = listOf(
-                "Open the Planning tab, then Bills.",
-                "Tap + Add and enter the amount, due date and how often it repeats.",
-                "Record a payment when you pay; a repeating bill then moves to its next due date."
-            )
+            tone = CandyTone.Sunny,
+            whatItDoesRes = R.string.fg_7_what,
+            whyItIsUsefulRes = R.string.fg_7_why,
+            stepResIds = listOf(R.string.fg_7_s1, R.string.fg_7_s2, R.string.fg_7_s3)
         ),
         FeatureGuideSection(
             id = 8,
-            title = "PayLater & Personal Debts",
+            titleRes = R.string.fg_8_title,
             icon = Icons.Rounded.Handshake,
-            tone = CandyTone.Coral,
-            whatItDoes = "Tracks Buy-Now-Pay-Later (BNPL) installment schedules and personal money lent to or borrowed from others.",
-            whyItIsUseful = "Keeps installment counts and repayment balances organized in one clear place without mental math.",
-            steps = listOf(
-                "In Planning → Bills, choose PayLater or Debts.",
-                "Add a PayLater plan with its provider, total and number of instalments, or a debt with who it's with.",
-                "Record payments as you make them to update what is left. Only the instalment or repayment due this cycle is set aside from Safe to Spend."
-            )
+            tone = CandyTone.Peach,
+            whatItDoesRes = R.string.fg_8_what,
+            whyItIsUsefulRes = R.string.fg_8_why,
+            stepResIds = listOf(R.string.fg_8_s1, R.string.fg_8_s2, R.string.fg_8_s3)
         ),
         FeatureGuideSection(
             id = 9,
-            title = "Insights & Reports",
-            icon = Icons.Rounded.Insights,
+            titleRes = R.string.fg_9_title,
+            icon = Icons.AutoMirrored.Rounded.TrendingUp,
             tone = CandyTone.Mint,
-            whatItDoes = "Shows your income, spending, categories, trends and commitments for the period you choose.",
-            whyItIsUseful = "Helps you discover spending patterns, identify top expense categories, and see your net cashflow across cycles.",
-            steps = listOf(
-                "Tap the Insights tab in the bottom navigation.",
-                "Use the arrows to change month, or the filter button at the top right to choose Salary Cycle, Calendar Month, Previous Period or Custom Range.",
-                "In Spending, tap a category to see its transactions."
-            )
+            whatItDoesRes = R.string.fg_9_what,
+            whyItIsUsefulRes = R.string.fg_9_why,
+            stepResIds = listOf(R.string.fg_9_s1, R.string.fg_9_s2, R.string.fg_9_s3)
         ),
         FeatureGuideSection(
             id = 10,
-            title = "Notifications & Reminders",
-            icon = Icons.Rounded.Notifications,
+            titleRes = R.string.fg_10_title,
+            icon = Icons.Rounded.Storefront,
             tone = CandyTone.Sunny,
-            whatItDoes = "Sends timely local reminder notifications for bills due today, overdue items, and budget threshold warnings.",
-            whyItIsUseful = "Reminds you before bills are due, even when the app is closed. Lock-screen amounts can be hidden.",
-            steps = listOf(
-                "Open Settings -> Notifications.",
-                "Choose your reminder time, how many days before a due date to be reminded, and what to be reminded about.",
-                "Turn on Hide amounts on lock screen if you want reminders without Ringgit figures."
-            )
+            whatItDoesRes = R.string.fg_10_what,
+            whyItIsUsefulRes = R.string.fg_10_why,
+            stepResIds = listOf(R.string.fg_10_s1, R.string.fg_10_s2, R.string.fg_10_s3)
         ),
         FeatureGuideSection(
             id = 11,
-            title = "Security & Privacy",
-            icon = Icons.Rounded.Shield,
+            titleRes = R.string.fg_11_title,
+            icon = Icons.Rounded.FileDownload,
             tone = CandyTone.Sky,
-            whatItDoes = "Protects your financial data with PIN access, biometric fingerprint unlock, and privacy masking modes.",
-            whyItIsUseful = "Prevents unauthorized access and protects your financial privacy when friends or colleagues look at your screen.",
-            steps = listOf(
-                "Open Settings -> Security.",
-                "Set a 6-digit PIN, and optionally turn on fingerprint unlock.",
-                "Choose when the app locks again, and whether Privacy Mode hides amounts."
-            )
+            whatItDoesRes = R.string.fg_11_what,
+            whyItIsUsefulRes = R.string.fg_11_why,
+            stepResIds = listOf(R.string.fg_11_s1, R.string.fg_11_s2, R.string.fg_11_s3)
         ),
         FeatureGuideSection(
             id = 12,
-            title = "Backup, Restore & CSV Export",
-            icon = Icons.Rounded.FileDownload,
+            titleRes = R.string.fg_12_title,
+            icon = Icons.Rounded.Shield,
             tone = CandyTone.Mint,
-            whatItDoes = "Creates a password-protected backup file of your records, restores from one, and exports CSV.",
-            whyItIsUseful = "Lets you move to a new phone or keep a safe copy. Keep your backup password safe: it can't be recovered. CSV files are not encrypted.",
-            steps = listOf(
-                "Open Settings -> Backup & Restore.",
-                "Tap Create Encrypted Backup and choose a secure password.",
-                "To export a spreadsheet, use the CSV export on the same screen."
-            )
+            whatItDoesRes = R.string.fg_12_what,
+            whyItIsUsefulRes = R.string.fg_12_why,
+            stepResIds = listOf(R.string.fg_12_s1, R.string.fg_12_s2, R.string.fg_12_s3)
         )
     )
 }

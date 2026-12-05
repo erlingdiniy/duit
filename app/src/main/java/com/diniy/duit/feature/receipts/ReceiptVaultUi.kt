@@ -313,7 +313,8 @@ fun ReceiptVaultScreen(
                                     )
                                     Text(
                                         text = if (state.allReceipts.isEmpty()) {
-                                            "Save photos or PDFs privately on this phone."
+                                            androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.guide_vault_note1) + "\n" +
+                                                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.guide_vault_note2)
                                         } else {
                                             "Try another search term or filter."
                                         },

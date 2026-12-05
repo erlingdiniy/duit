@@ -47,6 +47,7 @@ import com.diniy.duit.R
 import com.diniy.duit.core.locale.tr
 import com.diniy.duit.core.ui.components.CandyStatusBadge
 import com.diniy.duit.core.ui.components.CandyTone
+import com.diniy.duit.core.ui.components.FeatureFirstTimeGuideCard
 import com.diniy.duit.core.ui.components.PrismaticEmptyStateCard
 import com.diniy.duit.core.ui.components.SamplePreviewBanner
 import com.diniy.duit.core.ui.components.SpatialBentoMetricCard
@@ -246,12 +247,17 @@ fun WalletsAndCardsScreen(
                 }
             }
             item(key = "no_wallets", contentType = "empty_state") {
-                PrismaticEmptyStateCard(
-                    iconRes = R.drawable.ic_solar_wallet,
-                    title = stringResource(R.string.home_first_wallet_ready),
-                    message = stringResource(R.string.home_all_wallets_body),
+                FeatureFirstTimeGuideCard(
+                    icon = Icons.Rounded.AccountBalanceWallet,
+                    title = stringResource(R.string.guide_wallets_title),
+                    description = stringResource(R.string.guide_wallets_desc),
+                    highlights = listOf(
+                        stringResource(R.string.guide_wallets_h1),
+                        stringResource(R.string.guide_wallets_h2)
+                    ),
                     actionLabel = stringResource(R.string.t_add_wallet),
-                    onActionClick = { showAddWalletSheet = true }
+                    onAction = { showAddWalletSheet = true },
+                    tone = CandyTone.Mint
                 )
             }
         } else {

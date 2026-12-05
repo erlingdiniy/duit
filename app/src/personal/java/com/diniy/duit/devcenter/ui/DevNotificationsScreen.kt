@@ -1,6 +1,6 @@
 package com.diniy.duit.devcenter.ui
 
-import androidx.compose.animation.AnimatedVisibility
+import com.diniy.duit.core.ui.motion.DuitExpandableVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -284,7 +284,7 @@ fun DevNotificationsScreen(
                                 )
                             }
                         }
-                        AnimatedVisibility(visible = showDeliveryOptions) {
+                        DuitExpandableVisibility(visible = showDeliveryOptions) {
                             Column {
                                 Spacer(Modifier.height(8.dp))
                                 Text(
@@ -542,7 +542,7 @@ fun DevNotificationsScreen(
                                 )
                             }
                         }
-                        AnimatedVisibility(visible = showEmergencySwitches) {
+                        DuitExpandableVisibility(visible = showEmergencySwitches) {
                             Column {
                                 Spacer(Modifier.height(8.dp))
                                 NotifyKillSwitchRow(
@@ -812,7 +812,7 @@ fun DevNotificationsScreen(
                                 tint = colors.secondaryText
                             )
                         }
-                        AnimatedVisibility(visible = showSingleDeviceTest) {
+                        DuitExpandableVisibility(visible = showSingleDeviceTest) {
                             Column {
                                 Spacer(Modifier.height(8.dp))
                                 Text(

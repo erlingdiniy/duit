@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material3.Text
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -18,10 +20,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.diniy.duit.DuitApplication
+import com.diniy.duit.R
 import com.diniy.duit.core.currency.MyrFormatter
 import com.diniy.duit.core.ocr.LocalOcr
+import com.diniy.duit.core.ui.components.CandyTone
+import com.diniy.duit.core.ui.components.FeatureFirstTimeGuideCard
 import com.diniy.duit.core.ui.components.PrismaticButton
 import com.diniy.duit.core.ui.components.PrismaticButtonVariant
 import com.diniy.duit.core.ui.components.PrismaticMoneyField
@@ -99,6 +105,18 @@ internal fun LazyListScope.receiptScanTool() = item(key = "scan") {
     fun reset() { source = null; merchant = ""; amount = ""; date = ""; ocrInfo = null; ocrText = ""; categoryName = null }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (source == null) {
+            FeatureFirstTimeGuideCard(
+                icon = Icons.Rounded.CameraAlt,
+                title = stringResource(R.string.guide_scan_title),
+                description = stringResource(R.string.guide_scan_desc),
+                highlights = listOf(
+                    stringResource(R.string.guide_scan_h1),
+                    stringResource(R.string.guide_scan_h2)
+                ),
+                tone = CandyTone.Peach
+            )
+        }
         InputsCard {
             Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_text_is_read_on_this_phone_with_tess))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
