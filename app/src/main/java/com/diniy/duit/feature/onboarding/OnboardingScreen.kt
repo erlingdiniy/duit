@@ -388,7 +388,8 @@ internal fun OnboardingPrimaryCta(
     label: String,
     icon: ImageVector,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
 ) {
     val colors = SpatialTheme.colors
     val typography = SpatialTheme.typography
@@ -397,7 +398,7 @@ internal fun OnboardingPrimaryCta(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(56.dp)
+            .heightIn(min = 56.dp)
             .drawBehind {
                 if (ink != Color.Transparent) {
                     val o = 3.dp.toPx()
@@ -406,9 +407,10 @@ internal fun OnboardingPrimaryCta(
                 }
             }
             .clip(primaryShape)
-            .background(colors.coral)
+            .background(if (enabled) colors.coral else colors.coral.copy(alpha = 0.55f))
             .then(if (ink == Color.Transparent) Modifier else Modifier.border(BorderStroke(2.dp, ink), primaryShape))
-            .candyPressable(onClick = onClick, onClickLabel = label)
+            .then(if (enabled) Modifier.candyPressable(onClick = onClick, onClickLabel = label) else Modifier)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
             .semantics {
                 role = Role.Button
                 contentDescription = label

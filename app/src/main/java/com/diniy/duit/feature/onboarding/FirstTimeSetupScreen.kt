@@ -97,7 +97,8 @@ fun FirstTimeSetupScreen(
     onSkipSetup: (() -> Unit)? = null,
     onBack: (() -> Unit)? = null,
     onClosePreview: (() -> Unit)? = null,
-    errorMessage: String? = null
+    errorMessage: String? = null,
+    isSaving: Boolean = false
 ) {
     @Suppress("UNUSED_VARIABLE") val unusedPermission = hasOsNotificationPermission to onPermissionUpdated
     val colors = SpatialTheme.colors
@@ -139,7 +140,7 @@ fun FirstTimeSetupScreen(
                             .clip(RoundedCornerShape(14.dp))
                             .background(colors.floatingNavSurface)
                             .then(if (isClean) Modifier else Modifier.border(BorderStroke(1.5.dp, ink), RoundedCornerShape(14.dp)))
-                            .candyPressable(onClick = onBack, onClickLabel = stringResource(R.string.t_back)),
+                            .then(if (!isSaving) Modifier.candyPressable(onClick = onBack, onClickLabel = stringResource(R.string.t_back)) else Modifier),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.t_back), tint = colors.primaryText, modifier = Modifier.size(20.dp))
@@ -262,7 +263,7 @@ fun FirstTimeSetupScreen(
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(52.dp)
+                                        .heightIn(min = 52.dp)
                                         .clip(pillShape)
                                         .background(if (isSelected) colors.coral else colors.floatingNavSurface)
                                         .border(
@@ -449,6 +450,14 @@ fun FirstTimeSetupScreen(
                 Spacer(Modifier.height(4.dp))
             }
 
+            if (errorMessage != null) {
+                Text(
+                    text = errorMessage,
+                    style = typography.caption,
+                    color = colors.error,
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                )
+            }
             val finishLabel = stringResource(R.string.t_onboard_continue)
             val nameRequired = stringResource(R.string.setup_error_name)
             val amountInvalid = stringResource(R.string.setup_error_amount)
@@ -456,6 +465,7 @@ fun FirstTimeSetupScreen(
             OnboardingPrimaryCta(
                 label = finishLabel,
                 icon = Icons.AutoMirrored.Rounded.ArrowForward,
+                enabled = !isSaving,
                 onClick = {
                     val trimmedName = walletName.trim()
                     if (trimmedName.isEmpty()) {
@@ -499,17 +509,10 @@ fun FirstTimeSetupScreen(
                     )
                 }
             )
-            if (errorMessage != null) {
-                Text(
-                    text = errorMessage,
-                    style = typography.caption,
-                    color = colors.error,
-                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
-                )
-            }
             if (onSkipSetup != null) {
                 androidx.compose.material3.TextButton(
                     onClick = onSkipSetup,
+                    enabled = !isSaving,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) {
                     Text(stringResource(R.string.setup_skip_short), style = typography.caption, color = colors.secondaryText)

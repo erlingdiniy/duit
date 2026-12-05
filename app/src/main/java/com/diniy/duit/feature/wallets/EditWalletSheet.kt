@@ -58,6 +58,7 @@ fun EditWalletSheet(
         mutableStateOf(wallet.isExcludedFromSafeToSpend)
     }
     var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
+    var isSaving by rememberSaveable(wallet.id) { mutableStateOf(false) }
 
     val canEditOpeningBalance = transactionCount == 0
     val effectiveExcludedFromSafe = excludeFromSafe || selectedType == WalletType.SAVINGS || !includeInTotal
@@ -69,7 +70,7 @@ fun EditWalletSheet(
         } else {
             "This wallet has $transactionCount transaction(s); balance updates are driven by your activity."
         },
-        onDismissRequest = onDismiss
+        onDismissRequest = { if (!isSaving) onDismiss() }
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             PrismaticTextField(
@@ -215,12 +216,16 @@ fun EditWalletSheet(
                 PrismaticButton(
                     text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel),
                     onClick = onDismiss,
+                    enabled = !isSaving,
                     variant = PrismaticButtonVariant.Secondary,
                     modifier = Modifier.weight(1f)
                 )
                 PrismaticButton(
                     text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_save_wallet),
+                    enabled = !isSaving,
+                    isLoading = isSaving,
                     onClick = {
+                        if (isSaving) return@PrismaticButton
                         val trimmedName = name.trim()
                         if (trimmedName.isEmpty()) {
                             errorMessage = "Enter a wallet name."
@@ -239,6 +244,7 @@ fun EditWalletSheet(
                             wallet.balanceSen
                         }
 
+                        isSaving = true
                         onSave(
                             wallet.copy(
                                 name = trimmedName,
@@ -248,7 +254,10 @@ fun EditWalletSheet(
                                 isIncludedInTotalBalance = includeInTotal,
                                 isExcludedFromSafeToSpend = effectiveExcludedFromSafe
                             )
-                        ) { err -> errorMessage = err }
+                        ) { err ->
+                            isSaving = false
+                            errorMessage = err
+                        }
                     },
                     variant = PrismaticButtonVariant.Primary,
                     modifier = Modifier.weight(1f)

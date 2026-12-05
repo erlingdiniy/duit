@@ -275,7 +275,7 @@ fun PlanningScreen(
     var showArchivedDebts by rememberSaveable { mutableStateOf(false) }
 
     androidx.activity.compose.BackHandler(
-        enabled = !showTaxPocket && (
+        enabled = com.diniy.duit.core.ui.state.LocalIsTabActive.current && !showTaxPocket && (
             showChallenges ||
                 onBack != null ||
                 selectedSectionTab != PlanningSectionTab.GOALS ||

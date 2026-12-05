@@ -158,6 +158,7 @@ fun DuitAppShell(
     val coroutineScope = rememberCoroutineScope()
     var showSettingsHub by rememberSaveable { mutableStateOf(false) }
     var financialHubFromHome by rememberSaveable { mutableStateOf(false) }
+    var settingsHubDirectReturn by rememberSaveable { mutableStateOf(false) }
     var settingsHubRoute by rememberSaveable { mutableStateOf(SettingsHubRoute.HUB) }
     var showDeveloperCenter by rememberSaveable { mutableStateOf(false) }
     var showSecuritySettings by rememberSaveable { mutableStateOf(false) }
@@ -188,6 +189,8 @@ fun DuitAppShell(
             showSecuritySettings = false
             showNotificationCentre = false
             showNotificationSettings = false
+            showCalendar = false
+            showReceiptVault = false
             showTaxPocket = false
             walletsSubTool = null
         }
@@ -226,10 +229,24 @@ fun DuitAppShell(
     var setupError by remember { mutableStateOf<String?>(null) }
     var onboardingReadySummary by rememberSaveable { mutableStateOf<String?>(null) }
     var qaReadySummary by rememberSaveable { mutableStateOf<String?>(null) }
-    var onboardingGoals by remember { mutableStateOf(emptySet<com.diniy.duit.domain.model.OnboardingGoal>()) }
+    var onboardingGoals by rememberSaveable(
+        stateSaver = androidx.compose.runtime.saveable.listSaver(
+            save = { it.map { goal -> goal.name } },
+            restore = { names ->
+                names.mapNotNull { n -> com.diniy.duit.domain.model.OnboardingGoal.entries.firstOrNull { it.name == n } }.toSet()
+            }
+        )
+    ) { mutableStateOf(emptySet<com.diniy.duit.domain.model.OnboardingGoal>()) }
     var onboardingCrashConsent by rememberSaveable { mutableStateOf(false) }
     var onboardingAnalyticsConsent by rememberSaveable { mutableStateOf(false) }
-    var qaGoals by remember { mutableStateOf(setOf(com.diniy.duit.domain.model.OnboardingGoal.DAILY_SPENDING, com.diniy.duit.domain.model.OnboardingGoal.BUDGET_SAVE)) }
+    var qaGoals by rememberSaveable(
+        stateSaver = androidx.compose.runtime.saveable.listSaver(
+            save = { it.map { goal -> goal.name } },
+            restore = { names ->
+                names.mapNotNull { n -> com.diniy.duit.domain.model.OnboardingGoal.entries.firstOrNull { it.name == n } }.toSet()
+            }
+        )
+    ) { mutableStateOf(setOf(com.diniy.duit.domain.model.OnboardingGoal.DAILY_SPENDING, com.diniy.duit.domain.model.OnboardingGoal.BUDGET_SAVE)) }
     var qaCrashConsent by rememberSaveable { mutableStateOf(false) }
     var qaAnalyticsConsent by rememberSaveable { mutableStateOf(false) }
     val onboardContext = androidx.compose.ui.platform.LocalContext.current
@@ -521,13 +538,19 @@ fun DuitAppShell(
             return
         }
         OnboardingStage.SETUP -> {
-            val backToPermissions = { onboardingStage = OnboardingStage.PERMISSIONS }
+            val backToPermissions = {
+                if (!setupSaving) {
+                    setupError = null
+                    onboardingStage = OnboardingStage.PERMISSIONS
+                }
+            }
             androidx.activity.compose.BackHandler(onBack = backToPermissions)
             val walletReadyFmt = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.onboard_ready_wallet_summary)
             val skippedSummary = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.onboard_ready_skipped_summary)
             FirstTimeSetupScreen(
                 hasOsNotificationPermission = notificationState.hasOsPermission,
                 onPermissionUpdated = notificationViewModel::refreshPermissionAndSync,
+                isSaving = setupSaving,
                 onCompleteSetup = { name, type, balanceSen, enableNotifications, accent, modules ->
                     if (!setupSaving) {
                         setupSaving = true
@@ -616,22 +639,33 @@ fun DuitAppShell(
                     }
                 },
                 onSkipSetup = {
-                    coroutineScope.launch {
-                        runCatching {
-                            container.userPreferencesRepository.setOnboardingGoals(onboardingGoals)
-                            val suggestedPins = onboardingGoals.flatMap { it.suggestedFavoriteTools }.toSet()
-                            if (suggestedPins.isNotEmpty()) {
-                                container.userPreferencesRepository.setFavoriteHubTools(suggestedPins)
+                    if (!setupSaving) {
+                        setupSaving = true
+                        setupError = null
+                        coroutineScope.launch {
+                            try {
+                                runCatching {
+                                    container.userPreferencesRepository.setOnboardingGoals(onboardingGoals)
+                                    val suggestedPins = onboardingGoals.flatMap { it.suggestedFavoriteTools }.toSet()
+                                    if (suggestedPins.isNotEmpty()) {
+                                        container.userPreferencesRepository.setFavoriteHubTools(suggestedPins)
+                                    }
+                                    if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) {
+                                        container.userPreferencesRepository.setCrashReportingEnabled(onboardingCrashConsent)
+                                        container.userPreferencesRepository.setUsageAnalyticsEnabled(onboardingAnalyticsConsent)
+                                    }
+                                    container.userPreferencesRepository.setOnboardingCompleted(true)
+                                }.onSuccess {
+                                    com.diniy.duit.analytics.UsageAnalytics.logOnboardingCompleted(skipped = true)
+                                    onboardingReadySummary = skippedSummary
+                                    onboardingStage = OnboardingStage.READY
+                                }.onFailure {
+                                    setupError = "Couldn't save your setup. Please try again."
+                                }
+                            } finally {
+                                setupSaving = false
                             }
-                            if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) {
-                                container.userPreferencesRepository.setCrashReportingEnabled(onboardingCrashConsent)
-                                container.userPreferencesRepository.setUsageAnalyticsEnabled(onboardingAnalyticsConsent)
-                            }
-                            container.userPreferencesRepository.setOnboardingCompleted(true)
                         }
-                        com.diniy.duit.analytics.UsageAnalytics.logOnboardingCompleted(skipped = true)
-                        onboardingReadySummary = skippedSummary
-                        onboardingStage = OnboardingStage.READY
                     }
                 },
                 onBack = backToPermissions,
@@ -741,6 +775,7 @@ fun DuitAppShell(
     }
 
     var pendingOpenCategoriesFromSettings by rememberSaveable { mutableStateOf(false) }
+    var pendingPostSettingsRoute by rememberSaveable { mutableStateOf<String?>(null) }
 
     if (com.diniy.duit.devcenter.DeveloperCenterEntryPoint.isAvailable && showDeveloperCenter) {
         com.diniy.duit.devcenter.DeveloperCenterEntryPoint.DeveloperCenterHost(
@@ -756,15 +791,20 @@ fun DuitAppShell(
             uiState = settingsState,
             route = settingsHubRoute,
             onNavigateRoute = { next ->
-                // Opened from Home: leaving the Financial Hub goes straight back to Home, not to Settings.
-                if (financialHubFromHome && settingsHubRoute == SettingsHubRoute.FINANCIAL_HUB && next == SettingsHubRoute.HUB) {
+                val exitDirectToApp = (financialHubFromHome && settingsHubRoute == SettingsHubRoute.FINANCIAL_HUB && next == SettingsHubRoute.HUB) ||
+                    (settingsHubDirectReturn && settingsHubRoute == SettingsHubRoute.AUTO_BACKUP && next == SettingsHubRoute.HUB)
+                if (exitDirectToApp) {
                     financialHubFromHome = false
+                    settingsHubDirectReturn = false
+                    settingsHubRoute = SettingsHubRoute.HUB
                     showSettingsHub = false
                 } else {
                     settingsHubRoute = next
                 }
             },
             onBackToApp = {
+                financialHubFromHome = false
+                settingsHubDirectReturn = false
                 settingsHubRoute = SettingsHubRoute.HUB
                 showSettingsHub = false
             },
@@ -773,13 +813,17 @@ fun DuitAppShell(
             onOpenSecurity = { showSecuritySettings = true },
             onOpenSalaryCycles = {
                 showSettingsHub = false
+                financialHubFromHome = false
+                settingsHubDirectReturn = false
                 requestedPlanningTab = PlanningSectionTab.GOALS
-                navigateToRoute(DuitRoute.PLANNING)
+                pendingPostSettingsRoute = DuitRoute.PLANNING
             },
             onOpenCategories = {
                 showSettingsHub = false
+                financialHubFromHome = false
+                settingsHubDirectReturn = false
                 pendingOpenCategoriesFromSettings = true
-                navigateToRoute(DuitRoute.ACTIVITY)
+                pendingPostSettingsRoute = DuitRoute.ACTIVITY
             },
             onVerifyPin = lockManager::verifyCurrentPin,
             viewModel = settingsViewModel,
@@ -903,6 +947,13 @@ fun DuitAppShell(
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: DuitRoute.HOME
+
+    LaunchedEffect(pendingPostSettingsRoute, backStackEntry) {
+        val targetRoute = pendingPostSettingsRoute ?: return@LaunchedEffect
+        if (backStackEntry == null) return@LaunchedEffect
+        pendingPostSettingsRoute = null
+        navigateToRoute(targetRoute)
+    }
 
     // Consume OS or in-app notification deep links strictly after passing App Lock and once NavHost graph is attached
     LaunchedEffect(pendingDeepLink, backStackEntry) {
@@ -1347,7 +1398,20 @@ fun DuitAppShell(
                                                     }
                                                 )
                                         ) {
-                                            when (tab) {
+                                            val tabIsActive = selected &&
+                                                !showSettingsHub &&
+                                                !showCalendar &&
+                                                !showReceiptVault &&
+                                                !showTaxPocket &&
+                                                walletsSubTool == null &&
+                                                !showNotificationSettings &&
+                                                !showSecuritySettings &&
+                                                !showNotificationCentre &&
+                                                !showDeveloperCenter
+                                            androidx.compose.runtime.CompositionLocalProvider(
+                                                com.diniy.duit.core.ui.state.LocalIsTabActive provides tabIsActive
+                                            ) {
+                                                when (tab) {
                                                 DuitRoute.HOME -> {
                                 HomeScreen(
                                     uiState = homeState,
@@ -1377,6 +1441,8 @@ fun DuitAppShell(
                                     onSelectTransaction = openTransactionDetail,
                                     onOpenSecuritySettings = { showSecuritySettings = true },
                                     onOpenSettingsHub = {
+                                        settingsHubDirectReturn = false
+                                        financialHubFromHome = false
                                         settingsHubRoute = SettingsHubRoute.HUB
                                         settingsViewModel.refreshStorageSummary()
                                         showSettingsHub = true
@@ -1402,6 +1468,7 @@ fun DuitAppShell(
                                     },
                                     onOpenAutomation = { walletsSubTool = com.diniy.duit.feature.hub.HubTool.AUTOMATION },
                                     onOpenBackup = {
+                                        settingsHubDirectReturn = true
                                         settingsHubRoute = SettingsHubRoute.AUTO_BACKUP
                                         settingsViewModel.refreshStorageSummary()
                                         showSettingsHub = true
@@ -1423,7 +1490,8 @@ fun DuitAppShell(
                                     onOpenCardsManager = { walletsSubTool = com.diniy.duit.feature.hub.HubTool.CARDS },
                                     onOpenWealth = { walletsSubTool = com.diniy.duit.feature.hub.HubTool.NET_WORTH },
                                     onSetDefaultCard = settingsViewModel::setDefaultCardId,
-                                    onReorderCards = settingsViewModel::setCardOrderIds
+                                    onReorderCards = settingsViewModel::setCardOrderIds,
+                                    onExitPreview = { homeViewModel.setSamplePreview(false) }
                                 )
                                                 }
                                                 DuitRoute.EXPLORE -> {
@@ -1632,6 +1700,7 @@ fun DuitAppShell(
                                 )
                             
                                                 }
+                                            }
                                             }
                                         }
                                     }

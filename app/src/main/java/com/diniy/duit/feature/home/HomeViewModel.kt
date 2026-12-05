@@ -301,8 +301,10 @@ class HomeViewModel(
             }.onSuccess {
                 previewModeController.setSamplePreviewEnabled(false)
                 onSuccess()
-            }.onFailure {
-                actionError.value = it.message ?: "Could not save wallet."
+            }.onFailure { err ->
+                val msg = err.message ?: "Could not save wallet."
+                actionError.value = msg
+                onValidationError(msg)
             }
         }
     }

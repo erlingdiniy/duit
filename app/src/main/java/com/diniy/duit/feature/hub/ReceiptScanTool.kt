@@ -56,7 +56,13 @@ internal fun LazyListScope.receiptScanTool() = item(key = "scan") {
     val wallets by c.walletRepository.observeActiveWallets().collectAsState(initial = emptyList())
     val categories by c.categoryRepository.observeCategories().collectAsState(initial = emptyList())
     var busy by remember { mutableStateOf(false) }
-    var source by remember { mutableStateOf<Pair<File?, Uri?>?>(null) } // camera file or gallery uri
+    var sourceFilePath by rememberSaveable { mutableStateOf<String?>(null) }
+    var sourceUriText by rememberSaveable { mutableStateOf<String?>(null) }
+    val source: Pair<File?, Uri?>? = when {
+        sourceFilePath != null -> File(sourceFilePath!!) to null
+        sourceUriText != null -> null to Uri.parse(sourceUriText!!)
+        else -> null
+    }
     var merchant by rememberSaveable { mutableStateOf("") }
     var amount by rememberSaveable { mutableStateOf("") }
     var date by rememberSaveable { mutableStateOf("") }
@@ -67,7 +73,7 @@ internal fun LazyListScope.receiptScanTool() = item(key = "scan") {
     var lowConfidence by rememberSaveable { mutableStateOf(false) }
     var message by rememberSaveable { mutableStateOf<String?>(null) }
     var scanSessionId by rememberSaveable { mutableStateOf(java.util.UUID.randomUUID().toString()) }
-    var cameraTarget by remember { mutableStateOf<Pair<File, Uri>?>(null) }
+    var cameraFilePath by rememberSaveable { mutableStateOf<String?>(null) }
 
     fun runOcr(file: File, keep: Pair<File?, Uri?>) {
         busy = true; message = null
@@ -87,15 +93,18 @@ internal fun LazyListScope.receiptScanTool() = item(key = "scan") {
                 lowConfidence = out.meanConfidence < 60 || r.confidence < 80
                 ocrInfo = "Read on this phone in ${out.millis} ms · OCR confidence ${out.meanConfidence}% · fields found ${r.confidence}%"
                 scanSessionId = java.util.UUID.randomUUID().toString()
-                source = keep
+                sourceFilePath = keep.first?.absolutePath
+                sourceUriText = keep.second?.toString()
             }.onFailure { message = it.message ?: "Couldn't read the receipt." }
             busy = false
         }
     }
 
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
-        val t = cameraTarget ?: return@rememberLauncherForActivityResult
-        if (ok) runOcr(t.first, t.first to null) else t.first.delete()
+        val path = cameraFilePath ?: return@rememberLauncherForActivityResult
+        cameraFilePath = null
+        val file = File(path)
+        if (ok) runOcr(file, file to null) else file.delete()
     }
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -104,7 +113,7 @@ internal fun LazyListScope.receiptScanTool() = item(key = "scan") {
             .onSuccess { runOcr(tmp, null to uri) }.onFailure { message = context.getString(com.diniy.duit.R.string.t_couldn_t_open_that_image_5872) }
     }
 
-    fun reset() { source = null; merchant = ""; amount = ""; date = ""; ocrInfo = null; ocrText = ""; categoryName = null; scanSessionId = java.util.UUID.randomUUID().toString() }
+    fun reset() { sourceFilePath = null; sourceUriText = null; merchant = ""; amount = ""; date = ""; ocrInfo = null; ocrText = ""; categoryName = null; scanSessionId = java.util.UUID.randomUUID().toString() }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (source == null) {
@@ -123,7 +132,7 @@ internal fun LazyListScope.receiptScanTool() = item(key = "scan") {
             Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_text_is_read_on_this_phone_with_tess))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_take_photo), enabled = !busy, modifier = Modifier.weight(1f), onClick = {
-                    runCatching { c.receiptFileStorage.createTempCameraTarget(context) }.onSuccess { cameraTarget = it; camera.launch(it.second) }
+                    runCatching { c.receiptFileStorage.createTempCameraTarget(context) }.onSuccess { cameraFilePath = it.first.absolutePath; camera.launch(it.second) }
                         .onFailure { message = context.getString(com.diniy.duit.R.string.t_camera_isn_t_available_7c0e) }
                 })
                 PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_choose_image), enabled = !busy, variant = PrismaticButtonVariant.Secondary, modifier = Modifier.weight(1f), onClick = { gallery.launch("image/*") })

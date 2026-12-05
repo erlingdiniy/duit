@@ -40,11 +40,13 @@ class OnboardingGateTest {
 
     @Test
     fun interruptedOnboarding_afterThemeChosen_resumes_butNeverWithData() {
-        // v11.1.0: a theme picked in onboarding is a stored preference; the "in progress" flag keeps the run resumable.
+        // v11.1.0+: theme, goals, or Stage 4 PIN picked during onboarding keep the run resumable when no data exists.
         assertTrue(OnboardingGate.isNewUser(false, 0, hasStoredPreferences = true, isAppLockEnabled = false))
-        // Data or App Lock still always win: never re-onboard a user who has records or a PIN.
+        assertTrue(OnboardingGate.isNewUser(false, 0, hasStoredPreferences = true, isAppLockEnabled = true))
+        // Any financial record means onboarding is not re-shown; legacy upgrades (flag == null) with prefs or PIN also stay existing.
         assertFalse(OnboardingGate.isNewUser(false, 3, hasStoredPreferences = true, isAppLockEnabled = false))
-        assertFalse(OnboardingGate.isNewUser(false, 0, hasStoredPreferences = true, isAppLockEnabled = true))
+        assertFalse(OnboardingGate.isNewUser(false, 1, hasStoredPreferences = true, isAppLockEnabled = true))
+        assertFalse(OnboardingGate.isNewUser(null, 0, hasStoredPreferences = true, isAppLockEnabled = true))
     }
 
     @Test

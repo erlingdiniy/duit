@@ -135,7 +135,10 @@ fun InsightsScreen(
     }
 
     androidx.activity.compose.BackHandler(
-        enabled = !showPersonality && !showLittleWins && (selectedTab != InsightsSectionTab.OVERVIEW || onBack != null)
+        enabled = com.diniy.duit.core.ui.state.LocalIsTabActive.current &&
+            !showPersonality &&
+            !showLittleWins &&
+            (selectedTab != InsightsSectionTab.OVERVIEW || onBack != null)
     ) {
         if (onBack != null) {
             onBack()

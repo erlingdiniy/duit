@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -25,6 +26,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
@@ -176,7 +179,7 @@ private fun DevCenterSection.toScreenKey(): DevActiveScreenKey = when (this) {
     DevCenterSection.SECURITY -> DevActiveScreenKey.SECURITY
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun DeveloperCenterShell(
     uiState: DevCenterUiState,
@@ -192,10 +195,15 @@ fun DeveloperCenterShell(
     val reducedMotion = rememberReducedMotionEnabled()
 
     var isMoreHubRoot by rememberSaveable { mutableStateOf(false) }
+    var lastObservedSection by rememberSaveable { mutableStateOf(uiState.activeSection) }
 
-    // Synchronize ViewModel-driven navigation (from tests, Quick Access shortcuts, or deep actions).
+    // Synchronize ViewModel-driven navigation (from tests, Quick Access shortcuts, or deep actions)
+    // without wiping the More root after process or configuration recreation.
     LaunchedEffect(uiState.activeSection) {
-        isMoreHubRoot = false
+        if (uiState.activeSection != lastObservedSection) {
+            lastObservedSection = uiState.activeSection
+            isMoreHubRoot = false
+        }
     }
 
     val isInMoreSubModule = !isMoreHubRoot && uiState.activeSection.isMoreSubModule()
@@ -348,6 +356,7 @@ fun DeveloperCenterShell(
                                 }
                                 .background(colors.appBackground)
                                 .statusBarsPadding()
+                                .imePadding()
                         ) {
                             // Top bar — clean single-line heading + live dot + refresh + lock
                             Row(
@@ -565,7 +574,7 @@ fun DeveloperCenterShell(
                             }
                         }
 
-                        if (!isExpanded) {
+                        if (!isExpanded && !WindowInsets.isImeVisible) {
                             DevCenterBottomBar(
                                 destinations = DevPrimaryDestination.entries,
                                 activeDestination = activeDestination,

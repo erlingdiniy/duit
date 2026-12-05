@@ -474,6 +474,7 @@ private fun BankCardDetailSheet(
     var entryKindName by rememberSaveable(card.id) { mutableStateOf(EntryKind.PURCHASE.name) }
     var selectedPayWalletIndex by rememberSaveable(card.id) { mutableIntStateOf(0) }
     var recordError by rememberSaveable(card.id) { mutableStateOf<String?>(null) }
+    var isRecording by rememberSaveable(card.id) { mutableStateOf(false) }
 
     SpatialGlassBottomSheetSurface(
         title = "${card.bank.ifBlank { card.name }} •••• ${card.last4}",
@@ -612,8 +613,11 @@ private fun BankCardDetailSheet(
                         PrismaticButton(
                             text = stringResource(R.string.t_save),
                             variant = PrismaticButtonVariant.Primary,
+                            enabled = !isRecording,
+                            isLoading = isRecording,
                             modifier = Modifier.fillMaxWidth(),
                             onClick = {
+                                if (isRecording) return@PrismaticButton
                                 val sen = MyrFormatter.parseToSen(entryAmount)
                                 if (sen == null || sen <= 0L) {
                                     recordError = "Enter a valid amount."
@@ -622,25 +626,31 @@ private fun BankCardDetailSheet(
                                 val payWallet = if (k == EntryKind.REPAYMENT) {
                                     wallets.getOrElse(selectedPayWalletIndex) { wallets.firstOrNull() }?.id
                                 } else null
+                                isRecording = true
+                                recordError = null
                                 scope.launch {
-                                    runCatching {
-                                        container.cardRepository.record(
-                                            cardId = card.id,
-                                            kind = k,
-                                            amount = sen,
-                                            merchant = entryMerchant,
-                                            category = "",
-                                            epochDay = today.toEpochDay(),
-                                            occurredAtEpochMs = LocalDateTime.now().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(),
-                                            payFromWalletId = payWallet
-                                        )
-                                    }.onSuccess {
-                                        entryAmount = ""
-                                        entryMerchant = ""
-                                        recordError = null
-                                        showRecorder = false
-                                    }.onFailure { err ->
-                                        recordError = err.message
+                                    try {
+                                        runCatching {
+                                            container.cardRepository.record(
+                                                cardId = card.id,
+                                                kind = k,
+                                                amount = sen,
+                                                merchant = entryMerchant,
+                                                category = "",
+                                                epochDay = today.toEpochDay(),
+                                                occurredAtEpochMs = LocalDateTime.now().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(),
+                                                payFromWalletId = payWallet
+                                            )
+                                        }.onSuccess {
+                                            entryAmount = ""
+                                            entryMerchant = ""
+                                            recordError = null
+                                            showRecorder = false
+                                        }.onFailure { err ->
+                                            recordError = err.message
+                                        }
+                                    } finally {
+                                        isRecording = false
                                     }
                                 }
                             }
@@ -729,11 +739,12 @@ fun BankCardEditorSheet(
     }
     var statementDay by rememberSaveable(existing?.id) { mutableStateOf(existing?.statementDay?.toString() ?: "") }
     var saveError by rememberSaveable(existing?.id) { mutableStateOf<String?>(null) }
+    var isSaving by rememberSaveable(existing?.id) { mutableStateOf(false) }
 
     SpatialGlassBottomSheetSurface(
         title = if (existing == null) stringResource(R.string.hb_new_card_cf9c) else stringResource(R.string.hb_edit_card_2077),
         subtitle = stringResource(R.string.card_local_only_hint),
-        onDismissRequest = onDismiss
+        onDismissRequest = { if (!isSaving) onDismiss() }
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -892,75 +903,108 @@ fun BankCardEditorSheet(
                 PrismaticButton(
                     text = stringResource(R.string.common_cancel),
                     variant = PrismaticButtonVariant.Ghost,
+                    enabled = !isSaving,
                     modifier = Modifier.weight(1f),
                     onClick = onDismiss
                 )
                 PrismaticButton(
                     text = stringResource(R.string.t_save),
                     variant = PrismaticButtonVariant.Primary,
+                    enabled = !isSaving,
+                    isLoading = isSaving,
                     modifier = Modifier.weight(1f),
                     onClick = {
-                        scope.launch {
-                            runCatching {
-                                val resolvedWalletId: Long? = if (kind == CardKind.CREDIT) {
-                                    null
-                                } else if (createNewLinkedWallet || wallets.isEmpty()) {
-                                    val wName = newWalletName.trim().ifBlank { bank.trim().ifBlank { name.trim() } }.ifBlank { "Bank Account" }
-                                    val openingSen = if (newWalletOpeningBalance.isBlank()) {
-                                        0L
-                                    } else {
-                                        MyrFormatter.parseToSen(newWalletOpeningBalance)
-                                            ?: throw IllegalArgumentException("Enter a valid opening balance.")
-                                    }
-                                    val now = System.currentTimeMillis()
-                                    val wType = if (kind == CardKind.PREPAID) WalletType.EWALLET else WalletType.BANK
-                                    container.walletRepository.upsertWallet(
-                                        Wallet(
-                                            id = 0L,
-                                            name = wName,
-                                            type = wType,
-                                            balanceSen = openingSen,
-                                            isExcludedFromSafeToSpend = false,
-                                            accentToken = if (wType == WalletType.EWALLET) PrismaticAccentToken.LAVENDER else PrismaticAccentToken.AQUA,
-                                            createdAtEpochMs = now,
-                                            updatedAtEpochMs = now,
-                                            isIncludedInTotalBalance = true,
-                                            isArchived = false
-                                        )
-                                    )
-                                } else {
-                                    wallets.getOrNull(walletIndex)?.id
-                                }
-                                val candidate = CardEntity(
-                                    id = existing?.id ?: 0L,
-                                    name = name.trim(),
-                                    kind = kind,
-                                    bank = bank.trim(),
-                                    network = network,
-                                    last4 = last4,
-                                    expiryMonth = existing?.expiryMonth,
-                                    expiryYear = existing?.expiryYear,
-                                    colorArgb = colorArgb,
-                                    walletId = resolvedWalletId,
-                                    linkedDebtId = existing?.linkedDebtId,
-                                    creditLimitSen = if (kind == CardKind.CREDIT) MyrFormatter.parseToSen(creditLimit) else null,
-                                    statementDay = if (kind == CardKind.CREDIT) statementDay.toIntOrNull() else null,
-                                    dueDays = if (kind == CardKind.CREDIT) existing?.dueDays ?: 20 else null,
-                                    minPaymentBps = existing?.minPaymentBps ?: 500,
-                                    minPaymentFloorSen = existing?.minPaymentFloorSen ?: 5_000L,
-                                    monthlyLimitSen = existing?.monthlyLimitSen,
-                                    cashbackBps = existing?.cashbackBps ?: 0,
-                                    isArchived = existing?.isArchived ?: false,
-                                    createdAtEpochMs = existing?.createdAtEpochMs ?: 0L,
-                                    appearanceJson = existing?.appearanceJson
-                                )
-                                container.cardRepository.saveCard(candidate)
+                        if (isSaving) return@PrismaticButton
+                        val trimmedName = name.trim()
+                        if (trimmedName.isEmpty() || trimmedName.length > 40) {
+                            saveError = "Name must be 1-40 characters"
+                            return@PrismaticButton
+                        }
+                        if (!CardLedger.isValidLast4(last4)) {
+                            saveError = "Enter exactly the last 4 digits"
+                            return@PrismaticButton
+                        }
+                        val parsedStatementDay = if (kind == CardKind.CREDIT && statementDay.isNotBlank()) {
+                            val d = statementDay.toIntOrNull()
+                            if (d == null || d !in 1..28) {
+                                saveError = "Statement day must be 1-28"
+                                return@PrismaticButton
                             }
-                                .onSuccess { id ->
-                                    onSaved(id)
-                                    onDismiss()
+                            d
+                        } else null
+                        isSaving = true
+                        saveError = null
+                        scope.launch {
+                            var createdWalletId: Long? = null
+                            try {
+                                runCatching {
+                                    val resolvedWalletId: Long? = if (kind == CardKind.CREDIT) {
+                                        null
+                                    } else if (createNewLinkedWallet || wallets.isEmpty()) {
+                                        val wName = newWalletName.trim().ifBlank { bank.trim().ifBlank { trimmedName } }.ifBlank { "Bank Account" }
+                                        val openingSen = if (newWalletOpeningBalance.isBlank()) {
+                                            0L
+                                        } else {
+                                            MyrFormatter.parseToSen(newWalletOpeningBalance)
+                                                ?: throw IllegalArgumentException("Enter a valid opening balance.")
+                                        }
+                                        val now = System.currentTimeMillis()
+                                        val wType = if (kind == CardKind.PREPAID) WalletType.EWALLET else WalletType.BANK
+                                        container.walletRepository.upsertWallet(
+                                            Wallet(
+                                                id = 0L,
+                                                name = wName,
+                                                type = wType,
+                                                balanceSen = openingSen,
+                                                isExcludedFromSafeToSpend = false,
+                                                accentToken = if (wType == WalletType.EWALLET) PrismaticAccentToken.LAVENDER else PrismaticAccentToken.AQUA,
+                                                createdAtEpochMs = now,
+                                                updatedAtEpochMs = now,
+                                                isIncludedInTotalBalance = true,
+                                                isArchived = false
+                                            )
+                                        ).also { createdWalletId = it }
+                                    } else {
+                                        wallets.getOrNull(walletIndex)?.id
+                                    }
+                                    val candidate = CardEntity(
+                                        id = existing?.id ?: 0L,
+                                        name = trimmedName,
+                                        kind = kind,
+                                        bank = bank.trim(),
+                                        network = network,
+                                        last4 = last4,
+                                        expiryMonth = existing?.expiryMonth,
+                                        expiryYear = existing?.expiryYear,
+                                        colorArgb = colorArgb,
+                                        walletId = resolvedWalletId,
+                                        linkedDebtId = existing?.linkedDebtId,
+                                        creditLimitSen = if (kind == CardKind.CREDIT) MyrFormatter.parseToSen(creditLimit) else null,
+                                        statementDay = parsedStatementDay,
+                                        dueDays = if (kind == CardKind.CREDIT) existing?.dueDays ?: 20 else null,
+                                        minPaymentBps = existing?.minPaymentBps ?: 500,
+                                        minPaymentFloorSen = existing?.minPaymentFloorSen ?: 5_000L,
+                                        monthlyLimitSen = existing?.monthlyLimitSen,
+                                        cashbackBps = existing?.cashbackBps ?: 0,
+                                        isArchived = existing?.isArchived ?: false,
+                                        createdAtEpochMs = existing?.createdAtEpochMs ?: 0L,
+                                        appearanceJson = existing?.appearanceJson
+                                    )
+                                    container.cardRepository.saveCard(candidate)
                                 }
-                                .onFailure { err -> saveError = err.message }
+                                    .onSuccess { id ->
+                                        onSaved(id)
+                                        onDismiss()
+                                    }
+                                    .onFailure { err ->
+                                        createdWalletId?.let { orphanId ->
+                                            runCatching { container.walletRepository.deleteWalletSafely(orphanId) }
+                                        }
+                                        saveError = err.message
+                                    }
+                            } finally {
+                                isSaving = false
+                            }
                         }
                     }
                 )

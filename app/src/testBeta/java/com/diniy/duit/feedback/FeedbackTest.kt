@@ -140,4 +140,21 @@ class FeedbackTest {
         assertFalse(isAllowedMissionFeedbackHost(URI("https://evil.example/v1/public/feedback"), worker))
         assertFalse(isAllowedMissionFeedbackHost(URI("https://user@duit-mission-control.erling.workers.dev/v1/public/feedback"), worker))
     }
+
+    @Test
+    fun reset_returnsSentOrErrorBackToEditing_withoutInterruptingSending() = runTest {
+        val gate = CompletableDeferred<FeedbackResult>()
+        val sender = object : FeedbackSender {
+            override suspend fun send(category: FeedbackCategory, message: String, email: String) = gate.await()
+        }
+        val model = FeedbackModel(ApplicationProvider.getApplicationContext(), sender)
+        model.submit(FeedbackCategory.GENERAL, "[TEST] reset lifecycle check", "")
+        assertEquals(FeedbackUiState.Sending, model.state.value)
+        model.reset()
+        assertEquals(FeedbackUiState.Sending, model.state.value)
+        gate.complete(FeedbackResult.Sent)
+        assertEquals(FeedbackUiState.Sent, model.state.value)
+        model.reset()
+        assertEquals(FeedbackUiState.Editing, model.state.value)
+    }
 }

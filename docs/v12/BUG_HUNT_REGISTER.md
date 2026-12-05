@@ -111,20 +111,20 @@ Status legend: `AUDIT_OPEN` (audited, fixes queued), `STATIC_OK` (code audited c
 
 | ID | Severity | Area | Location(s) | Summary | Status |
 |---|---|---|---|---|---|
-| BH-022 | P1 | Keep-Alive `BackHandler` | `DuitNavHost.kt`, `PlanningScreen.kt`, `InsightsScreen.kt`, `SettingsPageScaffold` | Off-tab keep-alive destinations keep `BackHandler` enabled after first visit, stealing hardware Back across Home/Explore | OPEN |
-| BH-023 | P1 | Recreated Settings Nav | `DuitNavHost.kt` | Calls `navigateToRoute` on an uncomposed `NavHost` after process/activity recreation when `showSettingsHub == true` | OPEN |
-| BH-024 | P2 | Dead Callbacks | `WalletsAndCardsScreen.kt`, `SettingsHubScreen.kt`, `DevEnrollmentScreen.kt` | Unwired or no-op click/action callbacks | OPEN |
-| BH-025 | P1 | Deep Links & Overlays | `DuitNavHost.kt` | Deep links blocked or hidden behind active `showCalendar` / `showReceiptVault` overlays | OPEN |
-| BH-026 | P1 | Onboarding PIN Ordering | `OnboardingGate.kt` | Enabling PIN mid-onboarding prematurely bypasses the remaining Setup step | OPEN |
-| BH-027 | P1 | Onboarding Goals & Skip Race | `DuitNavHost.kt` | `onboardingGoals` lost across recreation; Skip/Back click race can duplicate/misroute transitions | OPEN |
-| BH-028 | P2 | Help & Onboarding Polish | `HelpFeedbackScreen.kt`, `FirstTimeSetupScreen.kt`, `CandyDialog.kt`, `DuitNavHost.kt` | `HelpFeedbackScreen` stuck in `SentContent` & missing `navigationBarsPadding()`; `CandyDialog` ignores `dismissible = false` on Back; Home Backup CTA Back route; `FirstTimeSetupScreen` error placement | OPEN |
-| BH-029 | P1 | Form Double-Tap & State Key | `BankCardEditorSheet`, `BankCardDetailSheet`, `AddWalletSheet`, `SmartCardsTool` (`CardForm`), secondary sheets | Unkeyed `rememberSaveable` in `CardForm` leaks edits between cards; missing `isSaving` guards allow duplicate submits / orphan wallets | OPEN |
-| BH-030 | P2 | Sample Card & Wallets | `WalletsAndCardsScreen.kt` | Sample Preview card leaks outside intended preview/empty state | OPEN |
-| BH-031 | P2 | Missing BackHandlers | `SharedFinanceTool`, `DevEnrollmentScreen` | Hardware Back exits abruptly or misbehaves inside multi-step flows | OPEN |
-| BH-032 | P2 | Developer Center Shell | `DeveloperCenterShell` | `isMoreHubRoot` reset behavior & missing `imePadding()` on forms | OPEN |
-| BH-033 | P2 | AutoBackup Dirty Edits | `AutoBackupTool` | Navigating back or closing silently discards unsaved config edits | OPEN |
-| BH-034 | P2 | Camera Path Persistence | `ReceiptScanTool`, `SharedFinanceTool` | Camera capture URI/path is not stored in `rememberSaveable`, breaking on activity recreation | OPEN |
-| BH-035 | P2 | Permissions Refresh | `AppPermissionsScreen.kt` | `listenerEnabled` does not refresh automatically on lifecycle resume after visiting Android Settings | OPEN |
+| BH-022 | P1 | Keep-Alive `BackHandler` | `DuitNavHost.kt`, `PlanningScreen.kt`, `InsightsScreen.kt`, `SettingsHubScreen.kt` | Off-tab keep-alive destinations kept `BackHandler` enabled after first visit (`LocalIsTabActive` gates them now) | FIXED_UNIT |
+| BH-023 | P1 | Recreated Settings Nav | `DuitNavHost.kt` | Queues `pendingPostSettingsRoute` until `NavHost` re-composes instead of calling `navigateToRoute` while uncomposed | FIXED_UNIT |
+| BH-024 | P2 | Dead Callbacks | `WalletsAndCardsScreen.kt`, `SettingsHubScreen.kt`, `DevEnrollmentScreen.kt` | Wired `onExitPreview`, `viewModel::clearFeedback`, and `onDismissError = viewModel::clearBanners` | FIXED_UNIT |
+| BH-025 | P1 | Deep Links & Overlays | `DuitNavHost.kt` | Resets `showCalendar` / `showReceiptVault` alongside other overlays on deep link | FIXED_UNIT |
+| BH-026 | P1 | Onboarding PIN Ordering | `OnboardingGate.kt`, `OnboardingGateTest.kt` | Resumes interrupted onboarding when `completedFlag == false && financialRecordCount == 0` even after Stage 4 PIN setup | FIXED_UNIT |
+| BH-027 | P1 | Onboarding Goals & Skip Race | `DuitNavHost.kt`, `FirstTimeSetupScreen.kt` | Saved `onboardingGoals`/`qaGoals` via `listSaver`; shared `setupSaving` guard across Complete/Skip/Back | FIXED_UNIT |
+| BH-028 | P2 | Help & Onboarding Polish | `HelpFeedbackScreen.kt`, `FirstTimeSetupScreen.kt`, `CandyDialog.kt`, `OnboardingScreen.kt`, `DuitNavHost.kt` | Added `FeedbackModel.reset()` + `navigationBarsPadding()`; `CandyDialog` respects `dismissible` on Back; `settingsHubDirectReturn` for Home Backup CTA; `FirstTimeSetupScreen` error above CTA + `minHeight` pills | FIXED_UNIT |
+| BH-029 | P1 | Form Double-Tap & State Key | `BankCardCarousel.kt`, `AddWalletSheet.kt`, `EditWalletSheet.kt`, `HomeViewModel.kt`, `SmartCardsTool.kt` | Keyed `CardForm` on `editing`/`existing?.id`; added `isSaving`/`isRecording` guards + pre-validation & orphan wallet rollback | FIXED_UNIT |
+| BH-030 | P2 | Sample Card & Wallets | `WalletsAndCardsScreen.kt` | Suppresses real Room card/entry data when `uiState.isSamplePreview` is active and wires `onExitPreview` | FIXED_UNIT |
+| BH-031 | P2 | Missing BackHandlers | `SharedFinanceTool.kt`, `DevEnrollmentScreen.kt` | Added `BackHandler` inside `SharedFinanceTool` open space/mode and `DevEnrollmentScreen` | FIXED_UNIT |
+| BH-032 | P2 | Developer Center Shell | `DeveloperCenterShell.kt`, `DevEnrollmentScreen.kt` | Fixed `isMoreHubRoot` reset using `lastObservedSection` and added `imePadding()` / IME bottom-bar hiding | FIXED_UNIT |
+| BH-033 | P2 | AutoBackup Dirty Edits | `AutoBackup.kt`, `AutoBackupTool.kt` | Added `AutoBackup.updateSchedule` + inline `"Save schedule"` CTA when schedule values differ while enabled | FIXED_UNIT |
+| BH-034 | P2 | Camera Path Persistence | `ReceiptScanTool.kt`, `SharedFinanceTool.kt` | Stored camera/source paths via `rememberSaveable` across activity recreation | FIXED_UNIT |
+| BH-035 | P2 | Permissions Refresh | `AppPermissionsScreen.kt` | Added `resumeRefreshTick` driven by `ObservePermissionRefreshOnResume` to re-read notification listener access | FIXED_UNIT |
 
 ### CP47 — Visual Contrast, Theme Integrity, Motion, Accessibility & Localization
 

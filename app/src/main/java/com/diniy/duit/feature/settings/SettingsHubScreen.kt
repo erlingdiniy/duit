@@ -179,7 +179,8 @@ fun SettingsHubContainerScreen(
             onSetCommissionFeature = viewModel::setCommissionFeatureEnabled,
             onSetUsageAnalytics = viewModel::setUsageAnalyticsEnabled,
             onPreviewFullOnboarding = onPreviewFullOnboarding,
-            onOpenDeveloperCenter = onOpenDeveloperCenter
+            onOpenDeveloperCenter = onOpenDeveloperCenter,
+            onClearFeedback = viewModel::clearFeedback
         )
         SettingsHubRoute.APPEARANCE -> AppearanceSettingsScreen(
             uiState = uiState,
@@ -321,7 +322,8 @@ private fun SettingsHubOverviewScreen(
     onSetCommissionFeature: (Boolean) -> Unit = {},
     onSetUsageAnalytics: (Boolean) -> Unit = {},
     onPreviewFullOnboarding: (() -> Unit)? = null,
-    onOpenDeveloperCenter: () -> Unit = {}
+    onOpenDeveloperCenter: () -> Unit = {},
+    onClearFeedback: () -> Unit = {}
 ) {
     val colors = com.diniy.duit.core.ui.theme.SpatialTheme.colors
     val typography = com.diniy.duit.core.ui.theme.SpatialTheme.typography
@@ -345,7 +347,7 @@ private fun SettingsHubOverviewScreen(
         onBack = onBack,
         statusMessage = uiState.statusMessage,
         errorMessage = uiState.errorMessage,
-        onClearFeedback = {}
+        onClearFeedback = onClearFeedback
     ) {
         if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) {
             // 7 canonical Settings groups; Explore tools live in the Explore tab.
@@ -1584,7 +1586,7 @@ internal fun SettingsPageScaffold(
 ) {
     val glass = LocalPrismaticGlass.current
     if (onBack != null) {
-        BackHandler(onBack = onBack)
+        BackHandler(enabled = com.diniy.duit.core.ui.state.LocalIsTabActive.current, onBack = onBack)
     }
 
     val listContent: @Composable () -> Unit = {

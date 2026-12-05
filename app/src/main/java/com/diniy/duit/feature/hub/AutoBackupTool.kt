@@ -76,6 +76,20 @@ internal fun LazyListScope.autoBackupTool() = item(key = "autobackup") {
                     runCatching { AutoBackup.enable(context, pw.toCharArray(), every, keep.toIntOrNull() ?: 10) }.onSuccess { pw = ""; pw2 = ""; message = context.getString(com.diniy.duit.R.string.t_automatic_backup_is_on_4813); tick++ }.onFailure { message = it.message }
                 })
             } else {
+                val parsedKeep = (keep.toIntOrNull() ?: s.keep).coerceIn(1, 60)
+                if (every != s.everyDays || parsedKeep != s.keep) {
+                    PrismaticButton(
+                        text = "Save schedule",
+                        enabled = !busy,
+                        variant = PrismaticButtonVariant.Secondary,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = {
+                            AutoBackup.updateSchedule(context, every, parsedKeep)
+                            tick++
+                            message = "Schedule updated."
+                        }
+                    )
+                }
                 PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_back_up_now), enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
                     busy = true
                     scope.launch { runCatching { AutoBackup.runNow(context) }.onSuccess { message = context.getString(com.diniy.duit.R.string.f_saved_x_52af, it) }.onFailure { message = it.message }; busy = false; tick++ }

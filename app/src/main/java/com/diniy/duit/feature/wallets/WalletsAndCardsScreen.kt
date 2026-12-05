@@ -97,6 +97,7 @@ fun WalletsAndCardsScreen(
     onOpenWealth: () -> Unit,
     onSetDefaultCard: (Long?) -> Unit = {},
     onReorderCards: (List<Long>) -> Unit = {},
+    onExitPreview: () -> Unit = {},
     cardCarouselContent: (@Composable (List<CardEntity>, List<CardEntryEntity>) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
@@ -108,9 +109,11 @@ fun WalletsAndCardsScreen(
     val cards by container.cardRepository.dao.observeCards().collectAsState(initial = emptyList())
     val cardEntries by container.cardRepository.dao.observeEntries().collectAsState(initial = emptyList())
     val activeCards = remember(cards) { cards.filter { !it.isArchived } }
-    val creditCards = remember(activeCards) { activeCards.filter { it.kind == CardKind.CREDIT } }
-    val creditOwedSen = remember(creditCards, cardEntries) {
-        creditCards.sumOf { card -> CardLedger.outstandingSen(cardEntries.filter { it.cardId == card.id }) }
+    val visibleCards = if (uiState.isSamplePreview) emptyList() else activeCards
+    val visibleCardEntries = if (uiState.isSamplePreview) emptyList() else cardEntries
+    val creditCards = remember(visibleCards) { visibleCards.filter { it.kind == CardKind.CREDIT } }
+    val creditOwedSen = remember(creditCards, visibleCardEntries) {
+        creditCards.sumOf { card -> CardLedger.outstandingSen(visibleCardEntries.filter { it.cardId == card.id }) }
     }
 
     var showAddWalletSheet by rememberSaveable { mutableStateOf(false) }
@@ -173,7 +176,7 @@ fun WalletsAndCardsScreen(
 
         if (uiState.isSamplePreview) {
             item(key = "wallets_preview_banner", contentType = "banner") {
-                SamplePreviewBanner(onExitPreview = {})
+                SamplePreviewBanner(onExitPreview = onExitPreview)
             }
         }
 
@@ -218,11 +221,11 @@ fun WalletsAndCardsScreen(
                     onActionClick = onOpenCardsManager
                 ) {
                     if (cardCarouselContent != null) {
-                        cardCarouselContent(activeCards, cardEntries)
+                        cardCarouselContent(visibleCards, visibleCardEntries)
                     } else {
                         com.diniy.duit.feature.cards.BankCardCarouselSection(
-                            cards = activeCards,
-                            entries = cardEntries,
+                            cards = visibleCards,
+                            entries = visibleCardEntries,
                             wallets = uiState.wallets,
                             defaultCardId = uiState.appSettings.defaultCardId,
                             cardOrderIds = uiState.appSettings.cardOrderIds,

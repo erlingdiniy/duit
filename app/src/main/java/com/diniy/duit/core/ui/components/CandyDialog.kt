@@ -35,7 +35,7 @@ fun CandyDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
-            dismissOnBackPress = true,
+            dismissOnBackPress = dismissible,
             dismissOnClickOutside = dismissible
         )
     ) {

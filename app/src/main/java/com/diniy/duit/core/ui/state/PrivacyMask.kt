@@ -16,6 +16,9 @@ data class PrivacySettings(
 
 val LocalPrivacySettings = compositionLocalOf { PrivacySettings() }
 
+/** Indicates whether a keep-alive tab is currently the foreground visible tab without overlays covering it. */
+val LocalIsTabActive = compositionLocalOf { true }
+
 object PrivacyMask {
     const val MASKED_MYR = "RM •••••"
     const val ACCESSIBLE_HIDDEN_AMOUNT = "Amount hidden for privacy"

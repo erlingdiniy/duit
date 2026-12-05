@@ -54,6 +54,15 @@ object AutoBackup {
         schedule(c)
     }
 
+    /** Updates schedule frequency and retention count while automatic backup is already enabled. */
+    fun updateSchedule(c: Context, everyDays: Int, keep: Int) {
+        prefs(c).edit()
+            .putInt("every", everyDays.coerceIn(1, 30))
+            .putInt("keep", keep.coerceIn(1, 60))
+            .apply()
+        schedule(c)
+    }
+
     fun disable(c: Context) {
         prefs(c).edit().remove("pw").putBoolean("enabled", false).apply()
         WorkManager.getInstance(c).cancelUniqueWork(WORK)

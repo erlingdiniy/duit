@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -47,8 +48,10 @@ fun DevEnrollmentScreen(
     onEnroll: (backendUrl: String, code: String, label: String) -> Unit,
     onUseManualMode: (() -> Unit)?,
     onBack: () -> Unit,
-    onLockNow: () -> Unit
+    onLockNow: () -> Unit,
+    onDismissError: () -> Unit = {}
 ) {
+    androidx.activity.compose.BackHandler(onBack = onBack)
     val colors = SpatialTheme.colors
     val typography = SpatialTheme.typography
     val initialBackend = uiState.vault.backendUrlOverride.ifBlank { BuildConfig.DEV_BACKEND_URL }
@@ -85,6 +88,7 @@ fun DevEnrollmentScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .safeDrawingPadding()
+                .imePadding()
         ) {
             Row(
                 modifier = Modifier
@@ -184,7 +188,7 @@ fun DevEnrollmentScreen(
                         DevStatusBanner(
                             message = err,
                             isSuccess = false,
-                            onDismiss = {}
+                            onDismiss = onDismissError
                         )
                     }
 

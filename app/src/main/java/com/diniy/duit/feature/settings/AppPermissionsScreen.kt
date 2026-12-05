@@ -88,11 +88,18 @@ fun AppPermissionsScreen(
     val haptic = rememberDuitHaptic()
     val screenPadding = rememberSpatialScreenPadding(hasFloatingBottomBar = false)
 
+    var resumeRefreshTick by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
     val permissionRequester = rememberNotificationPermissionRequester(
         hasOsPermission = hasOsNotificationPermission,
-        onPermissionUpdated = onPermissionUpdated
+        onPermissionUpdated = {
+            resumeRefreshTick++
+            onPermissionUpdated()
+        }
     )
-    ObservePermissionRefreshOnResume(onResumeAfterPause = onPermissionUpdated)
+    ObservePermissionRefreshOnResume(onResumeAfterPause = {
+        resumeRefreshTick++
+        onPermissionUpdated()
+    })
 
     BackHandler(onBack = onBack)
 
@@ -322,7 +329,9 @@ fun AppPermissionsScreen(
 
             // 6. Smart Automation (Optional Notification Listener)
             item(key = "permission_automation") {
-                val flat = android.provider.Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners").orEmpty()
+                val flat = androidx.compose.runtime.remember(resumeRefreshTick) {
+                    android.provider.Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners").orEmpty()
+                }
                 val me = android.content.ComponentName(context, com.diniy.duit.notifications.DuitNotificationListener::class.java)
                 val listenerEnabled = flat.split(":").any { android.content.ComponentName.unflattenFromString(it) == me }
                 PermissionItemCard(

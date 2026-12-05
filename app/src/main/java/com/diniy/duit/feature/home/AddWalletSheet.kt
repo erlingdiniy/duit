@@ -55,13 +55,14 @@ fun AddWalletSheet(
     var excludeFromSafe by rememberSaveable { mutableStateOf(false) }
     var includeInTotal by rememberSaveable { mutableStateOf(true) }
     var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
+    var isSaving by rememberSaveable { mutableStateOf(false) }
 
     val effectiveExcludedFromSafe = excludeFromSafe || selectedType == WalletType.SAVINGS || !includeInTotal
 
     PrismaticModalBottomSheet(
         title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_wallet),
         subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_track_balances_in_malaysian_ringgit_),
-        onDismissRequest = onDismiss
+        onDismissRequest = { if (!isSaving) onDismiss() }
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             PrismaticTextField(
@@ -190,12 +191,17 @@ fun AddWalletSheet(
                 PrismaticButton(
                     text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel),
                     onClick = onDismiss,
+                    enabled = !isSaving,
                     variant = PrismaticButtonVariant.Secondary,
                     modifier = Modifier.weight(1f)
                 )
                 PrismaticButton(
                     text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_save_wallet),
+                    enabled = !isSaving,
+                    isLoading = isSaving,
                     onClick = {
+                        if (isSaving) return@PrismaticButton
+                        isSaving = true
                         val accent = when (selectedType) {
                             WalletType.BANK -> PrismaticAccentToken.AQUA
                             WalletType.EWALLET -> PrismaticAccentToken.LAVENDER
@@ -209,7 +215,10 @@ fun AddWalletSheet(
                             effectiveExcludedFromSafe,
                             includeInTotal,
                             accent
-                        ) { err -> errorMessage = err }
+                        ) { err ->
+                            isSaving = false
+                            errorMessage = err
+                        }
                     },
                     variant = PrismaticButtonVariant.Primary,
                     modifier = Modifier.weight(1f)

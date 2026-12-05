@@ -82,6 +82,7 @@ internal fun LazyListScope.smartCardsTool() = item(key = "cards") {
     var editing by rememberSaveable { mutableStateOf<Long?>(null) } // -1 = new
     var openCard by rememberSaveable { mutableStateOf<Long?>(null) }
     var customizingCardId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var savingCard by androidx.compose.runtime.remember { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     val today = LocalDate.now()
     val monthStart = today.withDayOfMonth(1)
@@ -114,9 +115,29 @@ internal fun LazyListScope.smartCardsTool() = item(key = "cards") {
         if (reminders.isNotEmpty()) ResultCard(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_reminders_ae8c), emptyList(), note = reminders.joinToString("\n") { "• $it" })
 
         if (editing != null) {
-            CardForm(cards.firstOrNull { it.id == editing }, wallets.map { it.id to it.name }, debts.filter { !it.isArchived && it.direction == DebtDirection.I_OWE }.map { it.id to it.title.ifBlank { it.counterpartyName } },
-                onSave = { card -> scope.launch { runCatching { repo.saveCard(card) }.onSuccess { editing = null; error = null }.onFailure { error = it.message } } },
-                onCancel = { editing = null }, error = error)
+            androidx.compose.runtime.key(editing) {
+                CardForm(
+                    cards.firstOrNull { it.id == editing },
+                    wallets.map { it.id to it.name },
+                    debts.filter { !it.isArchived && it.direction == DebtDirection.I_OWE }.map { it.id to it.title.ifBlank { it.counterpartyName } },
+                    isSaving = savingCard,
+                    onSave = { card ->
+                        if (savingCard) return@CardForm
+                        savingCard = true
+                        scope.launch {
+                            try {
+                                runCatching { repo.saveCard(card) }
+                                    .onSuccess { editing = null; error = null }
+                                    .onFailure { error = it.message }
+                            } finally {
+                                savingCard = false
+                            }
+                        }
+                    },
+                    onCancel = { if (!savingCard) { editing = null; error = null } },
+                    error = error
+                )
+            }
         } else {
             PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_card), modifier = Modifier.fillMaxWidth(), onClick = { editing = -1L; error = null })
         }
@@ -226,22 +247,22 @@ internal fun LazyListScope.smartCardsTool() = item(key = "cards") {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun CardForm(existing: CardEntity?, wallets: List<Pair<Long, String>>, debts: List<Pair<Long, String>>, onSave: (CardEntity) -> Unit, onCancel: () -> Unit, error: String?) {
-    var name by rememberSaveable { mutableStateOf(existing?.name ?: "") }
-    var kind by rememberSaveable { mutableStateOf(existing?.kind ?: CardKind.CREDIT) }
-    var bank by rememberSaveable { mutableStateOf(existing?.bank ?: "") }
-    var network by rememberSaveable { mutableStateOf(existing?.network ?: "VISA") }
-    var last4 by rememberSaveable { mutableStateOf(existing?.last4 ?: "") }
-    var expiry by rememberSaveable { mutableStateOf(existing?.let { e -> if (e.expiryMonth != null && e.expiryYear != null) "%02d/%02d".format(e.expiryMonth, e.expiryYear % 100) else "" } ?: "") }
-    var color by rememberSaveable { mutableStateOf(existing?.colorArgb ?: CardColors.first()) }
-    var walletIndex by rememberSaveable { mutableStateOf(wallets.indexOfFirst { it.first == existing?.walletId }) }
-    var debtIndex by rememberSaveable { mutableStateOf(debts.indexOfFirst { it.first == existing?.linkedDebtId }) }
-    var limit by rememberSaveable { mutableStateOf(existing?.creditLimitSen?.let { MyrFormatter.formatInputValue(it) } ?: "") }
-    var stmtDay by rememberSaveable { mutableStateOf(existing?.statementDay?.toString() ?: "") }
-    var dueDays by rememberSaveable { mutableStateOf((existing?.dueDays ?: 20).toString()) }
-    var minPct by rememberSaveable { mutableStateOf(pct(existing?.minPaymentBps ?: 500).removeSuffix("%")) }
-    var monthly by rememberSaveable { mutableStateOf(existing?.monthlyLimitSen?.let { MyrFormatter.formatInputValue(it) } ?: "") }
-    var cashback by rememberSaveable { mutableStateOf(pct(existing?.cashbackBps ?: 0).removeSuffix("%")) }
+private fun CardForm(existing: CardEntity?, wallets: List<Pair<Long, String>>, debts: List<Pair<Long, String>>, isSaving: Boolean, onSave: (CardEntity) -> Unit, onCancel: () -> Unit, error: String?) {
+    var name by rememberSaveable(existing?.id) { mutableStateOf(existing?.name ?: "") }
+    var kind by rememberSaveable(existing?.id) { mutableStateOf(existing?.kind ?: CardKind.CREDIT) }
+    var bank by rememberSaveable(existing?.id) { mutableStateOf(existing?.bank ?: "") }
+    var network by rememberSaveable(existing?.id) { mutableStateOf(existing?.network ?: "VISA") }
+    var last4 by rememberSaveable(existing?.id) { mutableStateOf(existing?.last4 ?: "") }
+    var expiry by rememberSaveable(existing?.id) { mutableStateOf(existing?.let { e -> if (e.expiryMonth != null && e.expiryYear != null) "%02d/%02d".format(e.expiryMonth, e.expiryYear % 100) else "" } ?: "") }
+    var color by rememberSaveable(existing?.id) { mutableStateOf(existing?.colorArgb ?: CardColors.first()) }
+    var walletIndex by rememberSaveable(existing?.id) { mutableStateOf(wallets.indexOfFirst { it.first == existing?.walletId }) }
+    var debtIndex by rememberSaveable(existing?.id) { mutableStateOf(debts.indexOfFirst { it.first == existing?.linkedDebtId }) }
+    var limit by rememberSaveable(existing?.id) { mutableStateOf(existing?.creditLimitSen?.let { MyrFormatter.formatInputValue(it) } ?: "") }
+    var stmtDay by rememberSaveable(existing?.id) { mutableStateOf(existing?.statementDay?.toString() ?: "") }
+    var dueDays by rememberSaveable(existing?.id) { mutableStateOf((existing?.dueDays ?: 20).toString()) }
+    var minPct by rememberSaveable(existing?.id) { mutableStateOf(pct(existing?.minPaymentBps ?: 500).removeSuffix("%")) }
+    var monthly by rememberSaveable(existing?.id) { mutableStateOf(existing?.monthlyLimitSen?.let { MyrFormatter.formatInputValue(it) } ?: "") }
+    var cashback by rememberSaveable(existing?.id) { mutableStateOf(pct(existing?.cashbackBps ?: 0).removeSuffix("%")) }
     InputsCard {
         Text(if (existing == null) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_new_card_cf9c) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_edit_card_2077), style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -295,7 +316,7 @@ private fun CardForm(existing: CardEntity?, wallets: List<Pair<Long, String>>, d
         PercentField(cashback, { cashback = it }, "Cashback rate (optional)")
         error?.let { Text(it, color = SpatialTheme.colors.expense, style = SpatialTheme.typography.caption) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_save), modifier = Modifier.weight(1f), onClick = {
+            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_save), enabled = !isSaving, isLoading = isSaving, modifier = Modifier.weight(1f), onClick = {
                 val (mm, yy) = expiry.split("/").let { p -> p.getOrNull(0)?.toIntOrNull() to p.getOrNull(1)?.toIntOrNull()?.let { if (it < 100) 2000 + it else it } }
                 onSave(CardEntity(existing?.id ?: 0, name.trim(), kind, bank.trim(), network, last4, mm, yy, color,
                     if (kind == CardKind.CREDIT) null else wallets.getOrNull(walletIndex)?.first,
@@ -305,7 +326,7 @@ private fun CardForm(existing: CardEntity?, wallets: List<Pair<Long, String>>, d
                     sen(monthly)?.takeIf { it > 0 }, bps(cashback) ?: 0, false, existing?.createdAtEpochMs ?: 0,
                     appearanceJson = existing?.appearanceJson))
             })
-            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = onCancel)
+            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel), enabled = !isSaving, variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = onCancel)
         }
     }
 }

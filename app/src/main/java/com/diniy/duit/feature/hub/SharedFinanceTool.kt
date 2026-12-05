@@ -79,7 +79,17 @@ internal fun LazyListScope.sharedFinanceTool() = item(key = "sharedfinance") {
     var myName by rememberSaveable { mutableStateOf("") }
     var code by rememberSaveable { mutableStateOf("") }
     var invite by remember { mutableStateOf<SignedInvite?>(null) }
-    var cameraFile by remember { mutableStateOf<File?>(null) }
+    var cameraFilePath by rememberSaveable { mutableStateOf<String?>(null) }
+
+    androidx.activity.compose.BackHandler(enabled = openId != null || mode != "list") {
+        if (openId != null) {
+            openId = null
+            tick++
+        } else {
+            mode = "list"
+            invite = null
+        }
+    }
 
     fun io(done: (Throwable?) -> Unit = {}, block: suspend () -> Unit) {
         busy = true
@@ -102,7 +112,9 @@ internal fun LazyListScope.sharedFinanceTool() = item(key = "sharedfinance") {
         }
     }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
-        val f = cameraFile ?: return@rememberLauncherForActivityResult
+        val path = cameraFilePath ?: return@rememberLauncherForActivityResult
+        cameraFilePath = null
+        val f = File(path)
         val text = if (ok) runCatching { QrCodes.decode(f) }.getOrNull() else null
         f.delete() // the photo is only needed for decoding
         if (text == null) { if (ok) message = context.getString(com.diniy.duit.R.string.t_no_duit_invite_qr_found_hold_the_p_842c) ; return@rememberLauncherForActivityResult }
@@ -128,7 +140,7 @@ internal fun LazyListScope.sharedFinanceTool() = item(key = "sharedfinance") {
                     Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_stand_with_the_person_who_invited_yo))
                     PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_scan_qr_with_camera), enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
                         runCatching { (context.applicationContext as DuitApplication).container.receiptFileStorage.createTempCameraTarget(context) }
-                            .onSuccess { cameraFile = it.first; camera.launch(it.second) }.onFailure { message = context.getString(com.diniy.duit.R.string.t_camera_isn_t_available_7c0e) }
+                            .onSuccess { cameraFilePath = it.first.absolutePath; camera.launch(it.second) }.onFailure { message = context.getString(com.diniy.duit.R.string.t_camera_isn_t_available_7c0e) }
                     })
                     PrismaticTextField(code, { code = it.take(20) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_or_type_the_invite_code_e_g_ab_5387))
                 }

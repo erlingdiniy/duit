@@ -15,7 +15,6 @@ object OnboardingGate {
     ): Boolean =
         completedFlag != true &&
             financialRecordCount == 0 &&
-            !isAppLockEnabled &&
-            // false = a first run that was interrupted (theme already chosen): resume it.
-            (completedFlag == false || !hasStoredPreferences)
+            // false = a first run that was interrupted (theme, goal, or Stage 4 PIN already saved): resume it.
+            (completedFlag == false || (!hasStoredPreferences && !isAppLockEnabled))
 }

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -28,6 +29,7 @@ import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.SentimentDissatisfied
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -108,6 +110,10 @@ internal class FeedbackModel(
         if (mutableState.value is FeedbackUiState.Error) mutableState.value = FeedbackUiState.Editing
     }
 
+    fun reset() {
+        if (mutableState.value !is FeedbackUiState.Sending) mutableState.value = FeedbackUiState.Editing
+    }
+
     private fun rejection(code: String): FeedbackUiState.Error = when (code) {
         "DUPLICATE" -> FeedbackUiState.Error("Already received", "Looks like you sent this message a moment ago. Thank you!", canRetry = false)
         "RATE_LIMITED", "DAILY_LIMIT_REACHED", "BUSY_TRY_LATER" ->
@@ -123,6 +129,9 @@ internal class FeedbackModel(
 internal fun HelpFeedbackScreen(onClose: () -> Unit) {
     val model: FeedbackModel = viewModel()
     val state by model.state.collectAsStateWithLifecycle()
+    DisposableEffect(model) {
+        onDispose { model.reset() }
+    }
     Dialog(
         onDismissRequest = { if (state != FeedbackUiState.Sending) onClose() },
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
@@ -133,6 +142,7 @@ internal fun HelpFeedbackScreen(onClose: () -> Unit) {
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
+                .navigationBarsPadding()
                 .imePadding()
                 .padding(12.dp)
         ) {
@@ -143,7 +153,10 @@ internal fun HelpFeedbackScreen(onClose: () -> Unit) {
                 modifier = Modifier.fillMaxSize()
             ) {
                 when (val current = state) {
-                    FeedbackUiState.Sent -> SentContent(onClose)
+                    FeedbackUiState.Sent -> SentContent {
+                        model.reset()
+                        onClose()
+                    }
                     is FeedbackUiState.Error -> ErrorContent(current, onRetry = model::backToForm, onClose = onClose)
                     else -> FormContent(sending = current == FeedbackUiState.Sending, onSubmit = model::submit, onClose = onClose)
                 }

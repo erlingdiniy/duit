@@ -357,7 +357,8 @@ object DeveloperCenterEntryPoint {
                 onEnroll = rt.viewModel::enrollDevice,
                 onUseManualMode = if (BuildConfig.DEBUG) rt.viewModel::enterLegacyManualMode else null,
                 onBack = onBack,
-                onLockNow = rt.authManager::lockNow
+                onLockNow = rt.authManager::lockNow,
+                onDismissError = rt.viewModel::clearBanners
             )
             return
         }
