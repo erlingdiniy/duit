@@ -59,6 +59,13 @@ object AutoBackup {
         WorkManager.getInstance(c).cancelUniqueWork(WORK)
     }
 
+    /** Cancels scheduled backups and wipes stored auto-backup credentials and Keystore keys on reset. */
+    fun clearLocalState(c: Context) {
+        runCatching { WorkManager.getInstance(c).cancelUniqueWork(WORK) }
+        prefs(c).edit().clear().commit()
+        protector.deleteKey()
+    }
+
     fun schedule(c: Context) {
         val s = settings(c)
         if (!s.enabled) return
@@ -108,7 +115,8 @@ object AutoBackup {
         list(c).drop(keep).forEach { runCatching { DocumentsContract.deleteDocument(c.contentResolver, it.documentUri) } }
     }
 
-    fun read(c: Context, file: BackupFile): ByteArray = c.contentResolver.openInputStream(file.documentUri)!!.use { it.readBytes() }
+    fun read(c: Context, file: BackupFile): ByteArray =
+        c.contentResolver.openInputStream(file.documentUri)!!.use { BackupCryptoEngine.readBoundedBackup(it, null) }
 }
 
 class AutoBackupWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {

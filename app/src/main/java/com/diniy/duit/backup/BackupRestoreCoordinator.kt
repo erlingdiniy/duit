@@ -30,7 +30,8 @@ class BackupRestoreCoordinator(
     private val widgetUpdateCoordinator: WidgetUpdateCoordinator,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val receiptFileStorage: ReceiptFileStorage? = null,
-    private val cardArtworkStorage: CardArtworkStorage? = null
+    private val cardArtworkStorage: CardArtworkStorage? = null,
+    private val onClearCompanionState: (suspend () -> Unit)? = null
 ) {
 
     suspend fun loadStorageSummary(): LedgerStorageSummary = withContext(ioDispatcher) {
@@ -264,6 +265,7 @@ class BackupRestoreCoordinator(
         backupDao.deleteAllLedgerDataAtomically()
         receiptFileStorage?.clearAllFiles()
         cardArtworkStorage?.clearAllFiles()
+        onClearCompanionState?.invoke()
         userPreferencesRepository.setDefaultWalletId(null)
         reminderScheduler.enqueueImmediateSync()
         widgetUpdateCoordinator.refreshAllWidgetsNow()

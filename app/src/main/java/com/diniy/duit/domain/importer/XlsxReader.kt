@@ -12,8 +12,24 @@ import org.w3c.dom.Element
  */
 object XlsxReader {
     private const val MAX_PART_BYTES = 20 * 1024 * 1024
+    private const val MAX_COLS = 256
+    private const val MAX_ROWS = 50_000
 
     fun isXlsx(bytes: ByteArray) = bytes.size > 4 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte()
+
+    private fun readEntryBounded(zip: ZipInputStream): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(8192)
+        var total = 0L
+        while (true) {
+            val read = zip.read(buf)
+            if (read <= 0) break
+            total += read
+            require(total <= MAX_PART_BYTES) { "Spreadsheet is too large" }
+            out.write(buf, 0, read)
+        }
+        return out.toByteArray()
+    }
 
     fun read(bytes: ByteArray): List<List<String>> {
         val parts = mutableMapOf<String, ByteArray>()
@@ -21,9 +37,7 @@ object XlsxReader {
             while (true) {
                 val e = zip.nextEntry ?: break
                 if (e.name == "xl/sharedStrings.xml" || e.name == "xl/workbook.xml" || e.name.startsWith("xl/worksheets/sheet")) {
-                    val data = zip.readBytes()
-                    require(data.size <= MAX_PART_BYTES) { "Spreadsheet is too large" }
-                    parts[e.name] = data
+                    parts[e.name] = readEntryBounded(zip)
                 }
             }
         }
@@ -41,19 +55,31 @@ object XlsxReader {
             (0 until si.length).map { i -> (si.item(i) as Element).getElementsByTagName("t").let { t -> (0 until t.length).joinToString("") { t.item(it).textContent } } }
         } ?: emptyList()
         val rows = doc(parts.getValue(sheetName)).getElementsByTagName("row")
+        require(rows.length <= MAX_ROWS) { "Spreadsheet has too many rows" }
         return (0 until rows.length).map { r ->
             val cells = (rows.item(r) as Element).getElementsByTagName("c")
             val out = sortedMapOf<Int, String>()
             for (i in 0 until cells.length) {
                 val c = cells.item(i) as Element
-                val col = c.getAttribute("r").takeWhile { it.isLetter() }.fold(0) { acc, ch -> acc * 26 + (ch.uppercaseChar() - 'A' + 1) } - 1
+                val letters = c.getAttribute("r").takeWhile { it.isLetter() }.take(4)
+                val col = if (letters.isEmpty()) {
+                    i
+                } else {
+                    var colVal = 0
+                    for (ch in letters) {
+                        colVal = colVal * 26 + (ch.uppercaseChar() - 'A' + 1)
+                        if (colVal > MAX_COLS) break
+                    }
+                    colVal - 1
+                }
+                if (col !in 0 until MAX_COLS) continue
                 val v = c.getElementsByTagName("v").item(0)?.textContent
                 val text = when (c.getAttribute("t")) {
                     "s" -> v?.toIntOrNull()?.let { shared.getOrNull(it) }
                     "inlineStr" -> c.getElementsByTagName("t").item(0)?.textContent
                     else -> v
                 }.orEmpty()
-                out[if (col >= 0) col else i] = text.trim()
+                out[col] = text.trim()
             }
             val width = (out.keys.maxOrNull() ?: -1) + 1
             List(width) { out[it].orEmpty() }
@@ -98,15 +124,24 @@ object StatementTextParser {
     private val lineDate = Regex("""^\s*(\d{1,2}[/.-]\d{1,2}(?:[/.-]\d{2,4})?|\d{1,2}\s+[A-Za-z]{3}(?:\s+\d{2,4})?|\d{4}-\d{2}-\d{2})\b""")
     private val money = Regex("""(-?\(?(?:RM\s?)?\d{1,3}(?:,\d{3})*\.\d{2}\)?(?:\s?(?:DR|CR|Dr|Cr|-|\+))?)""")
 
+    private data class CandidateRow(
+        val dateStr: String,
+        val parsedDate: java.time.LocalDate?,
+        val desc: String,
+        val rawAmountToken: String,
+        val txRaw: Long?,
+        val balance: Long?
+    )
+
     fun rows(text: String, yearHint: Int): List<List<String>> {
-        val out = mutableListOf(listOf("Date", "Description", "Amount"))
-        var prevBalance: Long? = null
+        val candidates = mutableListOf<CandidateRow>()
+        var openingBalance: Long? = null
         text.lines().forEach { raw ->
             val line = raw.trim()
             val d = lineDate.find(line) ?: run {
                 // Opening/brought-forward balance lines set the starting balance.
                 if (Regex("""(?i)(balance b/f|brought forward|opening balance|baki awal|baki dibawa)""").containsMatchIn(line)) {
-                    money.findAll(line).lastOrNull()?.let { prevBalance = CsvImport.parseAmount(it.value) }
+                    money.findAll(line).lastOrNull()?.let { openingBalance = CsvImport.parseAmount(it.value) }
                 }
                 return@forEach
             }
@@ -117,17 +152,50 @@ object StatementTextParser {
             if (CsvImport.parseDate(dateStr) == null) dateStr = "${d.value.trim()} $yearHint"
             val desc = line.substring(d.range.last + 1, line.indexOf(amounts.first().value, d.range.last + 1).coerceAtLeast(d.range.last + 1)).trim().take(80)
             val values = amounts.map { CsvImport.parseAmount(it.value) }
-            val txRaw = values.getOrNull(if (amounts.size >= 2) amounts.size - 2 else 0)
+            val txIdx = if (amounts.size >= 2) amounts.size - 2 else 0
+            val txRaw = values.getOrNull(txIdx)
             val balance = if (amounts.size >= 2) values.last() else null
-            val signed: Long? = when {
+            candidates += CandidateRow(
+                dateStr = dateStr,
+                parsedDate = CsvImport.parseDate(dateStr),
+                desc = desc,
+                rawAmountToken = amounts[txIdx].value,
+                txRaw = txRaw,
+                balance = balance
+            )
+        }
+        val dates = candidates.mapNotNull { it.parsedDate }
+        var ascPairs = 0
+        var descPairs = 0
+        for (i in 1 until dates.size) {
+            if (dates[i].isBefore(dates[i - 1])) descPairs++ else if (dates[i].isAfter(dates[i - 1])) ascPairs++
+        }
+        val newestFirst = descPairs > ascPairs
+        val orderIndices = if (newestFirst) candidates.indices.reversed() else candidates.indices
+        val signedAmounts = arrayOfNulls<Long>(candidates.size)
+        var prevBalance: Long? = openingBalance
+        for (idx in orderIndices) {
+            val row = candidates[idx]
+            val txRaw = row.txRaw
+            val balance = row.balance
+            val token = row.rawAmountToken.trim()
+            signedAmounts[idx] = when {
                 txRaw == null -> null
-                balance != null && prevBalance != null && kotlin.math.abs(balance - prevBalance!!) == kotlin.math.abs(txRaw) -> if (balance < prevBalance!!) -kotlin.math.abs(txRaw) else kotlin.math.abs(txRaw)
-                amounts[if (amounts.size >= 2) amounts.size - 2 else 0].value.let { Regex("""(?i)(DR|-$|^-|\()""").containsMatchIn(it.trim()) } -> -kotlin.math.abs(txRaw)
-                amounts[if (amounts.size >= 2) amounts.size - 2 else 0].value.let { Regex("""(?i)(CR|\+$)""").containsMatchIn(it.trim()) } -> kotlin.math.abs(txRaw)
+                balance != null && prevBalance != null && kotlin.math.abs(balance - prevBalance) == kotlin.math.abs(txRaw) ->
+                    if (balance < prevBalance) -kotlin.math.abs(txRaw) else kotlin.math.abs(txRaw)
+                Regex("""(?i)(DR|-$|^-|\()""").containsMatchIn(token) -> -kotlin.math.abs(txRaw)
+                Regex("""(?i)(CR|\+$)""").containsMatchIn(token) -> kotlin.math.abs(txRaw)
                 else -> null
             }
             if (balance != null) prevBalance = balance
-            out += listOf(dateStr, desc, signed?.let { (if (it < 0) "-" else "") + com.diniy.duit.core.currency.MyrFormatter.formatInputValue(kotlin.math.abs(it)) } ?: "")
+        }
+        val out = mutableListOf(listOf("Date", "Description", "Amount"))
+        candidates.forEachIndexed { idx, row ->
+            out += listOf(
+                row.dateStr,
+                row.desc,
+                signedAmounts[idx]?.let { (if (it < 0) "-" else "") + com.diniy.duit.core.currency.MyrFormatter.formatInputValue(kotlin.math.abs(it)) } ?: ""
+            )
         }
         return out
     }

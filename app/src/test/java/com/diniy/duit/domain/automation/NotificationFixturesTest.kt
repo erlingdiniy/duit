@@ -26,6 +26,11 @@ class NotificationFixturesTest {
         Case("com.grabtaxi.passenger", "GrabPay", "You paid RM15.20 at GrabFood - Nasi Kandar Pelita.", Kind.PAYMENT, 1_520),
         Case("com.shopeepay.my", null, "Pembayaran RM25.00 kepada Mydin berjaya.", Kind.PAYMENT, 2_500, "Mydin"),
         Case("com.shopeepay.my", null, "Transaksi RM25.00 tidak berjaya.", null),
+        Case("com.maybank2u.life", null, "MSOS code 998877 for RM250.00 purchase.", null),
+        Case("com.maybank2u.life", null, "3DS passcode 123456 to authorise RM88.00.", null),
+        Case("com.cimb.cimbocto", null, "Approval required for RM450.00. Sahkan transaksi.", null),
+        Case("com.cimb.cimbocto", null, "Pembayaran RM40.00 dibatalkan (batal).", null),
+        Case("com.cimb.cimbocto", null, "Unauthorized purchase RM99.00 void / expired pending.", null),
         Case("my.com.myboost", null, "You received RM5.00 cashback.", Kind.INCOME, 500),
         Case("com.whatsapp", null, "You paid RM5.00 to Ali", null)
     )

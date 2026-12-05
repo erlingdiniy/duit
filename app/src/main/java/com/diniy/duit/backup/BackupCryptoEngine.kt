@@ -116,10 +116,10 @@ object BackupCryptoEngine {
         val salt = ByteArray(SALT_BYTES).also { random.nextBytes(it) }
         val iv = ByteArray(IV_BYTES).also { random.nextBytes(it) }
 
-        val innerWrapper = JSONObject().apply {
-            put("sha256", sha256Hex(plaintextJson.toByteArray(StandardCharsets.UTF_8)))
-            put("payload", JSONObject(plaintextJson))
-        }.toString().toByteArray(StandardCharsets.UTF_8)
+        val normalizedPayload = JSONObject(plaintextJson).toString()
+        val digestHex = sha256Hex(normalizedPayload.toByteArray(StandardCharsets.UTF_8))
+        val innerWrapper = """{"sha256":"$digestHex","payload":$normalizedPayload}"""
+            .toByteArray(StandardCharsets.UTF_8)
 
         val keyBytes = deriveKey(password, salt, iterations)
         val ciphertext = try {
@@ -250,15 +250,19 @@ object BackupCryptoEngine {
         val payloadObj = wrapperJson.optJSONObject("payload")
             ?: throw BackupAuthOrIntegrityException("Backup payload content is missing.")
         val payloadStr = payloadObj.toString()
-        val actualSha = sha256Hex(payloadStr.toByteArray(StandardCharsets.UTF_8))
-        if (!MessageDigest.isEqual(
-                expectedSha.toByteArray(StandardCharsets.UTF_8),
-                actualSha.toByteArray(StandardCharsets.UTF_8)
-            )
-        ) {
+        val canonicalMatch = Regex("""^\{"sha256":"([0-9a-f]{64})","payload":""")
+            .find(wrapperText)
+            ?.takeIf { wrapperText.endsWith("}") }
+        val rawPayloadSlice = canonicalMatch?.let { wrapperText.substring(it.range.last + 1, wrapperText.length - 1) }
+        val normalizedActualSha = sha256Hex(payloadStr.toByteArray(StandardCharsets.UTF_8))
+        val rawActualSha = rawPayloadSlice?.let { sha256Hex(it.toByteArray(StandardCharsets.UTF_8)) }
+        val expectedBytes = expectedSha.toByteArray(StandardCharsets.UTF_8)
+        val matchesNormalized = MessageDigest.isEqual(expectedBytes, normalizedActualSha.toByteArray(StandardCharsets.UTF_8))
+        val matchesRaw = rawActualSha != null && MessageDigest.isEqual(expectedBytes, rawActualSha.toByteArray(StandardCharsets.UTF_8))
+        if (!matchesNormalized && !matchesRaw) {
             throw BackupAuthOrIntegrityException("Backup integrity checksum mismatch.")
         }
-        return payloadStr
+        return rawPayloadSlice ?: payloadStr
     }
 
     private fun deriveKey(password: CharArray, salt: ByteArray, iterations: Int): ByteArray {

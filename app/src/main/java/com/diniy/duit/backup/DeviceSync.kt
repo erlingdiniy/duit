@@ -82,6 +82,14 @@ object DeviceSync {
         baseFile(c).delete()
     }
 
+    /** Removes all local sync credentials, Keystore keys, and cached sync state during factory reset. */
+    fun clearLocalState(c: Context) {
+        prefs(c).edit().clear().commit()
+        baseFile(c).delete()
+        java.io.File(c.noBackupFilesDir, "device_sync_base.tmp").delete()
+        protector.deleteKey()
+    }
+
     private fun password(c: Context): CharArray = prefs(c).getString("pw", null)?.let { protector.unseal(it)?.toCharArray() }
         ?: throw IllegalStateException("Turn device sync on again to set its password")
 

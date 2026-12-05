@@ -69,6 +69,16 @@ class AndroidKeyStoreSecretProtector(
         return generator.generateKey()
     }
 
+    fun deleteKey() {
+        runCatching {
+            val ks = KeyStore.getInstance(ANDROID_KEYSTORE)
+            ks.load(null)
+            if (ks.containsAlias(keyAlias)) {
+                ks.deleteEntry(keyAlias)
+            }
+        }
+    }
+
     companion object {
         private const val ANDROID_KEYSTORE = "AndroidKeyStore"
         private const val TRANSFORMATION = "AES/GCM/NoPadding"

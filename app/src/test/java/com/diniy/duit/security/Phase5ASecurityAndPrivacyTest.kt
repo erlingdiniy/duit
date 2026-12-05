@@ -415,4 +415,61 @@ class Phase5ASecurityAndPrivacyTest {
         assertEquals(PrivacyMask.MASKED_MYR, PrivacyMask.formatAmount(5_000L, fullPrivacy))
         assertTrue(fullPrivacy.isAnyMaskActive)
     }
+
+    @Test
+    fun companionResetHelpers_clearPrefsFilesArtworkAndCallbackCleanly() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val db = Room.inMemoryDatabaseBuilder(context, DuitDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        try {
+            // Seed companion preferences and directories before wiping.
+            context.getSharedPreferences("duit_device_sync", Context.MODE_PRIVATE).edit().putString("pw", "secret").commit()
+            context.getSharedPreferences("duit_auto_backup", Context.MODE_PRIVATE).edit().putBoolean("enabled", true).commit()
+            val baseSyncFile = java.io.File(context.noBackupFilesDir, "device_sync_base.duitsync").apply { writeText("base") }
+            val spaceDir = java.io.File(context.filesDir, "spaces").apply { mkdirs() }
+            val spaceFile = java.io.File(spaceDir, "space1.json").apply { writeText("{}") }
+            val artworkDir = java.io.File(context.filesDir, "card_artwork").apply { mkdirs() }
+            val artworkFile = java.io.File(artworkDir, "art.jpg").apply { writeText("img") }
+
+            var companionWiped = 0
+            val coordinator = com.diniy.duit.backup.BackupRestoreCoordinator(
+                backupDao = db.backupDao(),
+                userPreferencesRepository = com.diniy.duit.data.repository.OfflineUserPreferencesRepository(
+                    com.diniy.duit.data.preferences.UserPreferencesDataStore(context)
+                ),
+                notificationPreferencesRepository = com.diniy.duit.notifications.DataStoreNotificationPreferencesRepository(context),
+                notificationHistoryRepository = com.diniy.duit.notifications.RoomNotificationHistoryRepository(db.notificationHistoryDao()),
+                securityRepository = FakeSecurityRepository(),
+                reminderScheduler = object : com.diniy.duit.notifications.ReminderScheduler {
+                    override fun ensureDailySafetyNet() {}
+                    override fun enqueueImmediateSync() {}
+                    override fun scheduleNextTriggerAt(triggerAtEpochMs: Long, nowEpochMs: Long) {}
+                    override fun cancelScheduledFutureTrigger() {}
+                    override fun cancelAllWork() {}
+                },
+                widgetUpdateCoordinator = object : com.diniy.duit.widgets.WidgetUpdateCoordinator {
+                    override fun enqueueRefresh() {}
+                    override suspend fun refreshAllWidgetsNow() {}
+                },
+                cardArtworkStorage = com.diniy.duit.data.cards.CardArtworkStorage(context),
+                onClearCompanionState = {
+                    com.diniy.duit.backup.DeviceSync.clearLocalState(context)
+                    com.diniy.duit.backup.AutoBackup.clearLocalState(context)
+                    com.diniy.duit.sharedspace.SpaceStore.clearLocalState(context)
+                    companionWiped++
+                }
+            )
+            coordinator.deleteAllFinancialData()
+
+            assertEquals(1, companionWiped)
+            assertFalse(baseSyncFile.exists())
+            assertFalse(spaceFile.exists())
+            assertFalse(artworkFile.exists())
+            assertTrue(context.getSharedPreferences("duit_device_sync", Context.MODE_PRIVATE).all.isEmpty())
+            assertTrue(context.getSharedPreferences("duit_auto_backup", Context.MODE_PRIVATE).all.isEmpty())
+        } finally {
+            db.close()
+        }
+    }
 }

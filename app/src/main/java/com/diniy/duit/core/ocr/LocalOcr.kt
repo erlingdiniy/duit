@@ -78,7 +78,10 @@ object LocalOcr {
         var sample = 1
         while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 3200) sample *= 2
         val bmp = BitmapFactory.decodeFile(file.absolutePath, BitmapFactory.Options().apply { inSampleSize = sample }) ?: throw IOException("Couldn't read the image")
-        val deg = when (ExifInterface(file.absolutePath).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
+        val orientation = runCatching {
+            ExifInterface(file.absolutePath).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+        }.getOrDefault(ExifInterface.ORIENTATION_NORMAL)
+        val deg = when (orientation) {
             ExifInterface.ORIENTATION_ROTATE_90 -> 90f; ExifInterface.ORIENTATION_ROTATE_180 -> 180f; ExifInterface.ORIENTATION_ROTATE_270 -> 270f; else -> 0f
         }
         return if (deg == 0f) bmp else Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, Matrix().apply { postRotate(deg) }, true).also { if (it !== bmp) bmp.recycle() }
@@ -110,17 +113,30 @@ object StatementPdf {
         val texts = pageTexts.mapIndexed { i, t ->
             if (t.trim().length >= 40) t else {
                 ocr++
-                ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
-                    PdfRenderer(fd).use { r ->
-                        r.openPage(i).use { page ->
-                            val scale = 2000f / maxOf(page.width, page.height)
-                            val bmp = Bitmap.createBitmap((page.width * scale).toInt(), (page.height * scale).toInt(), Bitmap.Config.ARGB_8888)
-                            bmp.eraseColor(android.graphics.Color.WHITE)
-                            page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                            LocalOcr.recognize(context, bmp).text.also { bmp.recycle() }
+                runCatching {
+                    ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
+                        PdfRenderer(fd).use { r ->
+                            r.openPage(i).use { page ->
+                                val maxDim = maxOf(page.width, page.height)
+                                if (page.width <= 0 || page.height <= 0 || maxDim <= 0) {
+                                    ""
+                                } else {
+                                    val scale = 2000f / maxDim
+                                    val bmpW = (page.width * scale).toInt().coerceAtLeast(1)
+                                    val bmpH = (page.height * scale).toInt().coerceAtLeast(1)
+                                    val bmp = Bitmap.createBitmap(bmpW, bmpH, Bitmap.Config.ARGB_8888)
+                                    try {
+                                        bmp.eraseColor(android.graphics.Color.WHITE)
+                                        page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                                        LocalOcr.recognize(context, bmp).text
+                                    } finally {
+                                        bmp.recycle()
+                                    }
+                                }
+                            }
                         }
                     }
-                }
+                }.getOrDefault("")
             }
         }
         return Result(texts.joinToString("\n"), pageTexts.size, ocr)

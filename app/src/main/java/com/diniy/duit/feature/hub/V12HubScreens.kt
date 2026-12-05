@@ -433,6 +433,7 @@ internal fun LazyListScope.automationTool() = item(key = "automation") {
         }
 
         // Step 4: Payments to review
+        val allCards by c.cardRepository.dao.observeCards().collectAsState(initial = emptyList())
         SpatialGlassSection(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.auto_step4_review_title, pending.size)) {
             if (pending.isEmpty()) Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_nothing_to_review))
             pending.forEach { item ->
@@ -442,19 +443,27 @@ internal fun LazyListScope.automationTool() = item(key = "automation") {
                 val type = if (item.direction == Direction.INCOME.name) TransactionType.INCOME else TransactionType.EXPENSE
                 val typed = categories.filter { it.type == type && !it.isArchived }
                 var categoryId by rememberSaveable(item.id) { mutableStateOf(item.suggestedCategoryId) }
+                var actionError by remember(item.id) { mutableStateOf<String?>(null) }
+                val matchedCard = item.cardId?.let { cid -> allCards.firstOrNull { it.id == cid } }
+                val isCreditCardItem = matchedCard?.kind == com.diniy.duit.domain.cards.CardKind.CREDIT && item.kind in setOf("PAYMENT", "REFUND")
                 SpatialGlassCard(modifier = Modifier.fillMaxWidth()) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         val sign = if (type == TransactionType.INCOME) "+" else "-"
                         Text("$sign${money(item.amountSen)} · ${item.merchant.ifBlank { androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_unknown_merchant_c395) }}", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
                         Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_x_confidence_x_d8ac, (com.diniy.duit.domain.automation.Kind.entries.firstOrNull { it.name == item.kind }?.label ?: "Payment"), (Providers.forKey(item.providerKey)?.displayName ?: if (item.providerKey == com.diniy.duit.wear.WearBridge.PROVIDER_KEY) "Wear OS" else item.providerKey), item.confidence))
+                        if (matchedCard != null) {
+                            Caption("${matchedCard.name} · ••••${matchedCard.last4}")
+                        }
                         val wallet = wallets.getOrNull(walletIndex)
-                        PrismaticButton(
-                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_wallet_x_38ad, (wallet?.name ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_a_wallet_first_cfc5))),
-                            variant = PrismaticButtonVariant.Ghost,
-                            enabled = wallets.size > 1,
-                            onClick = { walletIndex = (walletIndex + 1) % wallets.size },
-                            modifier = Modifier.fillMaxWidth()
-                        )
+                        if (!isCreditCardItem) {
+                            PrismaticButton(
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_wallet_x_38ad, (wallet?.name ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_a_wallet_first_cfc5))),
+                                variant = PrismaticButtonVariant.Ghost,
+                                enabled = wallets.size > 1,
+                                onClick = { walletIndex = (walletIndex + 1) % wallets.size },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             typed.forEach { cat ->
                                 PrismaticButton(
@@ -464,14 +473,40 @@ internal fun LazyListScope.automationTool() = item(key = "automation") {
                                 )
                             }
                         }
+                        actionError?.let {
+                            Text(it, style = SpatialTheme.typography.caption, color = SpatialTheme.colors.expense)
+                        }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_record), enabled = wallet != null, modifier = Modifier.weight(1f), onClick = {
-                                val w = wallet ?: return@PrismaticButton
-                                scope.launch { runCatching { repo.accept(item.id, w.id, categoryId) } }
-                            })
-                            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_dismiss), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = {
-                                scope.launch { repo.dismiss(item.id) }
-                            })
+                            PrismaticButton(
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_record),
+                                enabled = isCreditCardItem || wallet != null,
+                                modifier = Modifier.weight(1f),
+                                onClick = {
+                                    actionError = null
+                                    val wId = wallet?.id ?: 0L
+                                    if (!isCreditCardItem && wId <= 0L) return@PrismaticButton
+                                    scope.launch {
+                                        runCatching { repo.accept(item.id, wId, categoryId) }
+                                            .onFailure { err ->
+                                                actionError = err.message ?: "Could not record this payment."
+                                            }
+                                    }
+                                }
+                            )
+                            PrismaticButton(
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_dismiss),
+                                variant = PrismaticButtonVariant.Ghost,
+                                modifier = Modifier.weight(1f),
+                                onClick = {
+                                    actionError = null
+                                    scope.launch {
+                                        runCatching { repo.dismiss(item.id) }
+                                            .onFailure { err ->
+                                                actionError = err.message ?: "Could not dismiss item."
+                                            }
+                                    }
+                                }
+                            )
                         }
                     }
                 }
@@ -645,15 +680,16 @@ internal fun LazyListScope.csvImportTool() = item(key = "csv") {
                                 val f = java.io.File(context.cacheDir, "statement-import.pdf").apply { writeBytes(bytes) }
                                 try {
                                     val r = com.diniy.duit.core.ocr.StatementPdf.extract(context, f)
-                                    pdfNote = "Read ${r.pages} page(s)" + if (r.ocrPages > 0) ", ${r.ocrPages} scanned page(s) with on-device OCR. Check every row." else "."
-                                    com.diniy.duit.domain.importer.StatementTextParser.rows(r.text, java.time.LocalDate.now().year)
+                                    val note = "Read ${r.pages} page(s)" + if (r.ocrPages > 0) ", ${r.ocrPages} scanned page(s) with on-device OCR. Check every row." else "."
+                                    note to com.diniy.duit.domain.importer.StatementTextParser.rows(r.text, java.time.LocalDate.now().year)
                                 } finally { f.delete() }
                             }
-                            com.diniy.duit.domain.importer.XlsxReader.isXlsx(bytes) -> { pdfNote = null; com.diniy.duit.domain.importer.XlsxReader.read(bytes) }
-                            else -> { pdfNote = null; com.diniy.duit.domain.importer.CsvImport.parse(String(bytes, Charsets.UTF_8)) }
+                            com.diniy.duit.domain.importer.XlsxReader.isXlsx(bytes) -> null to com.diniy.duit.domain.importer.XlsxReader.read(bytes)
+                            else -> null to com.diniy.duit.domain.importer.CsvImport.parse(String(bytes, Charsets.UTF_8))
                         }
                     }
-                }.onSuccess { parsed ->
+                }.onSuccess { (note, parsed) ->
+                    pdfNote = note
                     rows = parsed
                     mapping = parsed.firstOrNull()?.let { com.diniy.duit.domain.importer.CsvImport.guessMapping(it) }
                     if (parsed.size < 2) message = context.getString(com.diniy.duit.R.string.t_no_transactions_found_in_this_file_acda)
@@ -722,8 +758,10 @@ internal fun LazyListScope.csvImportTool() = item(key = "csv") {
                     busy = true
                     scope.launch {
                         var done = 0
+                        var failed = 0
+                        var lastError: String? = null
                         ok.forEach { r ->
-                            val type = r.type ?: return@forEach
+                            val type = r.type ?: run { failed++; return@forEach }
                             val catName = com.diniy.duit.domain.automation.MerchantCategorizer.keywordCategory(r.description)
                             val cat = categories.firstOrNull { it.name == catName && it.type == type && !it.isArchived }
                             val at = com.diniy.duit.domain.importer.CsvImport.occurredAt(r.date!!, zone)
@@ -737,10 +775,21 @@ internal fun LazyListScope.csvImportTool() = item(key = "csv") {
                                     )
                                 )
                             }.onSuccess { done++ }
+                                .onFailure { err ->
+                                    failed++
+                                    lastError = err.message
+                                }
                         }
                         busy = false
-                        message = context.getString(com.diniy.duit.R.string.f_imported_x_of_x_wallet_balance_upd_9389, done, ok.size)
-                        rows = emptyList(); mapping = null
+                        val baseMsg = context.getString(com.diniy.duit.R.string.f_imported_x_of_x_wallet_balance_upd_9389, done, ok.size)
+                        message = if (failed > 0) {
+                            "$baseMsg ($failed failed${lastError?.let { ": $it" }.orEmpty()})"
+                        } else {
+                            baseMsg
+                        }
+                        if (failed == 0) {
+                            rows = emptyList(); mapping = null
+                        }
                     }
                 })
             }

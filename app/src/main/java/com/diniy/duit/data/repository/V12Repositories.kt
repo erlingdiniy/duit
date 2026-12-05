@@ -83,6 +83,12 @@ class AutomationRepository(
         _mode.value = mode
     }
 
+    /** Clears device-only automation preferences during factory reset or full ledger wipe. */
+    fun clearLocalState() {
+        prefs.edit().clear().commit()
+        _mode.value = AutomationMode.OFF
+    }
+
     fun observePending(): Flow<List<AutomationInboxEntity>> = dao.observePending()
     fun observeRules(): Flow<List<AutomationRuleEntity>> = dao.observeRules()
 
@@ -109,8 +115,15 @@ class AutomationRepository(
             )
         )
         if (id == -1L) return null
-        // Only plain payments with a saved rule may be recorded automatically; transfers, refunds and income always wait for review.
-        if (_mode.value == AutomationMode.AUTO && parsed.kind == com.diniy.duit.domain.automation.Kind.PAYMENT && rule?.walletId != null && rule.categoryId != null && parsed.confidence >= AUTO_MIN_CONFIDENCE) {
+        // Only format-validated providers with plain payments and a saved rule may record automatically.
+        val provider = Providers.forKey(parsed.providerKey)
+        if (_mode.value == AutomationMode.AUTO &&
+            provider?.formatValidated == true &&
+            parsed.kind == com.diniy.duit.domain.automation.Kind.PAYMENT &&
+            rule?.walletId != null &&
+            rule.categoryId != null &&
+            parsed.confidence >= AUTO_MIN_CONFIDENCE
+        ) {
             runCatching { accept(id, rule.walletId, rule.categoryId, learn = false) }
         }
         return id
@@ -125,34 +138,68 @@ class AutomationRepository(
         val provider = Providers.forKey(item.providerKey)?.displayName ?: item.providerKey
         val now = clock()
         val card = item.cardId?.let { database.cardDao().getCard(it) }
+        val title = item.merchant.ifBlank { provider }
+        val epochDay = java.time.Instant.ofEpochMilli(item.postedAtEpochMs).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toEpochDay()
+        val learnedWalletId: Long?
+        val txId: Long
         if (card != null && card.kind == com.diniy.duit.domain.cards.CardKind.CREDIT && item.kind in setOf("PAYMENT", "REFUND")) {
-            // Credit-card purchase or refund: it changes the card's balance, not a wallet.
-            cards.record(card.id, if (item.kind == "REFUND") com.diniy.duit.domain.cards.EntryKind.REFUND else com.diniy.duit.domain.cards.EntryKind.PURCHASE,
-                item.amountSen, item.merchant, category?.name.orEmpty(),
-                java.time.Instant.ofEpochMilli(item.postedAtEpochMs).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toEpochDay(),
-                item.postedAtEpochMs, submissionId = "auto:${item.fingerprint}", categoryId = category?.id)
-            dao.setStatus(inboxId, STATUS_ACCEPTED, null)
-            return 0L
-        }
-        val txId = transactions.recordTransaction(
-            FinanceTransaction(
-                id = 0L, walletId = walletId, targetWalletId = null, type = type, amountSen = item.amountSen,
-                category = category?.name ?: if (type == TransactionType.INCOME) "Other Income" else "Other Expense",
-                title = item.merchant.ifBlank { provider },
-                note = "${com.diniy.duit.domain.automation.Kind.entries.firstOrNull { it.name == item.kind }?.label ?: "Payment"} detected from $provider",
-                commitmentId = null,
-                occurredAtEpochMs = item.postedAtEpochMs, createdAtEpochMs = now, categoryId = category?.id,
-                submissionId = "auto:${item.fingerprint}"
+            // Credit-card purchase or refund updates the card liability directly rather than a wallet balance.
+            cards.record(
+                cardId = card.id,
+                kind = if (item.kind == "REFUND") com.diniy.duit.domain.cards.EntryKind.REFUND else com.diniy.duit.domain.cards.EntryKind.PURCHASE,
+                amount = item.amountSen,
+                merchant = title,
+                category = category?.name.orEmpty(),
+                epochDay = epochDay,
+                occurredAtEpochMs = item.postedAtEpochMs,
+                submissionId = "auto:${item.fingerprint}",
+                categoryId = category?.id
             )
-        )
-        dao.setStatus(inboxId, STATUS_ACCEPTED, txId)
+            dao.setStatus(inboxId, STATUS_ACCEPTED, null)
+            learnedWalletId = walletId.takeIf { it > 0L }
+            txId = 0L
+        } else if (card != null && card.kind != com.diniy.duit.domain.cards.CardKind.CREDIT && card.walletId != null && item.kind in setOf("PAYMENT", "REFUND")) {
+            // Debit/prepaid purchases or refunds move the card's linked wallet and create a linked card entry in one transaction.
+            val targetWalletId = card.walletId
+            val entryId = cards.record(
+                cardId = card.id,
+                kind = if (item.kind == "REFUND") com.diniy.duit.domain.cards.EntryKind.REFUND else com.diniy.duit.domain.cards.EntryKind.PURCHASE,
+                amount = item.amountSen,
+                merchant = title,
+                category = category?.name.orEmpty(),
+                epochDay = epochDay,
+                occurredAtEpochMs = item.postedAtEpochMs,
+                submissionId = "auto:${item.fingerprint}",
+                categoryId = category?.id
+            )
+            val linkedTxId = database.cardDao().entriesFor(card.id).firstOrNull { it.id == entryId }?.transactionId
+            dao.setStatus(inboxId, STATUS_ACCEPTED, linkedTxId)
+            learnedWalletId = targetWalletId
+            txId = linkedTxId ?: 0L
+        } else {
+            require(walletId > 0L) { "Select a wallet first" }
+            val createdTxId = transactions.recordTransaction(
+                FinanceTransaction(
+                    id = 0L, walletId = walletId, targetWalletId = null, type = type, amountSen = item.amountSen,
+                    category = category?.name ?: if (type == TransactionType.INCOME) "Other Income" else "Other Expense",
+                    title = title,
+                    note = "${com.diniy.duit.domain.automation.Kind.entries.firstOrNull { it.name == item.kind }?.label ?: "Payment"} detected from $provider",
+                    commitmentId = null,
+                    occurredAtEpochMs = item.postedAtEpochMs, createdAtEpochMs = now, categoryId = category?.id,
+                    submissionId = "auto:${item.fingerprint}"
+                )
+            )
+            dao.setStatus(inboxId, STATUS_ACCEPTED, createdTxId)
+            learnedWalletId = walletId
+            txId = createdTxId
+        }
         val key = MerchantCategorizer.normalize(item.merchant)
         if (learn && key.length >= 3) {
             val existing = dao.ruleFor(key)
             if (existing == null || existing.source == SOURCE_LEARNED) {
                 dao.upsertRule(
                     AutomationRuleEntity(
-                        id = existing?.id ?: 0L, matchText = key, categoryId = category?.id, walletId = walletId,
+                        id = existing?.id ?: 0L, matchText = key, categoryId = category?.id, walletId = learnedWalletId,
                         source = SOURCE_LEARNED, isEnabled = true, createdAtEpochMs = existing?.createdAtEpochMs ?: now
                     )
                 )

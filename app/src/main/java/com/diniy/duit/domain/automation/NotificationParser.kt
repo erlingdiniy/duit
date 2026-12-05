@@ -64,9 +64,9 @@ data class ParsedNotification(
  * whenever the amount or the direction is unclear (uncertain text is ignored, never guessed).
  */
 object NotificationParser {
-    private val sensitive = Regex("""(?i)\b(otp|tac|one[- ]?time|password|kata laluan|pin|verification code|kod pengesahan|secure2u|approve|login|log masuk)\b""")
+    private val sensitive = Regex("""(?i)\b(otp|tac|one[- ]?time|password|kata laluan|pin|verification code|kod pengesahan|secure2u|approve|approval|authori[sz]ed?|sahkan|msos|3ds|passcode|cvv|cvc|login|log masuk)\b""")
     private val amountRx = Regex("""(?i)(?:RM|MYR)\s?(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)""")
-    private val failedRx = Regex("""(?i)\b(failed|unsuccessful|declined|rejected|reversed|reversal|cancell?ed|insufficient|tidak berjaya|gagal|ditolak|dibatalkan)\b""")
+    private val failedRx = Regex("""(?i)\b(failed|unsuccessful|declined|rejected|reversed|reversal|cancell?ed|insufficient|tidak berjaya|gagal|ditolak|dibatalkan|batal|unauthori[sz]ed|expired|pending|void)\b""")
     private val promoRx = Regex("""(?i)\b(promo(?:tion)?|voucher|up to|deals?|offer|win|giveaway|stand a chance|limited time|sale)\b""")
     private val refundRx = Regex("""(?i)\b(refund(?:ed)?|bayaran balik|pemulangan|dikembalikan)\b""")
     private val transferOutRx = Regex("""(?i)\b(transferred to|transfer(?:red)? (?:of )?(?:RM\s?[\d,.]+ )?to|sent to|duitnow (?:transfer )?to|pindahan (?:dana )?ke|dipindahkan ke)\b""")

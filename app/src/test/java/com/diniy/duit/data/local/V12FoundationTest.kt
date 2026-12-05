@@ -149,4 +149,113 @@ class V12FoundationTest {
             db.close()
         }
     }
+
+    @Test
+    fun automation_blocksUnvalidatedAutoRecord_linksDebitCardAndLearnsCreditRule() = runBlocking {
+        val db = memoryDb()
+        val finance = OfflineFirstFinanceRepository(db)
+        val repo = AutomationRepository(ctx, db, finance, finance)
+        try {
+            finance.ensureDefaultCategoriesSeeded()
+            val walletId = wallet(db, 100_000L)
+            val food = finance.observeCategories().first().first { it.name == "Food & Dining" }
+            repo.clearLocalState()
+
+            // Even in AUTO mode with a matching user rule, Beta (formatValidated = false) providers must wait in review.
+            repo.setMode(AutomationMode.AUTO)
+            repo.saveUserRule("zus coffee", food.id, walletId)
+            val autoBlockedId = repo.ingest(
+                "my.com.tngdigital.ewallet",
+                "Payment Successful",
+                "You have paid RM15.00 to ZUS Coffee.",
+                2_000_000L
+            )
+            assertNotNull(autoBlockedId)
+            assertEquals(1, repo.observePending().first().size)
+            assertTrue(db.transactionDao().observeAll().first().isEmpty())
+
+            // Accepting a debit card notification creates one wallet outflow AND one linked card entry, once.
+            val cardRepo = com.diniy.duit.data.repository.CardRepository(db, finance)
+            val debitCardId = cardRepo.saveCard(
+                com.diniy.duit.data.local.entity.CardEntity(
+                    name = "MAE Debit",
+                    kind = com.diniy.duit.domain.cards.CardKind.DEBIT,
+                    bank = "Maybank",
+                    network = "VISA",
+                    last4 = "4812",
+                    expiryMonth = 12,
+                    expiryYear = 2029,
+                    colorArgb = 0xFF000000L,
+                    walletId = walletId,
+                    linkedDebtId = null,
+                    creditLimitSen = null,
+                    statementDay = null,
+                    dueDays = null,
+                    minPaymentBps = 500,
+                    minPaymentFloorSen = 5000L,
+                    monthlyLimitSen = null,
+                    cashbackBps = 0,
+                    isArchived = false,
+                    createdAtEpochMs = 1L
+                )
+            )
+            val debitInboxId = repo.ingest(
+                "com.maybank2u.life",
+                "Card payment",
+                "Paid RM22.00 to Shell Malaysia using card ending 4812.",
+                3_000_000L
+            )
+            assertNotNull(debitInboxId)
+            val debitTxId = repo.accept(debitInboxId!!, walletId, food.id, learn = true)
+            assertTrue(debitTxId > 0L)
+            assertEquals(100_000L - 2_200L, db.walletDao().observeAll().first().single().balanceSen)
+            val debitEntries = db.cardDao().entriesFor(debitCardId)
+            assertEquals(1, debitEntries.size)
+            assertEquals(debitTxId, debitEntries.single().transactionId)
+            assertEquals(debitTxId, db.automationDao().get(debitInboxId)?.transactionId)
+
+            // Accepting a credit card notification works without a wallet and still learns merchant rule when learn = true.
+            val creditCardId = cardRepo.saveCard(
+                com.diniy.duit.data.local.entity.CardEntity(
+                    name = "Rewards Credit",
+                    kind = com.diniy.duit.domain.cards.CardKind.CREDIT,
+                    bank = "CIMB",
+                    network = "MASTERCARD",
+                    last4 = "9001",
+                    expiryMonth = 10,
+                    expiryYear = 2030,
+                    colorArgb = 0xFF222222L,
+                    walletId = null,
+                    linkedDebtId = null,
+                    creditLimitSen = 500_000L,
+                    statementDay = 15,
+                    dueDays = 20,
+                    minPaymentBps = 500,
+                    minPaymentFloorSen = 5000L,
+                    monthlyLimitSen = null,
+                    cashbackBps = 0,
+                    isArchived = false,
+                    createdAtEpochMs = 1L
+                )
+            )
+            val creditInboxId = repo.ingest(
+                "com.cimb.cimbocto",
+                "Card payment",
+                "Paid RM30.00 to Uniqlo using card ending 9001.",
+                4_000_000L
+            )
+            assertNotNull(creditInboxId)
+            val creditTxId = repo.accept(creditInboxId!!, 0L, food.id, learn = true)
+            assertEquals(0L, creditTxId)
+            assertEquals(1, db.cardDao().entriesFor(creditCardId).size)
+            assertNotNull(db.automationDao().ruleFor("uniqlo"))
+
+            // Clearing companion automation state resets mode to OFF and empties prefs.
+            repo.clearLocalState()
+            assertEquals(AutomationMode.OFF, repo.mode.value)
+        } finally {
+            repo.clearLocalState()
+            db.close()
+        }
+    }
 }

@@ -66,4 +66,15 @@ class XlsxAndReceiptTest {
         assertEquals(100, r.confidence)
         assertNull(ReceiptTextParser.parse("blurry\n???").totalSen)
     }
+
+    @Test fun skipsExtremeColumnReferencesWithoutOom() {
+        val shared = """<sst><si><t>Date</t></si><si><t>Amount</t></si></sst>"""
+        val sheet = """<worksheet><sheetData>
+            <row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="ZZZZZZ1"><v>ignored</v></c></row>
+            <row r="2"><c r="A2" t="inlineStr"><is><t>03/11/2026</t></is></c><c r="B2"><v>12.50</v></c></row>
+        </sheetData></worksheet>"""
+        val rows = XlsxReader.read(xlsx(sheet, shared))
+        assertEquals(listOf("Date", "Amount"), rows[0])
+        assertEquals(listOf("03/11/2026", "12.50"), rows[1])
+    }
 }

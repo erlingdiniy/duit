@@ -27,4 +27,15 @@ class StatementTextParserTest {
         assertEquals(listOf(CsvImport.Status.OK, CsvImport.Status.OK, CsvImport.Status.OK, CsvImport.Status.OK, CsvImport.Status.INVALID), preview.map { it.status })
         assertEquals(java.time.LocalDate.of(2026, 11, 5), preview[3].date)
     }
+
+    @Test fun newestFirstStatementUsesChronologicalRunningBalanceSigns() {
+        val text = """
+            03/11/2026  SALARY NOV                3,000.00        3,987.50
+            02/11/2026  GRAB KUALA LUMPUR            12.50          987.50
+            BALANCE B/F                                            1,000.00
+        """.trimIndent()
+        val rows = StatementTextParser.rows(text, 2026)
+        assertEquals(listOf("03/11/2026", "SALARY NOV", "3000.00"), rows[1])
+        assertEquals(listOf("02/11/2026", "GRAB KUALA LUMPUR", "-12.50"), rows[2])
+    }
 }

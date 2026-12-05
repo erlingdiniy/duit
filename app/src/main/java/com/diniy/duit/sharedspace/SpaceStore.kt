@@ -349,6 +349,13 @@ object SpaceStore {
     @Synchronized
     fun leave(c: Context, id: String) { file(c, id).delete() }
 
+    /** Removes all local Shared Finance metadata and its Keystore wrapper key on factory reset. */
+    @Synchronized
+    fun clearLocalState(c: Context) {
+        dir(c).deleteRecursively()
+        protector.deleteKey()
+    }
+
     private fun addKeyEntry(s: Space, e: SignedEvent) {
         s.json.put("keyEntries", (s.json.optJSONArray("keyEntries") ?: JSONArray()).put(e.toJson()))
     }

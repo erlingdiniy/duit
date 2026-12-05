@@ -84,10 +84,23 @@ object CardLedger {
         return (spendingSen(entries, today.withDayOfMonth(1), today) * 10_000 / limit).toInt()
     }
 
-    private val last4Rx = Regex("""(?i)(?:card|kad|debit|credit|kredit)[^0-9]{0,30}?[*xX•·.\- ]*(\d{4})\b""")
+    private val last4Rx = Regex("""(?i)(?:ending(?:\s+in)?|berakhir(?:\s+dengan)?|last\s*4|[*xX•·]{2,}|(?:card|kad|debit|credit|kredit)(?:\s+(?:no\.?|number|nombor|ending(?:\s+in)?|berakhir(?:\s+dengan)?))?)\s*[-:#*xX•·]{0,6}\s*(\d{4})\b(?![.,]\d)""")
 
     /** Card digits mentioned in a notification, only when the text clearly refers to a card. */
-    fun last4In(text: String): String? = last4Rx.find(text)?.groupValues?.get(1)
+    fun last4In(text: String): String? {
+        for (match in last4Rx.findAll(text)) {
+            val start = match.groups[1]?.range?.first ?: continue
+            val before = text.substring(0, start).trimEnd()
+            if (before.endsWith("RM", ignoreCase = true) ||
+                before.endsWith("MYR", ignoreCase = true) ||
+                before.endsWith("$")
+            ) {
+                continue
+            }
+            return match.groupValues[1]
+        }
+        return null
+    }
 
     /** Exactly one active card with those digits, else null (never guess between cards). */
     fun match(cards: List<CardEntity>, last4: String?): CardEntity? =

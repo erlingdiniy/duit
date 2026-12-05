@@ -50,4 +50,18 @@ class CompanionFixtureTest {
             File(dir, "synthetic-sample.duitbackup").writeBytes(bytes)
         }
     }
+
+    @Test
+    fun formattedJsonNormalizesDigestConsistently() {
+        val pretty = """
+            {
+              "dbSchemaVersion": 21,
+              "ledger": { "wallets": [], "transactions": [] },
+              "extra": "ok"
+            }
+        """.trimIndent()
+        val encrypted = BackupCryptoEngine.encrypt(pretty, "strong-pass-123".toCharArray(), iterations = 10_000)
+        val decrypted = BackupCryptoEngine.decrypt(encrypted, "strong-pass-123".toCharArray())
+        assertEquals(JSONObject(pretty).toString(), JSONObject(decrypted).toString())
+    }
 }

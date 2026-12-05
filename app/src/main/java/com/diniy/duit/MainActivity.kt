@@ -142,9 +142,10 @@ class MainActivity : FragmentActivity() {
                 onDispose {}
             }
 
-            // Prevent recent-app switcher previews & screen capture leaks when app lock is active.
-            DisposableEffect(appLockState.isAppLockEnabled) {
-                if (appLockState.isAppLockEnabled) {
+            // Prevent recent-app switcher previews & screen capture leaks when app lock or privacy masking is active.
+            val protectScreen = appLockState.isAppLockEnabled || appLockState.privacySettings.isAnyMaskActive
+            DisposableEffect(protectScreen) {
+                if (protectScreen) {
                     window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                 } else {
                     window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)

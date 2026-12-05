@@ -126,7 +126,7 @@ class DuitContainer(private val application: Application) {
             onFactoryResetFinancialData = {
                 withContext(Dispatchers.IO) {
                     database.clearAllTables()
-                    receiptFileStorage.clearAllFiles()
+                    clearLocalCompanionData()
                 }
             }
         )
@@ -200,8 +200,18 @@ class DuitContainer(private val application: Application) {
             reminderScheduler = reminderScheduler,
             widgetUpdateCoordinator = widgetUpdateCoordinator,
             receiptFileStorage = receiptFileStorage,
-            cardArtworkStorage = cardArtworkStorage
+            cardArtworkStorage = cardArtworkStorage,
+            onClearCompanionState = { clearLocalCompanionData() }
         )
+    }
+
+    private fun clearLocalCompanionData() {
+        receiptFileStorage.clearAllFiles()
+        cardArtworkStorage.clearAllFiles()
+        com.diniy.duit.backup.DeviceSync.clearLocalState(application)
+        com.diniy.duit.backup.AutoBackup.clearLocalState(application)
+        com.diniy.duit.sharedspace.SpaceStore.clearLocalState(application)
+        automationRepository.clearLocalState()
     }
 
     private val _pendingWidgetDeepLink = MutableStateFlow<WidgetDeepLink?>(null)

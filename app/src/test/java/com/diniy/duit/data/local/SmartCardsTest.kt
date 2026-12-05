@@ -152,4 +152,13 @@ class SmartCardsTest {
             assertEquals(null, migrated.appearanceJson)
         } finally { m.close(); file.delete() }
     }
+
+    @Test fun last4InRejectsCurrencyAmountsAndYears() {
+        assertEquals("4821", com.diniy.duit.domain.cards.CardLedger.last4In("Card ending 4821: RM12.00 at KFC"))
+        assertEquals("9001", com.diniy.duit.domain.cards.CardLedger.last4In("Transaksi kad debit ****9001 RM5.00"))
+        assertEquals(null, com.diniy.duit.domain.cards.CardLedger.last4In("Card purchase RM45.60 at SHELL"))
+        assertEquals(null, com.diniy.duit.domain.cards.CardLedger.last4In("Credit card payment RM 1234.00 at TNB on 02/11/2026"))
+        assertEquals(null, com.diniy.duit.domain.cards.CardLedger.last4In("Debit purchase RM 50.00 year 2026"))
+        assertEquals(null, com.diniy.duit.domain.cards.CardLedger.last4In("Ref No. 1234 RM 50.00"))
+    }
 }
