@@ -210,7 +210,8 @@ object ObligationCalculator {
             commitment.paidSen.coerceIn(0L, commitment.amountSen)
         }
         val fraction = if (commitment.amountSen > 0L) {
-            ((effectivePaid * 1000L) / commitment.amountSen).toInt() / 1000f
+            BigDecimal(effectivePaid).multiply(BigDecimal(1000))
+                .divide(BigDecimal(commitment.amountSen), 0, RoundingMode.DOWN).toInt() / 1000f
         } else {
             0f
         }
@@ -232,7 +233,9 @@ object ObligationCalculator {
         activeCycle: SalaryCycle? = null,
         today: LocalDate = LocalDate.now()
     ): PayLaterSummary {
-        val totalPayableSen = (plan.purchaseAmountSen.coerceAtLeast(0L) + plan.feeOrInterestSen.coerceAtLeast(0L))
+        val totalPayableSen = BigDecimal(plan.purchaseAmountSen.coerceAtLeast(0L))
+            .add(BigDecimal(plan.feeOrInterestSen.coerceAtLeast(0L)))
+            .min(BigDecimal(Long.MAX_VALUE)).toLong()
         val clampedPaidSen = plan.paidSen.coerceIn(0L, totalPayableSen)
         val outstandingSen = (totalPayableSen - clampedPaidSen).coerceAtLeast(0L)
         val count = plan.instalmentCount.coerceAtLeast(1)
@@ -275,7 +278,8 @@ object ObligationCalculator {
         val nextInstalmentSen = schedule.firstOrNull { !it.isCovered }?.remainingSen ?: 0L
 
         val fraction = if (totalPayableSen > 0L) {
-            ((clampedPaidSen * 1000L) / totalPayableSen).toInt() / 1000f
+            BigDecimal(clampedPaidSen).multiply(BigDecimal(1000))
+                .divide(BigDecimal(totalPayableSen), 0, RoundingMode.DOWN).toInt() / 1000f
         } else {
             0f
         }
@@ -320,7 +324,8 @@ object ObligationCalculator {
         }
 
         val fraction = if (original > 0L) {
-            ((clampedPaid * 1000L) / original).toInt() / 1000f
+            BigDecimal(clampedPaid).multiply(BigDecimal(1000))
+                .divide(BigDecimal(original), 0, RoundingMode.DOWN).toInt() / 1000f
         } else {
             0f
         }

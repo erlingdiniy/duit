@@ -134,7 +134,12 @@ internal fun LazyListScope.replayTool() = item(key = "replay") {
                 Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_spending_by_month), style = SpatialTheme.typography.cardTitle, color = colors.primaryText)
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 10.dp)) {
                     months.forEachIndexed { i, v ->
-                        Column(Modifier.weight(1f).semantics { contentDescription = context.getString(com.diniy.duit.R.string.f_month_x_x_d7fb, (i + 1), (MyrFormatter.format(v))) }) {
+                        val monthSemantics = if (LocalPrivacySettings.current.isAnyMaskActive) {
+                            context.getString(com.diniy.duit.R.string.f_month_x_x_d7fb, (i + 1), PrivacyMask.MASKED_MYR)
+                        } else {
+                            context.getString(com.diniy.duit.R.string.f_month_x_x_d7fb, (i + 1), MyrFormatter.format(v))
+                        }
+                        Column(Modifier.weight(1f).semantics { contentDescription = monthSemantics }) {
                             Box(Modifier.fillMaxWidth().height(80.dp)) {
                                 Box(Modifier.fillMaxWidth().height((80f * v / max).dp.coerceAtLeast(2.dp)).align(androidx.compose.ui.Alignment.BottomCenter)
                                     .clip(RoundedCornerShape(4.dp)).background(colors.primaryAction.copy(alpha = if (v == 0L) 0.12f else 0.85f)))
@@ -166,7 +171,7 @@ internal fun LazyListScope.replayTool() = item(key = "replay") {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val doc = ReportDoc("duit. ${range.label}", listOf("${range.start} to ${range.end}", "Transfers between your own wallets are excluded."),
-                listOf(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_summary_12b7) to summary.map { (a, b) -> a to b }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_top_categories_3996) to r.topCategories.map { it.first to MyrFormatter.format(it.second) }))
+                listOf(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_summary_12b7) to summary.map { (a, b) -> a to b }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_top_categories_3996) to r.topCategories.map { it.first to money(it.second) }))
             PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_pdf_report), variant = PrismaticButtonVariant.Secondary, modifier = Modifier.weight(1f), enabled = r.transactionCount > 0,
                 onClick = { ReportFiles.exportAndShare(context, doc, "duit-${range.span.name.lowercase()}-${range.start}", pdf = true) })
             PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_excel_a08e), variant = PrismaticButtonVariant.Secondary, modifier = Modifier.weight(1f), enabled = r.transactionCount > 0,

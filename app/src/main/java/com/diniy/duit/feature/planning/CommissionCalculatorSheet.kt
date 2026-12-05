@@ -355,15 +355,16 @@ fun CommissionCalculatorSheet(
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                        val calcPrivacy = com.diniy.duit.core.ui.state.LocalPrivacySettings.current
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = MyrFormatter.format(calculationResult.totalEstimatedCommissionSen),
+                            text = com.diniy.duit.core.ui.state.PrivacyMask.formatAmount(calculationResult.totalEstimatedCommissionSen, calcPrivacy),
                             style = MaterialTheme.typography.headlineSmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_rate_x_bonus_x_ac3b, (MyrFormatter.format(calculationResult.rateCommissionSen)), (MyrFormatter.format(calculationResult.flatBonusAppliedSen))),
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_rate_x_bonus_x_ac3b, (com.diniy.duit.core.ui.state.PrivacyMask.formatAmount(calculationResult.rateCommissionSen, calcPrivacy)), (com.diniy.duit.core.ui.state.PrivacyMask.formatAmount(calculationResult.flatBonusAppliedSen, calcPrivacy))),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

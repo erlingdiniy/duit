@@ -307,12 +307,15 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
         })
     }
 
+    val sfPrivacy = com.diniy.duit.core.ui.state.LocalPrivacySettings.current
+    val sfAmt: (Long) -> String = { com.diniy.duit.core.ui.state.PrivacyMask.formatAmount(it, sfPrivacy) }
+    val sfBal: (Long) -> String = { com.diniy.duit.core.ui.state.PrivacyMask.formatBalance(it, sfPrivacy) }
     ResultCard(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_who_owes_whom_b415), st.members.filter { it.status == MemberStatus.APPROVED || it.status == MemberStatus.REVOKED }.map { m ->
         val b = st.balances[m.id] ?: 0L
-        m.name to when { b > 0 -> "is owed ${rm(b)}"; b < 0 -> "owes ${rm(-b)}"; else -> "square" }
-    }, note = if (st.suggested.isEmpty()) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_everyone_is_square_0751) else "Simplest way to settle: " + st.suggested.joinToString("; ") { "${st.name(it.from)} pays ${st.name(it.to)} ${rm(it.amountSen)}" } + ".")
+        m.name to when { b > 0 -> "is owed ${sfBal(b)}"; b < 0 -> "owes ${sfBal(-b)}"; else -> "square" }
+    }, note = if (st.suggested.isEmpty()) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_everyone_is_square_0751) else "Simplest way to settle: " + st.suggested.joinToString("; ") { "${st.name(it.from)} pays ${st.name(it.to)} ${sfBal(it.amountSen)}" } + ".")
     if (canWrite) st.suggested.filter { it.from == space.me }.forEach { t ->
-        PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_i_paid_x_x_d48c, (st.name(t.to)), (rm(t.amountSen))), variant = PrismaticButtonVariant.Secondary, enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
+        PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_i_paid_x_x_d48c, (st.name(t.to)), (sfBal(t.amountSen))), variant = PrismaticButtonVariant.Secondary, enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
             act("Payment recorded.") { SpaceStore.settle(context, id, t.to, t.amountSen, LocalDate.now().toEpochDay()) }
         })
     }
@@ -325,7 +328,7 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
             val myShareSen = x.shareFor(space.me)
             val subId = personalShareSubmissionId(id, x.key, space.me)
             val alreadyInWallet = subId in recordedShareIds
-            HubRow("${x.title.ifBlank { defaultExpenseTitle }} · ${rm(x.amountSen)}", "${LocalDate.ofEpochDay(x.epochDay)} · paid by ${st.name(x.author)} · split ${x.split.size} ways" +
+            HubRow("${x.title.ifBlank { defaultExpenseTitle }} · ${sfAmt(x.amountSen)}", "${LocalDate.ofEpochDay(x.epochDay)} · paid by ${st.name(x.author)} · split ${x.split.size} ways" +
                 if (!mine) "" else if (confirmDelete == x.key) " · tap again to delete it for everyone" else " · tap to delete") {
                 if (mine) {
                     if (confirmDelete == x.key) { confirmDelete = null; act("Deleted.") { SpaceStore.delete(context, id, x.key) } } else confirmDelete = x.key
@@ -333,8 +336,8 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
             }
             if (myShareSen > 0L) {
                 PrismaticButton(
-                    text = if (alreadyInWallet) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.sf_added_share_btn, rm(myShareSen))
-                    else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.sf_add_share_btn, rm(myShareSen)),
+                    text = if (alreadyInWallet) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.sf_added_share_btn, sfAmt(myShareSen))
+                    else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.sf_add_share_btn, sfAmt(myShareSen)),
                     variant = PrismaticButtonVariant.Ghost,
                     enabled = !busy && !alreadyInWallet && activeWallets.isNotEmpty(),
                     modifier = Modifier.fillMaxWidth(),
@@ -347,7 +350,7 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
             }
         }
         st.settlements.sortedByDescending { it.epochDay }.take(30).forEach { s ->
-            Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_x_paid_x_x_4a88, (LocalDate.ofEpochDay(s.epochDay)), (st.name(s.from)), (st.name(s.to)), (rm(s.amountSen))))
+            Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_x_paid_x_x_4a88, (LocalDate.ofEpochDay(s.epochDay)), (st.name(s.from)), (st.name(s.to)), (sfAmt(s.amountSen))))
         }
     }
     walletShareExpense?.let { exp ->
@@ -360,7 +363,7 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.sf_add_share_desc, rm(shareSen), expTitleDisplay),
+                        androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.sf_add_share_desc, sfAmt(shareSen), expTitleDisplay),
                         style = SpatialTheme.typography.supportingInfo
                     )
                     if (activeWallets.isEmpty()) {
@@ -368,7 +371,7 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
                     } else {
                         activeWallets.forEach { w ->
                             PrismaticButton(
-                                text = "${w.name} (${rm(w.balanceSen)})",
+                                text = "${w.name} (${sfBal(w.balanceSen)})",
                                 variant = if (w.id == pickedWallet?.id) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost,
                                 modifier = Modifier.fillMaxWidth(),
                                 onClick = { selectedWalletId = w.id }
@@ -389,7 +392,7 @@ private fun SpaceScreen(id: String, onBack: () -> Unit) {
                             .toEpochMilli()
                         val nowMs = System.currentTimeMillis()
                         val txTitle = exp.title.ifBlank { defaultExpenseTitle }
-                        val doneMsg = context.getString(com.diniy.duit.R.string.sf_added_wallet_toast, rm(shareSen), target.name)
+                        val doneMsg = context.getString(com.diniy.duit.R.string.sf_added_wallet_toast, sfAmt(shareSen), target.name)
                         walletShareExpense = null
                         act(doneMsg) {
                             kotlinx.coroutines.runBlocking {

@@ -28,6 +28,12 @@ interface CardDao {
     @Query("SELECT * FROM card_entries WHERE cardId = :cardId ORDER BY epochDay ASC, id ASC")
     suspend fun entriesFor(cardId: Long): List<CardEntryEntity>
 
+    @Query("SELECT * FROM card_entries WHERE transactionId = :transactionId LIMIT 1")
+    suspend fun findEntryByTransactionId(transactionId: Long): CardEntryEntity?
+
+    @Query("UPDATE card_entries SET amount = :amount, merchant = :merchant, category = :category, epochDay = :epochDay WHERE id = :id")
+    suspend fun updateEntryFields(id: Long, amount: Long, merchant: String, category: String, epochDay: Long)
+
     /** -1 when the submissionId already exists (duplicate). */
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertEntry(entry: CardEntryEntity): Long
 

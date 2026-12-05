@@ -145,7 +145,7 @@ internal fun sanitizeDecimalInput(raw: String): String? {
     val normalized = raw.replace(",", "")
     if (normalized.count { it == '.' } > 1) return null
     val parts = normalized.split(".")
-    if (!parts[0].all { it.isDigit() }) return null
+    if (!parts[0].all { it.isDigit() } || parts[0].length > 12) return null
     if (parts.size == 2 && (!parts[1].all { it.isDigit() } || parts[1].length > 2)) return null
     return normalized
 }

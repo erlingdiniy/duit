@@ -46,7 +46,7 @@ object FinanceSummaryCalculator {
         activeCycle: SalaryCycle? = null,
         today: LocalDate = LocalDate.now()
     ): DashboardSummary {
-        val includedWallets = wallets.filter { it.isIncludedInTotalBalance }
+        val includedWallets = wallets.filter { !it.isArchived && it.isIncludedInTotalBalance }
 
         // Total Balance reflects settled wallets included by the user (never pending commissions or receivables).
         val totalBalanceSen = includedWallets.sumOf { it.balanceSen }

@@ -21,6 +21,12 @@ interface CommissionPaymentDao {
     @Query("SELECT * FROM commission_payments WHERE submissionId = :submissionId LIMIT 1")
     suspend fun findBySubmissionId(submissionId: String): CommissionPaymentEntity?
 
+    @Query("SELECT * FROM commission_payments WHERE linkedTransactionId = :transactionId LIMIT 1")
+    suspend fun findByLinkedTransactionId(transactionId: Long): CommissionPaymentEntity?
+
+    @Query("UPDATE commission_payments SET walletId = :walletId, actualNetSen = :actualNetSen, actualGrossSen = :actualGrossSen, receivedAtEpochMs = :receivedAtEpochMs WHERE id = :id")
+    suspend fun updatePaymentFields(id: Long, walletId: Long, actualNetSen: Long, actualGrossSen: Long, receivedAtEpochMs: Long)
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(payment: CommissionPaymentEntity): Long
 

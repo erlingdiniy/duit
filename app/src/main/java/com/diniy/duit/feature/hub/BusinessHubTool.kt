@@ -133,21 +133,24 @@ private fun BizOverview(spaceId: Long, spaceName: String) {
         PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_previous), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.weight(1f), onClick = { monthOffset++ })
         PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_next), variant = PrismaticButtonVariant.Ghost, enabled = monthOffset > 0, modifier = Modifier.weight(1f), onClick = { monthOffset-- })
     }
+    val privacy = com.diniy.duit.core.ui.state.LocalPrivacySettings.current
+    val maskBal: (Long) -> String = { com.diniy.duit.core.ui.state.PrivacyMask.formatBalance(it, privacy) }
+    val maskAmt: (Long) -> String = { com.diniy.duit.core.ui.state.PrivacyMask.formatAmount(it, privacy) }
     val label = "${month.month.name.lowercase().replaceFirstChar { it.uppercase() }} ${month.year}"
     val pl = listOf(
-        "Revenue (excl. SST)" to MyrFormatter.format(s.revenueSen),
-        "Cost of sales" to MyrFormatter.format(s.costOfSalesSen),
-        "Gross profit" to MyrFormatter.format(s.grossProfitSen),
+        "Revenue (excl. SST)" to maskAmt(s.revenueSen),
+        "Cost of sales" to maskAmt(s.costOfSalesSen),
+        "Gross profit" to maskAmt(s.grossProfitSen),
         "Gross margin" to (s.grossMarginBps?.let { pct(it) } ?: "—"),
-        "Expenses" to MyrFormatter.format(s.expensesSen),
-        "Net profit" to MyrFormatter.format(s.netProfitSen)
+        "Expenses" to maskAmt(s.expensesSen),
+        "Net profit" to maskAmt(s.netProfitSen)
     )
-    val cash = listOf("Cash in" to MyrFormatter.format(s.cashInSen), "Cash out" to MyrFormatter.format(s.cashOutSen), "Net cash" to MyrFormatter.format(s.netCashSen))
+    val cash = listOf("Cash in" to maskAmt(s.cashInSen), "Cash out" to maskAmt(s.cashOutSen), "Net cash" to maskAmt(s.netCashSen))
     val balances = listOf(
-        "Customers owe you" to MyrFormatter.format(s.receivableSen),
-        "You owe suppliers & claims" to MyrFormatter.format(s.payableSen),
+        "Customers owe you" to maskBal(s.receivableSen),
+        "You owe suppliers & claims" to maskBal(s.payableSen),
         "Overdue invoices" to s.overdueInvoices.toString(),
-        "SST charged this month" to MyrFormatter.format(s.sstCollectedSen)
+        "SST charged this month" to maskAmt(s.sstCollectedSen)
     )
     ResultCard("Profit & Loss · $label", pl, note = "Accrual basis: invoices and bills count on their date. Cost of sales uses each stock item's cost.")
     ResultCard("Cash flow · $label", cash, note = "Cash basis: money actually received and paid.")
@@ -222,9 +225,10 @@ private fun BizDocuments(spaceId: Long, spaceName: String, defaultTaxBps: Int, o
                 if (descs[i].isBlank()) null else BusinessAccounting.LineInput(descs[i], q, p, itemIds[i])
             }
             val taxBps = if (kind == DocKind.INVOICE || kind == DocKind.QUOTATION) bps(tax) ?: 0 else 0
+            val bizPrivacy = com.diniy.duit.core.ui.state.LocalPrivacySettings.current
             if (lines.isNotEmpty()) {
                 val t = BusinessAccounting.totals(lines, taxBps)
-                Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_subtotal_x_sst_x_total_x_2089, (MyrFormatter.format(t.subtotalSen)), (MyrFormatter.format(t.taxSen)), (MyrFormatter.format(t.totalSen))))
+                Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_subtotal_x_sst_x_total_x_2089, (com.diniy.duit.core.ui.state.PrivacyMask.formatAmount(t.subtotalSen, bizPrivacy)), (com.diniy.duit.core.ui.state.PrivacyMask.formatAmount(t.taxSen, bizPrivacy)), (com.diniy.duit.core.ui.state.PrivacyMask.formatAmount(t.totalSen, bizPrivacy))))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_save), enabled = lines.isNotEmpty(), modifier = Modifier.weight(1f), onClick = {
@@ -241,14 +245,17 @@ private fun BizDocuments(spaceId: Long, spaceName: String, defaultTaxBps: Int, o
     }
 
     if (docs.isEmpty()) Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_no_documents_yet))
+    val docsPrivacy = com.diniy.duit.core.ui.state.LocalPrivacySettings.current
+    val docAmt: (Long) -> String = { com.diniy.duit.core.ui.state.PrivacyMask.formatAmount(it, docsPrivacy) }
+    val docBal: (Long) -> String = { com.diniy.duit.core.ui.state.PrivacyMask.formatBalance(it, docsPrivacy) }
     docs.take(50).forEach { d ->
         val party = parties.firstOrNull { it.id == d.partyId }?.name.orEmpty()
         SpatialGlassCard(modifier = Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("${d.number} · ${MyrFormatter.format(d.totalSen)}", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
+                Text("${d.number} · ${docAmt(d.totalSen)}", style = SpatialTheme.typography.cardTitle, color = SpatialTheme.colors.primaryText)
                 val owed = d.totalSen - d.paidSen
                 Caption(listOfNotNull(party.ifBlank { null }, LocalDate.ofEpochDay(d.issueEpochDay).toString(), d.status.lowercase().replaceFirstChar { it.uppercase() },
-                    if (d.kind != DocKind.QUOTATION && d.status == DocStatus.OPEN) "owed ${MyrFormatter.format(owed)}" else null).joinToString(" · "))
+                    if (d.kind != DocKind.QUOTATION && d.status == DocStatus.OPEN) "owed ${docBal(owed)}" else null).joinToString(" · "))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     val pdfTotalLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_total_b259)
                     val pdfDocTitle = when (d.kind) {
@@ -260,8 +267,8 @@ private fun BizDocuments(spaceId: Long, spaceName: String, defaultTaxBps: Int, o
                     PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_pdf_d613), variant = PrismaticButtonVariant.Ghost, onClick = {
                         scope.launch {
                             val lines = repo.dao.linesFor(d.id)
-                            val rows = lines.map { l -> "${l.description} × ${l.quantityMilli.toBigDecimal().movePointLeft(3).stripTrailingZeros().toPlainString()} @ ${MyrFormatter.format(l.unitPriceSen)}" to MyrFormatter.format(l.lineTotalSen) }
-                            val totals = listOf("Subtotal" to MyrFormatter.format(d.subtotalSen), "SST" to MyrFormatter.format(d.taxSen), pdfTotalLabel to MyrFormatter.format(d.totalSen), "Paid" to MyrFormatter.format(d.paidSen), "Balance due" to MyrFormatter.format(d.totalSen - d.paidSen))
+                            val rows = lines.map { l -> "${l.description} × ${l.quantityMilli.toBigDecimal().movePointLeft(3).stripTrailingZeros().toPlainString()} @ ${docAmt(l.unitPriceSen)}" to docAmt(l.lineTotalSen) }
+                            val totals = listOf("Subtotal" to docAmt(d.subtotalSen), "SST" to docAmt(d.taxSen), pdfTotalLabel to docAmt(d.totalSen), "Paid" to docAmt(d.paidSen), "Balance due" to docBal(d.totalSen - d.paidSen))
                             ReportFiles.exportAndShare(context, ReportDoc("$pdfDocTitle ${d.number}", listOfNotNull(spaceName, party.ifBlank { null }?.let { "To: $it" }, "Date: ${LocalDate.ofEpochDay(d.issueEpochDay)}", d.dueEpochDay?.let { "Due: ${LocalDate.ofEpochDay(it)}" }), listOf("Items" to rows, "Totals" to totals)), d.number, pdf = true)
                         }
                     })
@@ -330,9 +337,12 @@ private fun BizItems(spaceId: Long, onError: (Throwable) -> Unit) {
             }
         })
     }
+    val itemsPrivacy = com.diniy.duit.core.ui.state.LocalPrivacySettings.current
     items.forEach { i ->
         val margin = if (i.priceSen > 0) pct(((i.priceSen - i.costSen) * 10_000 / i.priceSen).toInt()) else "—"
-        HubRow(i.name, "Stock ${i.stockMilli.toBigDecimal().movePointLeft(3).stripTrailingZeros().toPlainString()} · cost ${MyrFormatter.format(i.costSen)} · price ${MyrFormatter.format(i.priceSen)} · margin $margin" + if (i.stockMilli <= 0) " · out of stock" else "") {
+        val costText = com.diniy.duit.core.ui.state.PrivacyMask.formatAmount(i.costSen, itemsPrivacy)
+        val priceText = com.diniy.duit.core.ui.state.PrivacyMask.formatAmount(i.priceSen, itemsPrivacy)
+        HubRow(i.name, "Stock ${i.stockMilli.toBigDecimal().movePointLeft(3).stripTrailingZeros().toPlainString()} · cost $costText · price $priceText · margin $margin" + if (i.stockMilli <= 0) " · out of stock" else "") {
             editId = i.id; name = i.name; cost = MyrFormatter.formatInputValue(i.costSen); price = MyrFormatter.formatInputValue(i.priceSen)
             stock = i.stockMilli.toBigDecimal().movePointLeft(3).stripTrailingZeros().toPlainString()
         }
@@ -373,7 +383,8 @@ private fun BizCash(spaceId: Long, onError: (Throwable) -> Unit) {
             }
         })
     }
+    val cashPrivacy = com.diniy.duit.core.ui.state.LocalPrivacySettings.current
     entries.take(30).forEach { e ->
-        HubRow("${e.kind.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }} · ${MyrFormatter.format(e.amountSen)}", "${LocalDate.ofEpochDay(e.epochDay)} · ${e.category}${if (e.note.isNotBlank()) " · ${e.note}" else ""}") {}
+        HubRow("${e.kind.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }} · ${com.diniy.duit.core.ui.state.PrivacyMask.formatAmount(e.amountSen, cashPrivacy)}", "${LocalDate.ofEpochDay(e.epochDay)} · ${e.category}${if (e.note.isNotBlank()) " · ${e.note}" else ""}") {}
     }
 }

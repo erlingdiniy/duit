@@ -22,42 +22,42 @@ Status legend: `AUDIT_OPEN` (audited, fixes queued), `STATIC_OK` (code audited c
 | 7 | PIN & Biometric Setup / App Lock | BH-001, BH-003, BH-026 | FIXED_UNIT (BH-001/003) | Pending | Factory reset wipes companion prefs/files/keys; `FLAG_SECURE` includes `isAnyMaskActive` |
 | 8 | Home Dashboard | BH-010, BH-015, BH-022, BH-037 | Pending | Pending | Archived wallet totals, backup CTA Back, Reduce Motion, Privacy Mask |
 | 9 | Getting Started Checklist | BH-022 | Pending | Pending | Completion state & navigation links |
-| 10 | Wallets | BH-010, BH-029, BH-030 | Pending | Pending | Archived filtering, Sample Preview leak, orphan wallet guard |
-| 11 | Bank Cards (Smart Cards) | BH-004, BH-005, BH-014, BH-021, BH-029, BH-030, BH-039 | Pending | Pending | `last4In` match, unkeyed `CardForm`, cashback/refund category & `submissionId`, card delete reconciliation |
+| 10 | Wallets | BH-010, BH-029, BH-030 | FIXED_UNIT (BH-010) | Pending | Archived filtering, Sample Preview leak, orphan wallet guard |
+| 11 | Bank Cards (Smart Cards) | BH-004, BH-005, BH-014, BH-021, BH-029, BH-030, BH-039 | FIXED_UNIT (BH-004/005/014/021) | Pending | `last4In` match, unkeyed `CardForm`, cashback/refund category & `submissionId`, card delete reconciliation |
 | 12 | Custom Card Artwork | BH-001 | FIXED_UNIT | Pending | Factory reset wipe in `DuitApplication`, EXIF-stripped local storage |
 | 13 | Quick Action Sheet | BH-040 | Pending | Pending | Trailing `+` behavior, Reduce Motion, touch feedback |
-| 14 | Transactions & Keypad Sheet | BH-014, BH-015, BH-021, BH-040 | Pending | Pending | Delete/edit reconciliation (`CardEntry`, commission, commitment), keypad cap, balance mask |
-| 15 | Categories | BH-015, BH-043 | Pending | Pending | EN/BM strings, color contrast |
-| 16 | Commission & Company Commission | BH-014, BH-016, BH-021 | Pending | Pending | Payment delete/edit reconciliation, Long overflow, privacy mask |
-| 17 | Activity Screen | BH-014, BH-021 | Pending | Pending | Filter/search, edit/delete links, privacy mask |
+| 14 | Transactions & Keypad Sheet | BH-014, BH-015, BH-021, BH-040 | FIXED_UNIT (BH-014/015/021) | Pending | Delete/edit reconciliation (`CardEntry`, commission, commitment), keypad cap, balance mask |
+| 15 | Categories | BH-015, BH-043 | FIXED_UNIT (BH-015) | Pending | EN/BM strings, color contrast |
+| 16 | Commission & Company Commission | BH-014, BH-016, BH-021 | FIXED_UNIT | Pending | Payment delete/edit reconciliation, Long overflow, privacy mask |
+| 17 | Activity Screen | BH-014, BH-021 | FIXED_UNIT | Pending | Filter/search, edit/delete links, privacy mask |
 | 18 | Explore (4-Group Hub) | BH-022, BH-038, BH-043 | Pending | Pending | Keep-alive BackHandler hijack, Verde Light contrast, BM parity |
 | 19 | Universal / Explore Search | BH-038, BH-043 | Pending | Pending | EN/BM keyword parity, result routing |
-| 20 | Budgets & 50/30/20 Starter | BH-016, BH-021, BH-029, BH-040 | Pending | Pending | Long sen math, overflow guards, save guard, privacy mask |
-| 21 | Savings Goals & Protected Savings | BH-016, BH-021, BH-029, BH-044 | Pending | Pending | Overflow guards, render test un-skip, privacy mask |
-| 22 | Bills & Monthly Commitments | BH-014, BH-016, BH-021 | Pending | Pending | Legacy `commitmentId` reconciliation, overflow, privacy mask |
-| 23 | Debts | BH-011, BH-021 | Pending | Pending | Settled unarchived debt filtering in Money Health, privacy mask |
-| 24 | PayLater & Installments | BH-016, BH-021 | Pending | Pending | Split/installment overflow, privacy mask |
-| 25 | Subscriptions | BH-021 | Pending | Pending | Recurring schedule & privacy mask |
+| 20 | Budgets & 50/30/20 Starter | BH-016, BH-021, BH-029, BH-040 | FIXED_UNIT (BH-016/021) | Pending | Long sen math, overflow guards, save guard, privacy mask |
+| 21 | Savings Goals & Protected Savings | BH-016, BH-021, BH-029, BH-044 | FIXED_UNIT (BH-016/021) | Pending | Overflow guards, render test un-skip, privacy mask |
+| 22 | Bills & Monthly Commitments | BH-014, BH-016, BH-021 | FIXED_UNIT | Pending | Legacy `commitmentId` reconciliation, overflow, privacy mask |
+| 23 | Debts | BH-011, BH-021 | FIXED_UNIT | Pending | Settled unarchived debt filtering in Money Health, privacy mask |
+| 24 | PayLater & Installments | BH-016, BH-021 | FIXED_UNIT | Pending | Split/installment overflow, privacy mask |
+| 25 | Subscriptions | BH-021 | FIXED_UNIT | Pending | Recurring schedule & privacy mask |
 | 26 | Automatic Tracking | BH-002, BH-004, BH-005, BH-006 | FIXED_UNIT | Pending | `formatValidated` auto-record gate, debit/prepaid card ledger sync, error feedback, OTP/failed filters |
 | 27 | Receipt OCR | BH-008, BH-009, BH-019, BH-034 | Pending | Pending | `ExifInterface`/OOM guards, retry `submissionId` idempotency, camera `rememberSaveable` |
 | 28 | Receipt Vault | BH-001, BH-025 | Pending | Pending | Overlay closing on deep link, wipe completeness |
-| 29 | Statement Import (CSV / XLSX / PDF) | BH-007, BH-008, BH-009, BH-021 | FIXED_UNIT (BH-007/008/009) | Pending | Zip/col caps, newest-first sign inversion, PDF IO dispatcher bug, failure reporting |
-| 30 | Financial Health / Quick Answers | BH-011, BH-012, BH-040 | Pending | Pending | Money Health balance/debt filter, `healthScore` Int overflow, donut scaling |
-| 31 | Financial Assistant & Playbooks | BH-016 | Pending | Pending | Calculation helpers & localization |
-| 32 | Forecast | BH-016 | Pending | Pending | Horizon overflow guards & charts |
-| 33 | Financial Replay | BH-017 | Pending | Pending | Integer overflow & edge bounds |
-| 34 | Net Worth | BH-010, BH-013 | Pending | Pending | Same-day XIRR `-99.99%` collapse & future dividends filter |
-| 35 | Investments & Dividends | BH-013, BH-020, BH-021 | Pending | Pending | `pct(bps)` negative formatting, future dividends, privacy mask |
-| 36 | Malaysian Finance (EPF / SOCSO / PCB / PTPTN / Zakat / Hibah) | BH-017, BH-021, BH-043 | Pending | Pending | PTPTN month-0 ujrah & overflow guards, privacy mask, `ModelText` keys |
-| 37 | Financial Calculators (Loans / Compare / Life) | BH-016, BH-018, BH-021 | Pending | Pending | Loan/settlement overflow guards, privacy mask |
-| 38 | Business Mode (Overview / Hub) | BH-018, BH-021, BH-037 | Pending | Pending | Accounting math, full privacy mask, Verde contrast |
-| 39 | Invoices | BH-018, BH-021 | Pending | Pending | Payment recording overflow, privacy mask |
-| 40 | Quotations | BH-018, BH-021 | Pending | Pending | `convertQuotation` atomic safety & overflow |
-| 41 | Inventory | BH-018, BH-021 | Pending | Pending | Stock/cost math & privacy mask |
-| 42 | Shared Finance (Shared Spaces) | BH-001, BH-020, BH-031, BH-034, BH-043 | Pending | Pending | Wipe Keystore/files on reset, `BackHandler`, camera saveable, mixed EN/BM |
-| 43 | Family Finance | BH-021 | Pending | Pending | Member allocation masking & validation |
+| 29 | Statement Import (CSV / XLSX / PDF) | BH-007, BH-008, BH-009, BH-021 | FIXED_UNIT | Pending | Zip/col caps, newest-first sign inversion, PDF IO dispatcher bug, failure reporting |
+| 30 | Financial Health / Quick Answers | BH-011, BH-012, BH-040 | FIXED_UNIT (BH-011/012) | Pending | Money Health balance/debt filter, `healthScore` Int overflow, donut scaling |
+| 31 | Financial Assistant & Playbooks | BH-016 | FIXED_UNIT | Pending | Calculation helpers & localization |
+| 32 | Forecast | BH-016 | FIXED_UNIT | Pending | Horizon overflow guards & charts |
+| 33 | Financial Replay | BH-017 | FIXED_UNIT | Pending | Integer overflow & edge bounds |
+| 34 | Net Worth | BH-010, BH-013 | FIXED_UNIT | Pending | Same-day XIRR `-99.99%` collapse & future dividends filter |
+| 35 | Investments & Dividends | BH-013, BH-020, BH-021 | FIXED_UNIT | Pending | `pct(bps)` negative formatting, future dividends, privacy mask |
+| 36 | Malaysian Finance (EPF / SOCSO / PCB / PTPTN / Zakat / Hibah) | BH-017, BH-021, BH-043 | FIXED_UNIT (BH-017/021) | Pending | PTPTN month-0 ujrah & overflow guards, privacy mask, `ModelText` keys |
+| 37 | Financial Calculators (Loans / Compare / Life) | BH-016, BH-018, BH-021 | FIXED_UNIT | Pending | Loan/settlement overflow guards, privacy mask |
+| 38 | Business Mode (Overview / Hub) | BH-018, BH-021, BH-037 | FIXED_UNIT (BH-018/021) | Pending | Accounting math, full privacy mask, Verde contrast |
+| 39 | Invoices | BH-018, BH-021 | FIXED_UNIT | Pending | Payment recording overflow, privacy mask |
+| 40 | Quotations | BH-018, BH-021 | FIXED_UNIT | Pending | `convertQuotation` atomic safety & overflow |
+| 41 | Inventory | BH-018, BH-021 | FIXED_UNIT | Pending | Stock/cost math & privacy mask |
+| 42 | Shared Finance (Shared Spaces) | BH-001, BH-020, BH-031, BH-034, BH-043 | FIXED_UNIT (BH-001/020) | Pending | Wipe Keystore/files on reset, `BackHandler`, camera saveable, mixed EN/BM |
+| 43 | Family Finance | BH-021 | FIXED_UNIT | Pending | Member allocation masking & validation |
 | 44 | Money Calendar | BH-025 | Pending | Pending | Deep-link overlay clearing, date grid |
-| 45 | Reports & Exports | BH-021 | Pending | Pending | CSV/PDF/share respects privacy mask |
+| 45 | Reports & Exports | BH-021 | FIXED_UNIT | Pending | CSV/PDF/share respects privacy mask |
 | 46 | Notifications & Reminders | BH-006, BH-025, BH-035 | Pending | Pending | Deep link overlay handling, notification preference state |
 | 47 | Settings Hub | BH-023, BH-024, BH-030, BH-043 | Pending | Pending | Recreated NavHost crash, dead callback, mixed EN/BM strings |
 | 48 | Dashboard Studio | BH-038, BH-039 | Pending | Pending | Card toggle persistence & theme consistency |
@@ -94,18 +94,18 @@ Status legend: `AUDIT_OPEN` (audited, fixes queued), `STATIC_OK` (code audited c
 
 | ID | Severity | Area | Location(s) | Summary | Status |
 |---|---|---|---|---|---|
-| BH-010 | P1 | Wallets / Home Summary | `domain/finance/FinanceSummaryCalculator.kt` | Missing `!it.isArchived` filter breaks `total == liquid + protected` and diverges from `NetWorthCalculator` | OPEN |
-| BH-011 | P1 | Money Health | `feature/hub/V12HubScreens.kt` | Overstates everyday money (ignores `!isArchived`, `WalletType.SAVINGS`, goal allocations) and includes settled unarchived debts | OPEN |
-| BH-012 | P1 | Financial Intelligence | `domain/intelligence/FinancialIntelligence.kt` (`healthScore`) | `Long` bps cast to `Int` overflows and wraps negative to award full points to extreme debt ratios | OPEN |
-| BH-013 | P1 | Net Worth / Dividends | `domain/wealth/NetWorth.kt` | Same-day XIRR cashflows collapse bisection to `-9999` bps (`-99.99%`); future dividends (`> todayEpochDay`) leak into `d12` | OPEN |
-| BH-014 | P1 | Transaction Reconciliation | `data/repository/DuitRepositories.kt` | Transaction delete/edit misses linked `CardEntryEntity`, `CommissionPaymentEntity`/`CommissionRecord`, and legacy `commitmentId` `paidSen` decrement | OPEN |
-| BH-015 | P1 | Input Overflow Guards | `core/ui/components/PrismaticTextField.kt` | `sanitizeDecimalInput` lacks integer digit cap, enabling huge text -> `Long` overflow | OPEN |
-| BH-016 | P1 | Core Calculators Overflow | `BudgetCalculator`, `ChallengeCalculator`, `CommissionCalculator`, `CompanyCommissionEngine`, `ObligationCalculator`, `SavingsCalculator`, `LoanAndPlanningCalculators` | Unchecked arithmetic overflows on large principal/term/target inputs (including PTPTN month-0 ujrah calculation) | OPEN |
-| BH-017 | P1 | Statutory / Replay / Parser | `MalaysiaStatutory`, `ReplayAndSplit`, `MyrFormatter.parsePercentToBps` | Overflow and percent parser edge-case bugs | OPEN |
-| BH-018 | P1 | Business / Accounting / Calculators | `BusinessRepository` (`recordPayment`, `convertQuotation`), `BusinessAccounting`, `LifeCalculators.settleUp`, `BusinessHubTool` | Arithmetic overflow, missing validation/atomic state guards on quotation conversion and invoice payments | OPEN |
-| BH-019 | P1 | Receipt & SmartCards Recording | `SmartCardsTool`, `ReceiptScanTool` | `SmartCardsTool` refund/cashback lacks `submissionId` idempotency & uses wrong category kind; `ReceiptScanTool` retry misses `submissionId` idempotency; `SpaceStore` vs `SpaceModel` mismatch | OPEN |
-| BH-020 | P1 | Percent Formatting | `FinancialHubScreen.kt` (`pct(bps)`) | Negative basis points format awkwardly (`-1.-50%` or `0.-50%`) | OPEN |
-| BH-021 | P1 | Privacy Masking Gaps | `BusinessHubTool`, `SharedFinanceTool`, `TransactionEditorSheet`, `BudgetSheets`, `ObligationSheets`, `SavingsActionSheet`, `Commission*`, `MoreHubTools`, `V12HubScreens`, `FinancialHubScreen.rm()`, `MalaysiaHubTools` | Monetary amounts bypass `LocalPrivacySettings` / masking when privacy mode or hide-balances is active | OPEN |
+| BH-010 | P1 | Wallets / Home Summary | `domain/calculator/FinanceSummaryCalculator.kt` | Missing `!it.isArchived` filter breaks `total == liquid + protected` and diverges from `NetWorthCalculator` | FIXED_UNIT |
+| BH-011 | P1 | Money Health | `feature/hub/V12HubScreens.kt` | Overstates everyday money (ignores `!isArchived`, `WalletType.SAVINGS`, goal allocations) and includes settled unarchived debts | FIXED_UNIT |
+| BH-012 | P1 | Financial Intelligence | `domain/intelligence/FinancialIntelligence.kt` (`healthScore`) | `Long` bps cast to `Int` overflows and wraps negative to award full points to extreme debt ratios | FIXED_UNIT |
+| BH-013 | P1 | Net Worth / Dividends | `domain/wealth/NetWorth.kt` | Same-day XIRR cashflows collapse bisection to `-9999` bps (`-99.99%`); future dividends (`> todayEpochDay`) leak into `d12` | FIXED_UNIT |
+| BH-014 | P1 | Transaction Reconciliation | `data/repository/DuitRepositories.kt` | Transaction delete/edit misses linked `CardEntryEntity`, `CommissionPaymentEntity`/`CommissionRecord`, and legacy `commitmentId` `paidSen` decrement | FIXED_UNIT |
+| BH-015 | P1 | Input Overflow Guards | `core/ui/components/PrismaticTextField.kt` | `sanitizeDecimalInput` lacks integer digit cap, enabling huge text -> `Long` overflow | FIXED_UNIT |
+| BH-016 | P1 | Core Calculators Overflow | `BudgetCalculator`, `ChallengeCalculator`, `CommissionCalculator`, `CompanyCommissionEngine`, `ObligationCalculator`, `SavingsCalculator`, `LoanAndPlanningCalculators` | Unchecked arithmetic overflows on large principal/term/target inputs (including PTPTN month-0 ujrah calculation) | FIXED_UNIT |
+| BH-017 | P1 | Statutory / Replay / Parser | `MalaysiaStatutory`, `ReplayAndSplit`, `MyrFormatter.parsePercentToBps` | Overflow and percent parser edge-case bugs | FIXED_UNIT |
+| BH-018 | P1 | Business / Accounting / Calculators | `BusinessRepository` (`recordPayment`, `convertQuotation`), `BusinessAccounting`, `LifeCalculators.settleUp`, `BusinessHubTool` | Arithmetic overflow, missing validation/atomic state guards on quotation conversion and invoice payments | FIXED_UNIT |
+| BH-019 | P1 | Receipt & SmartCards Recording | `SmartCardsTool`, `ReceiptScanTool` | `SmartCardsTool` refund/cashback lacks `submissionId` idempotency & uses wrong category kind; `ReceiptScanTool` retry misses `submissionId` idempotency; `SpaceStore` vs `SpaceModel` mismatch | FIXED_UNIT |
+| BH-020 | P1 | Percent Formatting | `FinancialHubScreen.kt` (`pct(bps)`) | Negative basis points format awkwardly (`-1.-50%` or `0.-50%`) | FIXED_UNIT |
+| BH-021 | P1 | Privacy Masking Gaps | `BusinessHubTool`, `SharedFinanceTool`, `TransactionEditorSheet`, `BudgetSheets`, `ObligationSheets`, `SavingsActionSheet`, `Commission*`, `MoreHubTools`, `V12HubScreens`, `FinancialHubScreen.rm()`, `MalaysiaHubTools` | Monetary amounts bypass `LocalPrivacySettings` / masking when privacy mode or hide-balances is active | FIXED_UNIT |
 
 ### CP46 — Navigation, Keep-Alive Lifecycle, Onboarding & Forms
 

@@ -839,7 +839,24 @@ internal fun NeedInput(text: String = "Fill in the fields above to see the resul
 }
 
 internal fun rm(sen: Long) = MyrFormatter.format(sen)
-internal fun pct(bps: Int) = "${bps / 100}.${(bps % 100).toString().padStart(2, '0')}%"
+
+@androidx.compose.runtime.Composable
+internal fun rmMasked(sen: Long): String = com.diniy.duit.core.ui.state.PrivacyMask.formatAmount(
+    sen,
+    com.diniy.duit.core.ui.state.LocalPrivacySettings.current
+)
+
+@androidx.compose.runtime.Composable
+internal fun rmBalance(sen: Long): String = com.diniy.duit.core.ui.state.PrivacyMask.formatBalance(
+    sen,
+    com.diniy.duit.core.ui.state.LocalPrivacySettings.current
+)
+
+internal fun pct(bps: Int): String {
+    val abs = kotlin.math.abs(bps.toLong())
+    val sign = if (bps < 0) "-" else ""
+    return "$sign${abs / 100}.${(abs % 100).toString().padStart(2, '0')}%"
+}
 internal fun duration(months: Int) = when {
     months < 12 -> "$months mo"
     months % 12 == 0 -> "${months / 12} yr"
@@ -857,16 +874,16 @@ private fun LazyListScope.salaryTool() = item(key = "salary") {
         if (g == null || g == 0L) NeedInput() else {
             val s = MalaysiaStatutory.salary(g)
             ResultCard(
-                "Take-home pay ${rm(s.netSen)}",
+                "Take-home pay ${rmMasked(s.netSen)}",
                 listOf(
-                    "Gross" to rm(s.grossSen),
-                    "EPF (you, 11%)" to "-${rm(s.epf.employeeSen)}",
-                    "SOCSO (you)" to "-${rm(s.perkeso.socsoEmployeeSen)}",
-                    "EIS (you)" to "-${rm(s.perkeso.eisEmployeeSen)}",
-                    "PCB (MTD)" to "-${rm(s.pcbSen)}",
-                    "Employer EPF" to rm(s.epf.employerSen),
-                    "Employer SOCSO + EIS" to rm(s.perkeso.socsoEmployerSen + s.perkeso.eisEmployerSen),
-                    "Total employer cost" to rm(s.employerCostSen)
+                    "Gross" to rmMasked(s.grossSen),
+                    "EPF (you, 11%)" to "-${rmMasked(s.epf.employeeSen)}",
+                    "SOCSO (you)" to "-${rmMasked(s.perkeso.socsoEmployeeSen)}",
+                    "EIS (you)" to "-${rmMasked(s.perkeso.eisEmployeeSen)}",
+                    "PCB (MTD)" to "-${rmMasked(s.pcbSen)}",
+                    "Employer EPF" to rmMasked(s.epf.employerSen),
+                    "Employer SOCSO + EIS" to rmMasked(s.perkeso.socsoEmployerSen + s.perkeso.eisEmployerSen),
+                    "Total employer cost" to rmMasked(s.employerCostSen)
                 ),
                 note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_malaysian_employee_under_60_ep_0002)
             )
@@ -888,12 +905,12 @@ private fun LazyListScope.incomeTaxTool() = item(key = "tax") {
         if (i == null) NeedInput() else {
             val t = MalaysiaStatutory.incomeTax(i, sen(epf) ?: 0, sen(reliefs) ?: 0)
             ResultCard(
-                "Tax payable ${rm(t.taxPayableSen)}",
+                "Tax payable ${rmMasked(t.taxPayableSen)}",
                 listOf(
-                    "Chargeable income" to rm(t.chargeableIncomeSen),
-                    "Tax before rebate" to rm(t.taxBeforeRebateSen),
-                    "RM400 rebate" to "-${rm(t.rebateSen)}",
-                    "Budget per month (÷12)" to rm(t.monthlyPcbEstimateSen),
+                    "Chargeable income" to rmMasked(t.chargeableIncomeSen),
+                    "Tax before rebate" to rmMasked(t.taxBeforeRebateSen),
+                    "RM400 rebate" to "-${rmMasked(t.rebateSen)}",
+                    "Budget per month (÷12)" to rmMasked(t.monthlyPcbEstimateSen),
                     "Effective rate" to pct(t.effectiveRateBps)
                 ),
                 note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_resident_individual_ya_2025_ra_4792)
@@ -915,8 +932,8 @@ private fun LazyListScope.zakatTool() = item(key = "zakat") {
         if (a == null || g == null || g == 0L) NeedInput() else {
             val z = MalaysiaStatutory.zakat(a, g)
             ResultCard(
-                if (z.reachesNisab) "Zakat due ${rm(z.zakatSen)}" else "Below nisab",
-                listOf("Nisab (85 g gold)" to rm(z.nisabSen), "Your amount" to rm(a), "Zakat (2.5%)" to rm(z.zakatSen)),
+                if (z.reachesNisab) "Zakat due ${rmMasked(z.zakatSen)}" else "Below nisab",
+                listOf("Nisab (85 g gold)" to rmMasked(z.nisabSen), "Your amount" to rmMasked(a), "Zakat (2.5%)" to rmMasked(z.zakatSen)),
                 note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_rulings_differ_by_state_and_ty_ffb8)
             )
         }
@@ -939,13 +956,13 @@ private fun LazyListScope.loanTool(flat: Boolean) = item(key = "loan_$flat") {
         if (p == null || r == null || y == null) NeedInput() else {
             val res = if (flat) LoanCalculator.flatRate(p, r, y * 12) else LoanCalculator.reducingBalance(p, r, y * 12)
             ResultCard(
-                "Monthly ${rm(res.monthlyPaymentSen)}",
-                listOf("Loan" to rm(p), "Total interest" to rm(res.totalInterestSen), "Total paid" to rm(res.totalPaidSen), "Payments" to "${y * 12}"),
+                "Monthly ${rmMasked(res.monthlyPaymentSen)}",
+                listOf("Loan" to rmMasked(p), "Total interest" to rmMasked(res.totalInterestSen), "Total paid" to rmMasked(res.totalPaidSen), "Payments" to "${y * 12}"),
                 note = if (flat) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_flat_rate_charges_interest_on__8b55) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_reducing_balance_interest_is_c_2ad1)
             )
             if (!flat) {
                 val first = LoanCalculator.schedule(p, r, y * 12).take(1).firstOrNull()
-                if (first != null) ResultCard(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_first_payment_split_3267), listOf(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_interest_3a12) to rm(first.interestSen), androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_principal_f3b8) to rm(first.principalSen)))
+                if (first != null) ResultCard(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_first_payment_split_3267), listOf(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_interest_3a12) to rmMasked(first.interestSen), androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_principal_f3b8) to rmMasked(first.principalSen)))
             }
         }
     }
@@ -972,8 +989,8 @@ private fun LazyListScope.affordabilityTool() = item(key = "afford") {
         if (i == null || d == null || r == null || y == null) NeedInput() else {
             val (instalment, principal) = LoanCalculator.affordability(i, sen(commitments) ?: 0, d, r, y * 12)
             ResultCard(
-                "Up to ${rm(principal)}",
-                listOf("Max new instalment" to rm(instalment), "DSR used" to pct(d)),
+                "Up to ${rmMasked(principal)}",
+                listOf("Max new instalment" to rmMasked(instalment), "DSR used" to pct(d)),
                 note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_banks_set_their_own_dsr_limits_c299)
             )
         }
@@ -1013,7 +1030,7 @@ private fun LazyListScope.debtTool() = item(key = "debt") {
                 } else {
                     ResultCard(
                         label,
-                        listOf("Debt-free in" to duration(plan.months), "Total interest" to rm(plan.totalInterestSen)),
+                        listOf("Debt-free in" to duration(plan.months), "Total interest" to rmMasked(plan.totalInterestSen)),
                         note = "Order: " + plan.payoffOrder.joinToString(" → ")
                     )
                 }
@@ -1047,9 +1064,9 @@ private fun LazyListScope.emergencyTool() = item(key = "emergency") {
         if (e == null || e == 0L) NeedInput() else {
             val ef = PlanningCalculators.emergencyFund(e, months.toInt(), sen(current) ?: 0, sen(saving) ?: 0)
             ResultCard(
-                "Target ${rm(ef.targetSen)}",
+                "Target ${rmMasked(ef.targetSen)}",
                 listOf(
-                    "Still needed" to rm(ef.gapSen),
+                    "Still needed" to rmMasked(ef.gapSen),
                     "Time to reach" to (ef.monthsToTarget?.let { if (it == 0) "Reached" else duration(it) } ?: "Add a monthly saving")
                 )
             )
@@ -1077,7 +1094,7 @@ private fun LazyListScope.freedomTool() = item(key = "freedom") {
         if (e == null || w == null || r == null) NeedInput() else {
             val fi = PlanningCalculators.financialFreedom(e, w, sen(current) ?: 0, sen(monthly) ?: 0, r)
             ResultCard(
-                "FI number ${rm(fi.targetSen)}",
+                "FI number ${rmMasked(fi.targetSen)}",
                 listOf("Projected time" to (fi.monthsToTarget?.let { duration(it) } ?: "Over 100 years")),
                 note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_projection_based_on_the_return_35d1)
             )

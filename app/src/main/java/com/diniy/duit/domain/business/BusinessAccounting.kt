@@ -18,16 +18,22 @@ object BusinessAccounting {
     data class LineInput(val description: String, val quantityMilli: Long, val unitPriceSen: Long, val itemId: Long? = null)
     data class Totals(val lineTotalsSen: List<Long>, val subtotalSen: Long, val taxSen: Long, val totalSen: Long)
 
-    fun lineTotal(quantityMilli: Long, unitPriceSen: Long): Long =
-        BigDecimal(quantityMilli).multiply(BigDecimal(unitPriceSen)).divide(BigDecimal(1_000), 0, RoundingMode.HALF_UP).toLong()
+    fun lineTotal(quantityMilli: Long, unitPriceSen: Long): Long {
+        val v = BigDecimal(quantityMilli).multiply(BigDecimal(unitPriceSen)).divide(BigDecimal(1_000), 0, RoundingMode.HALF_UP)
+        require(v <= BigDecimal(Long.MAX_VALUE) && v >= BigDecimal(Long.MIN_VALUE)) { "Line amount is too large" }
+        return v.toLong()
+    }
 
     fun totals(lines: List<LineInput>, taxBps: Int): Totals {
         require(taxBps in 0..10_000)
         require(lines.all { it.quantityMilli > 0 && it.unitPriceSen >= 0 }) { "Quantity must be above zero" }
         val lt = lines.map { lineTotal(it.quantityMilli, it.unitPriceSen) }
-        val sub = lt.sum()
-        val tax = BigDecimal(sub).multiply(BigDecimal(taxBps)).divide(BigDecimal(10_000), 0, RoundingMode.HALF_UP).toLong()
-        return Totals(lt, sub, tax, sub + tax)
+        val subBD = lt.fold(BigDecimal.ZERO) { acc, v -> acc.add(BigDecimal(v)) }
+        require(subBD <= BigDecimal(Long.MAX_VALUE)) { "Subtotal is too large" }
+        val taxBD = subBD.multiply(BigDecimal(taxBps)).divide(BigDecimal(10_000), 0, RoundingMode.HALF_UP)
+        val totalBD = subBD.add(taxBD)
+        require(totalBD <= BigDecimal(Long.MAX_VALUE)) { "Total is too large" }
+        return Totals(lt, subBD.toLong(), taxBD.toLong(), totalBD.toLong())
     }
 
     data class Statement(
@@ -45,7 +51,11 @@ object BusinessAccounting {
         val netProfitSen: Long get() = grossProfitSen - expensesSen
         val netCashSen: Long get() = cashInSen - cashOutSen
         /** Gross margin in basis points, null without revenue. */
-        val grossMarginBps: Int? get() = if (revenueSen <= 0) null else (grossProfitSen * 10_000 / revenueSen).toInt()
+        val grossMarginBps: Int? get() = if (revenueSen <= 0) null else {
+            BigDecimal(grossProfitSen).multiply(BigDecimal(10_000))
+                .divide(BigDecimal(revenueSen), 0, RoundingMode.DOWN)
+                .toLong().coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong()).toInt()
+        }
     }
 
     /**

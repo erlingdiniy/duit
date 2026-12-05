@@ -54,8 +54,8 @@ internal fun LazyListScope.mtdTool() = item(key = "mtd") {
                 MalaysiaStatutory.MtdCategory.valueOf(category), kids
             )
             ResultCard(
-                "PCB this month ${rm(r.mtdSen)}",
-                listOf("Projected chargeable income" to rm(r.chargeableEstimateSen), "Months left after this" to (12 - m).toString()),
+                "PCB this month ${rmMasked(r.mtdSen)}",
+                listOf("Projected chargeable income" to rmMasked(r.chargeableEstimateSen), "Months left after this" to (12 - m).toString()),
                 note = (if (r.belowMinimum) "Below RM10, so no PCB is deducted this month. " else "") +
                     "LHDN computerised MTD formula, YA 2025 bands. Bonus, allowances in kind and extra reliefs are not included; e-PCB is the official check."
             )
@@ -70,7 +70,7 @@ internal fun LazyListScope.roadTaxTool() = item(key = "roadtax") {
         val c = int(cc, 1..9_999)
         if (c == null) NeedInput() else {
             ResultCard(
-                "Road tax ${rm(MalaysiaStatutory.roadTaxPeninsularSaloon(c))} / year",
+                "Road tax ${rmMasked(MalaysiaStatutory.roadTaxPeninsularSaloon(c))} / year",
                 listOf("Engine" to "$c cc", "Region" to "Peninsular Malaysia"),
                 note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_private_petrol_diesel_saloon_o_36f6)
             )
@@ -95,7 +95,7 @@ internal fun LazyListScope.ptptnTool() = item(key = "ptptn") {
             val r = PtptnCalculator.payoff(b, u, p)
             ResultCard(
                 r.months?.let { "Settled in ${duration(it)}" } ?: "Not settled in 50 years",
-                listOf("Ujrah paid" to rm(r.totalUjrahSen)),
+                listOf("Ujrah paid" to rmMasked(r.totalUjrahSen)),
                 note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_ujrah_is_applied_once_a_year_o_f1fb)
             )
         }

@@ -96,4 +96,23 @@ class FinanceSummaryCalculatorTest {
         // 400,000 liquid - 120,000 upcoming = 280,000 (reserved & paid are NOT deducted again)
         assertEquals(280_000L, summary.safeToSpendSen)
     }
+
+    @Test
+    fun `archived wallets are excluded from total liquid and savings so total equals liquid plus protected`() {
+        val wallets = listOf(
+            wallet(1L, WalletType.BANK, 300_000L),
+            wallet(2L, WalletType.BANK, 900_000L).copy(isArchived = true),
+            wallet(3L, WalletType.SAVINGS, 500_000L, excluded = true).copy(isArchived = true)
+        )
+        val summary = FinanceSummaryCalculator.calculate(
+            wallets = wallets,
+            transactions = emptyList(),
+            commitments = emptyList(),
+            commissions = emptyList()
+        )
+        assertEquals(300_000L, summary.totalBalanceSen)
+        assertEquals(300_000L, summary.liquidSpendableBalanceSen)
+        assertEquals(0L, summary.savingsBalanceSen)
+        assertEquals(summary.totalBalanceSen, summary.liquidSpendableBalanceSen + summary.savingsBalanceSen)
+    }
 }

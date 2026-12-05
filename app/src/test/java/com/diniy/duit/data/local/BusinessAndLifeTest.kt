@@ -91,6 +91,8 @@ class BusinessAndLifeTest {
         assertEquals(listOf(LifeCalculators.Transfer("Chong", "Aina", 4_000), LifeCalculators.Transfer("Badrul", "Aina", 1_000)), t)
         val odd = LifeCalculators.settleUp(listOf("A", "B", "C"), listOf("A" to 100L))
         assertEquals(66L, odd.sumOf { it.amountSen })
+        val negRejected = runCatching { LifeCalculators.settleUp(listOf("A", "B"), listOf("A" to -100L)) }
+        assertTrue(negRejected.isFailure)
     }
 
     @Test fun noSpendCountsOnlyExpenses() {

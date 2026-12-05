@@ -63,7 +63,8 @@ class BusinessRepository(private val database: DuitDatabase, private val clock: 
     suspend fun recordPayment(documentId: Long, amountSen: Long, epochDay: Long) = database.withTransaction {
         val doc = requireNotNull(dao.getDocument(documentId))
         require(doc.kind != DocKind.QUOTATION && doc.status != DocStatus.VOID) { "This document can't take payments" }
-        require(amountSen > 0 && doc.paidSen + amountSen <= doc.totalSen) { "Amount is more than what is still owed" }
+        val remaining = (doc.totalSen - doc.paidSen).coerceAtLeast(0L)
+        require(amountSen > 0L && amountSen <= remaining) { "Amount is more than what is still owed" }
         dao.insertEntry(
             BizEntryEntity(0L, doc.spaceId, if (doc.kind == DocKind.INVOICE) EntryKind.RECEIPT else EntryKind.PAYMENT, doc.id,
                 doc.kind, amountSen, 0L, epochDay, doc.number, clock())
@@ -83,13 +84,13 @@ class BusinessRepository(private val database: DuitDatabase, private val clock: 
     }
 
     /** Turns an accepted quotation into a new invoice with the same lines. */
-    suspend fun convertQuotation(documentId: Long, issueEpochDay: Long, dueEpochDay: Long?): Long {
+    suspend fun convertQuotation(documentId: Long, issueEpochDay: Long, dueEpochDay: Long?): Long = database.withTransaction {
         val q = requireNotNull(dao.getDocument(documentId))
         require(q.kind == DocKind.QUOTATION && q.status == DocStatus.OPEN)
         val lines = dao.linesFor(q.id).map { BusinessAccounting.LineInput(it.description, it.quantityMilli, it.unitPriceSen, it.itemId) }
         val inv = createDocument(q.spaceId, DocKind.INVOICE, q.partyId, issueEpochDay, dueEpochDay, lines, q.taxBps, "From ${q.number}")
         dao.updateDocument(q.copy(status = DocStatus.ACCEPTED))
-        return inv
+        inv
     }
 
     /** Walk-in cash sale. With an item, stock goes down and its cost is kept for an exact margin. */

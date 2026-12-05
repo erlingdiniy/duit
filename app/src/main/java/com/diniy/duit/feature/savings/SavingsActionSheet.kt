@@ -317,12 +317,13 @@ fun SavingsActionSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
+                val savPrivacy = com.diniy.duit.core.ui.state.LocalPrivacySettings.current
                 candidatePrimaryWallets.forEach { wallet ->
                     val amountTag = when (mode) {
                         SavingsActionMode.ALLOCATE, SavingsActionMode.TRANSFER_PROTECTED ->
-                            MyrFormatter.format(unallocatedSenFor(wallet))
+                            com.diniy.duit.core.ui.state.PrivacyMask.formatBalance(unallocatedSenFor(wallet), savPrivacy)
                         SavingsActionMode.WITHDRAW, SavingsActionMode.TRANSFER_TO_SPENDING, SavingsActionMode.REASSIGN ->
-                            MyrFormatter.format(goalAllocationInWallet(resolvedGoalId, wallet.id))
+                            com.diniy.duit.core.ui.state.PrivacyMask.formatBalance(goalAllocationInWallet(resolvedGoalId, wallet.id), savPrivacy)
                     }
                     FilterChip(
                         selected = resolvedPrimaryWallet?.id == wallet.id,
@@ -363,6 +364,7 @@ fun SavingsActionSheet(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
+                    val destPrivacy = com.diniy.duit.core.ui.state.LocalPrivacySettings.current
                     candidateSecondaryWallets.forEach { wallet ->
                         FilterChip(
                             selected = resolvedSecondaryWallet?.id == wallet.id,
@@ -370,7 +372,7 @@ fun SavingsActionSheet(
                                 secondaryWalletId = wallet.id
                                 errorMessage = null
                             },
-                            label = { Text("${wallet.name} (${MyrFormatter.format(wallet.balanceSen)})") }
+                            label = { Text("${wallet.name} (${com.diniy.duit.core.ui.state.PrivacyMask.formatBalance(wallet.balanceSen, destPrivacy)})") }
                         )
                     }
                 }
@@ -404,8 +406,9 @@ fun SavingsActionSheet(
                 contentPadding = PaddingValues(12.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    val availText = com.diniy.duit.core.ui.state.PrivacyMask.formatBalance(availableCeilingSen, com.diniy.duit.core.ui.state.LocalPrivacySettings.current)
                     Text(
-                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_available_x_e2be, (MyrFormatter.format(availableCeilingSen))),
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_available_x_e2be, availText),
                         style = MaterialTheme.typography.labelLarge,
                         color = glass.positiveText
                     )

@@ -2,6 +2,9 @@ package com.diniy.duit.domain.hub
 
 import com.diniy.duit.domain.model.FinanceTransaction
 import com.diniy.duit.domain.model.TransactionType
+import java.math.BigDecimal
+import java.math.BigInteger
+import java.math.RoundingMode
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -17,11 +20,17 @@ object BillSplitter {
     fun split(subtotalSen: Long, serviceBps: Int, sstBps: Int, weights: List<Int>): Result {
         require(subtotalSen >= 0 && serviceBps >= 0 && sstBps >= 0)
         require(weights.isNotEmpty() && weights.all { it >= 0 } && weights.sum() > 0) { "Add at least one person" }
+        val maxLong = BigInteger.valueOf(Long.MAX_VALUE)
         val service = percentOf(subtotalSen, serviceBps)
-        val tax = percentOf(subtotalSen + service, sstBps)
-        val total = subtotalSen + service + tax
-        val weightSum = weights.sum().toLong()
-        val base = weights.map { total * it / weightSum }
+        val subPlusService = BigInteger.valueOf(subtotalSen).add(BigInteger.valueOf(service))
+            .min(maxLong).toLong()
+        val tax = percentOf(subPlusService, sstBps)
+        val totalBI = BigInteger.valueOf(subtotalSen).add(BigInteger.valueOf(service)).add(BigInteger.valueOf(tax))
+        require(totalBI <= maxLong) { "Bill total is too large" }
+        val total = totalBI.toLong()
+        val weightSum = weights.fold(0L) { acc, w -> acc + w.toLong() }
+        val weightBI = BigInteger.valueOf(weightSum)
+        val base = weights.map { totalBI.multiply(BigInteger.valueOf(it.toLong())).divide(weightBI).toLong() }
         var remainder = total - base.sum()
         val shares = base.mapIndexed { i, s -> if (remainder > 0 && weights[i] > 0) { remainder--; s + 1 } else s }
         return Result(subtotalSen, service, tax, total, shares)
@@ -42,9 +51,18 @@ object MonthlyReplay {
     ) {
         val netSen: Long get() = incomeSen - expenseSen
         /** Spending change vs last month in whole percent, null when last month had no spending. */
-        val expenseChangePct: Int? get() = if (previousExpenseSen <= 0) null else ((expenseSen - previousExpenseSen) * 100 / previousExpenseSen).toInt()
+        val expenseChangePct: Int? get() = if (previousExpenseSen <= 0) null else {
+            BigDecimal(expenseSen).subtract(BigDecimal(previousExpenseSen))
+                .multiply(BigDecimal(100))
+                .divide(BigDecimal(previousExpenseSen), 0, RoundingMode.DOWN)
+                .toLong().coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong()).toInt()
+        }
         /** Savings rate in whole percent, null when there was no income. */
-        val savingsRatePct: Int? get() = if (incomeSen <= 0) null else (netSen * 100 / incomeSen).toInt()
+        val savingsRatePct: Int? get() = if (incomeSen <= 0) null else {
+            BigDecimal(netSen).multiply(BigDecimal(100))
+                .divide(BigDecimal(incomeSen), 0, RoundingMode.DOWN)
+                .toLong().coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong()).toInt()
+        }
     }
 
     enum class Span { WEEK, MONTH, YEAR }

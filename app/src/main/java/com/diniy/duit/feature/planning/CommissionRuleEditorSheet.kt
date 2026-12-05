@@ -258,6 +258,7 @@ fun CommissionRuleEditorSheet(
                 color = MaterialTheme.colorScheme.onSurface
             )
 
+            val rulePrivacy = com.diniy.duit.core.ui.state.LocalPrivacySettings.current
             ruleVersions.forEach { version ->
                 PrismaticGlassCard(
                     modifier = Modifier.fillMaxWidth(),
@@ -270,7 +271,7 @@ fun CommissionRuleEditorSheet(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_from_x_basic_x_x_x_3341, (DateTimeFormatters.formatEpochDay(version.effectiveFromEpochDay)), (MyrFormatter.format(version.basicSalarySen)), (MyrFormatter.formatBpsAsPercent(version.standardRateBps)), (MyrFormatter.formatBpsAsPercent(version.incentiveRateBps))),
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_from_x_basic_x_x_x_3341, (DateTimeFormatters.formatEpochDay(version.effectiveFromEpochDay)), (com.diniy.duit.core.ui.state.PrivacyMask.formatBalance(version.basicSalarySen, rulePrivacy)), (MyrFormatter.formatBpsAsPercent(version.standardRateBps)), (MyrFormatter.formatBpsAsPercent(version.incentiveRateBps))),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

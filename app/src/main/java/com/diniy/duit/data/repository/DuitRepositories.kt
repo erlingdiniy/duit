@@ -334,6 +334,7 @@ class OfflineFirstFinanceRepository(
     private val payLaterDao = database.payLaterDao()
     private val debtDao = database.debtDao()
     private val obligationPaymentDao = database.obligationPaymentDao()
+    private val cardDao = database.cardDao()
 
     override fun observeWallets(): Flow<List<Wallet>> =
         walletDao.observeAll().map { entities -> entities.map { it.toDomain() } }
@@ -483,6 +484,7 @@ class OfflineFirstFinanceRepository(
 
             applyWalletDeltasSafely(combinedDeltas)
             reconcileLinkedObligationOnTransactionUpdateLocked(existing, updated)
+            reconcileLinkedCardAndCommissionOnUpdateLocked(existing, updated)
             transactionDao.update(
                 updated.copy(
                     createdAtEpochMs = existing.createdAtEpochMs,
@@ -497,6 +499,7 @@ class OfflineFirstFinanceRepository(
             val existing = transactionDao.getById(transactionId)?.toDomain()
                 ?: throw FinanceOperationException.InvalidTransaction("Transaction not found.")
             reconcileLinkedObligationOnTransactionDeleteLocked(existing)
+            reconcileLinkedCardAndCommissionOnDeleteLocked(existing)
             val reversalDeltas = balanceDeltasFor(existing, sign = -1)
             applyWalletDeltasSafely(reversalDeltas)
             transactionDao.deleteById(transactionId)
@@ -2125,11 +2128,104 @@ class OfflineFirstFinanceRepository(
         }
     }
 
+    private suspend fun reconcileLinkedCardAndCommissionOnUpdateLocked(
+        existingTx: FinanceTransaction,
+        updatedTx: FinanceTransaction
+    ) {
+        cardDao.findEntryByTransactionId(existingTx.id)?.let { entry ->
+            if (updatedTx.type != existingTx.type || updatedTx.walletId != existingTx.walletId) {
+                throw FinanceOperationException.InvalidTransaction(
+                    "Cannot change wallet or type while linked to a Smart Card entry."
+                )
+            }
+            val epochDay = Instant.ofEpochMilli(updatedTx.occurredAtEpochMs)
+                .atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()
+            cardDao.updateEntryFields(
+                id = entry.id,
+                amount = updatedTx.amountSen,
+                merchant = updatedTx.title.trim().take(60),
+                category = updatedTx.category.take(40),
+                epochDay = epochDay
+            )
+        }
+
+        commissionPaymentDao.findByLinkedTransactionId(existingTx.id)?.let { payment ->
+            if (updatedTx.type != TransactionType.INCOME) {
+                throw FinanceOperationException.InvalidTransaction(
+                    "Cannot change transaction type while linked to a commission payout."
+                )
+            }
+            val delta = updatedTx.amountSen - payment.actualNetSen
+            val newGross = (payment.actualGrossSen + delta).coerceAtLeast(updatedTx.amountSen)
+            commissionPaymentDao.updatePaymentFields(
+                id = payment.id,
+                walletId = updatedTx.walletId,
+                actualNetSen = updatedTx.amountSen,
+                actualGrossSen = newGross,
+                receivedAtEpochMs = updatedTx.occurredAtEpochMs
+            )
+            commissionDao.getById(payment.commissionId)?.toDomain()?.let { parent ->
+                recalculateCommissionParentLocked(
+                    parent = parent,
+                    forceFull = false,
+                    latestPayoutDay = null
+                )
+            }
+        }
+    }
+
+    private suspend fun reconcileLinkedCardAndCommissionOnDeleteLocked(existingTx: FinanceTransaction) {
+        cardDao.findEntryByTransactionId(existingTx.id)?.let { entry ->
+            cardDao.deleteEntry(entry.id)
+        }
+        commissionPaymentDao.findByLinkedTransactionId(existingTx.id)?.let { payment ->
+            commissionPaymentDao.deleteById(payment.id)
+            commissionDao.getById(payment.commissionId)?.toDomain()?.let { parent ->
+                recalculateCommissionParentLocked(
+                    parent = parent,
+                    forceFull = false,
+                    latestPayoutDay = null
+                )
+            }
+        }
+    }
+
     private suspend fun reconcileLinkedObligationOnTransactionUpdateLocked(
         existingTx: FinanceTransaction,
         updatedTx: FinanceTransaction
     ) {
-        val obPayment = obligationPaymentDao.findByTransactionId(updatedTx.id) ?: return
+        val obPayment = obligationPaymentDao.findByTransactionId(updatedTx.id)
+        if (obPayment == null) {
+            existingTx.commitmentId?.let { cId ->
+                if (updatedTx.type != existingTx.type) {
+                    throw FinanceOperationException.InvalidTransaction(
+                        "Cannot change transaction type while linked to a commitment payment."
+                    )
+                }
+                val commitment = commitmentDao.getById(cId)?.toDomain() ?: return
+                val newPaid = commitment.paidSen + (updatedTx.amountSen - existingTx.amountSen)
+                if (newPaid > commitment.amountSen) {
+                    throw FinanceOperationException.InvalidTransaction(
+                        "Edited amount exceeds commitment balance."
+                    )
+                }
+                val clampedPaid = newPaid.coerceAtLeast(0L)
+                val isSettled = clampedPaid >= commitment.amountSen
+                commitmentDao.update(
+                    commitment.copy(
+                        paidSen = clampedPaid,
+                        status = when {
+                            isSettled -> CommitmentStatus.PAID
+                            clampedPaid == 0L -> CommitmentStatus.UPCOMING
+                            else -> CommitmentStatus.PARTIALLY_PAID
+                        },
+                        nextDueDateEpochDay = if (isSettled) commitment.nextDueDateEpochDay else null,
+                        updatedAtEpochMs = System.currentTimeMillis()
+                    ).toEntity()
+                )
+            }
+            return
+        }
         if (updatedTx.type != existingTx.type) {
             throw FinanceOperationException.InvalidTransaction(
                 "Cannot change transaction type while linked to an obligation payment."
@@ -2276,7 +2372,25 @@ class OfflineFirstFinanceRepository(
         val obPayment = obligationPaymentDao.findByTransactionId(existingTx.id)
         if (obPayment == null) {
             existingTx.commitmentId?.let { cId ->
-                commitmentDao.updateStatus(cId, CommitmentStatus.UPCOMING)
+                val commitment = commitmentDao.getById(cId)?.toDomain()
+                if (commitment == null) {
+                    commitmentDao.updateStatus(cId, CommitmentStatus.UPCOMING)
+                } else {
+                    val newPaid = (commitment.paidSen - existingTx.amountSen).coerceAtLeast(0L)
+                    val isSettled = newPaid >= commitment.amountSen
+                    commitmentDao.update(
+                        commitment.copy(
+                            paidSen = newPaid,
+                            status = when {
+                                isSettled -> CommitmentStatus.PAID
+                                newPaid == 0L -> CommitmentStatus.UPCOMING
+                                else -> CommitmentStatus.PARTIALLY_PAID
+                            },
+                            nextDueDateEpochDay = if (isSettled) commitment.nextDueDateEpochDay else null,
+                            updatedAtEpochMs = System.currentTimeMillis()
+                        ).toEntity()
+                    )
+                }
             }
             return
         }

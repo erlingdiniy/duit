@@ -1,6 +1,7 @@
 package com.diniy.duit.domain.hub
 
 import java.math.BigDecimal
+import java.math.BigInteger
 import java.math.RoundingMode
 
 /**
@@ -93,7 +94,8 @@ object MalaysiaStatutory {
         for ((upper, bps) in TAX_BANDS_YA2025) {
             if (remaining <= 0L) break
             val width = if (upper == null) remaining else minOf(remaining, upper - lower)
-            tax += percentOf(width, bps)
+            tax = BigInteger.valueOf(tax).add(BigInteger.valueOf(percentOf(width, bps)))
+                .min(BigInteger.valueOf(Long.MAX_VALUE)).toLong()
             remaining -= width
             if (upper != null) lower = upper
         }
@@ -160,7 +162,16 @@ object MalaysiaStatutory {
         val k = minOf(monthlyEpfSen, (EPF_RELIEF_CAP_SEN - ytdEpfSen).coerceAtLeast(0))
         val kt = if (n == 0) 0L else minOf(monthlyEpfSen, divRound((EPF_RELIEF_CAP_SEN - ytdEpfSen - k).coerceAtLeast(0), n.toLong()))
         val reliefs = INDIVIDUAL_RELIEF_SEN + (if (category == MtdCategory.SPOUSE_NOT_WORKING) 400_000L else 0L) + children * 200_000L
-        val p = ((ytdGrossSen - minOf(ytdEpfSen, EPF_RELIEF_CAP_SEN)) + (monthlyGrossSen - k) + (monthlyGrossSen - kt) * n - reliefs).coerceAtLeast(0)
+        val projectedRemaining = BigInteger.valueOf(monthlyGrossSen - kt)
+            .multiply(BigInteger.valueOf(n.toLong()))
+        val ytdAdjusted = BigInteger.valueOf(ytdGrossSen - minOf(ytdEpfSen, EPF_RELIEF_CAP_SEN))
+        val pBig = ytdAdjusted
+            .add(BigInteger.valueOf(monthlyGrossSen - k))
+            .add(projectedRemaining)
+            .subtract(BigInteger.valueOf(reliefs))
+            .max(BigInteger.ZERO)
+            .min(BigInteger.valueOf(Long.MAX_VALUE))
+        val p = pBig.toLong()
         val rebate = if (category == MtdCategory.SPOUSE_NOT_WORKING) 80_000L else REBATE_SEN
         var lower = 0L
         var band: Pair<Long?, Int> = TAX_BANDS_YA2025.first()
@@ -171,8 +182,12 @@ object MalaysiaStatutory {
         }
         val m = lower
         val bSen = taxOnChargeableIncome(m) - if (m < REBATE_THRESHOLD_SEN) rebate else 0L
-        val gross = percentOf(p - m, band.second) + bSen - (ytdZakatSen + ytdMtdPaidSen)
-        val raw = if (gross <= 0) 0L else BigDecimal(gross).divide(BigDecimal(n + 1), 0, RoundingMode.CEILING).toLong()
+        val gross = BigInteger.valueOf(percentOf(p - m, band.second))
+            .add(BigInteger.valueOf(bSen))
+            .subtract(BigInteger.valueOf(ytdZakatSen))
+            .subtract(BigInteger.valueOf(ytdMtdPaidSen))
+        val raw = if (gross <= BigInteger.ZERO) 0L else BigDecimal(gross).divide(BigDecimal(n + 1), 0, RoundingMode.CEILING)
+            .min(BigDecimal(Long.MAX_VALUE)).toLong()
         val rounded = ceilTo(raw, 5L)
         return MtdResult(p, if (rounded < 1_000L) 0L else rounded, rounded in 1 until 1_000L)
     }
@@ -216,7 +231,11 @@ object MalaysiaStatutory {
         val perkeso = perkeso(monthlyGrossSen)
         val pcb = mtd(monthlyGrossSen, epf.employeeSen, monthsRemainingAfterThis = 11, category = category, children = children).mtdSen
         val net = monthlyGrossSen - epf.employeeSen - perkeso.socsoEmployeeSen - perkeso.eisEmployeeSen - pcb
-        val employerCost = monthlyGrossSen + epf.employerSen + perkeso.socsoEmployerSen + perkeso.eisEmployerSen
+        val employerCost = BigInteger.valueOf(monthlyGrossSen)
+            .add(BigInteger.valueOf(epf.employerSen))
+            .add(BigInteger.valueOf(perkeso.socsoEmployerSen))
+            .add(BigInteger.valueOf(perkeso.eisEmployerSen))
+            .min(BigInteger.valueOf(Long.MAX_VALUE)).toLong()
         return SalaryResult(monthlyGrossSen, epf, perkeso, pcb, net, employerCost)
     }
 
@@ -230,17 +249,24 @@ object MalaysiaStatutory {
      */
     fun zakat(zakatableSen: Long, goldPricePerGramSen: Long): ZakatResult {
         require(zakatableSen >= 0 && goldPricePerGramSen >= 0)
-        val nisab = goldPricePerGramSen * 85
-        val reaches = nisab > 0 && zakatableSen >= nisab
+        val nisabBI = BigInteger.valueOf(goldPricePerGramSen).multiply(BigInteger.valueOf(85L))
+        val nisab = nisabBI.min(BigInteger.valueOf(Long.MAX_VALUE)).toLong()
+        val reaches = nisabBI > BigInteger.ZERO && BigInteger.valueOf(zakatableSen) >= nisabBI
         return ZakatResult(nisab, reaches, if (reaches) percentOf(zakatableSen, 250) else 0L)
     }
 }
 
 /** amount * bps / 10_000, rounded half-up to the sen. */
 internal fun percentOf(amountSen: Long, bps: Int): Long =
-    BigDecimal(amountSen).multiply(BigDecimal(bps)).divide(BigDecimal(10_000), 0, RoundingMode.HALF_UP).toLong()
+    BigDecimal(amountSen).multiply(BigDecimal(bps)).divide(BigDecimal(10_000), 0, RoundingMode.HALF_UP)
+        .min(BigDecimal(Long.MAX_VALUE)).max(BigDecimal(Long.MIN_VALUE)).toLong()
 
 internal fun divRound(amountSen: Long, by: Long): Long =
     BigDecimal(amountSen).divide(BigDecimal(by), 0, RoundingMode.HALF_UP).toLong()
 
-internal fun ceilTo(value: Long, step: Long): Long = ((value + step - 1) / step) * step
+internal fun ceilTo(value: Long, step: Long): Long {
+    if (value <= 0L || step <= 1L) return value
+    val s = BigInteger.valueOf(step)
+    return BigInteger.valueOf(value).add(s.subtract(BigInteger.ONE)).divide(s).multiply(s)
+        .min(BigInteger.valueOf(Long.MAX_VALUE)).toLong()
+}

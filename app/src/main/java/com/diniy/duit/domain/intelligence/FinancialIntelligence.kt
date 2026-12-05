@@ -3,6 +3,7 @@ package com.diniy.duit.domain.intelligence
 import com.diniy.duit.domain.model.FinanceTransaction
 import com.diniy.duit.domain.model.TransactionType
 import java.math.BigDecimal
+import java.math.BigInteger
 import java.math.RoundingMode
 import java.time.Instant
 import java.time.LocalDate
@@ -44,13 +45,31 @@ object FinancialIntelligence {
         val income = monthly(last90.filter { it.type == TransactionType.INCOME }.sumOf { it.amountSen }, days)
         val expense = monthly(last90.filter { it.type == TransactionType.EXPENSE }.sumOf { it.amountSen }, days)
 
-        val savingsRateBps = if (income <= 0) 0 else ((income - expense) * 10_000 / income).toInt()
+        val savingsRateBps = if (income <= 0L) {
+            0
+        } else {
+            BigDecimal(income - expense).multiply(BigDecimal(10_000))
+                .divide(BigDecimal(income), 0, RoundingMode.DOWN)
+                .toLong().coerceIn(-1_000_000L, 1_000_000L).toInt()
+        }
         val savingsPts = when { savingsRateBps >= 2_000 -> 25; savingsRateBps >= 1_000 -> 18; savingsRateBps > 0 -> 10; else -> 0 }
 
-        val cushionTenths = if (expense <= 0) 60 else (liquidSen.coerceAtLeast(0) * 10 / expense).toInt()
+        val cushionTenths = if (expense <= 0L) {
+            60
+        } else {
+            BigDecimal(liquidSen.coerceAtLeast(0L)).multiply(BigDecimal(10))
+                .divide(BigDecimal(expense), 0, RoundingMode.DOWN)
+                .toLong().coerceIn(0L, 1_000_000L).toInt()
+        }
         val cushionPts = when { cushionTenths >= 60 -> 25; cushionTenths >= 30 -> 18; cushionTenths >= 10 -> 10; else -> 3 }
 
-        val debtBps = if (income <= 0) (if (monthlyDebtPaymentsSen > 0) 10_000 else 0) else (monthlyDebtPaymentsSen * 10_000 / income).toInt()
+        val debtBps = if (income <= 0L) {
+            if (monthlyDebtPaymentsSen > 0L) 10_000 else 0
+        } else {
+            BigDecimal(monthlyDebtPaymentsSen.coerceAtLeast(0L)).multiply(BigDecimal(10_000))
+                .divide(BigDecimal(income), 0, RoundingMode.DOWN)
+                .toLong().coerceIn(0L, 1_000_000L).toInt()
+        }
         val debtPts = when { debtBps <= 1_500 -> 25; debtBps <= 3_000 -> 18; debtBps <= 5_000 -> 10; else -> 3 }
 
         val months = (0 until 3).map { m ->
@@ -74,10 +93,24 @@ object FinancialIntelligence {
     /** Trend projection: today's balance plus the average daily net of the last 90 days, minus known upcoming bills. */
     fun cashFlowForecast(txs: List<FinanceTransaction>, liquidSen: Long, upcomingBillsSen: Long, nowMs: Long, days: Int = 30): Forecast {
         val last90 = window(txs, nowMs, 90)
-        val net = last90.sumOf { if (it.type == TransactionType.INCOME) it.amountSen else -it.amountSen }
-        val dailyNet = BigDecimal(net).divide(BigDecimal(90), 0, RoundingMode.HALF_UP).toLong()
-        val end = liquidSen + dailyNet * days - upcomingBillsSen
-        return Forecast(liquidSen, end, dailyNet, minOf(liquidSen - upcomingBillsSen, end), days)
+        val net = last90.fold(BigDecimal.ZERO) { acc, t ->
+            val v = BigDecimal(t.amountSen)
+            if (t.type == TransactionType.INCOME) acc.add(v) else acc.subtract(v)
+        }
+        val dailyNetBD = net.divide(BigDecimal(90), 0, RoundingMode.HALF_UP)
+        val dailyNet = dailyNetBD.toLongSaturating()
+        val end = BigDecimal(liquidSen)
+            .add(BigDecimal(dailyNet).multiply(BigDecimal(days)))
+            .subtract(BigDecimal(upcomingBillsSen))
+            .toLongSaturating()
+        val startAfterBills = BigDecimal(liquidSen).subtract(BigDecimal(upcomingBillsSen)).toLongSaturating()
+        return Forecast(liquidSen, end, dailyNet, minOf(startAfterBills, end), days)
+    }
+
+    private fun BigDecimal.toLongSaturating(): Long = when {
+        this > BigDecimal(Long.MAX_VALUE) -> Long.MAX_VALUE
+        this < BigDecimal(Long.MIN_VALUE) -> Long.MIN_VALUE
+        else -> toLong()
     }
 
     data class Anomaly(val category: String, val thisMonthSen: Long, val usualSen: Long)
@@ -92,7 +125,10 @@ object FinancialIntelligence {
         return byCat.mapNotNull { (cat, list) ->
             val current = list.filter { monthOf(it) == thisMonth }.sumOf { it.amountSen }
             val usual = list.filter { monthOf(it) in prev }.sumOf { it.amountSen } / 3
-            if (usual > 0 && current * 2 > usual * 3 && current - usual >= 5_000) Anomaly(cat, current, usual) else null
+            if (usual > 0 && current > usual &&
+                BigInteger.valueOf(current).multiply(BigInteger.valueOf(2L)) > BigInteger.valueOf(usual).multiply(BigInteger.valueOf(3L)) &&
+                current - usual >= 5_000
+            ) Anomaly(cat, current, usual) else null
         }.sortedByDescending { it.thisMonthSen - it.usualSen }
     }
 

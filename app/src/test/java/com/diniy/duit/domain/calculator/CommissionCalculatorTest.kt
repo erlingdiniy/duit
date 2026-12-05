@@ -60,5 +60,19 @@ class CommissionCalculatorTest {
         assertEquals(7_000L, aboveThreshold.rateCommissionSen)
         assertEquals(15_000L, aboveThreshold.flatBonusAppliedSen)
         assertEquals(22_000L, aboveThreshold.totalEstimatedCommissionSen)
+
+        // Overflowing sales * rate + bonus returns NotConfigured safely instead of ArithmeticException.
+        val overflowResult = CommissionCalculator.calculate(
+            Long.MAX_VALUE,
+            CommissionFormulaConfig(
+                isEnabled = true,
+                isConfigured = true,
+                formulaName = "Extreme",
+                rateBps = 10_000,
+                minimumSalesThresholdSen = 0L,
+                flatBonusSen = 1_000_000L
+            )
+        )
+        assertTrue(overflowResult is CommissionCalculationResult.NotConfigured)
     }
 }

@@ -173,13 +173,28 @@ internal fun LazyListScope.smartCardsTool() = item(key = "cards") {
                     onClick = { customizingCardId = card.id; error = null }
                 )
                 if (openCard == card.id) {
-                    CardEntryForm(card, wallets.map { it.id to it.name }, categories.filter { it.type == TransactionType.EXPENSE && !it.isArchived }.map { it.id to it.name }) { kind, amount, merchant, cat, payFrom ->
-                        scope.launch {
-                            runCatching {
-                                repo.record(card.id, kind, amount, merchant, cat?.second.orEmpty(), today.toEpochDay(),
-                                    java.time.LocalDateTime.now().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(), payFromWalletId = payFrom, categoryId = cat?.first)
-                            }.onFailure { error = it.message }
-                        }
+                    CardEntryForm(
+                        card = card,
+                        wallets = wallets.map { it.id to it.name },
+                        expenseCategories = categories.filter { it.type == TransactionType.EXPENSE && !it.isArchived }.map { it.id to it.name },
+                        incomeCategories = categories.filter { it.type == TransactionType.INCOME && !it.isArchived }.map { it.id to it.name }
+                    ) { kind, amount, merchant, cat, payFrom, submissionId ->
+                        runCatching {
+                            error = null
+                            repo.record(
+                                cardId = card.id,
+                                kind = kind,
+                                amount = amount,
+                                merchant = merchant,
+                                category = cat?.second.orEmpty(),
+                                epochDay = today.toEpochDay(),
+                                occurredAtEpochMs = java.time.LocalDateTime.now().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(),
+                                submissionId = submissionId,
+                                payFromWalletId = payFrom,
+                                categoryId = cat?.first
+                            )
+                            Unit
+                        }.onFailure { error = it.message }
                     }
                     error?.let { Text(it, color = SpatialTheme.colors.expense, style = SpatialTheme.typography.caption) }
                     es.sortedByDescending { it.epochDay }.take(20).forEach { e ->
@@ -300,7 +315,13 @@ private fun Modifier.clickableWithLabel(label: String, onClick: () -> Unit): Mod
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun CardEntryForm(card: CardEntity, wallets: List<Pair<Long, String>>, categories: List<Pair<Long, String>>, onAdd: (EntryKind, Long, String, Pair<Long, String>?, Long?) -> Unit) {
+private fun CardEntryForm(
+    card: CardEntity,
+    wallets: List<Pair<Long, String>>,
+    expenseCategories: List<Pair<Long, String>>,
+    incomeCategories: List<Pair<Long, String>>,
+    onAdd: suspend (EntryKind, Long, String, Pair<Long, String>?, Long?, String) -> Result<Unit>
+) {
     val kinds = if (card.kind == CardKind.CREDIT) listOf(EntryKind.PURCHASE, EntryKind.REPAYMENT, EntryKind.REFUND, EntryKind.FEE, EntryKind.INTEREST, EntryKind.CASHBACK, EntryKind.POINTS)
         else listOf(EntryKind.PURCHASE, EntryKind.REFUND, EntryKind.FEE, EntryKind.CASHBACK, EntryKind.POINTS)
     var kind by rememberSaveable(card.id) { mutableStateOf(EntryKind.PURCHASE.name) }
@@ -308,17 +329,37 @@ private fun CardEntryForm(card: CardEntity, wallets: List<Pair<Long, String>>, c
     var merchant by rememberSaveable(card.id) { mutableStateOf("") }
     var catIndex by rememberSaveable(card.id) { mutableStateOf(-1) }
     var walletIndex by rememberSaveable(card.id) { mutableStateOf(0) }
+    var draftSubmissionId by rememberSaveable(card.id) { mutableStateOf(java.util.UUID.randomUUID().toString()) }
+    var isRecording by androidx.compose.runtime.remember(card.id) { mutableStateOf(false) }
+    val formScope = rememberCoroutineScope()
     val k = EntryKind.valueOf(kind)
+    val isIncomeKind = k == EntryKind.REFUND || k == EntryKind.CASHBACK
+    val activeCategories = if (isIncomeKind) incomeCategories else expenseCategories
+    val safeCatIndex = if (catIndex in activeCategories.indices) catIndex else -1
     InputsCard {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            kinds.forEach { x -> PrismaticButton(text = x.label, onClick = { kind = x.name }, variant = if (kind == x.name) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost) }
+            kinds.forEach { x ->
+                PrismaticButton(
+                    text = x.label,
+                    onClick = { kind = x.name; catIndex = -1 },
+                    variant = if (kind == x.name) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost
+                )
+            }
         }
         if (k == EntryKind.POINTS) PrismaticTextField(amount, { v -> if (v.length <= 9 && v.all { it.isDigit() }) amount = v }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_points_earned_0569))
         else PrismaticMoneyField(amount, { amount = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_amount_43dc))
-        if (k == EntryKind.PURCHASE || k == EntryKind.REFUND) {
-            PrismaticTextField(merchant, { merchant = it.take(60) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_merchant_0ed5))
-            PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_category_x_515e, (categories.getOrNull(catIndex)?.second ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_other_expense_dac9))), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = categories.isNotEmpty(),
-                onClick = { catIndex = if (catIndex + 1 >= categories.size) -1 else catIndex + 1 })
+        if (k == EntryKind.PURCHASE || k == EntryKind.REFUND || k == EntryKind.CASHBACK || k == EntryKind.FEE || k == EntryKind.INTEREST) {
+            if (k == EntryKind.PURCHASE || k == EntryKind.REFUND) {
+                PrismaticTextField(merchant, { merchant = it.take(60) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_merchant_0ed5))
+            }
+            val defaultCatLabel = if (isIncomeKind) "Refund / Cashback" else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_other_expense_dac9)
+            PrismaticButton(
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_category_x_515e, (activeCategories.getOrNull(safeCatIndex)?.second ?: defaultCatLabel)),
+                variant = PrismaticButtonVariant.Ghost,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = activeCategories.isNotEmpty(),
+                onClick = { catIndex = if (safeCatIndex + 1 >= activeCategories.size) -1 else safeCatIndex + 1 }
+            )
         }
         if (k == EntryKind.REPAYMENT) {
             PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_paid_from_x_882b, (wallets.getOrNull(walletIndex)?.second ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_add_a_wallet_2011))), variant = PrismaticButtonVariant.Ghost, modifier = Modifier.fillMaxWidth(), enabled = wallets.size > 1,
@@ -326,11 +367,32 @@ private fun CardEntryForm(card: CardEntity, wallets: List<Pair<Long, String>>, c
             Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_this_takes_the_money_out_of_that_wal))
         }
         if (card.kind != CardKind.CREDIT && k != EntryKind.POINTS) Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_recorded_on_the_linked_wallet_so_its))
-        PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_add_x_b61b, (k.label.lowercase())), modifier = Modifier.fillMaxWidth(), onClick = {
-            val a = if (k == EntryKind.POINTS) amount.toLongOrNull() else sen(amount)
-            if (a == null || a <= 0) return@PrismaticButton
-            onAdd(k, a, merchant, categories.getOrNull(catIndex), if (k == EntryKind.REPAYMENT) wallets.getOrNull(walletIndex)?.first else null)
-            amount = ""; merchant = ""
-        })
+        PrismaticButton(
+            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_add_x_b61b, (k.label.lowercase())),
+            enabled = !isRecording,
+            isLoading = isRecording,
+            modifier = Modifier.fillMaxWidth(),
+            onClick = {
+                val a = if (k == EntryKind.POINTS) amount.toLongOrNull() else sen(amount)
+                if (a == null || a <= 0 || isRecording) return@PrismaticButton
+                isRecording = true
+                formScope.launch {
+                    val result = onAdd(
+                        k,
+                        a,
+                        merchant,
+                        activeCategories.getOrNull(safeCatIndex),
+                        if (k == EntryKind.REPAYMENT) wallets.getOrNull(walletIndex)?.first else null,
+                        "card_entry:$draftSubmissionId"
+                    )
+                    isRecording = false
+                    if (result.isSuccess) {
+                        amount = ""
+                        merchant = ""
+                        draftSubmissionId = java.util.UUID.randomUUID().toString()
+                    }
+                }
+            }
+        )
     }
 }

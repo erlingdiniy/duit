@@ -35,6 +35,15 @@ class InvestmentReturnsTest {
         assertEquals(476, s.yieldBps) // 500 / 10,500
         assertTrue(s.xirrBps!! in 1_000..1_010)
         assertNull(InvestmentReturns.xirrBps(listOf(0L to 1_000L)))
+        // Same-day inflows and outflows cannot form an annualised rate -> null instead of -9999 bps.
+        assertNull(InvestmentReturns.xirrBps(listOf(100L to -50_000L, 100L to 60_000L)))
+        // Future-dated dividends (> todayEpochDay) must not inflate trailing 12-month yield.
+        val futureFiltered = InvestmentReturns.summary(
+            listOf(f("CONTRIBUTION", 100_000, 10), f("DIVIDEND", 5_000, 100), f("DIVIDEND", 99_000, 500)),
+            100_000,
+            todayEpochDay = 365
+        )
+        assertEquals(5_000L, futureFiltered.dividendsLast12mSen)
     }
 
     @Test fun migration17to18KeepsAssets_andCashflowsBackUp() = runBlocking {

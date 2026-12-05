@@ -41,6 +41,17 @@ object CompanyCommissionEngine {
     private val TEN_THOUSAND = BigDecimal(10_000)
     private val ONE_HUNDRED = BigDecimal(100)
 
+    private fun BigDecimal.toLongSaturating(): Long {
+        val rounded = setScale(0, RoundingMode.HALF_UP)
+        val maxBD = BigDecimal(Long.MAX_VALUE)
+        val minBD = BigDecimal(Long.MIN_VALUE)
+        return when {
+            rounded > maxBD -> Long.MAX_VALUE
+            rounded < minBD -> Long.MIN_VALUE
+            else -> rounded.toLong()
+        }
+    }
+
     val DEFAULT_MEMO_EFFECTIVE_DAY: Long = LocalDate.of(2024, 3, 1).toEpochDay()
 
     fun defaultMemoRule(createdAtEpochMs: Long = 0L): CommissionRuleVersion =
@@ -78,19 +89,15 @@ object CompanyCommissionEngine {
         monthlyGrossProfitSen: Long,
         rule: CommissionRuleVersion
     ): CompanyCommissionEstimate {
-        val multiplierNumerator = BigDecimal(10_000 + rule.employerCostRateBps)
+        val multiplierNumerator = BigDecimal(10_000L + rule.employerCostRateBps.toLong())
         val salaryCostExactSen = BigDecimal(rule.basicSalarySen)
             .multiply(multiplierNumerator)
             .divide(TEN_THOUSAND, 4, RoundingMode.HALF_UP)
 
-        val salaryCostRoundedSen = salaryCostExactSen
-            .setScale(0, RoundingMode.HALF_UP)
-            .longValueExact()
+        val salaryCostRoundedSen = salaryCostExactSen.toLongSaturating()
 
         val baselineExactSen = BigDecimal(monthlyGrossProfitSen).subtract(salaryCostExactSen)
-        val baselineRoundedSen = baselineExactSen
-            .setScale(0, RoundingMode.HALF_UP)
-            .longValueExact()
+        val baselineRoundedSen = baselineExactSen.toLongSaturating()
 
         val gpMarginDisplay = formatGpMargin(monthlySalesSen, monthlyGrossProfitSen)
         val salesThresholdMet = monthlySalesSen >= rule.minMonthlySalesSen
@@ -135,7 +142,7 @@ object CompanyCommissionEngine {
         val estimatedGrossSen = baselineExactSen
             .multiply(BigDecimal(rateBps))
             .divide(TEN_THOUSAND, 0, RoundingMode.HALF_UP)
-            .longValueExact()
+            .toLongSaturating()
 
         return CompanyCommissionEstimate(
             ruleVersion = rule,

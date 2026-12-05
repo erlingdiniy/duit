@@ -81,7 +81,7 @@ internal fun Caption(text: String) =
 
 /** Scheduled debt repayments plus one PayLater instalment per open plan. Shared by Home and the Health screen. */
 internal fun monthlyRepaymentsSen(debts: List<com.diniy.duit.domain.model.DebtRecord>, payLater: List<com.diniy.duit.domain.model.PayLaterPlan>): Long =
-    debts.filter { !it.isArchived && it.direction == DebtDirection.I_OWE }.sumOf { it.scheduledRepaymentSen ?: 0L } +
+    debts.filter { !it.isArchived && it.direction == DebtDirection.I_OWE && it.paidSen < it.originalAmountSen }.sumOf { it.scheduledRepaymentSen ?: 0L } +
         payLater.filter { !it.isArchived && it.instalmentCount > 0 && it.paidSen < it.purchaseAmountSen + it.feeOrInterestSen }
             .sumOf { (it.purchaseAmountSen + it.feeOrInterestSen) / it.instalmentCount }
 
@@ -91,8 +91,15 @@ internal fun LazyListScope.healthTool() = item(key = "health") {
     val txs by c.transactionRepository.observeTransactions().collectAsState(initial = emptyList())
     val debts by c.obligationRepository.observeDebts().collectAsState(initial = emptyList())
     val payLater by c.obligationRepository.observePayLaterPlans().collectAsState(initial = emptyList())
+    val allocations by c.savingsRepository.observeSavingsAllocations().collectAsState(initial = emptyList())
     val now = remember { System.currentTimeMillis() }
-    val liquid = wallets.filter { it.isIncludedInTotalBalance && !it.isExcludedFromSafeToSpend }.sumOf { it.balanceSen }
+    val liquid = com.diniy.duit.domain.calculator.FinanceSummaryCalculator.calculate(
+        wallets = wallets,
+        transactions = emptyList(),
+        commitments = emptyList(),
+        commissions = emptyList(),
+        savingsAllocations = allocations
+    ).liquidSpendableBalanceSen
     val monthlyDebt = monthlyRepaymentsSen(debts, payLater)
     val score = remember(txs, liquid, monthlyDebt) { FinancialIntelligence.healthScore(txs, liquid, monthlyDebt, now) }
     val forecast = remember(txs, liquid, monthlyDebt) { FinancialIntelligence.cashFlowForecast(txs, liquid, monthlyDebt, now) }
@@ -627,9 +634,9 @@ internal fun LazyListScope.billSplitTool() = item(key = "split") {
         if (s == null || n == 0 || weights.sum() == 0) NeedInput() else {
             val r = com.diniy.duit.domain.hub.BillSplitter.split(s, sen(service)?.toInt() ?: 0, sen(sst)?.toInt() ?: 0, weights)
             ResultCard(
-                "Total ${MyrFormatter.format(r.totalSen)}",
-                listOf("Service charge" to MyrFormatter.format(r.serviceSen), "SST" to MyrFormatter.format(r.taxSen)) +
-                    r.sharesSen.mapIndexed { i, v -> "Person ${i + 1}" to MyrFormatter.format(v) },
+                "Total ${money(r.totalSen)}",
+                listOf("Service charge" to money(r.serviceSen), "SST" to money(r.taxSen)) +
+                    r.sharesSen.mapIndexed { i, v -> "Person ${i + 1}" to money(v) },
                 note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_sst_is_charged_on_the_bill_plu_08ac)
             )
         }
@@ -739,17 +746,18 @@ internal fun LazyListScope.csvImportTool() = item(key = "csv") {
                     com.diniy.duit.domain.importer.CsvImport.buildPreview(rows, m, hasHeader = true, existing = existing, walletId = wallet.id, zone = zone)
                 }
                 val ok = preview.filter { it.status == com.diniy.duit.domain.importer.CsvImport.Status.OK }
+                val previewPrivacy = LocalPrivacySettings.current
                 ResultCard(
                     "Preview",
                     listOf(
                         "Ready to import" to ok.size.toString(),
                         "Duplicates skipped" to preview.count { it.status == com.diniy.duit.domain.importer.CsvImport.Status.DUPLICATE }.toString(),
                         "Unclear rows skipped" to preview.count { it.status == com.diniy.duit.domain.importer.CsvImport.Status.INVALID }.toString(),
-                        "Money in" to MyrFormatter.format(ok.filter { it.type == TransactionType.INCOME }.sumOf { it.amountSen }),
-                        "Money out" to MyrFormatter.format(ok.filter { it.type == TransactionType.EXPENSE }.sumOf { it.amountSen })
+                        "Money in" to money(ok.filter { it.type == TransactionType.INCOME }.sumOf { it.amountSen }),
+                        "Money out" to money(ok.filter { it.type == TransactionType.EXPENSE }.sumOf { it.amountSen })
                     ),
                     note = preview.take(12).joinToString("\n") { r ->
-                        val amt = if (r.status == com.diniy.duit.domain.importer.CsvImport.Status.INVALID) "" else " ${if (r.type == TransactionType.INCOME) "+" else "-"}${MyrFormatter.format(r.amountSen)}"
+                        val amt = if (r.status == com.diniy.duit.domain.importer.CsvImport.Status.INVALID) "" else " ${if (r.type == TransactionType.INCOME) "+" else "-"}${PrivacyMask.formatBalance(r.amountSen, previewPrivacy)}"
                         "#${r.index} ${r.date ?: "?"} ${r.description.take(24)}$amt" + if (r.reason.isNotEmpty()) " · ${r.reason}" else ""
                     }
                 )
@@ -827,8 +835,8 @@ internal fun LazyListScope.lifeGoalsTool() = item(key = "lifegoals") {
         if (t == null || m == null) NeedInput() else {
             val monthly = com.diniy.duit.domain.hub.PlanningCalculators.monthlyToReach(t, sen(saved) ?: 0, m)
             ResultCard(
-                "Save ${MyrFormatter.format(monthly)} a month",
-                listOf("Goal" to MyrFormatter.format(t), "Still needed" to MyrFormatter.format((t - (sen(saved) ?: 0)).coerceAtLeast(0)), "Months" to m.toString()),
+                "Save ${money(monthly)} a month",
+                listOf("Goal" to money(t), "Still needed" to money((t - (sen(saved) ?: 0)).coerceAtLeast(0)), "Months" to m.toString()),
                 note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_tip_create_a_savings_goal_in_p_0f3b)
             )
         }

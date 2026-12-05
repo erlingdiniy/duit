@@ -10,6 +10,7 @@ import com.diniy.duit.domain.model.FinanceTransaction
 import com.diniy.duit.domain.model.SalaryCycle
 import com.diniy.duit.domain.model.TransactionType
 import java.math.BigDecimal
+import java.math.BigInteger
 import java.math.RoundingMode
 import java.time.YearMonth
 import java.time.ZoneId
@@ -71,7 +72,8 @@ object BudgetCalculator {
             spentSen > limitSen -> BudgetWarningLevel.EXCEEDED
             spentSen == limitSen -> BudgetWarningLevel.AT_LIMIT_100
             // Exact integer-sen check for >= 80%: spent / limit >= 4 / 5
-            spentSen * 5L >= limitSen * 4L -> BudgetWarningLevel.APPROACHING_80
+            BigInteger.valueOf(spentSen).multiply(BigInteger.valueOf(5L)) >=
+                BigInteger.valueOf(limitSen).multiply(BigInteger.valueOf(4L)) -> BudgetWarningLevel.APPROACHING_80
             else -> BudgetWarningLevel.SAFE
         }
     }
@@ -178,7 +180,8 @@ object BudgetCalculator {
         val remainingSen = (limitSen - spentSen).coerceAtLeast(0L)
         val overspentSen = (spentSen - limitSen).coerceAtLeast(0L)
         val fraction = if (limitSen > 0L) {
-            ((spentSen.coerceAtMost(limitSen) * 1000L) / limitSen).toInt() / 1000f
+            BigDecimal(spentSen.coerceAtMost(limitSen)).multiply(BigDecimal(1000))
+                .divide(BigDecimal(limitSen), 0, RoundingMode.DOWN).toInt() / 1000f
         } else {
             0f
         }
@@ -236,7 +239,10 @@ object BudgetCalculator {
             .filter { it.budget.scope == BudgetScope.CATEGORY }
             .sortedWith(
                 compareByDescending<BudgetProgress> {
-                    if (it.limitSen > 0L) (it.spentSen * 1000L) / it.limitSen else 0L
+                    if (it.limitSen > 0L) {
+                        BigDecimal(it.spentSen).multiply(BigDecimal(1000))
+                            .divide(BigDecimal(it.limitSen), 0, RoundingMode.DOWN).toLong()
+                    } else 0L
                 }.thenBy { it.budget.categoryName.lowercase() }
             )
 
@@ -259,7 +265,8 @@ object BudgetCalculator {
         val effectiveRemainingSen = (effectiveLimitSen - effectiveCoveredSpentSen).coerceAtLeast(0L)
         val effectiveOverspentSen = (effectiveCoveredSpentSen - effectiveLimitSen).coerceAtLeast(0L)
         val fraction = if (effectiveLimitSen > 0L) {
-            ((effectiveCoveredSpentSen.coerceAtMost(effectiveLimitSen) * 1000L) / effectiveLimitSen).toInt() / 1000f
+            BigDecimal(effectiveCoveredSpentSen.coerceAtMost(effectiveLimitSen)).multiply(BigDecimal(1000))
+                .divide(BigDecimal(effectiveLimitSen), 0, RoundingMode.DOWN).toInt() / 1000f
         } else {
             0f
         }
@@ -322,8 +329,9 @@ object BudgetCalculator {
     /** Exact Long-sen 50/30/20 allocation (Needs 50%, Wants 30%, Savings 20% = 100%). */
     fun compute503020SplitSen(monthlyIncomeSen: Long): Budget503020Split {
         val safeIncome = monthlyIncomeSen.coerceAtLeast(0L)
-        val needs = (safeIncome * 50L) / 100L
-        val wants = (safeIncome * 30L) / 100L
+        val bd = BigDecimal(safeIncome)
+        val needs = bd.multiply(BigDecimal(50)).divide(ONE_HUNDRED, 0, RoundingMode.DOWN).toLong()
+        val wants = bd.multiply(BigDecimal(30)).divide(ONE_HUNDRED, 0, RoundingMode.DOWN).toLong()
         val savings = safeIncome - needs - wants
         return Budget503020Split(
             monthlyIncomeSen = safeIncome,

@@ -66,6 +66,7 @@ internal fun LazyListScope.receiptScanTool() = item(key = "scan") {
     var ocrText by rememberSaveable { mutableStateOf("") }
     var lowConfidence by rememberSaveable { mutableStateOf(false) }
     var message by rememberSaveable { mutableStateOf<String?>(null) }
+    var scanSessionId by rememberSaveable { mutableStateOf(java.util.UUID.randomUUID().toString()) }
     var cameraTarget by remember { mutableStateOf<Pair<File, Uri>?>(null) }
 
     fun runOcr(file: File, keep: Pair<File?, Uri?>) {
@@ -85,6 +86,7 @@ internal fun LazyListScope.receiptScanTool() = item(key = "scan") {
                 ocrText = out.text.take(1_500)
                 lowConfidence = out.meanConfidence < 60 || r.confidence < 80
                 ocrInfo = "Read on this phone in ${out.millis} ms · OCR confidence ${out.meanConfidence}% · fields found ${r.confidence}%"
+                scanSessionId = java.util.UUID.randomUUID().toString()
                 source = keep
             }.onFailure { message = it.message ?: "Couldn't read the receipt." }
             busy = false
@@ -102,7 +104,7 @@ internal fun LazyListScope.receiptScanTool() = item(key = "scan") {
             .onSuccess { runOcr(tmp, null to uri) }.onFailure { message = context.getString(com.diniy.duit.R.string.t_couldn_t_open_that_image_5872) }
     }
 
-    fun reset() { source = null; merchant = ""; amount = ""; date = ""; ocrInfo = null; ocrText = ""; categoryName = null }
+    fun reset() { source = null; merchant = ""; amount = ""; date = ""; ocrInfo = null; ocrText = ""; categoryName = null; scanSessionId = java.util.UUID.randomUUID().toString() }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (source == null) {
@@ -158,7 +160,7 @@ internal fun LazyListScope.receiptScanTool() = item(key = "scan") {
                                     require(total != null && total > 0) { "Enter the total" }
                                     val at = CsvImport.occurredAt(day, java.time.ZoneId.systemDefault())
                                     c.transactionRepository.recordTransaction(FinanceTransaction(0, w.id, null, TransactionType.EXPENSE, total, cat?.name ?: "Other Expense",
-                                        merchant, "From scanned receipt", null, at, System.currentTimeMillis(), cat?.id, "scan:${att?.relativePath ?: System.nanoTime()}"))
+                                        merchant, "From scanned receipt", null, at, System.currentTimeMillis(), cat?.id, "scan:$scanSessionId"))
                                 } else null
                                 c.receiptRepository.saveReceipt(ReceiptRecord(transactionId = txId, merchant = merchant.trim(), dateEpochDay = day.toEpochDay(), amountSen = total,
                                     category = cat?.name.orEmpty(), note = context.getString(com.diniy.duit.R.string.hb_scanned_78a2), fileRelativePath = att?.relativePath.orEmpty(), mimeType = att?.mimeType.orEmpty(),

@@ -263,12 +263,12 @@ object SpaceStore {
     }
 
     fun addExpense(c: Context, id: String, title: String, amountSen: Long, split: List<String>, epochDay: Long) = act(c, id) { s, sec ->
-        require(amountSen > 0 && split.isNotEmpty())
+        require(amountSen in 1..SpaceReducer.MAX_SEN && split.isNotEmpty())
         appendEvent(s, sec, "expense") { put("id", SpaceCrypto.newId()); put("title", title.trim().take(60)); put("amount", amountSen); put("split", JSONArray(split)); put("day", epochDay) }
     }
 
     fun settle(c: Context, id: String, to: String, amountSen: Long, epochDay: Long) = act(c, id) { s, sec ->
-        require(amountSen > 0)
+        require(amountSen in 1..SpaceReducer.MAX_SEN)
         appendEvent(s, sec, "settle") { put("id", SpaceCrypto.newId()); put("to", to); put("amount", amountSen); put("day", epochDay) }
     }
 

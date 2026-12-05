@@ -98,7 +98,7 @@ object MyrFormatter {
         if (!wholePart.all { it.isDigit() } || !fracPart.all { it.isDigit() }) return null
         if (fracPart.length > 2) return null
 
-        val whole = wholePart.toIntOrNull() ?: return null
+        val whole = wholePart.toIntOrNull()?.takeIf { it <= 100 } ?: return null
         val frac = fracPart.padEnd(2, '0').toIntOrNull() ?: return null
         val bps = whole * 100 + frac
         return if (bps in 0..10_000) bps else null

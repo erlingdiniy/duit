@@ -517,6 +517,7 @@ fun RecordCommissionPaymentSheet(
                 label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_eis)
             )
 
+            val commPrivacy = com.diniy.duit.core.ui.state.LocalPrivacySettings.current
             PrismaticMoneyField(
                 value = netOverrideInput,
                 onValueChange = {
@@ -526,8 +527,8 @@ fun RecordCommissionPaymentSheet(
                 label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_actual_net_received_leave_blank_to_a),
                 supportingText = when {
                     netOverrideInput.isNotBlank() -> "Using explicit net payslip amount"
-                    hasDeductions && grossSen > 0L -> "Calculated Net: ${MyrFormatter.format(computedNetSen)}"
-                    grossSen > 0L -> "No deductions entered — Net equals Gross (${MyrFormatter.format(grossSen)})"
+                    hasDeductions && grossSen > 0L -> "Calculated Net: ${com.diniy.duit.core.ui.state.PrivacyMask.formatAmount(computedNetSen, commPrivacy)}"
+                    grossSen > 0L -> "No deductions entered — Net equals Gross (${com.diniy.duit.core.ui.state.PrivacyMask.formatAmount(grossSen, commPrivacy)})"
                     else -> "Enter gross and optional payslip deductions"
                 },
                 errorText = errorMessage
@@ -677,9 +678,10 @@ fun RecordCommissionPaymentSheet(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+                            val payPrivacy = com.diniy.duit.core.ui.state.LocalPrivacySettings.current
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_net_x_gross_x_9239, (MyrFormatter.format(pay.actualNetSen)), (MyrFormatter.format(pay.actualGrossSen))),
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_net_x_gross_x_9239, (com.diniy.duit.core.ui.state.PrivacyMask.formatAmount(pay.actualNetSen, payPrivacy)), (com.diniy.duit.core.ui.state.PrivacyMask.formatAmount(pay.actualGrossSen, payPrivacy))),
                                     style = MaterialTheme.typography.titleSmall,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )

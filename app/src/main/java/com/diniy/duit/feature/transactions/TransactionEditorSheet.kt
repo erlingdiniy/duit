@@ -596,9 +596,10 @@ fun TransactionEditorSheet(
                         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        val walletPrivacy = com.diniy.duit.core.ui.state.LocalPrivacySettings.current
                         activeWallets.forEach { wallet ->
                             SpatialGlassPill(
-                                label = "${wallet.name} (${MyrFormatter.format(wallet.balanceSen)})",
+                                label = "${wallet.name} (${com.diniy.duit.core.ui.state.PrivacyMask.formatBalance(wallet.balanceSen, walletPrivacy)})",
                                 selected = selectedWalletId == wallet.id,
                                 onClick = {
                                     selectedWalletId = wallet.id

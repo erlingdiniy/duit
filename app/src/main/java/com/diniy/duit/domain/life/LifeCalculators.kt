@@ -15,13 +15,18 @@ object LifeCalculators {
      */
     fun settleUp(members: List<String>, expenses: List<Pair<String, Long>>): List<Transfer> {
         require(members.isNotEmpty())
-        val balance = members.associateWith { 0L }.toMutableMap()
+        val distinctMembers = members.distinct()
+        val balance = distinctMembers.associateWith { 0L }.toMutableMap()
         expenses.forEach { (payer, amount) ->
             require(payer in balance) { "$payer is not in the group" }
-            balance[payer] = balance.getValue(payer) + amount
-            val share = amount / members.size
-            var rest = amount - share * members.size
-            members.forEach { m -> balance[m] = balance.getValue(m) - share - (if (rest > 0) { rest--; 1 } else 0) }
+            require(amount >= 0L) { "Expense amount cannot be negative" }
+            balance[payer] = Math.addExact(balance.getValue(payer), amount)
+            val share = amount / distinctMembers.size
+            var rest = amount - share * distinctMembers.size
+            distinctMembers.forEach { m ->
+                val delta = share + (if (rest > 0) { rest--; 1L } else 0L)
+                balance[m] = Math.subtractExact(balance.getValue(m), delta)
+            }
         }
         val creditors = balance.filter { it.value > 0 }.map { it.key to it.value }.sortedByDescending { it.second }.toMutableList()
         val debtors = balance.filter { it.value < 0 }.map { it.key to -it.value }.sortedByDescending { it.second }.toMutableList()

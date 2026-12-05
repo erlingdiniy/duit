@@ -137,5 +137,13 @@ class HubCalculatorsTest {
         assertTrue(p.months!! in 60..63)
         assertTrue(p.totalUjrahSen > 0)
         assertNull(PtptnCalculator.payoff(1_000, 100, 0).months)
+        // Quick 1-month settlement should not incur phantom month-0 annual ujrah.
+        val oneMonth = PtptnCalculator.payoff(20_000L, 100, 20_000L)
+        assertEquals(1, oneMonth.months)
+        assertEquals(0L, oneMonth.totalUjrahSen)
+
+        // Large inputs saturate instead of overflowing Long negative.
+        assertEquals(Long.MAX_VALUE, MalaysiaStatutory.zakat(Long.MAX_VALUE, Long.MAX_VALUE / 10L).nisabSen)
+        assertEquals(Long.MAX_VALUE, PlanningCalculators.emergencyFund(Long.MAX_VALUE / 2L, 6, 0L, 1_000_000L).targetSen)
     }
 }

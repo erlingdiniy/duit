@@ -281,7 +281,7 @@ data class SpaceState(
  * signature; a revoked member's events after the revocation point are ignored.
  */
 object SpaceReducer {
-    private const val MAX_SEN = 1_000_000_000_000L
+    internal const val MAX_SEN = 1_000_000_000_000L
 
     fun reduce(spaceId: String, adminId: String, adminPublicKey: ByteArray, logs: List<SpaceFiles.Log>): SpaceState {
         val warnings = mutableListOf<String>()

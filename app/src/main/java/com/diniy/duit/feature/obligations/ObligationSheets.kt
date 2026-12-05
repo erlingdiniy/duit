@@ -327,12 +327,13 @@ fun CommitmentDetailSheet(
             accentTint = glass.peachAccent,
             contentPadding = PaddingValues(16.dp)
         ) {
+            val commitPrivacy = com.diniy.duit.core.ui.state.LocalPrivacySettings.current
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column {
-                    Text(text = MyrFormatter.format(c.amountSen), style = MaterialTheme.typography.headlineSmall)
+                    Text(text = com.diniy.duit.core.ui.state.PrivacyMask.formatBalance(c.amountSen, commitPrivacy), style = MaterialTheme.typography.headlineSmall)
                     Text(
                         text = if (c.status == CommitmentStatus.PAID) "Paid in full"
-                        else "${MyrFormatter.format(summary.remainingSen)} remaining this cycle",
+                        else "${com.diniy.duit.core.ui.state.PrivacyMask.formatBalance(summary.remainingSen, commitPrivacy)} remaining this cycle",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -379,11 +380,12 @@ fun CommitmentDetailSheet(
                     Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_pay_from_wallet), style = MaterialTheme.typography.labelLarge)
                     Spacer(Modifier.height(6.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val payWalletPrivacy = com.diniy.duit.core.ui.state.LocalPrivacySettings.current
                         activeWallets.forEach { w ->
                             FilterChip(
                                 selected = selectedWalletId == w.id,
                                 onClick = { selectedWalletId = w.id },
-                                label = { Text("${w.name} (${MyrFormatter.format(w.balanceSen)})") }
+                                label = { Text("${w.name} (${com.diniy.duit.core.ui.state.PrivacyMask.formatBalance(w.balanceSen, payWalletPrivacy)})") }
                             )
                         }
                     }
@@ -708,6 +710,7 @@ fun PayLaterDetailSheet(
             Spacer(Modifier.height(10.dp))
         }
 
+        val plPrivacy = com.diniy.duit.core.ui.state.LocalPrivacySettings.current
         PrismaticGlassCard(
             modifier = Modifier.fillMaxWidth(),
             tier = GlassCardTier.Elevated,
@@ -716,9 +719,9 @@ fun PayLaterDetailSheet(
         ) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column {
-                    Text(MyrFormatter.format(summary.outstandingSen), style = MaterialTheme.typography.headlineSmall)
+                    Text(com.diniy.duit.core.ui.state.PrivacyMask.formatBalance(summary.outstandingSen, plPrivacy), style = MaterialTheme.typography.headlineSmall)
                     Text(
-                        "Outstanding of ${MyrFormatter.format(summary.totalPayableSen)} (Principal ${MyrFormatter.format(plan.purchaseAmountSen)} + Fees ${MyrFormatter.format(plan.feeOrInterestSen)})",
+                        "Outstanding of ${com.diniy.duit.core.ui.state.PrivacyMask.formatBalance(summary.totalPayableSen, plPrivacy)} (Principal ${com.diniy.duit.core.ui.state.PrivacyMask.formatAmount(plan.purchaseAmountSen, plPrivacy)} + Fees ${com.diniy.duit.core.ui.state.PrivacyMask.formatAmount(plan.feeOrInterestSen, plPrivacy)})",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -744,7 +747,7 @@ fun PayLaterDetailSheet(
             if (!showPayForm) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PrismaticButton(
-                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_pay_instalment_x_9539, (MyrFormatter.format(summary.nextInstalmentSen))),
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_pay_instalment_x_9539, com.diniy.duit.core.ui.state.PrivacyMask.formatAmount(summary.nextInstalmentSen, plPrivacy)),
                         onClick = {
                             amountInput = MyrFormatter.formatInputValue(summary.nextInstalmentSen)
                             showPayForm = true
@@ -766,11 +769,12 @@ fun PayLaterDetailSheet(
                     Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_pay_from_wallet), style = MaterialTheme.typography.labelLarge)
                     Spacer(Modifier.height(6.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val payWalletPrivacy = com.diniy.duit.core.ui.state.LocalPrivacySettings.current
                         activeWallets.forEach { w ->
                             FilterChip(
                                 selected = selectedWalletId == w.id,
                                 onClick = { selectedWalletId = w.id },
-                                label = { Text("${w.name} (${MyrFormatter.format(w.balanceSen)})") }
+                                label = { Text("${w.name} (${com.diniy.duit.core.ui.state.PrivacyMask.formatBalance(w.balanceSen, payWalletPrivacy)})") }
                             )
                         }
                     }
@@ -813,6 +817,7 @@ fun PayLaterDetailSheet(
         PrismaticGlassCard(modifier = Modifier.fillMaxWidth(), tier = GlassCardTier.Muted, contentPadding = PaddingValues(12.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 summary.schedule.forEach { item ->
+                    val instText = com.diniy.duit.core.ui.state.PrivacyMask.formatAmount(item.amountSen, plPrivacy)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(
                             "#${item.index} · ${DateTimeFormatters.formatEpochDay(item.dueDateEpochDay)}",
@@ -820,7 +825,7 @@ fun PayLaterDetailSheet(
                             color = if (item.isCovered) glass.positiveText else MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            if (item.isCovered) "${MyrFormatter.format(item.amountSen)} · Paid" else MyrFormatter.format(item.amountSen),
+                            if (item.isCovered) "$instText · Paid" else instText,
                             style = MaterialTheme.typography.labelMedium,
                             color = if (item.isCovered) glass.positiveText else MaterialTheme.colorScheme.onSurface
                         )
@@ -952,6 +957,7 @@ fun DebtEditorSheet(
         PrismaticTextField(value = note, onValueChange = { note = it }, label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.tx_notes))
 
         Spacer(Modifier.height(16.dp))
+        val debtEditorPrivacy = com.diniy.duit.core.ui.state.LocalPrivacySettings.current
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_cancel), onClick = onDismiss, variant = PrismaticButtonVariant.Secondary, enabled = !isSubmitting, modifier = Modifier.weight(1f))
             PrismaticButton(
@@ -970,7 +976,7 @@ fun DebtEditorSheet(
                         }
                         val remainingTarget = (amt - (existing?.paidSen ?: 0L)).coerceAtLeast(0L)
                         if (parsed > remainingTarget) {
-                            errorText = "Scheduled repayment exceeds remaining debt (${MyrFormatter.format(remainingTarget)})."
+                            errorText = "Scheduled repayment exceeds remaining debt (${com.diniy.duit.core.ui.state.PrivacyMask.formatBalance(remainingTarget, debtEditorPrivacy)})."
                             return@PrismaticButton
                         }
                         parsed
@@ -1069,11 +1075,12 @@ fun DebtDetailSheet(
             accentTint = if (isOwe) glass.peachAccent else glass.aquaAccent,
             contentPadding = PaddingValues(16.dp)
         ) {
+            val debtPrivacy = com.diniy.duit.core.ui.state.LocalPrivacySettings.current
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column {
-                    Text(MyrFormatter.format(summary.outstandingSen), style = MaterialTheme.typography.headlineSmall)
+                    Text(com.diniy.duit.core.ui.state.PrivacyMask.formatBalance(summary.outstandingSen, debtPrivacy), style = MaterialTheme.typography.headlineSmall)
                     Text(
-                        "${if (isOwe) "Paid" else "Received"} ${MyrFormatter.format(debt.paidSen)} of ${MyrFormatter.format(debt.originalAmountSen)}",
+                        "${if (isOwe) "Paid" else "Received"} ${com.diniy.duit.core.ui.state.PrivacyMask.formatBalance(debt.paidSen, debtPrivacy)} of ${com.diniy.duit.core.ui.state.PrivacyMask.formatBalance(debt.originalAmountSen, debtPrivacy)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1114,11 +1121,12 @@ fun DebtDetailSheet(
                     Text(if (isOwe) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_pay_from_wallet) else androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_deposit_into_wallet_5a23), style = MaterialTheme.typography.labelLarge)
                     Spacer(Modifier.height(6.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val payWalletPrivacy = com.diniy.duit.core.ui.state.LocalPrivacySettings.current
                         activeWallets.forEach { w ->
                             FilterChip(
                                 selected = selectedWalletId == w.id,
                                 onClick = { selectedWalletId = w.id },
-                                label = { Text("${w.name} (${MyrFormatter.format(w.balanceSen)})") }
+                                label = { Text("${w.name} (${com.diniy.duit.core.ui.state.PrivacyMask.formatBalance(w.balanceSen, payWalletPrivacy)})") }
                             )
                         }
                     }
@@ -1225,8 +1233,9 @@ private fun ObligationPaymentHistoryList(
                             Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Spacer(Modifier.width(8.dp))
+                        val histPrivacy = com.diniy.duit.core.ui.state.LocalPrivacySettings.current
                         Text(
-                            text = (if (isIncome) "+" else "-") + MyrFormatter.format(p.amountSen),
+                            text = if (histPrivacy.privacyModeEnabled) com.diniy.duit.core.ui.state.PrivacyMask.MASKED_MYR else (if (isIncome) "+" else "-") + MyrFormatter.format(p.amountSen),
                             style = MaterialTheme.typography.titleSmall,
                             color = if (isIncome) glass.positiveText else MaterialTheme.colorScheme.onSurface
                         )

@@ -65,14 +65,20 @@ object CommissionCalculator {
             )
         }
 
-        val rateCommissionSen = BigInteger.valueOf(salesAmountSen)
+        val maxLong = BigInteger.valueOf(Long.MAX_VALUE)
+        val rateCommissionBI = BigInteger.valueOf(salesAmountSen)
             .multiply(BigInteger.valueOf(config.rateBps.toLong()))
             .add(HALF_ROUND)
             .divide(BPS_DIVISOR)
-            .longValueExact()
-
         val bonusSen = config.flatBonusSen.coerceAtLeast(0L)
-        val totalEstimatedSen = Math.addExact(rateCommissionSen, bonusSen)
+        val totalEstimatedBI = rateCommissionBI.add(BigInteger.valueOf(bonusSen))
+        if (totalEstimatedBI > maxLong) {
+            return CommissionCalculationResult.NotConfigured(
+                reason = "Estimated commission exceeds the maximum supported Ringgit limit."
+            )
+        }
+        val rateCommissionSen = rateCommissionBI.toLong()
+        val totalEstimatedSen = totalEstimatedBI.toLong()
 
         return CommissionCalculationResult.Calculated(
             formulaName = config.formulaName,

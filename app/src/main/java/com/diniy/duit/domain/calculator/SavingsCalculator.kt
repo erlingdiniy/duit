@@ -51,7 +51,8 @@ object SavingsCalculator {
 
         val percentDisplay = formatPercent(savedSen, targetSen)
         val fraction = if (targetSen > 0L) {
-            ((savedSen.coerceAtMost(targetSen) * 1000L) / targetSen).toInt() / 1000f
+            BigDecimal(savedSen.coerceAtMost(targetSen)).multiply(BigDecimal(1000))
+                .divide(BigDecimal(targetSen), 0, RoundingMode.DOWN).toInt() / 1000f
         } else {
             0f
         }
@@ -87,7 +88,8 @@ object SavingsCalculator {
         val unallocatedProtected = (totalProtectedSavingsSen - totalAllocated).coerceAtLeast(0L)
 
         val fraction = if (activeTarget > 0L) {
-            ((activeSaved.coerceAtMost(activeTarget) * 1000L) / activeTarget).toInt() / 1000f
+            BigDecimal(activeSaved.coerceAtMost(activeTarget)).multiply(BigDecimal(1000))
+                .divide(BigDecimal(activeTarget), 0, RoundingMode.DOWN).toInt() / 1000f
         } else {
             0f
         }
@@ -116,8 +118,9 @@ object SavingsCalculator {
             today.withDayOfMonth(1),
             targetDate.withDayOfMonth(1)
         ).coerceAtLeast(1L)
-        // Ceiling integer division in minor units
-        return (remainingSen + months - 1L) / months
+        // Ceiling integer division in minor units without Long addition overflow
+        return BigDecimal(remainingSen).divide(BigDecimal(months), 0, RoundingMode.CEILING)
+            .min(BigDecimal(Long.MAX_VALUE)).toLong()
     }
 
     fun formatPercent(partSen: Long, wholeSen: Long): String {

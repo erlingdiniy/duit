@@ -2,6 +2,7 @@ package com.diniy.duit.domain.challenge
 
 import com.diniy.duit.domain.model.SavingsMovement
 import com.diniy.duit.domain.model.SavingsMovementType
+import java.math.BigInteger
 import java.time.Instant
 import java.time.ZoneId
 import kotlin.random.Random
@@ -61,12 +62,15 @@ object ChallengeCalculator {
         }
         val n = count.coerceIn(1, MAX_SLOTS)
         val step = interval.coerceAtLeast(1).toLong()
+        val maxLong = BigInteger.valueOf(Long.MAX_VALUE)
+        fun mulSat(a: Long, b: Long): Long =
+            BigInteger.valueOf(a).multiply(BigInteger.valueOf(b)).min(maxLong).toLong()
         val amounts: List<Long> = when (challenge.type) {
             // Week n saves n x base (RM1, RM2 ... RM52 for base RM1).
-            ChallengeType.WEEK_52 -> (1..n).map { it * base }
+            ChallengeType.WEEK_52 -> (1..n).map { mulSat(it.toLong(), base) }
             ChallengeType.DAILY, ChallengeType.CUSTOM -> List(n) { base }
             // Same amounts as an ascending challenge, in an order fixed by the seed.
-            ChallengeType.RANDOM -> (1..n).map { it * base }.shuffled(Random(challenge.randomSeed))
+            ChallengeType.RANDOM -> (1..n).map { mulSat(it.toLong(), base) }.shuffled(Random(challenge.randomSeed))
         }
         return amounts.mapIndexed { i, amount -> ChallengeSlot(i + 1, challenge.startEpochDay + i * step, amount) }
     }
@@ -102,9 +106,12 @@ object ChallengeCalculator {
     ): ChallengeProgress {
         val slots = schedule(challenge)
         val active = slots.filter { it.index !in skippedIndices }
-        val target = active.sumOf { it.amountSen }
+        val maxLong = BigInteger.valueOf(Long.MAX_VALUE)
+        val target = active.fold(BigInteger.ZERO) { acc, slot ->
+            acc.add(BigInteger.valueOf(slot.amountSen)).min(maxLong)
+        }.toLong()
         val saved = netProgressSen(challenge.goalId, movements, challenge.startEpochDay, zone).coerceIn(0L, target)
-        val percent = if (target == 0L) 0 else ((saved * 100L) / target).toInt()
+        val percent = if (target == 0L) 0 else BigInteger.valueOf(saved).multiply(BigInteger.valueOf(100L)).divide(BigInteger.valueOf(target)).toInt()
 
         // Real savings fill the remaining slots in order; a partly-filled slot is not covered yet.
         var left = saved

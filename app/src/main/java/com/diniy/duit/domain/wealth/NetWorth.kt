@@ -93,16 +93,26 @@ object InvestmentReturns {
         val w = flows.filter { it.kind == "WITHDRAWAL" }.sumOf { it.amountSen }
         val d = flows.filter { it.kind == "DIVIDEND" }.sumOf { it.amountSen }
         val gain = valueSen + w + d - c
-        val d12 = flows.filter { it.kind == "DIVIDEND" && it.epochDay > todayEpochDay - 365 }.sumOf { it.amountSen }
+        val d12 = flows.filter { it.kind == "DIVIDEND" && it.epochDay in (todayEpochDay - 364)..todayEpochDay }.sumOf { it.amountSen }
         val dated = flows.map { it.epochDay to if (it.kind == "CONTRIBUTION") -it.amountSen else it.amountSen } + (todayEpochDay to valueSen)
-        return Summary(c, w, d, valueSen, gain, if (c > 0) (gain * 10_000 / c).toInt() else null, xirrBps(dated),
-            d12, if (valueSen > 0) (d12 * 10_000 / valueSen).toInt() else null)
+        val totalReturnBps = if (c > 0) {
+            java.math.BigDecimal(gain).multiply(java.math.BigDecimal(10_000))
+                .divide(java.math.BigDecimal(c), 0, java.math.RoundingMode.DOWN)
+                .toLong().coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong()).toInt()
+        } else null
+        val yieldBps = if (valueSen > 0) {
+            java.math.BigDecimal(d12).multiply(java.math.BigDecimal(10_000))
+                .divide(java.math.BigDecimal(valueSen), 0, java.math.RoundingMode.DOWN)
+                .toLong().coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong()).toInt()
+        } else null
+        return Summary(c, w, d, valueSen, gain, totalReturnBps, xirrBps(dated), d12, yieldBps)
     }
 
     /** Annualised internal rate of return by bisection on the NPV (days / 365). */
     fun xirrBps(flows: List<Pair<Long, Long>>): Int? {
         if (flows.size < 2 || flows.none { it.second < 0 } || flows.none { it.second > 0 }) return null
         val t0 = flows.minOf { it.first }
+        if (t0 == flows.maxOf { it.first }) return null
         fun npv(r: Double) = flows.sumOf { (day, sen) -> sen / Math.pow(1 + r, (day - t0) / 365.0) }
         var lo = -0.9999; var hi = 10.0
         if (npv(lo) * npv(hi) > 0) return null

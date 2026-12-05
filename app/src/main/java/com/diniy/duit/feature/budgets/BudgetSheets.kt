@@ -324,27 +324,29 @@ fun BudgetEditorSheet(
                     val parsedIncome = MyrFormatter.parseToSen(guideIncomeInput)?.takeIf { it > 0L }
                     if (parsedIncome != null) {
                         val split = BudgetCalculator.compute503020SplitSen(parsedIncome)
+                        val splitPrivacy = com.diniy.duit.core.ui.state.LocalPrivacySettings.current
+                        val fmtSplit: (Long) -> String = { com.diniy.duit.core.ui.state.PrivacyMask.formatAmount(it, splitPrivacy) }
                         Spacer(Modifier.height(8.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_503020_needs), style = MaterialTheme.typography.bodySmall)
-                            Text(MyrFormatter.format(split.needsSen), style = MaterialTheme.typography.labelLarge)
+                            Text(fmtSplit(split.needsSen), style = MaterialTheme.typography.labelLarge)
                         }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_503020_wants), style = MaterialTheme.typography.bodySmall)
-                            Text(MyrFormatter.format(split.wantsSen), style = MaterialTheme.typography.labelLarge)
+                            Text(fmtSplit(split.wantsSen), style = MaterialTheme.typography.labelLarge)
                         }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_503020_savings), style = MaterialTheme.typography.bodySmall)
-                            Text(MyrFormatter.format(split.savingsSen), style = MaterialTheme.typography.labelLarge)
+                            Text(fmtSplit(split.savingsSen), style = MaterialTheme.typography.labelLarge)
                         }
                         Spacer(Modifier.height(8.dp))
                         FlowRow(
@@ -597,14 +599,15 @@ fun BudgetDetailSheet(
                             modifier = Modifier.size(20.dp)
                         )
                     }
+                    val detailPrivacy = com.diniy.duit.core.ui.state.LocalPrivacySettings.current
                     Column {
                         Text(
-                            text = MyrFormatter.format(progress.spentSen),
+                            text = com.diniy.duit.core.ui.state.PrivacyMask.formatBalance(progress.spentSen, detailPrivacy),
                             style = MaterialTheme.typography.headlineSmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_of_x_limit_8968, (MyrFormatter.format(progress.limitSen))),
+                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_of_x_limit_8968, com.diniy.duit.core.ui.state.PrivacyMask.formatBalance(progress.limitSen, detailPrivacy)),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -646,12 +649,15 @@ fun BudgetDetailSheet(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                val warnPrivacy = com.diniy.duit.core.ui.state.LocalPrivacySettings.current
+                val overTxt = com.diniy.duit.core.ui.state.PrivacyMask.formatBalance(progress.overspentSen, warnPrivacy)
+                val remTxt = com.diniy.duit.core.ui.state.PrivacyMask.formatBalance(progress.remainingSen, warnPrivacy)
                 Text(
                     text = when (progress.warningLevel) {
-                        BudgetWarningLevel.EXCEEDED -> "Over budget by ${MyrFormatter.format(progress.overspentSen)}"
-                        BudgetWarningLevel.AT_LIMIT_100 -> "100% of limit used · RM 0.00 left"
-                        BudgetWarningLevel.APPROACHING_80 -> "${MyrFormatter.format(progress.remainingSen)} left · Approaching limit"
-                        BudgetWarningLevel.SAFE -> "${MyrFormatter.format(progress.remainingSen)} remaining"
+                        BudgetWarningLevel.EXCEEDED -> "Over budget by $overTxt"
+                        BudgetWarningLevel.AT_LIMIT_100 -> "100% of limit used · ${if (warnPrivacy.isAnyMaskActive) com.diniy.duit.core.ui.state.PrivacyMask.MASKED_MYR else "RM 0.00"} left"
+                        BudgetWarningLevel.APPROACHING_80 -> "$remTxt left · Approaching limit"
+                        BudgetWarningLevel.SAFE -> "$remTxt remaining"
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = when (progress.warningLevel) {
@@ -720,8 +726,9 @@ fun BudgetDetailSheet(
                                 )
                             }
                             Spacer(Modifier.width(8.dp))
+                            val txPrivacy = com.diniy.duit.core.ui.state.LocalPrivacySettings.current
                             Text(
-                                text = "-${MyrFormatter.format(tx.amountSen)}",
+                                text = if (txPrivacy.privacyModeEnabled) com.diniy.duit.core.ui.state.PrivacyMask.MASKED_MYR else "-${MyrFormatter.format(tx.amountSen)}",
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
