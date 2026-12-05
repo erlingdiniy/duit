@@ -1,5 +1,6 @@
 package com.diniy.duit.feature.onboarding
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -44,5 +45,22 @@ class OnboardingGateTest {
         // Data or App Lock still always win: never re-onboard a user who has records or a PIN.
         assertFalse(OnboardingGate.isNewUser(false, 3, hasStoredPreferences = true, isAppLockEnabled = false))
         assertFalse(OnboardingGate.isNewUser(false, 0, hasStoredPreferences = true, isAppLockEnabled = true))
+    }
+
+    @Test
+    fun v12StagesIncludeFeatureIntroGoalsAndPermissionsInOrder() {
+        assertEquals(
+            listOf(
+                OnboardingStage.UNKNOWN,
+                OnboardingStage.TOUR,
+                OnboardingStage.FEATURE_INTRO,
+                OnboardingStage.GOALS,
+                OnboardingStage.PERMISSIONS,
+                OnboardingStage.SETUP,
+                OnboardingStage.READY,
+                OnboardingStage.DONE
+            ),
+            OnboardingStage.entries
+        )
     }
 }

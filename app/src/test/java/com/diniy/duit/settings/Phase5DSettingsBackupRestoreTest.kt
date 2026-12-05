@@ -320,6 +320,13 @@ class Phase5DSettingsBackupRestoreTest {
         prefsRepo.setCardOrderIds(listOf(77L, 15L))
         prefsRepo.toggleFavoriteHubTool("BUDGETS")
         prefsRepo.setActiveFinancialSpace(com.diniy.duit.domain.model.FinancialSpaceMode.BUSINESS)
+        prefsRepo.setOnboardingGoals(
+            setOf(
+                com.diniy.duit.domain.model.OnboardingGoal.DAILY_SPENDING,
+                com.diniy.duit.domain.model.OnboardingGoal.BUDGET_SAVE
+            )
+        )
+        prefsRepo.setGettingStartedDismissed(true)
         prefsRepo.setDefaultBudgetPeriodType(BudgetPeriodType.SALARY_CYCLE)
         prefsRepo.setAutoAdvanceRecurringCommitments(false)
         prefsRepo.setCommissionTrackingEnabled(false)
@@ -338,6 +345,14 @@ class Phase5DSettingsBackupRestoreTest {
         assertEquals(listOf(77L, 15L), snapshot.cardOrderIds)
         assertEquals(setOf("BUDGETS"), snapshot.favoriteHubTools)
         assertEquals(com.diniy.duit.domain.model.FinancialSpaceMode.BUSINESS, snapshot.activeFinancialSpace)
+        assertEquals(
+            setOf(
+                com.diniy.duit.domain.model.OnboardingGoal.DAILY_SPENDING,
+                com.diniy.duit.domain.model.OnboardingGoal.BUDGET_SAVE
+            ),
+            snapshot.onboardingGoals
+        )
+        assertTrue(snapshot.gettingStartedDismissed)
         assertEquals(BudgetPeriodType.SALARY_CYCLE, snapshot.defaultBudgetPeriodType)
         assertFalse(snapshot.autoAdvanceRecurringCommitments)
         assertFalse(snapshot.commissionTrackingEnabled)
