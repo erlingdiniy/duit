@@ -1525,6 +1525,7 @@
     <string name="ui_record_many">%1$d rekod</string>
     <string name="ui_open_x">Buka %1$s</string>
     <string name="ui_hub_statutory_note">Keputusan adalah anggaran daripada %1$s. Semak KWSP, PERKESO dan LHDN untuk angka rasmi.</string>
+    <string name="ui_hub_statutory_ruleset">cukai TT 2025 · KWSP 2025 · PERKESO mulai Okt 2024</string>
     <string name="ui_bill_due_cycle">%1$d bil perlu dibayar kitaran ini</string>
     <string name="ui_no_unpaid_bills_cycle">Tiada bil belum bayar kitaran ini</string>
     <string name="ui_not_reserved_count">%1$d belum diperuntuk</string>

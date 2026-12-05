@@ -168,12 +168,20 @@ class UserPreferencesDataStore(context: Context) {
         }
         .map { prefs -> prefs[Keys.ONBOARDING_COMPLETED] }
 
-    /** True if anything other than the onboarding flag was ever stored (user settings or a restore). */
+    /**
+     * True if user preferences or restored settings were stored. Excludes internal lifecycle
+     * markers (`ONBOARDING_COMPLETED`, `GETTING_STARTED_DISMISSED`) and the automatic startup
+     * default `COMMISSION_FEATURE_ENABLED` so fresh installs do not bypass onboarding.
+     */
     suspend fun hasStoredPreferences(): Boolean =
         dataStore.data
             .catch { exception -> if (exception is IOException) emit(emptyPreferences()) else throw exception }
             .first()
-            .asMap().keys.any { it != Keys.ONBOARDING_COMPLETED && it != Keys.GETTING_STARTED_DISMISSED }
+            .asMap().keys.any {
+                it != Keys.ONBOARDING_COMPLETED &&
+                    it != Keys.GETTING_STARTED_DISMISSED &&
+                    it != Keys.COMMISSION_FEATURE_ENABLED
+            }
 
     suspend fun setOnboardingCompleted(completed: Boolean) {
         dataStore.edit { it[Keys.ONBOARDING_COMPLETED] = completed }

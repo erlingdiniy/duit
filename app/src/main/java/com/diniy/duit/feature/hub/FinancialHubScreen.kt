@@ -608,7 +608,10 @@ fun FinancialHubScreen(
 
         item(key = "hub_note", contentType = "note") {
             Text(
-                stringResource(R.string.ui_hub_statutory_note, MalaysiaStatutory.RULESET_LABEL),
+                stringResource(
+                    R.string.ui_hub_statutory_note,
+                    stringResource(R.string.ui_hub_statutory_ruleset)
+                ),
                 style = typography.caption,
                 color = colors.secondaryText
             )

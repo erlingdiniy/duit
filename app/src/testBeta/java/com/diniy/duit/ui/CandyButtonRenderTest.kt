@@ -17,7 +17,7 @@ import com.diniy.duit.core.ui.theme.DuitTheme
 import com.diniy.duit.core.ui.theme.SpatialTheme
 import com.diniy.duit.domain.model.ThemeMode
 import java.io.File
-import org.junit.Assume.assumeTrue
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -32,7 +32,6 @@ import org.robolectric.annotation.GraphicsMode
 class CandyButtonRenderTest {
     @Test
     fun renderButtons() {
-        assumeTrue(System.getenv("DUIT_RENDER") == "1")
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         activity.setContent {
             Row {
@@ -48,8 +47,13 @@ class CandyButtonRenderTest {
         }
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
         val view = activity.window.decorView
+        assertTrue(view.width > 0 && view.height > 0)
         val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
         view.draw(android.graphics.Canvas(bitmap))
-        File("build/ui-renders").apply { mkdirs() }.resolve("candy-buttons.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        assertTrue(bitmap.width > 0 && bitmap.height > 0)
+        if (System.getenv("DUIT_RENDER") == "1") {
+            File("build/ui-renders").apply { mkdirs() }.resolve("candy-buttons.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        bitmap.recycle()
     }
 }

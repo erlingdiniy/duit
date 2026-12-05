@@ -10,9 +10,11 @@ import com.diniy.duit.data.repository.OfflineFirstFinanceRepository
 import com.diniy.duit.domain.calculator.FinanceSummaryCalculator
 import com.diniy.duit.domain.model.FinanceTransaction
 import com.diniy.duit.domain.model.PrismaticAccentToken
+import com.diniy.duit.domain.model.ThemeMode
 import com.diniy.duit.domain.model.TransactionType
 import com.diniy.duit.domain.model.Wallet
 import com.diniy.duit.domain.model.WalletType
+import com.diniy.duit.feature.onboarding.OnboardingGate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -87,5 +89,22 @@ class OptionalCommissionTest {
         }
         assertEquals(150_000L, before[0])
         assertEquals(1, before[3])
+    }
+
+    @Test
+    fun commissionDefaultAlone_keepsFreshInstallEligibleForOnboarding() = runTest {
+        store.setCommissionFeatureEnabled(false)
+        assertFalse(store.hasStoredPreferences())
+        assertTrue(
+            OnboardingGate.isNewUser(
+                completedFlag = null,
+                financialRecordCount = 0,
+                hasStoredPreferences = store.hasStoredPreferences(),
+                isAppLockEnabled = false
+            )
+        )
+
+        store.setThemeMode(ThemeMode.DARK)
+        assertTrue(store.hasStoredPreferences())
     }
 }

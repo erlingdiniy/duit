@@ -7,7 +7,7 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import com.diniy.duit.core.ui.theme.DuitTheme
 import com.diniy.duit.domain.model.ThemeMode
 import java.io.File
-import org.junit.Assume.assumeTrue
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,8 +26,9 @@ class SavingsGoalFormRenderTest {
 
     @Test
     fun renderLightAndDark() {
-        assumeTrue(System.getenv("DUIT_RENDER") == "1")
-        val out = File("build/ui-renders").apply { mkdirs() }
+        val out = File("build/ui-renders")
+        val writeRenders = System.getenv("DUIT_RENDER") == "1"
+        if (writeRenders) out.mkdirs()
         for (mode in listOf(ThemeMode.LIGHT, ThemeMode.DARK)) {
             val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
             controller.get().setContent { DuitTheme(themeMode = mode) { SavingsGoalEditorSheet(null, { _, _ -> }, {}) } }
@@ -40,7 +41,11 @@ class SavingsGoalFormRenderTest {
             view.layout(0, 0, w, h)
             val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
             view.draw(android.graphics.Canvas(bitmap))
-            File(out, "goal-form-${mode.name.lowercase()}.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            assertTrue(bitmap.width == w && bitmap.height == h)
+            if (writeRenders) {
+                File(out, "goal-form-${mode.name.lowercase()}.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            }
+            bitmap.recycle()
             controller.pause().stop().destroy()
         }
     }

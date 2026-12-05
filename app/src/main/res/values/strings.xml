@@ -1524,6 +1524,7 @@
     <string name="ui_record_many">%1$d records</string>
     <string name="ui_open_x">Open %1$s</string>
     <string name="ui_hub_statutory_note">Results are estimates from %1$s. Check KWSP, PERKESO and LHDN for official figures.</string>
+    <string name="ui_hub_statutory_ruleset">YA 2025 tax · EPF 2025 · PERKESO from Oct 2024</string>
     <string name="ui_bill_due_cycle">%1$d bill(s) due this cycle</string>
     <string name="ui_no_unpaid_bills_cycle">No unpaid bills this cycle</string>
     <string name="ui_not_reserved_count">%1$d not reserved</string>

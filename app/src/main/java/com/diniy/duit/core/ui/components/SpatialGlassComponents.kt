@@ -65,6 +65,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.semantics.Role
@@ -653,7 +654,11 @@ fun SpatialGlassPill(
         isLiquidGlass && selected -> colors.onPrimaryAction
         isLiquidGlass -> colors.secondaryText
         selected && accentColor == null -> colors.onPrimaryAction
-        selected -> com.diniy.duit.core.ui.theme.PrismaticPalette.DeepTeal // accents are bright candy in both modes
+        selected -> if (resolvedContainer.luminance() > 0.22f) {
+            com.diniy.duit.core.ui.theme.PrismaticPalette.DeepTeal
+        } else {
+            Color.White
+        }
         else -> colors.secondaryText
     }
     val pillBorder = when {
@@ -684,22 +689,24 @@ fun SpatialGlassPill(
         )
         .padding(horizontal = 12.dp, vertical = 6.dp)
 
-    Row(
-        modifier = pillModifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center
-    ) {
-        if (leadingIcon != null) {
-            leadingIcon()
-            Spacer(Modifier.width(6.dp))
+    CompositionLocalProvider(LocalContentColor provides resolvedContent) {
+        Row(
+            modifier = pillModifier,
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            if (leadingIcon != null) {
+                leadingIcon()
+                Spacer(Modifier.width(6.dp))
+            }
+            Text(
+                text = label,
+                style = typography.caption,
+                color = resolvedContent,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
-        Text(
-            text = label,
-            style = typography.caption,
-            color = resolvedContent,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
     }
 }
 
