@@ -63,6 +63,8 @@ class UserPreferencesDataStore(context: Context) {
         val CRASH_REPORTING_ENABLED = booleanPreferencesKey("crash_reporting_enabled")
         val USAGE_ANALYTICS_ENABLED = booleanPreferencesKey("usage_analytics_enabled")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
+        val ONBOARDING_GOALS = stringPreferencesKey("onboarding_goals")
+        val GETTING_STARTED_DISMISSED = booleanPreferencesKey("getting_started_dismissed")
         val FAVORITE_HUB_TOOLS = stringPreferencesKey("favorite_hub_tools")
         val ACTIVE_FINANCIAL_SPACE = stringPreferencesKey("active_financial_space")
     }
@@ -150,7 +152,13 @@ class UserPreferencesDataStore(context: Context) {
                     ?: emptySet(),
                 activeFinancialSpace = com.diniy.duit.domain.model.FinancialSpaceMode.entries
                     .firstOrNull { it.name == prefs[Keys.ACTIVE_FINANCIAL_SPACE] }
-                    ?: com.diniy.duit.domain.model.FinancialSpaceMode.PERSONAL
+                    ?: com.diniy.duit.domain.model.FinancialSpaceMode.PERSONAL,
+                onboardingGoals = prefs[Keys.ONBOARDING_GOALS]
+                    ?.split(",")
+                    ?.mapNotNull { name -> com.diniy.duit.domain.model.OnboardingGoal.entries.firstOrNull { it.name == name.trim() } }
+                    ?.toSet()
+                    ?: emptySet(),
+                gettingStartedDismissed = prefs[Keys.GETTING_STARTED_DISMISSED] ?: false
             )
         }
 
@@ -165,10 +173,21 @@ class UserPreferencesDataStore(context: Context) {
         dataStore.data
             .catch { exception -> if (exception is IOException) emit(emptyPreferences()) else throw exception }
             .first()
-            .asMap().keys.any { it != Keys.ONBOARDING_COMPLETED }
+            .asMap().keys.any { it != Keys.ONBOARDING_COMPLETED && it != Keys.GETTING_STARTED_DISMISSED }
 
     suspend fun setOnboardingCompleted(completed: Boolean) {
         dataStore.edit { it[Keys.ONBOARDING_COMPLETED] = completed }
+    }
+
+    suspend fun setOnboardingGoals(goals: Set<com.diniy.duit.domain.model.OnboardingGoal>) {
+        dataStore.edit { prefs ->
+            if (goals.isEmpty()) prefs.remove(Keys.ONBOARDING_GOALS)
+            else prefs[Keys.ONBOARDING_GOALS] = goals.joinToString(",") { it.name }
+        }
+    }
+
+    suspend fun setGettingStartedDismissed(dismissed: Boolean) {
+        dataStore.edit { it[Keys.GETTING_STARTED_DISMISSED] = dismissed }
     }
 
     val themeMode: Flow<ThemeMode> = appSettings.map { it.themeMode }
@@ -350,6 +369,14 @@ class UserPreferencesDataStore(context: Context) {
         dataStore.edit { it[Keys.ACTIVE_FINANCIAL_SPACE] = space.name }
     }
 
+    suspend fun setFavoriteHubTools(toolNames: Set<String>) {
+        val cleaned = toolNames.map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+        dataStore.edit { prefs ->
+            if (cleaned.isEmpty()) prefs.remove(Keys.FAVORITE_HUB_TOOLS)
+            else prefs[Keys.FAVORITE_HUB_TOOLS] = cleaned.joinToString(",")
+        }
+    }
+
     /** True once the public-edition commission choice was stored (by the user, startup or a restore). */
     suspend fun hasCommissionFeatureChoice(): Boolean = dataStore.data
         .catch { exception -> if (exception is IOException) emit(emptyPreferences()) else throw exception }
@@ -415,6 +442,9 @@ class UserPreferencesDataStore(context: Context) {
             if (snapshot.favoriteHubTools.isEmpty()) prefs.remove(Keys.FAVORITE_HUB_TOOLS)
             else prefs[Keys.FAVORITE_HUB_TOOLS] = snapshot.favoriteHubTools.joinToString(",")
             prefs[Keys.ACTIVE_FINANCIAL_SPACE] = snapshot.activeFinancialSpace.name
+            if (snapshot.onboardingGoals.isEmpty()) prefs.remove(Keys.ONBOARDING_GOALS)
+            else prefs[Keys.ONBOARDING_GOALS] = snapshot.onboardingGoals.joinToString(",") { it.name }
+            prefs[Keys.GETTING_STARTED_DISMISSED] = snapshot.gettingStartedDismissed
             prefs[Keys.DEFAULT_BUDGET_PERIOD_TYPE] = snapshot.defaultBudgetPeriodType.name
             prefs[Keys.AUTO_ADVANCE_RECURRING] = snapshot.autoAdvanceRecurringCommitments
             prefs[Keys.COMMISSION_TRACKING_ENABLED] = snapshot.commissionTrackingEnabled

@@ -105,10 +105,8 @@ fun OnboardingScreen(
     val haptic = rememberDuitHaptic()
     val reducedMotion = rememberReducedMotionEnabled()
 
-    // Initial 4-step flow (Steps 1 & 2 live in this pager; Step 3 is Setup; Step 4 is Ready).
     val useMinimalFlow = !isReplayTour && themePage != null
-    val slides = OnboardingContent.slides
-    val pageCount = if (useMinimalFlow) 2 else slides.size
+    val pageCount = 2
     val initialPage = if (startAtLastPage) pageCount - 1 else 0
     val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { pageCount })
     val coroutineScope = rememberCoroutineScope()
@@ -117,8 +115,6 @@ fun OnboardingScreen(
         val clamped = page.coerceIn(0, pageCount - 1)
         if (reducedMotion) pagerState.scrollToPage(clamped) else pagerState.animateScrollToPage(clamped)
     }
-
-    val isLastPage = pagerState.currentPage == pageCount - 1
 
     BackHandler(enabled = pagerState.currentPage > 0 || allowCloseOnFirstPage) {
         if (pagerState.currentPage > 0) {
@@ -170,7 +166,7 @@ fun OnboardingScreen(
 
                     if (pagerState.currentPage > 0) {
                         OnboardingProgressIndicator(
-                            totalPages = 4,
+                            totalPages = 6,
                             currentPage = 1,
                             onDotClick = { idx -> if (idx == 0) coroutineScope.launch { goTo(0) } }
                         )
@@ -191,6 +187,8 @@ fun OnboardingScreen(
                         ) {
                             Icon(Icons.Rounded.Close, contentDescription = closeLabel, tint = colors.primaryText, modifier = Modifier.size(20.dp))
                         }
+                    } else if (pagerState.currentPage == 0) {
+                        WelcomeQuickLanguageToggle()
                     } else {
                         Spacer(Modifier.width(48.dp))
                     }
@@ -237,130 +235,46 @@ fun OnboardingScreen(
             return@PrismaticBackground
         }
 
-        // View-only Replay Feature Tour from Settings -> Feature Guide
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 12.dp)
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (pagerState.currentPage > 0) {
-                    val prevLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_previous_page)
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(colors.floatingNavSurface)
-                            .border(BorderStroke(1.5.dp, ink), RoundedCornerShape(14.dp))
-                            .candyPressable(
-                                onClick = { coroutineScope.launch { goTo(pagerState.currentPage - 1) } },
-                                onClickLabel = prevLabel
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_back),
-                            tint = colors.primaryText,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                } else {
-                    val closeLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_close_tour)
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(colors.floatingNavSurface)
-                            .border(BorderStroke(1.5.dp, ink), RoundedCornerShape(14.dp))
-                            .candyPressable(onClick = onFinishTour, onClickLabel = closeLabel),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(imageVector = Icons.Rounded.Close, contentDescription = closeLabel, tint = colors.primaryText, modifier = Modifier.size(20.dp))
-                    }
-                }
+        // View-only Replay Feature Tour from Settings -> Feature Guide (8-category interactive intro)
+        OnboardingFeatureIntroPage(
+            onContinue = onFinishTour,
+            onSkip = onFinishTour,
+            onBack = onFinishTour,
+            isReplayMode = true,
+            modifier = Modifier.fillMaxSize()
+        )
+        return@PrismaticBackground
+    }
+}
 
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(colors.aqua.copy(alpha = 0.35f))
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
-                ) {
-                    Text(
-                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_feature_tour),
-                        style = typography.caption.copy(fontWeight = FontWeight.Bold),
-                        color = colors.primaryText
-                    )
-                }
-
-                if (!isLastPage) {
-                    val skipLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_close_tour)
-                    Box(
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .candyPressable(onClick = onFinishTour, onClickLabel = skipLabel)
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_close),
-                            style = typography.caption.copy(fontWeight = FontWeight.Bold, color = colors.secondaryText)
-                        )
-                    }
-                } else {
-                    Spacer(Modifier.width(48.dp))
-                }
-            }
-
-            Spacer(Modifier.height(8.dp))
-
-            HorizontalPager(
-                state = pagerState,
-                modifier = Modifier.weight(1f).fillMaxWidth()
-            ) { page ->
-                OnboardingSlidePage(slide = slides[page], modifier = Modifier.fillMaxSize())
-            }
-
-            Spacer(Modifier.height(16.dp))
-
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                OnboardingProgressIndicator(
-                    totalPages = pageCount,
-                    currentPage = pagerState.currentPage,
-                    onDotClick = { targetPage ->
-                        coroutineScope.launch {
-                            haptic(HapticFeedbackType.TextHandleMove)
-                            goTo(targetPage)
-                        }
-                    }
-                )
-                OnboardingPrimaryCta(
-                    label = if (isLastPage) {
-                        androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_onboard_done)
-                    } else {
-                        androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_onboard_continue)
-                    },
-                    icon = if (isLastPage) Icons.Rounded.Check else Icons.AutoMirrored.Rounded.ArrowForward,
-                    onClick = {
-                        haptic(HapticFeedbackType.TextHandleMove)
-                        if (isLastPage) onFinishTour() else coroutineScope.launch { goTo(pagerState.currentPage + 1) }
-                    }
-                )
-            }
-        }
+@Composable
+private fun WelcomeQuickLanguageToggle() {
+    val activity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity ?: return
+    val current = remember(activity) { com.diniy.duit.core.locale.AppLanguage.current(activity) }
+    val isMalay = current == com.diniy.duit.core.locale.AppLanguage.MALAY
+    val nextLang = if (isMalay) com.diniy.duit.core.locale.AppLanguage.ENGLISH else com.diniy.duit.core.locale.AppLanguage.MALAY
+    val colors = SpatialTheme.colors
+    val typography = SpatialTheme.typography
+    val label = if (isMalay) "EN" else "BM"
+    val a11y = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.welcome_lang_switch_a11y)
+    Box(
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(colors.floatingNavSurface.copy(alpha = 0.88f))
+            .border(BorderStroke(1.dp, colors.divider), RoundedCornerShape(14.dp))
+            .candyPressable(
+                onClick = { com.diniy.duit.core.locale.AppLanguage.apply(activity, nextLang) },
+                onClickLabel = a11y
+            )
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = label,
+            style = typography.caption.copy(fontWeight = FontWeight.Bold),
+            color = colors.primaryText
+        )
     }
 }
 
@@ -573,7 +487,7 @@ fun OnboardingReadyScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Spacer(Modifier.width(48.dp))
-                OnboardingProgressIndicator(totalPages = 4, currentPage = 3, onDotClick = {})
+                OnboardingProgressIndicator(totalPages = 6, currentPage = 5, onDotClick = {})
                 if (onClosePreview != null) {
                     val closeLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_close)
                     IconButton(onClick = onClosePreview) {
@@ -631,122 +545,6 @@ fun OnboardingReadyScreen(
                 },
                 modifier = Modifier.padding(bottom = 8.dp)
             )
-        }
-    }
-}
-
-@Composable
-private fun OnboardingSlidePage(
-    slide: OnboardingSlide,
-    modifier: Modifier = Modifier
-) {
-    val colors = SpatialTheme.colors
-    // Sticker outlines belong to Candy Bubble only; Pure and Verde. stay clean.
-    val ink = if (com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean) androidx.compose.ui.graphics.Color.Transparent else colors.sticker
-    val typography = SpatialTheme.typography
-    val scrollState = rememberScrollState()
-
-    Column(
-        modifier = modifier
-            .verticalScroll(scrollState)
-            .padding(horizontal = 4.dp, vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Spacer(Modifier.height(8.dp))
-
-        // Cute Hero Icon Bubble
-        Box(
-            modifier = Modifier
-                .size(88.dp)
-                .rotate(-4f),
-            contentAlignment = Alignment.Center
-        ) {
-            CandyIconBlob(
-                icon = slide.heroIcon,
-                tone = slide.heroTone,
-                size = 84.dp,
-            )
-        }
-
-        // Title and Subtitle Lockup
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(
-                text = com.diniy.duit.core.locale.tr(slide.title),
-                style = typography.screenHeading.copy(
-                    fontFamily = SpatialTheme.typography.screenHeading.fontFamily, // theme display font (Fredoka in Candy/Pure, Plus Jakarta in Verde.)
-                    fontSize = 26.sp,
-                    fontWeight = FontWeight.Bold
-                ),
-                color = colors.primaryText,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.semantics { heading() }
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = com.diniy.duit.core.locale.tr(slide.subtitle),
-                style = typography.supportingInfo.copy(
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Medium
-                ),
-                color = colors.secondaryText,
-                textAlign = TextAlign.Center
-            )
-        }
-
-        Spacer(Modifier.height(4.dp))
-
-        // Feature Bullets Bubble Card
-        CandyBubbleCard(
-            tone = CandyTone.Neutral,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                slide.items.forEach { item ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.Top,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .padding(top = 2.dp)
-                                .size(36.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(colors.floatingNavSurface)
-                                .border(BorderStroke(1.5.dp, ink), RoundedCornerShape(12.dp)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = item.icon,
-                                contentDescription = null,
-                                tint = colors.coral,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = com.diniy.duit.core.locale.tr(item.title),
-                                style = typography.cardTitle.copy(fontSize = 15.sp),
-                                color = colors.primaryText
-                            )
-                            Spacer(Modifier.height(2.dp))
-                            Text(
-                                text = com.diniy.duit.core.locale.tr(item.description),
-                                style = typography.supportingInfo.copy(fontSize = 13.sp, lineHeight = 18.sp),
-                                color = colors.secondaryText
-                            )
-                        }
-                    }
-                }
-            }
         }
     }
 }

@@ -80,6 +80,17 @@ enum class FinancialSpaceMode(val label: String) {
     SHARED("Shared")
 }
 
+/** Personalization choices captured during guided onboarding ("What would you like to do with duit.?"). */
+enum class OnboardingGoal(val suggestedFavoriteTools: Set<String>) {
+    DAILY_SPENDING(emptySet()),
+    BUDGET_SAVE(setOf("BUDGETS", "SAVINGS_GOALS")),
+    AUTO_TRACK(setOf("AUTOMATION", "SCAN_RECEIPT")),
+    BILLS_DEBTS(setOf("COMMITMENTS", "DEBT_DASHBOARD")),
+    INVESTMENTS(setOf("NET_WORTH", "FINANCIAL_FREEDOM")),
+    BUSINESS(setOf("BUSINESS")),
+    FAMILY(setOf("SHARED_FINANCE", "LIFE"))
+}
+
 enum class DashboardSectionKey(
     val title: String,
     val description: String
@@ -162,7 +173,11 @@ data class AppSettingsSnapshot(
     /** Pinned quick-access tool names in Explore (`HubTool.name`). */
     val favoriteHubTools: Set<String> = emptySet(),
     /** Selected workspace filter in Explore (`Personal`, `Business`, `Shared`). */
-    val activeFinancialSpace: FinancialSpaceMode = FinancialSpaceMode.PERSONAL
+    val activeFinancialSpace: FinancialSpaceMode = FinancialSpaceMode.PERSONAL,
+    /** Selected goals from personalized onboarding. */
+    val onboardingGoals: Set<OnboardingGoal> = emptySet(),
+    /** True once user dismisses the Home Getting Started checklist. */
+    val gettingStartedDismissed: Boolean = false
 ) {
     /** Colour mode the widgets render in. */
     val effectiveWidgetThemeMode: ThemeMode

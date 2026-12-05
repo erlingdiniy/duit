@@ -155,13 +155,13 @@ fun FirstTimeSetupScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    repeat(4) { i ->
+                    repeat(6) { i ->
                         Box(
                             Modifier
                                 .height(8.dp)
-                                .width(if (i == 2) 24.dp else 8.dp)
+                                .width(if (i == 5) 24.dp else 8.dp)
                                 .clip(CircleShape)
-                                .background(if (i == 2) colors.coral else colors.secondaryText.copy(alpha = 0.4f))
+                                .background(if (i == 5) colors.coral else colors.secondaryText.copy(alpha = 0.4f))
                         )
                     }
                 }
@@ -305,6 +305,19 @@ fun FirstTimeSetupScreen(
                             }
                         }
 
+                        Text(
+                            text = stringResource(
+                                when (selectedWalletType) {
+                                    WalletType.CASH -> R.string.wallet_desc_cash
+                                    WalletType.BANK -> R.string.wallet_desc_bank
+                                    WalletType.EWALLET -> R.string.wallet_desc_ewallet
+                                    WalletType.SAVINGS -> R.string.wallet_desc_savings
+                                }
+                            ),
+                            style = typography.caption,
+                            color = colors.secondaryText
+                        )
+
                         PrismaticTextField(
                             value = openingBalanceInput,
                             onValueChange = {
@@ -388,14 +401,14 @@ fun FirstTimeSetupScreen(
                     }
                 }
 
-                // Local-first privacy & independent optional consent controls
+                // Local-first privacy assurance (diagnostics toggles live on the Permissions & Privacy step)
                 CandyBubbleCard(
                     tone = CandyTone.Neutral,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -429,26 +442,6 @@ fun FirstTimeSetupScreen(
                                     color = colors.secondaryText
                                 )
                             }
-                        }
-
-                        if (BuildConfig.PUBLIC_EDITION) {
-                            Text(
-                                text = stringResource(R.string.setup_privacy_consent_body),
-                                style = typography.caption,
-                                color = colors.secondaryText
-                            )
-                            ModuleToggleRow(
-                                title = stringResource(R.string.pr_crash_toggle_title),
-                                body = stringResource(R.string.pr_crash_toggle_desc),
-                                checked = enableCrashReporting,
-                                onCheckedChange = { enableCrashReporting = it }
-                            )
-                            ModuleToggleRow(
-                                title = stringResource(R.string.pr_analytics_toggle_title),
-                                body = stringResource(R.string.pr_analytics_toggle_desc),
-                                checked = enableUsageAnalytics,
-                                onCheckedChange = { enableUsageAnalytics = it }
-                            )
                         }
                     }
                 }

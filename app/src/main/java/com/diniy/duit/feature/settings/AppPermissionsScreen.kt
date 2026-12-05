@@ -21,6 +21,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.AutoMode
+import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Fingerprint
@@ -288,19 +290,43 @@ fun AppPermissionsScreen(
                     badgeText = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_perm_not_needed),
                     badgeTone = CandyTone.Sky,
                     description = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_reminders_use_android_s_workmanager_),
+                    actionLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.onboard_perm_battery_btn),
+                    actionIcon = Icons.Rounded.Settings,
+                    onAction = {
+                        haptic(HapticFeedbackType.TextHandleMove)
+                        val batteryIntent = android.content.Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                        val appDetails = android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                            data = android.net.Uri.fromParts("package", context.packageName, null)
+                            addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        runCatching { context.startActivity(batteryIntent) }.onFailure { runCatching { context.startActivity(appDetails) } }
+                    }
+                )
+            }
+
+            // 5. Camera (System Picker On Tap)
+            item(key = "permission_camera") {
+                PermissionItemCard(
+                    icon = Icons.Rounded.CameraAlt,
+                    tone = CandyTone.Sky,
+                    title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.onboard_perm_camera_title),
+                    badgeText = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.onboard_perm_camera_badge),
+                    badgeTone = CandyTone.Sky,
+                    description = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.onboard_perm_camera_desc),
                     actionLabel = null,
                     actionIcon = null,
                     onAction = null
                 )
             }
 
-            // 5. Smart Automation (Optional Notification Listener)
+            // 6. Smart Automation (Optional Notification Listener)
             item(key = "permission_automation") {
                 val flat = android.provider.Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners").orEmpty()
                 val me = android.content.ComponentName(context, com.diniy.duit.notifications.DuitNotificationListener::class.java)
                 val listenerEnabled = flat.split(":").any { android.content.ComponentName.unflattenFromString(it) == me }
                 PermissionItemCard(
-                    icon = Icons.Rounded.Notifications,
+                    icon = Icons.Rounded.AutoMode,
                     tone = if (listenerEnabled) CandyTone.Mint else CandyTone.Neutral,
                     title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.pr_perm_auto_title),
                     badgeText = androidx.compose.ui.res.stringResource(if (listenerEnabled) com.diniy.duit.R.string.pr_perm_allowed else com.diniy.duit.R.string.pr_perm_auto_off),

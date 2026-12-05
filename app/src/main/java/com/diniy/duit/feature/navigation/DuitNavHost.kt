@@ -226,6 +226,12 @@ fun DuitAppShell(
     var setupError by remember { mutableStateOf<String?>(null) }
     var onboardingReadySummary by rememberSaveable { mutableStateOf<String?>(null) }
     var qaReadySummary by rememberSaveable { mutableStateOf<String?>(null) }
+    var onboardingGoals by remember { mutableStateOf(emptySet<com.diniy.duit.domain.model.OnboardingGoal>()) }
+    var onboardingCrashConsent by rememberSaveable { mutableStateOf(false) }
+    var onboardingAnalyticsConsent by rememberSaveable { mutableStateOf(false) }
+    var qaGoals by remember { mutableStateOf(setOf(com.diniy.duit.domain.model.OnboardingGoal.DAILY_SPENDING, com.diniy.duit.domain.model.OnboardingGoal.BUDGET_SAVE)) }
+    var qaCrashConsent by rememberSaveable { mutableStateOf(false) }
+    var qaAnalyticsConsent by rememberSaveable { mutableStateOf(false) }
     val onboardContext = androidx.compose.ui.platform.LocalContext.current
     val onboardBackupPicker = androidx.activity.compose.rememberLauncherForActivityResult(
         contract = androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
@@ -281,6 +287,27 @@ fun DuitAppShell(
         }
     }
 
+    if (activePinFlowMode != null) {
+        PinSetupScreen(
+            mode = activePinFlowMode!!,
+            onVerifyCurrentPin = lockManager::verifyCurrentPin,
+            onSetupNewPin = { pin ->
+                lockManager.setupPinAndEnableAppLock(pin).also {
+                    if (it.isSuccess) container.reminderScheduler.enqueueImmediateSync()
+                }
+            },
+            onChangePin = lockManager::changePin,
+            onDisableWithPin = { pin ->
+                lockManager.disableAppLockWithPin(pin).also {
+                    if (it.isSuccess) container.reminderScheduler.enqueueImmediateSync()
+                }
+            },
+            onSuccess = { activePinFlowMode = null },
+            onCancel = { activePinFlowMode = null }
+        )
+        return
+    }
+
     if (showReplayTour) {
         // Replay is view-only: it never touches data, permissions, PIN or the completion flag.
         OnboardingScreen(
@@ -301,7 +328,8 @@ fun DuitAppShell(
                     },
                     onProceedToSetup = {
                         settingsViewModel.cancelRestoreFlow()
-                        qaOnboardingPreviewStage = OnboardingStage.SETUP
+                        qaPreviewTourFromSetup = false
+                        qaOnboardingPreviewStage = OnboardingStage.FEATURE_INTRO
                     },
                     isReplayTour = false,
                     allowCloseOnFirstPage = true,
@@ -331,13 +359,53 @@ fun DuitAppShell(
                 )
                 return
             }
+            OnboardingStage.FEATURE_INTRO -> {
+                com.diniy.duit.feature.onboarding.OnboardingFeatureIntroPage(
+                    onContinue = { qaOnboardingPreviewStage = OnboardingStage.GOALS },
+                    onSkip = { qaOnboardingPreviewStage = OnboardingStage.GOALS },
+                    onBack = {
+                        qaPreviewTourFromSetup = true
+                        qaOnboardingPreviewStage = OnboardingStage.TOUR
+                    },
+                    onClosePreview = { qaOnboardingPreviewStage = null }
+                )
+                return
+            }
+            OnboardingStage.GOALS -> {
+                com.diniy.duit.feature.onboarding.OnboardingGoalsPage(
+                    initialGoals = qaGoals,
+                    onContinue = { chosen ->
+                        qaGoals = chosen
+                        qaOnboardingPreviewStage = OnboardingStage.PERMISSIONS
+                    },
+                    onSkip = { qaOnboardingPreviewStage = OnboardingStage.PERMISSIONS },
+                    onBack = { qaOnboardingPreviewStage = OnboardingStage.FEATURE_INTRO },
+                    onClosePreview = { qaOnboardingPreviewStage = null }
+                )
+                return
+            }
+            OnboardingStage.PERMISSIONS -> {
+                com.diniy.duit.feature.onboarding.OnboardingPermissionsPage(
+                    selectedGoals = qaGoals,
+                    hasOsNotificationPermission = notificationState.hasOsPermission,
+                    isAppLockEnabled = appLockState.isAppLockEnabled,
+                    crashReportingEnabled = qaCrashConsent,
+                    usageAnalyticsEnabled = qaAnalyticsConsent,
+                    onCrashReportingChange = { qaCrashConsent = it },
+                    onUsageAnalyticsChange = { qaAnalyticsConsent = it },
+                    onPermissionUpdated = notificationViewModel::refreshPermissionAndSync,
+                    onOpenPinSetup = null,
+                    onContinue = { qaOnboardingPreviewStage = OnboardingStage.SETUP },
+                    onSkip = { qaOnboardingPreviewStage = OnboardingStage.SETUP },
+                    onBack = { qaOnboardingPreviewStage = OnboardingStage.GOALS },
+                    onClosePreview = { qaOnboardingPreviewStage = null }
+                )
+                return
+            }
             OnboardingStage.SETUP -> {
                 val closePreview = { qaOnboardingPreviewStage = null }
-                val backToTheme = {
-                    qaPreviewTourFromSetup = true
-                    qaOnboardingPreviewStage = OnboardingStage.TOUR
-                }
-                androidx.activity.compose.BackHandler(onBack = backToTheme)
+                val backToPermissions = { qaOnboardingPreviewStage = OnboardingStage.PERMISSIONS }
+                androidx.activity.compose.BackHandler(onBack = backToPermissions)
                 val walletReadyFmt = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.onboard_ready_wallet_summary)
                 val skippedSummary = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.onboard_ready_skipped_summary)
                 FirstTimeSetupScreen(
@@ -355,7 +423,7 @@ fun DuitAppShell(
                         qaReadySummary = skippedSummary
                         qaOnboardingPreviewStage = OnboardingStage.READY
                     },
-                    onBack = backToTheme,
+                    onBack = backToPermissions,
                     onClosePreview = closePreview
                 )
                 return
@@ -376,8 +444,11 @@ fun DuitAppShell(
     when (onboardingStage) {
         OnboardingStage.TOUR -> {
             OnboardingScreen(
-                onFinishTour = { onboardingStage = OnboardingStage.SETUP },
-                onProceedToSetup = { onboardingStage = OnboardingStage.SETUP },
+                onFinishTour = { onboardingStage = OnboardingStage.FEATURE_INTRO },
+                onProceedToSetup = {
+                    tourFromSetup = false
+                    onboardingStage = OnboardingStage.FEATURE_INTRO
+                },
                 startAtLastPage = tourFromSetup,
                 onRestoreBackup = { onboardBackupPicker.launch(arrayOf("*/*")) },
                 statusError = settingsState.errorMessage,
@@ -404,13 +475,54 @@ fun DuitAppShell(
             )
             return
         }
+        OnboardingStage.FEATURE_INTRO -> {
+            com.diniy.duit.feature.onboarding.OnboardingFeatureIntroPage(
+                onContinue = { onboardingStage = OnboardingStage.GOALS },
+                onSkip = { onboardingStage = OnboardingStage.GOALS },
+                onBack = {
+                    tourFromSetup = true
+                    onboardingStage = OnboardingStage.TOUR
+                }
+            )
+            return
+        }
+        OnboardingStage.GOALS -> {
+            com.diniy.duit.feature.onboarding.OnboardingGoalsPage(
+                initialGoals = onboardingGoals,
+                onContinue = { chosen ->
+                    onboardingGoals = chosen
+                    onboardingStage = OnboardingStage.PERMISSIONS
+                },
+                onSkip = {
+                    onboardingGoals = emptySet()
+                    onboardingStage = OnboardingStage.PERMISSIONS
+                },
+                onBack = { onboardingStage = OnboardingStage.FEATURE_INTRO }
+            )
+            return
+        }
+        OnboardingStage.PERMISSIONS -> {
+            com.diniy.duit.feature.onboarding.OnboardingPermissionsPage(
+                selectedGoals = onboardingGoals,
+                hasOsNotificationPermission = notificationState.hasOsPermission,
+                isAppLockEnabled = appLockState.isAppLockEnabled,
+                crashReportingEnabled = onboardingCrashConsent,
+                usageAnalyticsEnabled = onboardingAnalyticsConsent,
+                onCrashReportingChange = { onboardingCrashConsent = it },
+                onUsageAnalyticsChange = { onboardingAnalyticsConsent = it },
+                onPermissionUpdated = notificationViewModel::refreshPermissionAndSync,
+                onOpenPinSetup = {
+                    activePinFlowMode = if (appLockState.isAppLockEnabled) PinFlowMode.CHANGE_EXISTING else PinFlowMode.SETUP_NEW
+                },
+                onContinue = { onboardingStage = OnboardingStage.SETUP },
+                onSkip = { onboardingStage = OnboardingStage.SETUP },
+                onBack = { onboardingStage = OnboardingStage.GOALS }
+            )
+            return
+        }
         OnboardingStage.SETUP -> {
-            // System Back returns to step 2 instead of leaving the app mid-setup.
-            val backToTheme = {
-                tourFromSetup = true
-                onboardingStage = OnboardingStage.TOUR
-            }
-            androidx.activity.compose.BackHandler(onBack = backToTheme)
+            val backToPermissions = { onboardingStage = OnboardingStage.PERMISSIONS }
+            androidx.activity.compose.BackHandler(onBack = backToPermissions)
             val walletReadyFmt = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.onboard_ready_wallet_summary)
             val skippedSummary = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.onboard_ready_skipped_summary)
             FirstTimeSetupScreen(
@@ -470,18 +582,25 @@ fun DuitAppShell(
                                         )
                                     )
                                 }
+                                container.userPreferencesRepository.setOnboardingGoals(onboardingGoals)
+                                val suggestedPins = onboardingGoals.flatMap { it.suggestedFavoriteTools }.toSet()
+                                if (suggestedPins.isNotEmpty()) {
+                                    container.userPreferencesRepository.setFavoriteHubTools(suggestedPins)
+                                }
                                 container.userPreferencesRepository.setDashboardSectionVisible(
                                     com.diniy.duit.domain.model.DashboardSectionKey.FINANCIAL_OVERVIEW,
                                     modules.showFinancialOverview
                                 )
                                 container.userPreferencesRepository.setCommissionTrackingEnabled(modules.trackCommission)
                                 if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) {
-                                    container.userPreferencesRepository.setCrashReportingEnabled(modules.enableCrashReporting)
-                                    container.userPreferencesRepository.setUsageAnalyticsEnabled(modules.enableUsageAnalytics)
+                                    container.userPreferencesRepository.setCrashReportingEnabled(onboardingCrashConsent)
+                                    container.userPreferencesRepository.setUsageAnalyticsEnabled(onboardingAnalyticsConsent)
                                 }
                                 container.userPreferencesRepository.setOnboardingCompleted(true)
                             }.onSuccess {
-                                if (enableNotifications) notificationViewModel.setMasterEnabled(true)
+                                if (enableNotifications || notificationState.hasOsPermission) {
+                                    notificationViewModel.setMasterEnabled(true)
+                                }
                                 com.diniy.duit.analytics.UsageAnalytics.logOnboardingCompleted(skipped = false)
                                 onboardingReadySummary = String.format(
                                     walletReadyFmt,
@@ -498,19 +617,30 @@ fun DuitAppShell(
                 },
                 onSkipSetup = {
                     coroutineScope.launch {
-                        runCatching { container.userPreferencesRepository.setOnboardingCompleted(true) }
+                        runCatching {
+                            container.userPreferencesRepository.setOnboardingGoals(onboardingGoals)
+                            val suggestedPins = onboardingGoals.flatMap { it.suggestedFavoriteTools }.toSet()
+                            if (suggestedPins.isNotEmpty()) {
+                                container.userPreferencesRepository.setFavoriteHubTools(suggestedPins)
+                            }
+                            if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) {
+                                container.userPreferencesRepository.setCrashReportingEnabled(onboardingCrashConsent)
+                                container.userPreferencesRepository.setUsageAnalyticsEnabled(onboardingAnalyticsConsent)
+                            }
+                            container.userPreferencesRepository.setOnboardingCompleted(true)
+                        }
                         com.diniy.duit.analytics.UsageAnalytics.logOnboardingCompleted(skipped = true)
                         onboardingReadySummary = skippedSummary
                         onboardingStage = OnboardingStage.READY
                     }
                 },
-                onBack = backToTheme,
+                onBack = backToPermissions,
                 errorMessage = setupError
             )
             return
         }
         OnboardingStage.READY -> {
-            // Setup already persisted on step 3; Back enters Home instead of duplicating wallets.
+            // Setup already persisted on step 5; Back enters Home instead of duplicating wallets.
             androidx.activity.compose.BackHandler { onboardingStage = OnboardingStage.DONE }
             com.diniy.duit.feature.onboarding.OnboardingReadyScreen(
                 summaryText = onboardingReadySummary ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.onboard_ready_skipped_summary),
@@ -519,27 +649,6 @@ fun DuitAppShell(
             return
         }
         else -> Unit
-    }
-
-    if (activePinFlowMode != null) {
-        PinSetupScreen(
-            mode = activePinFlowMode!!,
-            onVerifyCurrentPin = lockManager::verifyCurrentPin,
-            onSetupNewPin = { pin ->
-                lockManager.setupPinAndEnableAppLock(pin).also {
-                    if (it.isSuccess) container.reminderScheduler.enqueueImmediateSync()
-                }
-            },
-            onChangePin = lockManager::changePin,
-            onDisableWithPin = { pin ->
-                lockManager.disableAppLockWithPin(pin).also {
-                    if (it.isSuccess) container.reminderScheduler.enqueueImmediateSync()
-                }
-            },
-            onSuccess = { activePinFlowMode = null },
-            onCancel = { activePinFlowMode = null }
-        )
-        return
     }
 
     // Notification Centre opens on top of Settings or Notification settings; Back returns there.
@@ -1291,7 +1400,13 @@ fun DuitAppShell(
                                         requestedPlanningTab = PlanningSectionTab.BUDGETS
                                         openSecondaryRoute(DuitRoute.PLANNING)
                                     },
-                                    onOpenAutomation = { walletsSubTool = com.diniy.duit.feature.hub.HubTool.AUTOMATION }
+                                    onOpenAutomation = { walletsSubTool = com.diniy.duit.feature.hub.HubTool.AUTOMATION },
+                                    onOpenBackup = {
+                                        settingsHubRoute = SettingsHubRoute.AUTO_BACKUP
+                                        settingsViewModel.refreshStorageSummary()
+                                        showSettingsHub = true
+                                    },
+                                    onDismissGettingStarted = homeViewModel::dismissGettingStarted
                                 )
                             
                                                 }

@@ -1,6 +1,6 @@
 package com.diniy.duit.feature.onboarding
 
-enum class OnboardingStage { UNKNOWN, TOUR, SETUP, READY, DONE }
+enum class OnboardingStage { UNKNOWN, TOUR, FEATURE_INTRO, GOALS, PERMISSIONS, SETUP, READY, DONE }
 
 /**
  * Decides whether onboarding is shown. A missing "completed" flag alone proves nothing (every

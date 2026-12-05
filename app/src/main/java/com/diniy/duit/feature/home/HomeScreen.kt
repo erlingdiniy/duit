@@ -196,6 +196,8 @@ fun HomeScreen(
     onOpenCardsManager: () -> Unit = {},
     onOpenBudgets: () -> Unit = {},
     onOpenAutomation: () -> Unit = {},
+    onOpenBackup: () -> Unit = {},
+    onDismissGettingStarted: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var showThemeSheet by rememberSaveable { mutableStateOf(false) }
@@ -334,6 +336,20 @@ fun HomeScreen(
                             performHaptic(HapticFeedbackType.TextHandleMove)
                             onToggleBalanceVisibility()
                         }
+                    )
+                }
+
+                item(key = "home_getting_started", contentType = "getting_started") {
+                    GettingStartedChecklistCard(
+                        uiState = uiState,
+                        onAddWallet = { showAddWalletSheet = true },
+                        onOpenCards = onOpenCardsManager,
+                        onAddTransaction = { onOpenTransactionEditor(TransactionType.EXPENSE) },
+                        onOpenAutomation = onOpenAutomation,
+                        onOpenBudgets = onOpenBudgets,
+                        onOpenSavings = onOpenSavingsGoals,
+                        onOpenBackup = onOpenBackup,
+                        onDismiss = onDismissGettingStarted
                     )
                 }
 

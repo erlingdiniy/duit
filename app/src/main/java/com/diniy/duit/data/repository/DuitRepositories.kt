@@ -302,7 +302,10 @@ interface UserPreferencesRepository {
     suspend fun setOnboardingCompleted(completed: Boolean) = Unit
     suspend fun hasStoredPreferences(): Boolean = true
     suspend fun toggleFavoriteHubTool(toolName: String) = Unit
+    suspend fun setFavoriteHubTools(toolNames: Set<String>) = Unit
     suspend fun setActiveFinancialSpace(space: com.diniy.duit.domain.model.FinancialSpaceMode) = Unit
+    suspend fun setOnboardingGoals(goals: Set<com.diniy.duit.domain.model.OnboardingGoal>) = Unit
+    suspend fun setGettingStartedDismissed(dismissed: Boolean) = Unit
     suspend fun recordLastTransactionDefaults(
         type: com.diniy.duit.domain.model.TransactionType,
         walletId: Long,
@@ -2398,8 +2401,17 @@ class OfflineUserPreferencesRepository(
     override suspend fun toggleFavoriteHubTool(toolName: String) =
         dataStore.toggleFavoriteHubTool(toolName)
 
+    override suspend fun setFavoriteHubTools(toolNames: Set<String>) =
+        dataStore.setFavoriteHubTools(toolNames)
+
     override suspend fun setActiveFinancialSpace(space: com.diniy.duit.domain.model.FinancialSpaceMode) =
         dataStore.setActiveFinancialSpace(space)
+
+    override suspend fun setOnboardingGoals(goals: Set<com.diniy.duit.domain.model.OnboardingGoal>) =
+        dataStore.setOnboardingGoals(goals)
+
+    override suspend fun setGettingStartedDismissed(dismissed: Boolean) =
+        dataStore.setGettingStartedDismissed(dismissed)
 
     override suspend fun recordLastTransactionDefaults(
         type: com.diniy.duit.domain.model.TransactionType,

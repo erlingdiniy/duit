@@ -72,7 +72,10 @@ data class HomeUiState(
     val cards: List<CardEntity> = emptyList(),
     val cardEntries: List<CardEntryEntity> = emptyList(),
     val budgetOverview: BudgetPeriodOverview? = null,
-    val pendingAutomationCount: Int = 0
+    val pendingAutomationCount: Int = 0,
+    val hasBudgets: Boolean = false,
+    val hasSavingsGoals: Boolean = false,
+    val automationMode: com.diniy.duit.domain.automation.AutomationMode = com.diniy.duit.domain.automation.AutomationMode.OFF
 )
 
 class HomeViewModel(
@@ -138,20 +141,22 @@ class HomeViewModel(
     private val budgetsFlow = budgetRepository?.observeBudgets() ?: flowOf(emptyList())
     private val categoriesFlow = categoryRepository?.observeCategories() ?: flowOf(emptyList())
     private val pendingAutoFlow = automationRepository?.observePending() ?: flowOf(emptyList())
+    private val autoModeFlow = automationRepository?.mode ?: flowOf(com.diniy.duit.domain.automation.AutomationMode.OFF)
 
     private val hubSignalsFlow = combine(
-        cardsFlow,
-        cardEntriesFlow,
-        budgetsFlow,
-        categoriesFlow,
-        pendingAutoFlow
-    ) { cards, cardEntries, budgets, categories, pending ->
+        combine(cardsFlow, cardEntriesFlow, budgetsFlow, categoriesFlow) { cards, cardEntries, budgets, categories ->
+            QuadTuple(cards, cardEntries, budgets, categories)
+        },
+        pendingAutoFlow,
+        autoModeFlow
+    ) { coreSignals, pending, autoMode ->
         HubSignalsBundle(
-            cards = cards,
-            cardEntries = cardEntries,
-            budgets = budgets,
-            categories = categories,
-            pendingAutomationCount = pending.size
+            cards = coreSignals.cards,
+            cardEntries = coreSignals.cardEntries,
+            budgets = coreSignals.budgets,
+            categories = coreSignals.categories,
+            pendingAutomationCount = pending.size,
+            automationMode = autoMode
         )
     }
 
@@ -221,7 +226,10 @@ class HomeViewModel(
                 cards = signals.cards.filter { !it.isArchived },
                 cardEntries = signals.cardEntries,
                 budgetOverview = budgetOverview,
-                pendingAutomationCount = signals.pendingAutomationCount
+                pendingAutomationCount = signals.pendingAutomationCount,
+                hasBudgets = activeBudgets.isNotEmpty(),
+                hasSavingsGoals = ledger.savingsGoals.any { it.status == com.diniy.duit.domain.model.SavingsGoalStatus.ACTIVE },
+                automationMode = signals.automationMode
             )
         }
     }.catch { throwable ->
@@ -350,6 +358,12 @@ class HomeViewModel(
         actionError.value = null
     }
 
+    fun dismissGettingStarted() {
+        viewModelScope.launch {
+            preferencesRepository.setGettingStartedDismissed(true)
+        }
+    }
+
     private data class CoreLedgerBundle(
         val wallets: List<Wallet>,
         val transactions: List<FinanceTransaction>,
@@ -377,12 +391,20 @@ class HomeViewModel(
         val debts: List<DebtRecord>
     )
 
+    private data class QuadTuple(
+        val cards: List<CardEntity>,
+        val cardEntries: List<CardEntryEntity>,
+        val budgets: List<Budget>,
+        val categories: List<Category>
+    )
+
     private data class HubSignalsBundle(
         val cards: List<CardEntity>,
         val cardEntries: List<CardEntryEntity>,
         val budgets: List<Budget>,
         val categories: List<Category>,
-        val pendingAutomationCount: Int
+        val pendingAutomationCount: Int,
+        val automationMode: com.diniy.duit.domain.automation.AutomationMode
     )
 
     companion object {

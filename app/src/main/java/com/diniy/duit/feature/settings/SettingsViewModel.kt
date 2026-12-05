@@ -177,6 +177,18 @@ class SettingsViewModel(
         viewModelScope.launch { userPreferencesRepository.setActiveFinancialSpace(space) }
     }
 
+    fun setOnboardingGoals(goals: Set<com.diniy.duit.domain.model.OnboardingGoal>) {
+        viewModelScope.launch { userPreferencesRepository.setOnboardingGoals(goals) }
+    }
+
+    fun setGettingStartedDismissed(dismissed: Boolean) {
+        viewModelScope.launch { userPreferencesRepository.setGettingStartedDismissed(dismissed) }
+    }
+
+    fun setFavoriteHubTools(toolNames: Set<String>) {
+        viewModelScope.launch { userPreferencesRepository.setFavoriteHubTools(toolNames) }
+    }
+
     // Dashboard Customization
     fun setDashboardSectionVisible(section: DashboardSectionKey, visible: Boolean) {
         viewModelScope.launch { userPreferencesRepository.setDashboardSectionVisible(section, visible) }
