@@ -49,7 +49,7 @@ fun HomeFinancialOverviewCard(onOpenHub: () -> Unit) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Metric("Net worth", PrivacyMask.formatBalance(netWorth, privacy), Modifier.weight(1.6f))
             Metric("Health", if (health.hasEnoughData) "${health.score}/100" else "—", Modifier.weight(1f))
-            Metric("Inbox", pending.size.toString(), Modifier.weight(1f))
+            Metric(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ex_to_review_short), pending.size.toString(), Modifier.weight(1f))
         }
         Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_open_financial_hub_for_tools_and_cal), style = SpatialTheme.typography.caption, color = SpatialTheme.colors.secondaryText)
         }

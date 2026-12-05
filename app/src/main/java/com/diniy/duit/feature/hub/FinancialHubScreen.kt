@@ -15,14 +15,23 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccountBalanceWallet
+import androidx.compose.material.icons.rounded.AutoMode
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Inbox
+import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -34,14 +43,17 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.diniy.duit.BuildConfig
+import com.diniy.duit.DuitApplication
 import com.diniy.duit.R
 import com.diniy.duit.core.currency.MyrFormatter
+import com.diniy.duit.core.ui.components.CandyIconBlob
+import com.diniy.duit.core.ui.components.CandyTone
 import com.diniy.duit.core.ui.components.PrismaticButton
 import com.diniy.duit.core.ui.components.PrismaticButtonVariant
 import com.diniy.duit.core.ui.components.PrismaticMoneyField
 import com.diniy.duit.core.ui.components.PrismaticTextField
 import com.diniy.duit.core.ui.components.SpatialGlassCard
+import com.diniy.duit.core.ui.components.SpatialGlassIconButton
 import com.diniy.duit.core.ui.components.SpatialGlassPill
 import com.diniy.duit.core.ui.components.SpatialGlassSection
 import com.diniy.duit.core.ui.components.SpatialGlassTier
@@ -74,16 +86,16 @@ enum class HubTool(
     val subtitle: String,
     val isExternalDestination: Boolean = false
 ) {
-    // 1. Money Management
+    // 1. Manage
     BUDGETS("Money Management", "Budgets", "Category spending limits and monthly progress", isExternalDestination = true),
     SAVINGS_GOALS("Money Management", "Savings Goals", "Goals, protected vaults and savings challenges", isExternalDestination = true),
-    COMMITMENTS("Money Management", "Bills & Commitments", "Recurring bills, due dates and PayLater plans", isExternalDestination = true),
+    COMMITMENTS("Money Management", "Bills & Monthly Payments", "Recurring bills, due dates and PayLater plans", isExternalDestination = true),
     CARDS("Money Management", "Wallets & Cards", "Debit, credit and prepaid cards: statements, limits, cashback and points"),
-    DEBT_DASHBOARD("Money Management", "Debt Dashboard", "All your debts and PayLater in one place, with a debt-free date"),
+    DEBT_DASHBOARD("Money Management", "Debts", "All your debts and PayLater in one place, with a debt-free date"),
     EMERGENCY_FUND("Money Management", "Emergency Fund Planner", "Target and how long it takes to get there"),
 
-    // 2. Smart Tools
-    AUTOMATION("Smart Tools", "Smart Automation", "Detect bank and e-wallet payments, review them in the Inbox"),
+    // 2. Automate
+    AUTOMATION("Smart Tools", "Automatic Tracking", "Detect bank and e-wallet payments, then confirm them in Payments to Review"),
     SCAN_RECEIPT("Smart Tools", "Scan Receipt", "Read a receipt on this phone, check it, then save or record it"),
     RECEIPT_VAULT("Smart Tools", "Receipt Vault", "Saved receipts linked to expenses and tax reliefs", isExternalDestination = true),
     IMPORT_CSV("Smart Tools", "Import Bank Statement", "CSV or Excel: preview, map columns, skip duplicates, then import"),
@@ -91,11 +103,11 @@ enum class HubTool(
     AUTO_BACKUP("Smart Tools", "Automatic Backup", "Encrypted backups to a folder you choose, including Google Drive"),
     DEVICE_SYNC("Smart Tools", "Device Sync (Beta)", "Keep your own phones in step through an encrypted file, with conflict checks"),
 
-    // 3. Money Insights
-    INSIGHTS_OVERVIEW("Money Insights", "Financial Insights", "Spending breakdown, income trends and money personality", isExternalDestination = true),
-    HEALTH("Money Insights", "Financial Health", "Score, 30-day forecast, unusual spending and subscriptions"),
+    // 3. Understand
+    INSIGHTS_OVERVIEW("Money Insights", "Spending Insights", "Spending breakdown, income trends and money personality", isExternalDestination = true),
+    HEALTH("Money Insights", "Money Health", "Score, 30-day Future Balance, unusual spending and subscriptions"),
     ASSISTANT("Money Insights", "Financial Assistant", "Ask about your spending, income, net worth and more"),
-    MONTHLY_REPLAY("Money Insights", "Replay & Reports", "Weekly, monthly and yearly review with PDF and Excel export"),
+    MONTHLY_REPLAY("Money Insights", "Spending Recap & Reports", "Weekly, monthly and yearly review with PDF and Excel export"),
 
     // 4. Wealth
     NET_WORTH("Wealth", "Net Worth & Assets", "EPF, ASB, Tabung Haji, investments, property and more"),
@@ -103,7 +115,7 @@ enum class HubTool(
     DEBT_PAYOFF("Wealth", "Debt Snowball vs Avalanche", "Payoff order, months and interest for each method"),
     HOUSING_LOAN("Wealth", "Housing & Personal Loan", "Reducing-balance instalment and total interest"),
     CAR_LOAN("Wealth", "Car Loan (Hire Purchase)", "Flat-rate instalment used by Malaysian car loans"),
-    AFFORDABILITY("Wealth", "Affordability", "How much loan your income can carry"),
+    AFFORDABILITY("Wealth", "Can I Afford It?", "How much loan your income can carry"),
 
     // 5. Malaysian Finance
     TAX_POCKET("Malaysian Finance", "My Tax Pocket", "Tax relief receipts and YA estimates", isExternalDestination = true),
@@ -180,9 +192,10 @@ fun FinancialHubScreen(
     callbacks: ExploreCallbacks = ExploreCallbacks()
 ) {
     var tool by rememberSaveable { mutableStateOf(initialTool) }
+    var selectedGroup by rememberSaveable { mutableStateOf<ExploreGroup?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
     val open = tool
-    androidx.compose.runtime.LaunchedEffect(open) {
+    LaunchedEffect(open) {
         open?.analyticsFeature?.let { com.diniy.duit.analytics.UsageAnalytics.logFeatureUsed(it) }
     }
     if (open != null) {
@@ -197,6 +210,14 @@ fun FinancialHubScreen(
     val context = androidx.compose.ui.platform.LocalContext.current
     val colors = SpatialTheme.colors
     val typography = SpatialTheme.typography
+
+    var pendingAutomationCount by remember { mutableIntStateOf(0) }
+    LaunchedEffect(context) {
+        val app = context.applicationContext as? DuitApplication ?: return@LaunchedEffect
+        app.container.automationRepository.observePending().collect { list ->
+            pendingAutomationCount = list.size
+        }
+    }
 
     val openTool: (HubTool) -> Unit = { target ->
         when (target) {
@@ -248,6 +269,12 @@ fun FinancialHubScreen(
         }
     }
 
+    // Personal Explore groups exclude HubTool.CARDS to avoid duplicating Tab 2 (Wallets & Cards),
+    // while keeping CARDS discoverable via Universal Search and pinned Favorites.
+    val personalGroupTools = remember(availableTools) {
+        availableTools.filter { it != HubTool.CARDS }.groupBy { it.exploreGroup }
+    }
+
     val spaceScopedTools = remember(availableTools, activeSpace) {
         when (activeSpace) {
             FinancialSpaceMode.PERSONAL -> availableTools
@@ -276,57 +303,39 @@ fun FinancialHubScreen(
         }
     }
 
-    val matches = remember(availableTools, spaceScopedTools, query, context) {
+    val searchMatches = remember(availableTools, query, context) {
         val q = query.trim()
-        if (q.isBlank()) {
-            spaceScopedTools
-        } else {
-            availableTools.filter {
-                it.title.contains(q, true) || it.subtitle.contains(q, true) || it.group.contains(q, true) ||
-                    com.diniy.duit.core.locale.ModelText.get(context, it.title).contains(q, true) ||
-                    com.diniy.duit.core.locale.ModelText.get(context, it.subtitle).contains(q, true) ||
-                    com.diniy.duit.core.locale.ModelText.get(context, it.group).contains(q, true)
-            }
-        }
+        if (q.isBlank()) emptyList() else ExploreSearchIndex.search(q, availableTools, context)
     }
 
     val favoriteTools = remember(availableTools, favorites) {
         if (favorites.isEmpty()) emptyList() else availableTools.filter { it.name in favorites }
     }
 
-    val orderedGroups = remember(matches, activeSpace) {
-        val grouped = matches.groupBy { it.group }
-        val priorityOrder = when (activeSpace) {
-            FinancialSpaceMode.PERSONAL -> listOf(
-                "Money Management", "Smart Tools", "Money Insights", "Wealth", "Malaysian Finance", "Life & Business"
-            )
-            FinancialSpaceMode.BUSINESS,
-            FinancialSpaceMode.SHARED -> listOf(
-                "Life & Business", "Smart Tools", "Malaysian Finance", "Money Insights", "Money Management", "Wealth"
-            )
-        }
-        priorityOrder.mapNotNull { g -> grouped[g]?.let { g to it } } +
-            grouped.entries.filter { it.key !in priorityOrder }.map { it.key to it.value }
+    val activeGroup = if (activeSpace == FinancialSpaceMode.PERSONAL && query.isBlank()) selectedGroup else null
+    val effectiveOnBack: (() -> Unit)? = when {
+        activeGroup != null -> ({ selectedGroup = null })
+        onBack != null -> onBack
+        else -> null
     }
-
-    val screenTitle = if (onBack == null) {
-        stringResource(R.string.nav_explore)
-    } else {
-        stringResource(R.string.st_financial_hub)
+    val screenTitle = when {
+        activeGroup != null -> stringResource(activeGroup.titleRes)
+        onBack == null -> stringResource(R.string.nav_explore)
+        else -> stringResource(R.string.st_financial_hub)
     }
-    val screenSubtitle = if (onBack == null) {
-        stringResource(R.string.ex_all_tools_subtitle)
-    } else {
-        stringResource(R.string.t_calculators_and_malaysian_money_tool)
+    val screenSubtitle = when {
+        activeGroup != null -> stringResource(activeGroup.subtitleRes)
+        onBack == null -> stringResource(R.string.ex_all_tools_subtitle)
+        else -> stringResource(R.string.t_calculators_and_malaysian_money_tool)
     }
 
     SettingsPageScaffold(
         title = screenTitle,
         subtitle = screenSubtitle,
-        onBack = onBack,
+        onBack = effectiveOnBack,
         contentPaddingOverride = contentPadding
     ) {
-        if (onSelectSpace != null) {
+        if (onSelectSpace != null && activeGroup == null) {
             item(key = "hub_space_switcher", contentType = "space_switcher") {
                 DuitStaggeredEntrance(index = 0) {
                     SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Standard) {
@@ -344,7 +353,10 @@ fun FinancialHubScreen(
                                     label = label,
                                     modifier = Modifier.weight(1f),
                                     selected = activeSpace == mode,
-                                    onClick = { onSelectSpace(mode) }
+                                    onClick = {
+                                        selectedGroup = null
+                                        onSelectSpace(mode)
+                                    }
                                 )
                             }
                         }
@@ -360,7 +372,7 @@ fun FinancialHubScreen(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Text(
-                                    text = stringResource(R.string.ex_space_tools_count, matches.size),
+                                    text = stringResource(R.string.ex_space_tools_count, spaceScopedTools.size),
                                     style = typography.caption,
                                     color = colors.secondaryText,
                                     modifier = Modifier.weight(1f)
@@ -384,20 +396,57 @@ fun FinancialHubScreen(
         }
 
         item(key = "hub_search", contentType = "search") {
-            PrismaticTextField(value = query, onValueChange = { query = it }, label = stringResource(R.string.t_search_tools))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                PrismaticTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    label = stringResource(R.string.t_search_tools),
+                    placeholder = stringResource(R.string.ex_search_placeholder),
+                    modifier = Modifier.weight(1f)
+                )
+                if (query.isNotEmpty()) {
+                    SpatialGlassIconButton(
+                        icon = Icons.Rounded.Close,
+                        contentDescription = stringResource(R.string.ex_clear_search),
+                        onClick = { query = "" }
+                    )
+                }
+            }
         }
 
-        if (query.isBlank() && favoriteTools.isNotEmpty()) {
-            item(key = "hub_favorites", contentType = "group_card") {
-                DuitStaggeredEntrance(index = 1) {
-                    SpatialGlassSection(title = stringResource(R.string.ex_favorites)) {
+        if (query.isNotBlank()) {
+            if (searchMatches.isEmpty()) {
+                item(key = "hub_empty", contentType = "empty_state") {
+                    SpatialGlassCard(modifier = Modifier.fillMaxWidth(), tier = SpatialGlassTier.Subtle) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                text = stringResource(R.string.f_no_tools_match_x_aeb3, query),
+                                style = typography.cardTitle,
+                                color = colors.primaryText
+                            )
+                            Text(
+                                text = stringResource(R.string.ex_search_empty_hint),
+                                style = typography.supportingInfo,
+                                color = colors.secondaryText
+                            )
+                        }
+                    }
+                }
+            } else {
+                item(key = "hub_search_results", contentType = "group_card") {
+                    SpatialGlassSection(title = stringResource(R.string.ex_search_results_count, searchMatches.size)) {
                         SpatialGlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp)) {
-                            favoriteTools.forEach { t ->
+                            searchMatches.forEach { t ->
+                                val groupName = stringResource(t.exploreGroup.titleRes)
                                 HubRow(
                                     title = com.diniy.duit.core.locale.tr(t.title),
-                                    subtitle = com.diniy.duit.core.locale.tr(t.subtitle),
+                                    subtitle = "$groupName · ${com.diniy.duit.core.locale.tr(t.subtitle)}",
                                     onClick = { openTool(t) },
-                                    isFavorite = true,
+                                    isFavorite = if (onToggleFavorite != null) t.name in favorites else null,
                                     onToggleFavorite = onToggleFavorite?.let { toggle -> { toggle(t.name) } }
                                 )
                             }
@@ -405,20 +454,140 @@ fun FinancialHubScreen(
                     }
                 }
             }
-        }
-
-        if (matches.isEmpty()) {
-            item(key = "hub_empty", contentType = "empty_state") {
-                Text(stringResource(R.string.f_no_tools_match_x_aeb3, query), style = typography.supportingInfo, color = colors.secondaryText)
-            }
-        }
-
-        orderedGroups.forEachIndexed { idx, (group, tools) ->
-            item(key = "hub_group_$group", contentType = "group_card") {
-                DuitStaggeredEntrance(index = idx + 2) {
-                    SpatialGlassSection(title = com.diniy.duit.core.locale.tr(group)) {
+        } else if (activeGroup != null) {
+            if (activeGroup == ExploreGroup.MORE_TOOLS) {
+                MoreToolsSubgroup.entries.forEachIndexed { idx, subgroup ->
+                    val subTools = personalGroupTools[ExploreGroup.MORE_TOOLS]
+                        .orEmpty()
+                        .filter { it.moreToolsSubgroup == subgroup }
+                    if (subTools.isNotEmpty()) {
+                        item(key = "hub_sub_${subgroup.name}", contentType = "group_card") {
+                            DuitStaggeredEntrance(index = idx, entranceKey = activeGroup) {
+                                SpatialGlassSection(title = stringResource(subgroup.titleRes)) {
+                                    SpatialGlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp)) {
+                                        subTools.forEach { t ->
+                                            HubRow(
+                                                title = com.diniy.duit.core.locale.tr(t.title),
+                                                subtitle = com.diniy.duit.core.locale.tr(t.subtitle),
+                                                onClick = { openTool(t) },
+                                                isFavorite = if (onToggleFavorite != null) t.name in favorites else null,
+                                                onToggleFavorite = onToggleFavorite?.let { toggle -> { toggle(t.name) } }
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                val groupTools = personalGroupTools[activeGroup].orEmpty()
+                if (activeGroup == ExploreGroup.AUTOMATE) {
+                    item(key = "hub_automate_review_shortcut", contentType = "group_card") {
+                        DuitStaggeredEntrance(index = 0, entranceKey = activeGroup) {
+                            SpatialGlassCard(
+                                modifier = Modifier.fillMaxWidth(),
+                                tier = SpatialGlassTier.Standard,
+                                contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp)
+                            ) {
+                                val reviewSub = if (pendingAutomationCount > 0) {
+                                    stringResource(R.string.ex_payments_to_review_pending, pendingAutomationCount)
+                                } else {
+                                    stringResource(R.string.ex_payments_to_review_sub)
+                                }
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 56.dp)
+                                        .candyPressable(
+                                            onClick = { openTool(HubTool.AUTOMATION) },
+                                            onClickLabel = stringResource(R.string.ex_payments_to_review)
+                                        )
+                                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    CandyIconBlob(icon = Icons.Rounded.Inbox, tone = CandyTone.Sunny, size = 40.dp)
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = stringResource(R.string.ex_payments_to_review),
+                                            style = typography.transactionDescription,
+                                            color = colors.primaryText
+                                        )
+                                        Text(
+                                            text = reviewSub,
+                                            style = typography.caption,
+                                            color = if (pendingAutomationCount > 0) colors.primaryAction else colors.secondaryText
+                                        )
+                                    }
+                                    Icon(
+                                        imageVector = Icons.Rounded.ChevronRight,
+                                        contentDescription = null,
+                                        tint = colors.secondaryText,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                item(key = "hub_group_tools_${activeGroup.name}", contentType = "group_card") {
+                    DuitStaggeredEntrance(index = 1, entranceKey = activeGroup) {
                         SpatialGlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp)) {
-                            tools.forEach { t ->
+                            groupTools.forEach { t ->
+                                HubRow(
+                                    title = com.diniy.duit.core.locale.tr(t.title),
+                                    subtitle = com.diniy.duit.core.locale.tr(t.subtitle),
+                                    onClick = { openTool(t) },
+                                    isFavorite = if (onToggleFavorite != null) t.name in favorites else null,
+                                    onToggleFavorite = onToggleFavorite?.let { toggle -> { toggle(t.name) } }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            if (favoriteTools.isNotEmpty()) {
+                item(key = "hub_favorites", contentType = "group_card") {
+                    DuitStaggeredEntrance(index = 1) {
+                        SpatialGlassSection(title = stringResource(R.string.ex_favorites)) {
+                            SpatialGlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp)) {
+                                favoriteTools.forEach { t ->
+                                    HubRow(
+                                        title = com.diniy.duit.core.locale.tr(t.title),
+                                        subtitle = com.diniy.duit.core.locale.tr(t.subtitle),
+                                        onClick = { openTool(t) },
+                                        isFavorite = true,
+                                        onToggleFavorite = onToggleFavorite?.let { toggle -> { toggle(t.name) } }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (activeSpace == FinancialSpaceMode.PERSONAL) {
+                ExploreGroup.entries.forEachIndexed { idx, group ->
+                    val count = personalGroupTools[group].orEmpty().size
+                    if (count > 0) {
+                        item(key = "explore_group_${group.name}", contentType = "explore_group_card") {
+                            DuitStaggeredEntrance(index = idx + 2) {
+                                ExploreGroupCard(
+                                    group = group,
+                                    toolCount = count,
+                                    onClick = { selectedGroup = group }
+                                )
+                            }
+                        }
+                    }
+                }
+            } else {
+                item(key = "space_tools_${activeSpace.name}", contentType = "group_card") {
+                    DuitStaggeredEntrance(index = 2) {
+                        SpatialGlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp)) {
+                            spaceScopedTools.forEach { t ->
                                 HubRow(
                                     title = com.diniy.duit.core.locale.tr(t.title),
                                     subtitle = com.diniy.duit.core.locale.tr(t.subtitle),
@@ -432,11 +601,78 @@ fun FinancialHubScreen(
                 }
             }
         }
+
         item(key = "hub_note", contentType = "note") {
             Text(
                 stringResource(R.string.ui_hub_statutory_note, MalaysiaStatutory.RULESET_LABEL),
                 style = typography.caption,
                 color = colors.secondaryText
+            )
+        }
+    }
+}
+
+@Composable
+private fun ExploreGroupCard(
+    group: ExploreGroup,
+    toolCount: Int,
+    onClick: () -> Unit
+) {
+    val colors = SpatialTheme.colors
+    val typography = SpatialTheme.typography
+    val title = stringResource(group.titleRes)
+    val subtitle = stringResource(group.subtitleRes)
+    val (icon, tone) = when (group) {
+        ExploreGroup.MANAGE -> Icons.Rounded.AccountBalanceWallet to CandyTone.Coral
+        ExploreGroup.UNDERSTAND -> Icons.Rounded.Insights to CandyTone.Mint
+        ExploreGroup.AUTOMATE -> Icons.Rounded.AutoMode to CandyTone.Sunny
+        ExploreGroup.MORE_TOOLS -> Icons.Rounded.Widgets to CandyTone.Sky
+    }
+
+    SpatialGlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        tier = SpatialGlassTier.Standard,
+        onClick = onClick,
+        onClickLabel = stringResource(R.string.ui_open_x, title)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            CandyIconBlob(icon = icon, tone = tone, size = 44.dp)
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = title,
+                        style = typography.cardTitle,
+                        color = colors.primaryText
+                    )
+                    Text(
+                        text = stringResource(R.string.ex_group_count_pill, toolCount),
+                        style = typography.caption,
+                        color = colors.secondaryText
+                    )
+                }
+                Text(
+                    text = subtitle,
+                    style = typography.supportingInfo,
+                    color = colors.secondaryText
+                )
+            }
+            Icon(
+                imageVector = Icons.Rounded.ChevronRight,
+                contentDescription = null,
+                tint = colors.secondaryText,
+                modifier = Modifier.size(22.dp)
             )
         }
     }

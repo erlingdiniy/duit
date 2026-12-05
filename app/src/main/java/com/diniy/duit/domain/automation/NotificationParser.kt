@@ -115,8 +115,8 @@ object NotificationParser {
 /** Recording behaviour chosen by the user. Default is OFF: nothing is read until the user opts in. */
 enum class AutomationMode(val label: String, val description: String) {
     OFF("Manual", "Notifications are not read. You record everything yourself."),
-    SUGGEST("Smart Suggestion", "Detected payments wait in the Automation Inbox for you to accept."),
-    AUTO("Automatic", "Confident matches with a saved rule are recorded for you. Everything else waits in the Inbox.")
+    SUGGEST("Smart Suggestion", "Detected payments wait in Payments to Review for you to accept."),
+    AUTO("Automatic", "Confident matches with a saved rule are recorded for you. Everything else waits in Payments to Review.")
 }
 
 /** Merchant -> category suggestion. User rules beat learned rules; built-in keywords are the fallback. */

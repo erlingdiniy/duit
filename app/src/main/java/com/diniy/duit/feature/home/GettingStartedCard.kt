@@ -20,7 +20,7 @@ import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.CreditCard
 import androidx.compose.material.icons.rounded.PieChart
-import androidx.compose.material.icons.rounded.ReceiptLong
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -106,7 +106,7 @@ fun GettingStartedChecklistCard(
             add(GettingStartedTask("card", Icons.Rounded.CreditCard, R.string.gs_task_card, R.string.gs_task_card_sub, setOf(OnboardingGoal.DAILY_SPENDING), onOpenCards))
         }
         if (uiState.transactions.isEmpty()) {
-            add(GettingStartedTask("tx", Icons.Rounded.ReceiptLong, R.string.gs_task_tx, R.string.gs_task_tx_sub, setOf(OnboardingGoal.DAILY_SPENDING), onAddTransaction))
+            add(GettingStartedTask("tx", Icons.AutoMirrored.Rounded.ReceiptLong, R.string.gs_task_tx, R.string.gs_task_tx_sub, setOf(OnboardingGoal.DAILY_SPENDING), onAddTransaction))
         }
         if (!listenerOn && uiState.automationMode == AutomationMode.OFF) {
             add(GettingStartedTask("auto", Icons.Rounded.AutoMode, R.string.gs_task_auto, R.string.gs_task_auto_sub, setOf(OnboardingGoal.AUTO_TRACK), onOpenAutomation))

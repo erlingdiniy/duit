@@ -247,7 +247,7 @@ internal fun LazyListScope.netWorthTool() = item(key = "networth") {
             ResultCard("Returns · ${focus.name}", listOf(
                 "Put in" to money(r.contributedSen), "Taken out" to money(r.withdrawnSen), "Dividends" to money(r.dividendsSen),
                 "Gain" to money(r.gainSen), "Total return" to (r.totalReturnBps?.let { pct(it) } ?: "—"),
-                "Yearly return (XIRR)" to (r.xirrBps?.let { pct(it) } ?: "—"), "Dividend yield (12 months)" to (r.yieldBps?.let { pct(it) } ?: "—")
+                "Annual Investment Return (XIRR)" to (r.xirrBps?.let { pct(it) } ?: "—"), "Dividend yield (12 months)" to (r.yieldBps?.let { pct(it) } ?: "—")
             ), note = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_from_the_money_you_record_belo_d62e))
             var flowKind by rememberSaveable(focus.id) { mutableStateOf("CONTRIBUTION") }
             var flowAmount by rememberSaveable(focus.id) { mutableStateOf("") }

@@ -133,7 +133,7 @@ enum class DashboardSectionKey(
     ),
     FINANCIAL_OVERVIEW(
         title = "Financial Overview",
-        description = "Net worth, health score and Automation Inbox, with a link to the Financial Hub"
+        description = "Net worth, health score and payments to review, with a link to Explore"
     ),
     QUICK_ACTIONS(
         title = "Quick Actions",
