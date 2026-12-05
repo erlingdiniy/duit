@@ -130,13 +130,13 @@ Status legend: `AUDIT_OPEN` (audited, fixes queued), `STATIC_OK` (code audited c
 
 | ID | Severity | Area | Location(s) | Summary | Status |
 |---|---|---|---|---|---|
-| BH-037 | P2 | Verde Light Contrast | Multiple Explore / Hub / Dashboard UI files (6 sites) | Accent lime `colors.coral` (`#CCFF00`) rendered on light Verde surfaces, failing contrast | OPEN |
-| BH-038 | P2 | Theme / Pure Surface Leaks | `InsightsChartsAndSections.kt`, `PrismaticNavigationRail.kt`, unthemed `Switch`es, `PremiumBankCardFace` | `isMatte` used instead of `isClean` leaks chart chrome in Pure; NavigationRail Verde pill issue; 3 unthemed Switches; hardcoded `VerdePalette` in `PremiumBankCardFace` | OPEN |
-| BH-039 | P2 | Motion & Entrance Keys | `DuitStaggeredEntrance`, `DuitPressIndication`, `PrismaticFloatingNav`, `InsightsScreen`, `BudgetSectionCards`, `InsightsChartsAndSections` | `DuitStaggeredEntrance` drops caller modifier / key mismatch; animation sites bypass `reduceMotion` | OPEN |
-| BH-040 | P2 | Typography Scaling (`font_scale`) | `FirstTimeSetupScreen.kt`, `InsightsChartsAndSections.kt`, Hub/Finance screens | Fixed `52.dp` button height & `120.dp` donut label clip at large font scales; missing `fontFeatureSettings = "tnum"` on numeric figures | OPEN |
-| BH-041 | P2 | Accessibility Touch Targets | Swatches / small icon buttons | Interactive touch targets below `48.dp` minimum | OPEN |
-| BH-042 | P2 | Dynamic BM Settings Strings | Settings (`Money preferences`, `Commission Tracking`) | Dynamic preference labels remain English in BM mode | OPEN |
-| BH-043 | P2 | Localization & Plurals | `ModelText` (13 enums missing `m_*` keys), `SettingsHubScreen`, `MoreHubTools`, `SharedFinanceTool`, hardcoded EN UI, singular/plural strings | Mixed EN/BM screens, missing translation keys, broken singular/plural phrasing (`1 tools`, `1 entries`, etc.) | OPEN |
+| BH-037 | P2 | Verde Light Contrast | `HomeScreen.kt`, `ActivityScreen.kt`, `V12HubScreens.kt`, `MyTaxPocketUi.kt`, `ReceiptVaultUi.kt` | Replaced illegible `colors.coral` lime text/icon sites on light Verde surfaces with `primaryAction` / `error` / matte ink pill pairs | FIXED_UNIT |
+| BH-038 | P2 | Theme / Pure Surface Leaks | `InsightsChartsAndSections.kt`, `PrismaticFloatingNav.kt`, `OnboardingPermissionsPage.kt`, `FirstTimeSetupScreen.kt`, `WidgetStudioScreen.kt`, `PremiumBankCardFace.kt` | Changed `isMatte` to `isClean` on trend bars; wired `LocalMatteTokens` in NavigationRail & `PremiumBankCardFace`; applied `candySwitchColors()` to all 3 remaining unthemed Switches | FIXED_UNIT |
+| BH-039 | P2 | Motion & Entrance Keys | `DuitMotion.kt`, `DuitPressIndication.kt`, `Theme.kt`, `PrismaticFloatingNav.kt`, `BudgetSectionCards.kt`, `InsightsChartsAndSections.kt`, `InsightsScreen.kt` | Preserved caller `modifier` & keys in `DuitStaggeredEntrance`; propagated `reducedMotion` across `DuitPressIndication`, FAB/rail/tab/tile, budget pills, and `AnimatedVisibility` | FIXED_UNIT |
+| BH-040 | P2 | Typography Scaling (`font_scale`) | `InsightsChartsAndSections.kt`, `Type.kt`, `VerdeTheme.kt` | Donut summary reflows below ring at `fontScale >= 1.35f`; added `"tnum"` to `supportingInfo` and `bodyMedium` | FIXED_UNIT |
+| BH-041 | P2 | Accessibility Touch Targets | `SmartCardsTool.kt`, `BankCardCarousel.kt`, `CardAppearanceEditorSheet.kt` | Wrapped card color swatches in `48.dp` minimum touch targets | FIXED_UNIT |
+| BH-042 | P2 | Dynamic BM Settings Strings | `SettingsHubScreen.kt`, `strings.xml`, `values-ms/strings.xml` | Replaced dynamic English-only preference/security/backup summaries with localized EN/BM string resources | FIXED_UNIT |
+| BH-043 | P2 | Localization & Plurals | `strings.xml`, `values-ms/strings.xml`, `MoreHubTools.kt`, `BusinessHubTool.kt`, `FinancialHubScreen.kt`, `DailySalesSheet.kt`, `SettingsHubScreen.kt`, `ModelTextTest.kt` | Added 72 missing `m_*` enum translations & 23 localized/plural keys; localized `LifeTab`, `BizTab`, Replay comparisons, and singular/plural counts | FIXED_UNIT |
 
 ### CP48 — Skipped Beta Render Tests & Live Verification
 

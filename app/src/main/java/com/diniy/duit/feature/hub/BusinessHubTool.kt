@@ -84,7 +84,7 @@ internal fun LazyListScope.businessTool() = item(key = "business") {
                 PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_space), variant = PrismaticButtonVariant.Ghost, onClick = { spaceId = -1L })
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                BizTab.entries.forEach { t -> PrismaticButton(text = t.label, onClick = { tab = t.name }, variant = if (tab == t.name) PrismaticButtonVariant.Secondary else PrismaticButtonVariant.Ghost) }
+                BizTab.entries.forEach { t -> PrismaticButton(text = com.diniy.duit.core.locale.tr(t.label), onClick = { tab = t.name }, variant = if (tab == t.name) PrismaticButtonVariant.Secondary else PrismaticButtonVariant.Ghost) }
             }
             error?.let { Text(it, color = SpatialTheme.colors.expense, style = SpatialTheme.typography.supportingInfo) }
             val onError: (Throwable) -> Unit = { error = it.message ?: "Something went wrong" }

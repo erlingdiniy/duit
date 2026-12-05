@@ -213,7 +213,12 @@ fun InsightsScreen(
         }
 
         item(key = "preview_banner", contentType = "banner") {
-            AnimatedVisibility(visible = uiState.isSamplePreview) {
+            val reducedPreview = com.diniy.duit.core.ui.components.rememberReducedMotionEnabled()
+            AnimatedVisibility(
+                visible = uiState.isSamplePreview,
+                enter = if (reducedPreview) androidx.compose.animation.EnterTransition.None else androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
+                exit = if (reducedPreview) androidx.compose.animation.ExitTransition.None else androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut()
+            ) {
                 SamplePreviewBanner(onExitPreview = onExitPreview)
             }
         }
@@ -962,7 +967,12 @@ private fun SalaryAndCommissionInsightsCard(
                 onClick = onToggleHistory,
                 variant = PrismaticButtonVariant.Ghost
             )
-            AnimatedVisibility(visible = showHistory) {
+            val reducedHist = com.diniy.duit.core.ui.components.rememberReducedMotionEnabled()
+            AnimatedVisibility(
+                visible = showHistory,
+                enter = if (reducedHist) androidx.compose.animation.EnterTransition.None else androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
+                exit = if (reducedHist) androidx.compose.animation.ExitTransition.None else androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut()
+            ) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     uiState.commissions.take(8).forEach { record ->
                         CommissionHistoryRow(record = record)

@@ -336,7 +336,8 @@ private fun SettingsHubOverviewScreen(
     val supportAvailable = remember { com.diniy.duit.support.isSupportPageAvailable(hostContext) }
     var showSupport by rememberSaveable { mutableStateOf(false) }
     if (showSupport) com.diniy.duit.support.SupportDuitScreen(onClose = { showSupport = false })
-    val defaultWalletName = uiState.wallets.firstOrNull { it.id == app.defaultWalletId }?.name ?: "First liquid wallet"
+    val defaultWalletName = uiState.wallets.firstOrNull { it.id == app.defaultWalletId }?.name
+        ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_first_liquid_wallet)
     val visibleCount = DashboardSectionKey.entries.size - app.hiddenDashboardSections.size
     val showOwnerSection = com.diniy.duit.devcenter.DeveloperCenterEntryPoint.isAvailable &&
         com.diniy.duit.devcenter.DeveloperCenterEntryPoint.rememberIsOwnerVisible()
@@ -388,7 +389,7 @@ private fun SettingsHubOverviewScreen(
             }
             item(key = "group_money_preferences") {
                 SettingsGroupedCardSection(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_money_preferences)) {
-                    val budgetPeriodLabel = if (app.defaultBudgetPeriodType == BudgetPeriodType.MONTHLY) "Monthly" else "Salary cycle"
+                    val budgetPeriodLabel = com.diniy.duit.core.locale.tr(app.defaultBudgetPeriodType.label)
                     SettingsGroupedRowItem(
                         icon = Icons.Rounded.AccountBalanceWallet,
                         accent = colors.sunny,
@@ -401,11 +402,10 @@ private fun SettingsHubOverviewScreen(
                             icon = Icons.Rounded.Calculate,
                             accent = colors.lavender,
                             title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_commission_tracking),
-                            subtitle = if (app.commissionFeatureEnabled) {
-                                "Sales, commission and payouts in Planning, Quick Add and Insights"
-                            } else {
-                                "Off. Turn on to track sales and commission. Saved records are kept"
-                            },
+                            subtitle = androidx.compose.ui.res.stringResource(
+                                if (app.commissionFeatureEnabled) com.diniy.duit.R.string.st_commission_on_sub
+                                else com.diniy.duit.R.string.st_commission_off_sub
+                            ),
                             checked = app.commissionFeatureEnabled,
                             onCheckedChange = onSetCommissionFeature
                         )
@@ -426,10 +426,15 @@ private fun SettingsHubOverviewScreen(
                         accent = colors.aqua,
                         title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_notifications),
                         subtitle = if (uiState.notificationSettings.masterEnabled) {
-                            countLabel(uiState.notificationSettings.enabledCategories.size, "category", "categories") +
-                                " · ${uiState.notificationSettings.formattedReminderTime}"
+                            val enabledCount = uiState.notificationSettings.enabledCategories.size
+                            val catText = if (enabledCount == 1) {
+                                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_category_count_one)
+                            } else {
+                                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_category_count_many, enabledCount)
+                            }
+                            "$catText · ${uiState.notificationSettings.formattedReminderTime}"
                         } else {
-                            "Smart reminders paused"
+                            androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_smart_reminders_paused)
                         },
                         onClick = onOpenNotifications
                     )
@@ -444,15 +449,19 @@ private fun SettingsHubOverviewScreen(
             }
             item(key = "group_security_privacy") {
                 SettingsGroupedCardSection(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_security_privacy)) {
+                    val pinStatusLabel = androidx.compose.ui.res.stringResource(
+                        if (uiState.securityState.isAppLockEnabled) com.diniy.duit.R.string.st_pin_lock_on
+                        else com.diniy.duit.R.string.st_pin_lock_off
+                    )
+                    val amountStatusLabel = androidx.compose.ui.res.stringResource(
+                        if (uiState.securityState.privacySettings.isAnyMaskActive) com.diniy.duit.R.string.st_amounts_hidden
+                        else com.diniy.duit.R.string.st_amounts_visible
+                    )
                     SettingsGroupedRowItem(
                         icon = Icons.Rounded.Shield,
                         accent = colors.sunny,
                         title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_security),
-                        subtitle = buildString {
-                            append(if (uiState.securityState.isAppLockEnabled) "PIN lock on" else "PIN lock off")
-                            append(" · ")
-                            append(if (uiState.securityState.privacySettings.isAnyMaskActive) "Amounts hidden" else "Amounts visible")
-                        },
+                        subtitle = "$pinStatusLabel · $amountStatusLabel",
                         onClick = onOpenSecurity
                     )
                     SettingsGroupedRowItem(
@@ -501,7 +510,14 @@ private fun SettingsHubOverviewScreen(
                         icon = Icons.Rounded.Storage,
                         accent = colors.peach,
                         title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_data_management),
-                        subtitle = recordCountLabel(uiState.storageSummary.totalFinancialRecords) + " on this device · Export and tools",
+                        subtitle = if (uiState.storageSummary.totalFinancialRecords == 1) {
+                            androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_data_summary_one)
+                        } else {
+                            androidx.compose.ui.res.stringResource(
+                                com.diniy.duit.R.string.f_x_records_on_this_device_export_an_dcd3,
+                                uiState.storageSummary.totalFinancialRecords
+                            )
+                        },
                         onClick = { onSelectRoute(SettingsHubRoute.DATA_MANAGEMENT) }
                     )
                     SettingsGroupedRowItem(
@@ -586,11 +602,10 @@ private fun SettingsHubOverviewScreen(
                     com.diniy.duit.core.ui.components.SpatialGlassSection(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_optional_features)) {
                         SettingsSwitchRow(
                             title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_commission_tracking),
-                            subtitle = if (app.commissionFeatureEnabled) {
-                                "Sales, commission and payouts in Planning, Quick Add and Insights."
-                            } else {
-                                "Off. Turn on to track sales and commission. Any saved records are kept."
-                            },
+                            subtitle = androidx.compose.ui.res.stringResource(
+                                if (app.commissionFeatureEnabled) com.diniy.duit.R.string.st_commission_on_sub
+                                else com.diniy.duit.R.string.st_commission_off_sub
+                            ),
                             checked = app.commissionFeatureEnabled,
                             onCheckedChange = onSetCommissionFeature
                         )
@@ -617,7 +632,11 @@ private fun SettingsHubOverviewScreen(
                             icon = Icons.Rounded.Storage,
                             accent = colors.peach,
                             title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_data_management),
-                            subtitle = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_records_on_this_device_export_an_dcd3, uiState.storageSummary.totalFinancialRecords),
+                            subtitle = if (uiState.storageSummary.totalFinancialRecords == 1) {
+                                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.st_data_summary_one)
+                            } else {
+                                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_records_on_this_device_export_an_dcd3, uiState.storageSummary.totalFinancialRecords)
+                            },
                             onClick = { onSelectRoute(SettingsHubRoute.DATA_MANAGEMENT) }
                         )
                         if (com.diniy.duit.BuildConfig.PUBLIC_EDITION) {

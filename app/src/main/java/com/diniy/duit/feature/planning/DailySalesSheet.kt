@@ -204,7 +204,11 @@ fun DailySalesSheet(
             HorizontalDivider(color = glass.glassBorderSubtle)
 
             Text(
-                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_history_x_entries_8065, records.size),
+                text = if (records.size == 1) {
+                    androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_history_x_entries_one)
+                } else {
+                    androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_history_x_entries_8065, records.size)
+                },
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface
             )

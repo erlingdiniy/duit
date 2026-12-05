@@ -999,7 +999,7 @@ private fun TaxEntryEditorSheet(
 
         if (errorMessage != null) {
             Spacer(Modifier.height(8.dp))
-            Text(text = errorMessage!!, style = type.supportingInfo, color = colors.coral)
+            Text(text = errorMessage!!, style = type.supportingInfo, color = colors.error)
         }
 
         Spacer(Modifier.height(16.dp))
@@ -1047,9 +1047,9 @@ private fun TaxEntryEditorSheet(
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
             ) {
-                Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = colors.coral)
+                Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = colors.error)
                 Spacer(Modifier.width(6.dp))
-                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_delete), color = colors.coral)
+                Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_delete), color = colors.error)
             }
         }
     }

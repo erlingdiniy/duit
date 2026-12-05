@@ -71,7 +71,6 @@ import com.diniy.duit.core.ui.state.LocalPrivacySettings
 import com.diniy.duit.core.ui.state.PrivacyMask
 import com.diniy.duit.core.ui.theme.LocalVisualTheme
 import com.diniy.duit.core.ui.theme.SpatialTheme
-import com.diniy.duit.core.ui.theme.VerdePalette
 import com.diniy.duit.data.local.entity.CardEntity
 import com.diniy.duit.data.local.entity.CardEntryEntity
 import com.diniy.duit.domain.cards.CardAppearanceSpec
@@ -136,12 +135,13 @@ fun PremiumBankCardFace(
     val activeBitmap = previewBitmap ?: diskBitmap
     val hasCustomPhoto = spec.style == CardAppearanceStyle.CUSTOM_IMAGE && activeBitmap != null && !activeBitmap.isRecycled
 
+    val matteInkFill = com.diniy.duit.core.ui.theme.LocalMatteTokens.current.inkFill
     val (surfacePrimary, surfaceSecondary) = resolveCardPaletteColors(
         spec = spec,
         fallbackArgb = effectiveColorArgb,
         preset = preset,
         visualTheme = visualTheme,
-        colors = colors
+        matteInkFill = matteInkFill
     )
     val baseLum = remember(spec.computedLuminance, hasCustomPhoto, surfacePrimary, surfaceSecondary) {
         if (hasCustomPhoto) {
@@ -548,12 +548,12 @@ private fun resolveCardPaletteColors(
     fallbackArgb: Long,
     preset: BankPreset?,
     visualTheme: VisualTheme,
-    colors: com.diniy.duit.core.ui.theme.SpatialColorTokens
+    matteInkFill: Color
 ): Pair<Color, Color> {
     return when (spec.style) {
-        CardAppearanceStyle.DEFAULT_THEME -> when (visualTheme) {
-            VisualTheme.VERDE -> VerdePalette.DeepOlive to Color(0xFF334423)
-            VisualTheme.LIQUID_GLASS -> Color(0xFF16375E) to Color(0xFF0A1D36)
+        CardAppearanceStyle.DEFAULT_THEME -> when {
+            visualTheme.isMatte -> matteInkFill to Color(0xFF334423)
+            visualTheme == VisualTheme.LIQUID_GLASS -> Color(0xFF16375E) to Color(0xFF0A1D36)
             else -> Color(0xFF22424C) to Color(0xFF162C33)
         }
         CardAppearanceStyle.SOLID -> {
@@ -573,7 +573,5 @@ private fun resolveCardPaletteColors(
                 ?: Color(p.red * 0.54f, p.green * 0.54f, p.blue * 0.54f, 1f)
             p to s
         }
-    }.also {
-        @Suppress("UNUSED_VARIABLE") val unused = colors
     }
 }

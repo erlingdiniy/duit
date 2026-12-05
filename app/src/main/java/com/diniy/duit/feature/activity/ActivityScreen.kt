@@ -298,7 +298,16 @@ fun ActivityScreen(
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Rounded.AutoMode, contentDescription = null, tint = colors.coral, modifier = Modifier.size(20.dp))
+                        Icon(
+                            Icons.Rounded.AutoMode,
+                            contentDescription = null,
+                            tint = if (com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isMatte && !colors.isDark) {
+                                colors.primaryAction
+                            } else {
+                                colors.coral
+                            },
+                            modifier = Modifier.size(20.dp)
+                        )
                         Spacer(Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(

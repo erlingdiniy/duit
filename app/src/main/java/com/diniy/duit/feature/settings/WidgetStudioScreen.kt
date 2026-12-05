@@ -197,7 +197,8 @@ internal fun WidgetStudioScreen(
                     Spacer(Modifier.width(12.dp))
                     Switch(
                         checked = uiState.securityState.alwaysMaskWidgetAmounts,
-                        onCheckedChange = onSetAlwaysMask
+                        onCheckedChange = onSetAlwaysMask,
+                        colors = com.diniy.duit.core.ui.components.candySwitchColors()
                     )
                 }
             }

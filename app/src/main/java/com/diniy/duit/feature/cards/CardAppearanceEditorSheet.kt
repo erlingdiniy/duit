@@ -209,29 +209,36 @@ fun CardAppearanceEditorSheet(
                 Text(stringResource(R.string.card_primary_color), style = typography.caption, color = colors.secondaryText)
                 Row(
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     AppearanceSwatches.forEach { argb ->
                         Box(
                             modifier = Modifier
-                                .size(32.dp)
+                                .size(48.dp)
                                 .clip(CircleShape)
-                                .background(Color(argb))
-                                .border(
-                                    BorderStroke(
-                                        width = if (draftPrimaryArgb == argb) 3.dp else 1.dp,
-                                        color = if (draftPrimaryArgb == argb) colors.primaryText else colors.divider
-                                    ),
-                                    CircleShape
-                                )
                                 .candyPressable(
                                     onClick = {
                                         draftPrimaryArgb = argb
                                         draftSpec = draftSpec.copy(primaryArgb = argb)
                                     },
                                     onClickLabel = "Select color"
-                                )
-                        )
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(argb))
+                                    .border(
+                                        BorderStroke(
+                                            width = if (draftPrimaryArgb == argb) 3.dp else 1.dp,
+                                            color = if (draftPrimaryArgb == argb) colors.primaryText else colors.divider
+                                        ),
+                                        CircleShape
+                                    )
+                            )
+                        }
                     }
                 }
             }
@@ -240,27 +247,34 @@ fun CardAppearanceEditorSheet(
                 Text(stringResource(R.string.card_secondary_color), style = typography.caption, color = colors.secondaryText)
                 Row(
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     AppearanceSwatches.forEach { argb ->
                         val activeSec = draftSpec.secondaryArgb == argb
                         Box(
                             modifier = Modifier
-                                .size(32.dp)
+                                .size(48.dp)
                                 .clip(CircleShape)
-                                .background(Color(argb))
-                                .border(
-                                    BorderStroke(
-                                        width = if (activeSec) 3.dp else 1.dp,
-                                        color = if (activeSec) colors.primaryText else colors.divider
-                                    ),
-                                    CircleShape
-                                )
                                 .candyPressable(
                                     onClick = { draftSpec = draftSpec.copy(secondaryArgb = argb) },
                                     onClickLabel = "Select accent color"
-                                )
-                        )
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(argb))
+                                    .border(
+                                        BorderStroke(
+                                            width = if (activeSec) 3.dp else 1.dp,
+                                            color = if (activeSec) colors.primaryText else colors.divider
+                                        ),
+                                        CircleShape
+                                    )
+                            )
+                        }
                     }
                 }
             }

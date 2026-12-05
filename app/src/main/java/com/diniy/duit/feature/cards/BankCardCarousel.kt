@@ -815,17 +815,24 @@ fun BankCardEditorSheet(
 
             Row(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 CarouselCardColors.forEach { col ->
                     Box(
                         modifier = Modifier
-                            .size(30.dp)
+                            .size(48.dp)
                             .clip(CircleShape)
-                            .background(Color(col))
-                            .border(if (colorArgb == col) 3.dp else 0.dp, colors.primaryText, CircleShape)
-                            .candyPressable(onClick = { colorArgb = col }, onClickLabel = "Card colour")
-                    )
+                            .candyPressable(onClick = { colorArgb = col }, onClickLabel = "Card colour"),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(30.dp)
+                                .clip(CircleShape)
+                                .background(Color(col))
+                                .border(if (colorArgb == col) 3.dp else 0.dp, colors.primaryText, CircleShape)
+                        )
+                    }
                 }
             }
 

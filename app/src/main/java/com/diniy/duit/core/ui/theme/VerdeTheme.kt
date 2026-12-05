@@ -252,7 +252,7 @@ val VerdeSpatialTypography = DefaultSpatialTypography.let { t ->
         cardTitle = t.cardTitle.verde(FontWeight.SemiBold),
         transactionDescription = t.transactionDescription.verde(FontWeight.SemiBold),
         transactionAmount = t.transactionAmount.verde(FontWeight.Bold).copy(fontFeatureSettings = "tnum"),
-        supportingInfo = t.supportingInfo.verde(FontWeight.Normal),
+        supportingInfo = t.supportingInfo.verde(FontWeight.Normal).copy(fontFeatureSettings = "tnum"),
         caption = t.caption.verde(FontWeight.Medium).copy(fontFeatureSettings = "tnum"),
         buttonLabel = t.buttonLabel.verde(FontWeight.SemiBold),
         inputLabel = t.inputLabel.verde(FontWeight.Medium)

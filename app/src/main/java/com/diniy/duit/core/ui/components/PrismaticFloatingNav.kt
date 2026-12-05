@@ -246,17 +246,17 @@ fun PrismaticFloatingBottomBar(
     val isLensLifted = hasGlassEffects && (isDragging || tapLiftPulse) && !reducedMotion
     val lensLiftState = animateFloatAsState(
         targetValue = if (isLensLifted) (if (isLiquidHigh) 1f else 0.35f) else 0f,
-        animationSpec = if (isLensLifted) LiquidGlassSprings.Lift else LiquidGlassSprings.Settle,
+        animationSpec = if (reducedMotion) tween(0) else if (isLensLifted) LiquidGlassSprings.Lift else LiquidGlassSprings.Settle,
         label = "nav_lens_lift"
     )
     val lensJellyState = animateFloatAsState(
         targetValue = if (isLiquidHigh && !reducedMotion) jellyTarget else 0f,
-        animationSpec = LiquidGlassSprings.Jelly,
+        animationSpec = if (reducedMotion) tween(0) else LiquidGlassSprings.Jelly,
         label = "nav_lens_jelly"
     )
     val barSwellState = animateFloatAsState(
         targetValue = if (isLiquidHigh && isDragging && !reducedMotion) 1.018f else 1f,
-        animationSpec = if (isDragging) LiquidGlassSprings.Press else LiquidGlassSprings.Release,
+        animationSpec = if (reducedMotion) tween(0) else if (isDragging) LiquidGlassSprings.Press else LiquidGlassSprings.Release,
         label = "nav_bar_swell"
     )
 
@@ -749,7 +749,9 @@ private fun LiquidGlassQuickAddFab(
         isHigh -> 1.09f
         else -> 1.04f
     }
-    val scaleAnimSpec = if (isLow) {
+    val scaleAnimSpec = if (reducedMotion) {
+        tween(0)
+    } else if (isLow) {
         spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium)
     } else if (isPressed) {
         LiquidGlassSprings.Press
@@ -763,7 +765,7 @@ private fun LiquidGlassQuickAddFab(
     )
     val press by animateFloatAsState(
         targetValue = if (isPressed && !reducedMotion && !isLow) 1f else 0f,
-        animationSpec = if (isPressed) LiquidGlassSprings.Press else LiquidGlassSprings.Release,
+        animationSpec = if (reducedMotion || isLow) tween(0) else if (isPressed) LiquidGlassSprings.Press else LiquidGlassSprings.Release,
         label = "lg_fab_press"
     )
     val bloomAlpha = if (isHigh) press else press * 0.5f
@@ -893,6 +895,7 @@ private fun FloatingNavTabItem(
     isSelected: Boolean,
     reducedMotion: Boolean,
     useLiquidGlass: Boolean = false,
+    isMatte: Boolean = false,
     solidLiquidMode: Boolean = false,
     lensLift: Float = 0f,
     forceIdleInk: Boolean = false,
@@ -910,6 +913,7 @@ private fun FloatingNavTabItem(
     }
     val selectedInk = when {
         forceActiveBlueInk -> if (colors.isDark) Color(0xFF38A3FF) else colors.primaryAction
+        isMatte -> com.diniy.duit.core.ui.theme.LocalMatteTokens.current.onAccent
         useLiquidGlass -> colors.primaryAction
         else -> colors.onCoral
     }
@@ -934,7 +938,9 @@ private fun FloatingNavTabItem(
 
     val iconScale by animateFloatAsState(
         targetValue = if (!forceIdleInk && !forceActiveBlueInk && isSelected && !reducedMotion) (1.06f + 0.06f * lensLift) else 1f,
-        animationSpec = if (useLiquidGlass) {
+        animationSpec = if (reducedMotion) {
+            tween(0)
+        } else if (useLiquidGlass) {
             LiquidGlassSprings.Snap
         } else {
             prismaticSpring(reducedMotion = reducedMotion, dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium)
@@ -1037,11 +1043,16 @@ fun PrismaticNavigationRail(
             Spacer(Modifier.height(4.dp))
         }
 
-        val useLiquidGlass = com.diniy.duit.core.ui.theme.LocalVisualTheme.current ==
-            com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+        val visualTheme = com.diniy.duit.core.ui.theme.LocalVisualTheme.current
+        val useLiquidGlass = visualTheme == com.diniy.duit.domain.model.VisualTheme.LIQUID_GLASS
+        val isMatte = visualTheme.isMatte
         items.forEach { item ->
             val isSelected = item.route == currentRoute
-            val activePill = if (useLiquidGlass) colors.floatingNavActivePill else colors.coral
+            val activePill = when {
+                isMatte -> com.diniy.duit.core.ui.theme.LocalMatteTokens.current.accent
+                useLiquidGlass -> colors.floatingNavActivePill
+                else -> colors.coral
+            }
             val pillTint by animateColorAsState(
                 targetValue = if (isSelected) activePill else Color.Transparent,
                 animationSpec = prismaticTween(reducedMotion = reducedMotion, durationMillis = 180),
@@ -1058,6 +1069,7 @@ fun PrismaticNavigationRail(
                     isSelected = isSelected,
                     reducedMotion = reducedMotion,
                     useLiquidGlass = useLiquidGlass,
+                    isMatte = isMatte,
                     onClick = {
                         if (!isSelected) {
                             performHaptic(HapticFeedbackType.TextHandleMove)
@@ -1777,7 +1789,7 @@ private fun PureQuickActionTile(
     val reducedMotion = rememberReducedMotionEnabled()
     val scale by animateFloatAsState(
         targetValue = if (pressed && !reducedMotion) tileSpec.pressScale else 1f,
-        animationSpec = if (pressed) LiquidGlassSprings.Press else LiquidGlassSprings.Release,
+        animationSpec = if (reducedMotion) tween(0) else if (pressed) LiquidGlassSprings.Press else LiquidGlassSprings.Release,
         label = "pure_quick_tile_press"
     )
     val bloom by animateFloatAsState(

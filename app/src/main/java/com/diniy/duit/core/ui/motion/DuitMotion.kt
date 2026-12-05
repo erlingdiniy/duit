@@ -335,15 +335,15 @@ fun DuitStaggeredEntrance(
     val reducedMotion = rememberReducedMotionEnabled()
     var hasFinishedEntrance by rememberSaveable(entranceKey, index) { mutableStateOf(false) }
     if (reducedMotion || index <= 0 || hasFinishedEntrance) {
-        content()
+        Box(modifier = modifier) { content() }
         return
     }
     val profile = DuitMotion.currentProfile()
     val clampedIndex = index.coerceIn(0, 6)
     val offsetPx = with(LocalDensity.current) { profile.entranceOffsetDp.dp.toPx() }
-    val progress = remember(entranceKey, reducedMotion) { Animatable(0f) }
+    val progress = remember(entranceKey, index, reducedMotion) { Animatable(0f) }
 
-    LaunchedEffect(entranceKey, reducedMotion) {
+    LaunchedEffect(entranceKey, index, reducedMotion) {
         try {
             if (reducedMotion) {
                 progress.snapTo(1f)

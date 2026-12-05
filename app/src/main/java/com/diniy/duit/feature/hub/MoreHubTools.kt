@@ -75,7 +75,13 @@ internal fun LazyListScope.replayTool() = item(key = "replay") {
     val range = MonthlyReplay.range(MonthlyReplay.Span.valueOf(span), offset, today)
     val r = remember(txs, range) { MonthlyReplay.buildRange(txs, range, today) }
     val colors = SpatialTheme.colors
-    val prevLabel = when (range.span) { MonthlyReplay.Span.WEEK -> "last week"; MonthlyReplay.Span.MONTH -> "last month"; MonthlyReplay.Span.YEAR -> "last year" }
+    val prevLabel = stringResource(
+        when (range.span) {
+            MonthlyReplay.Span.WEEK -> R.string.replay_prev_week
+            MonthlyReplay.Span.MONTH -> R.string.replay_prev_month
+            MonthlyReplay.Span.YEAR -> R.string.replay_prev_year
+        }
+    )
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("WEEK" to androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_weekly_158f), "MONTH" to androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_monthly_d31e), "YEAR" to androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_yearly_7622)).forEach { (k, l) ->
@@ -118,10 +124,15 @@ internal fun LazyListScope.replayTool() = item(key = "replay") {
                 biggestLine?.let { Caption(it) }
             }
         }
+        val vsText = stringResource(R.string.replay_vs_prev, prevLabel)
+        val deltaText = r.expenseChangePct?.let {
+            if (it <= 0) stringResource(R.string.replay_pct_less, -it)
+            else stringResource(R.string.replay_pct_more, it)
+        } ?: "—"
         val summary = listOf(
             "Income" to money(r.incomeSen), "Spending" to money(r.expenseSen), "Net" to money(r.netSen),
             "Saved" to (r.savingsRatePct?.let { "$it%" } ?: "—"),
-            "vs $prevLabel" to (r.expenseChangePct?.let { if (it <= 0) "${-it}% less" else "$it% more" } ?: "—"),
+            vsText to deltaText,
             "No-spend days" to r.noSpendDays.toString(), "Transactions" to r.transactionCount.toString()
         )
         ResultCard(range.label, summary, note = if (r.transactionCount == 0) androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_no_records_in_this_period_yet_99a0) else null)
@@ -305,7 +316,7 @@ internal fun LazyListScope.lifeTool() = item(key = "life") {
     val today = LocalDate.now()
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            LifeTab.entries.forEach { x -> PrismaticButton(text = x.label, onClick = { tab = x.name }, variant = if (tab == x.name) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost) }
+            LifeTab.entries.forEach { x -> PrismaticButton(text = com.diniy.duit.core.locale.tr(x.label), onClick = { tab = x.name }, variant = if (tab == x.name) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost) }
         }
         InputsCard {
             PrismaticTextField(title, { title = it.take(80) }, when (t) { LifeTab.WISH -> androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_what_do_you_want_9b4b); LifeTab.EVENT -> androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_event_or_trip_name_becc); LifeTab.GROUP -> androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_group_name_e_g_langkawi_trip_5470); LifeTab.NOSPEND -> androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_challenge_name_ea21); LifeTab.JOURNAL -> androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_how_do_you_feel_about_money_to_e0d2) })

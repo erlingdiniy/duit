@@ -554,6 +554,6 @@ private fun ModuleToggleRow(
             Text(text = title, style = typography.cardTitle.copy(fontSize = 14.sp), color = colors.primaryText)
             Text(text = body, style = typography.caption, color = colors.secondaryText)
         }
-        Switch(checked = checked, onCheckedChange = null)
+        Switch(checked = checked, onCheckedChange = null, colors = com.diniy.duit.core.ui.components.candySwitchColors())
     }
 }

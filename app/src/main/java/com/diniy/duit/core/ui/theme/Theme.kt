@@ -251,14 +251,15 @@ fun DuitTheme(
             },
             shapes = DuitShapes
         ) {
+            val reducedMotion = com.diniy.duit.core.ui.components.rememberReducedMotionEnabled()
             // Shape-safe touch feedback for every plain `clickable` (no rectangular ripple boxes).
             // Character per theme: Candy presses deeper, Pure barely dims, Verde. is crisp and short.
             val indication = when (effectiveTheme) {
-                VisualTheme.CANDY_BUBBLE -> com.diniy.duit.core.ui.components.DuitPressIndication(6f, 0.88f, colorScheme.primary)
-                VisualTheme.LIQUID_GLASS -> com.diniy.duit.core.ui.components.DuitPressIndication(3f, 0.92f, colorScheme.primary)
-                VisualTheme.VERDE -> com.diniy.duit.core.ui.components.DuitPressIndication(4f, 0.82f, colorScheme.primary)
+                VisualTheme.CANDY_BUBBLE -> com.diniy.duit.core.ui.components.DuitPressIndication(6f, 0.88f, colorScheme.primary, reducedMotion)
+                VisualTheme.LIQUID_GLASS -> com.diniy.duit.core.ui.components.DuitPressIndication(3f, 0.92f, colorScheme.primary, reducedMotion)
+                VisualTheme.VERDE -> com.diniy.duit.core.ui.components.DuitPressIndication(4f, 0.82f, colorScheme.primary, reducedMotion)
                 @Suppress("DEPRECATION")
-                VisualTheme.MONO -> com.diniy.duit.core.ui.components.DuitPressIndication(2f, 0.85f, colorScheme.primary)
+                VisualTheme.MONO -> com.diniy.duit.core.ui.components.DuitPressIndication(2f, 0.85f, colorScheme.primary, reducedMotion)
             }
             CompositionLocalProvider(androidx.compose.foundation.LocalIndication provides indication, content = content)
         }

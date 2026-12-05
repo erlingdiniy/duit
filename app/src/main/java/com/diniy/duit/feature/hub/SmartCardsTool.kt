@@ -288,11 +288,23 @@ private fun CardForm(existing: CardEntity?, wallets: List<Pair<Long, String>>, d
             Column(Modifier.weight(1f)) { PrismaticTextField(last4, { v -> if (v.length <= 4 && v.all { it.isDigit() }) last4 = v }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_last_4_digits_fa05), keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword)) }
             Column(Modifier.weight(1f)) { PrismaticTextField(expiry, { v -> if (v.length <= 5 && v.all { it.isDigit() || it == '/' }) expiry = v }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_expiry_mm_yy_a335)) }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             CardColors.forEach { col ->
-                Box(Modifier.size(32.dp).clip(CircleShape).background(Color(col))
-                    .border(if (color == col) 3.dp else 0.dp, SpatialTheme.colors.primaryText, CircleShape)
-                    .clickableWithLabel("Card colour") { color = col })
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .clickableWithLabel("Card colour") { color = col },
+                    contentAlignment = androidx.compose.ui.Alignment.Center
+                ) {
+                    Box(
+                        Modifier
+                            .size(32.dp)
+                            .clip(CircleShape)
+                            .background(Color(col))
+                            .border(if (color == col) 3.dp else 0.dp, SpatialTheme.colors.primaryText, CircleShape)
+                    )
+                }
             }
         }
         if (kind != CardKind.CREDIT) {

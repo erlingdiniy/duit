@@ -1160,7 +1160,8 @@ private fun TransactionLinkPickerDialog(
                                 .padding(horizontal = 10.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Rounded.Link, contentDescription = null, tint = if (isSelected) colors.coral else colors.secondaryText)
+                            val selectedLinkTint = if (com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isMatte && !colors.isDark) colors.primaryAction else colors.coral
+                            Icon(Icons.Rounded.Link, contentDescription = null, tint = if (isSelected) selectedLinkTint else colors.secondaryText)
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(tx.title, style = type.supportingInfo, color = colors.primaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)

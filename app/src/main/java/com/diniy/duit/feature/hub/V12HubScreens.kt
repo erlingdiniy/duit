@@ -263,7 +263,7 @@ internal fun LazyListScope.netWorthTool() = item(key = "networth") {
                 }
                 PrismaticMoneyField(value, { value = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_current_value_ed27))
                 PrismaticMoneyField(invested, { invested = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_total_put_in_optional_543a), supportingText = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_used_to_show_gain_or_loss_1230))
-                error?.let { Text(it, color = SpatialTheme.colors.coral, style = SpatialTheme.typography.caption) }
+                error?.let { Text(it, color = SpatialTheme.colors.error, style = SpatialTheme.typography.caption) }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PrismaticButton(text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_save), modifier = Modifier.weight(1f), onClick = {
                         val v = sen(value)

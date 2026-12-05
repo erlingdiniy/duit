@@ -372,7 +372,11 @@ fun FinancialHubScreen(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Text(
-                                    text = stringResource(R.string.ex_space_tools_count, spaceScopedTools.size),
+                                    text = if (spaceScopedTools.size == 1) {
+                                        stringResource(R.string.ex_space_tools_count_one)
+                                    } else {
+                                        stringResource(R.string.ex_space_tools_count, spaceScopedTools.size)
+                                    },
                                     style = typography.caption,
                                     color = colors.secondaryText,
                                     modifier = Modifier.weight(1f)
@@ -657,7 +661,11 @@ private fun ExploreGroupCard(
                         color = colors.primaryText
                     )
                     Text(
-                        text = stringResource(R.string.ex_group_count_pill, toolCount),
+                        text = if (toolCount == 1) {
+                            stringResource(R.string.ex_group_count_pill_one)
+                        } else {
+                            stringResource(R.string.ex_group_count_pill, toolCount)
+                        },
                         style = typography.caption,
                         color = colors.secondaryText
                     )
@@ -1050,7 +1058,11 @@ private fun LazyListScope.emergencyTool() = item(key = "emergency") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("3", "6", "12").forEach { m ->
                     PrismaticButton(
-                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_months_8074, m),
+                        text = if (m == "1") {
+                            androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_months_one)
+                        } else {
+                            androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_months_8074, m)
+                        },
                         onClick = { months = m },
                         variant = if (months == m) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost,
                         modifier = Modifier.weight(1f)

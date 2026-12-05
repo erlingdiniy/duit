@@ -33,17 +33,19 @@ data class DuitPressIndication(
     /** Largest shrink in dp on the longer side; big rows shrink proportionally less. */
     private val depthDp: Float,
     private val pressedAlpha: Float,
-    private val focusColor: Color
+    private val focusColor: Color,
+    private val reducedMotion: Boolean = false
 ) : IndicationNodeFactory {
     override fun create(interactionSource: InteractionSource): DelegatableNode =
-        PressNode(interactionSource, depthDp, pressedAlpha, focusColor)
+        PressNode(interactionSource, depthDp, pressedAlpha, focusColor, reducedMotion)
 }
 
 private class PressNode(
     private val source: InteractionSource,
     private val depthDp: Float,
     private val pressedAlpha: Float,
-    private val focusColor: Color
+    private val focusColor: Color,
+    private val reducedMotion: Boolean
 ) : Modifier.Node(), DrawModifierNode {
     private val press = Animatable(0f)
     private var focused = false
@@ -60,13 +62,20 @@ private class PressNode(
                     is FocusInteraction.Unfocus -> { focused = false; invalidateDraw() }
                 }
                 val target = if (pressCount > 0) 1f else 0f
-                // Interruptible spring press/release so rapid taps feel responsive across all shapes.
-                val spec = if (target == 1f) {
-                    spring<Float>(dampingRatio = 0.85f, stiffness = Spring.StiffnessHigh)
+                if (reducedMotion) {
+                    launch {
+                        press.snapTo(target)
+                        invalidateDraw()
+                    }
                 } else {
-                    spring<Float>(dampingRatio = 0.76f, stiffness = Spring.StiffnessMediumLow)
+                    // Interruptible spring press/release so rapid taps feel responsive across all shapes.
+                    val spec = if (target == 1f) {
+                        spring<Float>(dampingRatio = 0.85f, stiffness = Spring.StiffnessHigh)
+                    } else {
+                        spring<Float>(dampingRatio = 0.76f, stiffness = Spring.StiffnessMediumLow)
+                    }
+                    launch { press.animateTo(target, spec) { invalidateDraw() } }
                 }
-                launch { press.animateTo(target, spec) { invalidateDraw() } }
             }
         }
     }
@@ -77,7 +86,7 @@ private class PressNode(
             drawContent()
         } else {
             val longest = max(size.width, size.height).coerceAtLeast(1f)
-            val s = 1f - min(0.04f, depthDp.dp.toPx() / longest) * p
+            val s = if (reducedMotion) 1f else 1f - min(0.04f, depthDp.dp.toPx() / longest) * p
             layerPaint.alpha = 1f - (1f - pressedAlpha) * p
             scale(s) {
                 drawIntoCanvas { canvas ->

@@ -119,7 +119,8 @@ val DefaultSpatialTypography = SpatialTypographyTokens(
         fontFamily = CandyBodyFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 13.sp,
-        lineHeight = 19.sp
+        lineHeight = 19.sp,
+        fontFeatureSettings = "tnum"
     ),
     caption = TextStyle(
         fontFamily = CandyBodyFamily,
@@ -191,7 +192,8 @@ val DuitTypography = Typography(
         fontFamily = CandyBodyFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
-        lineHeight = 20.sp
+        lineHeight = 20.sp,
+        fontFeatureSettings = "tnum"
     ),
     bodySmall = DefaultSpatialTypography.caption,
     labelLarge = DefaultSpatialTypography.buttonLabel,

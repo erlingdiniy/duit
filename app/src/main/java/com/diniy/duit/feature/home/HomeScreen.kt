@@ -630,7 +630,15 @@ private fun SpatialHomeHeader(
                 Text(
                     text = buildAnnotatedString {
                         append("duit")
-                        withStyle(SpanStyle(color = colors.coral)) { append(".") }
+                        withStyle(
+                            SpanStyle(
+                                color = if (LocalVisualTheme.current.isMatte && !colors.isDark) {
+                                    colors.primaryAction
+                                } else {
+                                    colors.coral
+                                }
+                            )
+                        ) { append(".") }
                     },
                     style = typography.screenHeading.copy(fontSize = 34.sp, lineHeight = 38.sp),
                     color = colors.primaryText,
@@ -2544,17 +2552,20 @@ private fun SpatialAutomationReviewCallout(
             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            val isVerdeLight = LocalVisualTheme.current.isMatte && !colors.isDark
+            val badgeBg = if (isVerdeLight) com.diniy.duit.core.ui.theme.LocalMatteTokens.current.accent else colors.coral.copy(alpha = if (colors.isDark) 0.18f else 0.12f)
+            val badgeTint = if (isVerdeLight) com.diniy.duit.core.ui.theme.LocalMatteTokens.current.onAccent else colors.coral
             Box(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(colors.coral.copy(alpha = if (colors.isDark) 0.18f else 0.12f)),
+                    .background(badgeBg),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Rounded.AutoMode,
                     contentDescription = null,
-                    tint = colors.coral,
+                    tint = badgeTint,
                     modifier = Modifier.size(20.dp)
                 )
             }

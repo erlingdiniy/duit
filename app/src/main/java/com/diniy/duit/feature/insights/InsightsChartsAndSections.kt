@@ -54,6 +54,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -705,6 +706,7 @@ fun IncomeVsExpensesChartCard(
         Spacer(Modifier.height(12.dp))
 
         // Candy segmented horizon picker (3M / 6M / 12M)
+        val chartReducedMotion = com.diniy.duit.core.ui.components.rememberReducedMotionEnabled()
         Row(
             Modifier
                 .fillMaxWidth()
@@ -714,7 +716,11 @@ fun IncomeVsExpensesChartCard(
         ) {
             listOf(3, 6, 12).forEach { months ->
                 val selected = horizonMonths == months
-                val bg by animateColorAsState(if (selected) colors.coral else Color.Transparent, label = "horizon_bg")
+                val bg by animateColorAsState(
+                    targetValue = if (selected) colors.coral else Color.Transparent,
+                    animationSpec = com.diniy.duit.core.ui.components.prismaticTween(reducedMotion = chartReducedMotion, durationMillis = 160),
+                    label = "horizon_bg"
+                )
                 Box(
                     Modifier
                         .weight(1f)
@@ -767,10 +773,10 @@ fun IncomeVsExpensesChartCard(
             val incomeColor = colors.aqua
             val expenseColor = colors.coral
             val gridColor = colors.divider
-            val isVerde = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isMatte
-            val highlight = if (isVerde) colors.baseSurface else candyTone(CandyTone.Peach).container
-            // Verde. bars are flat: no sticker outline.
-            val ink = if (isVerde) Color.Transparent else colors.sticker
+            val isClean = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isClean
+            val highlight = if (isClean) colors.baseSurface else candyTone(CandyTone.Peach).container
+            // Clean themes (Pure & Verde.) use flat bars without sticker outlines.
+            val ink = if (isClean) Color.Transparent else colors.sticker
 
             Box(
                 modifier = Modifier
@@ -940,42 +946,74 @@ fun SpendingBreakdownDonutCard(
                 )
             }
         } else {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(212.dp),
-                contentAlignment = Alignment.Center
+            val largeFontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.35f
+            val catCountLabel = if (categories.size == 1) {
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_category_count_one)
+            } else {
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.ui_category_count_many, categories.size)
+            }
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                val track = colors.baseSurface
-                val bubble = colors.glassSurfaceSubtle
-                Canvas(modifier = Modifier.size(200.dp)) {
-                    val stroke = 30.dp.toPx()
-                    val radius = (size.minDimension - stroke) / 2f
-                    val topLeft = Offset(stroke / 2f, stroke / 2f)
-                    val arcSize = Size(radius * 2f, radius * 2f)
-                    // Soft inner bubble + track
-                    drawCircle(bubble, radius = radius - stroke / 2f - 6.dp.toPx())
-                    drawArc(track, 0f, 360f, false, topLeft, arcSize, style = Stroke(stroke))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 212.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    val track = colors.baseSurface
+                    val bubble = colors.glassSurfaceSubtle
+                    Canvas(modifier = Modifier.size(200.dp)) {
+                        val stroke = 30.dp.toPx()
+                        val radius = (size.minDimension - stroke) / 2f
+                        val topLeft = Offset(stroke / 2f, stroke / 2f)
+                        val arcSize = Size(radius * 2f, radius * 2f)
+                        // Soft inner bubble + track
+                        drawCircle(bubble, radius = radius - stroke / 2f - 6.dp.toPx())
+                        drawArc(track, 0f, 360f, false, topLeft, arcSize, style = Stroke(stroke))
 
-                    // Continuous donut: butt caps, no gaps. Each slice except the last overlaps the next
-                    // by 0.6° so anti-aliased seams don't show the track through; proportions are unchanged.
-                    var start = -90f
-                    categories.forEachIndexed { index, item ->
-                        val raw = (item.amountSen.toFloat() / totalExpenseSen.toFloat()) * 360f * sweepFactor
-                        val color = palette[item.colorSlot % palette.size]
-                        val seam = if (index < categories.lastIndex && raw > 0f) 0.6f else 0f
-                        drawArc(color, start, raw + seam, false, topLeft, arcSize, style = Stroke(stroke))
-                        start += raw
+                        // Continuous donut: butt caps, no gaps. Each slice except the last overlaps the next
+                        // by 0.6° so anti-aliased seams don't show the track through; proportions are unchanged.
+                        var start = -90f
+                        categories.forEachIndexed { index, item ->
+                            val raw = (item.amountSen.toFloat() / totalExpenseSen.toFloat()) * 360f * sweepFactor
+                            val color = palette[item.colorSlot % palette.size]
+                            val seam = if (index < categories.lastIndex && raw > 0f) 0.6f else 0f
+                            drawArc(color, start, raw + seam, false, topLeft, arcSize, style = Stroke(stroke))
+                            start += raw
+                        }
+                    }
+                    if (!largeFontScale) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.widthIn(max = 128.dp)
+                        ) {
+                            Text(
+                                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_spent),
+                                style = type.caption,
+                                color = colors.secondaryText,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                            )
+                            CandyMoneyText(maskedBalance(totalExpenseSen), type.cardBalance, colors.primaryText, minorScale = 0.55f)
+                            Text(
+                                catCountLabel,
+                                style = type.caption,
+                                color = colors.secondaryText,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                            )
+                        }
                     }
                 }
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(120.dp)) {
-                    Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_spent), style = type.caption, color = colors.secondaryText)
-                    CandyMoneyText(maskedBalance(totalExpenseSen), type.cardBalance, colors.primaryText, minorScale = 0.55f)
-                    Text(
-                        "${categories.size} categor${if (categories.size == 1) "y" else "ies"}",
-                        style = type.caption,
-                        color = colors.secondaryText
-                    )
+                if (largeFontScale) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_spent), style = type.caption, color = colors.secondaryText)
+                        CandyMoneyText(maskedBalance(totalExpenseSen), type.cardBalance, colors.primaryText, minorScale = 0.55f)
+                        Text(catCountLabel, style = type.caption, color = colors.secondaryText)
+                    }
                 }
             }
 
@@ -1493,7 +1531,12 @@ fun BudgetPerformanceCard(
                     modifier = Modifier.size(18.dp)
                 )
             }
-            AnimatedVisibility(visible = showHistory) {
+            val histReduced = com.diniy.duit.core.ui.components.rememberReducedMotionEnabled()
+            AnimatedVisibility(
+                visible = showHistory,
+                enter = if (histReduced) androidx.compose.animation.EnterTransition.None else androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
+                exit = if (histReduced) androidx.compose.animation.ExitTransition.None else androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut()
+            ) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     history.take(8).forEach { entry ->
                         Row(

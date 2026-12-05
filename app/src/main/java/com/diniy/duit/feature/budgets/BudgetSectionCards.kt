@@ -97,6 +97,7 @@ fun PlanningSectionPillBar(
     val scrollable = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.15f
     // Verde.: pill track with a lime selected pill (approved mockup).
     val isVerdeTabs = com.diniy.duit.core.ui.theme.LocalVisualTheme.current.isMatte
+    val reducedTabMotion = com.diniy.duit.core.ui.components.rememberReducedMotionEnabled()
     val trackShape = RoundedCornerShape(if (isLiquidGlass && !isVerdeTabs) 16.dp else geometry.radiusPill)
     val itemShape = RoundedCornerShape(if (isLiquidGlass && !isVerdeTabs) 12.dp else geometry.radiusPill)
 
@@ -119,10 +120,12 @@ fun PlanningSectionPillBar(
                     selected -> if (colors.isDark) colors.floatingNavActivePill else colors.glassSurfaceElevated
                     else -> Color.Transparent
                 },
+                animationSpec = com.diniy.duit.core.ui.components.prismaticTween(reducedMotion = reducedTabMotion, durationMillis = 160),
                 label = "planning_pill_bg"
             )
             val textColor by animateColorAsState(
                 targetValue = if (selected && isVerdeTabs) com.diniy.duit.core.ui.theme.LocalMatteTokens.current.onAccent else if (selected) colors.primaryAction else colors.secondaryText,
+                animationSpec = com.diniy.duit.core.ui.components.prismaticTween(reducedMotion = reducedTabMotion, durationMillis = 160),
                 label = "planning_pill_fg"
             )
             Box(
