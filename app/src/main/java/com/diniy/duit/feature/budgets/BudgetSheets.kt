@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -79,7 +80,8 @@ fun BudgetEditorSheet(
     salaryCycles: List<SalaryCycle>,
     categories: List<Category>,
     onSave: (Budget, onError: (String) -> Unit) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    suggestedIncomeSen: Long? = null
 ) {
     val expenseCategories = categories.filter { it.type == TransactionType.EXPENSE && !it.isArchived }
 
@@ -128,6 +130,10 @@ fun BudgetEditorSheet(
     }
     var accentToken by rememberSaveable(existingBudget?.id) {
         mutableStateOf(existingBudget?.accentToken ?: PrismaticAccentToken.LAVENDER)
+    }
+    var show503020Guide by rememberSaveable(existingBudget?.id) { mutableStateOf(false) }
+    var guideIncomeInput by rememberSaveable(existingBudget?.id) {
+        mutableStateOf(suggestedIncomeSen?.takeIf { it > 0L }?.let { MyrFormatter.formatInputValue(it) }.orEmpty())
     }
     var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
     var isSubmitting by rememberSaveable { mutableStateOf(false) }
@@ -284,6 +290,98 @@ fun BudgetEditorSheet(
         }
 
         Spacer(Modifier.height(12.dp))
+
+        if (existingBudget == null) {
+            PrismaticButton(
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_503020_toggle),
+                onClick = { show503020Guide = !show503020Guide },
+                variant = PrismaticButtonVariant.Ghost,
+                modifier = Modifier.fillMaxWidth()
+            )
+            com.diniy.duit.core.ui.motion.DuitExpandableVisibility(visible = show503020Guide) {
+                PrismaticGlassCard(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                    tier = GlassCardTier.Muted,
+                    contentPadding = PaddingValues(12.dp)
+                ) {
+                    Text(
+                        text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_503020_subtitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    PrismaticTextField(
+                        value = guideIncomeInput,
+                        onValueChange = { guideIncomeInput = it },
+                        label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_503020_income_label),
+                        placeholder = "4000.00",
+                        prefixText = "RM ",
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Decimal,
+                            imeAction = ImeAction.Done
+                        )
+                    )
+                    val parsedIncome = MyrFormatter.parseToSen(guideIncomeInput)?.takeIf { it > 0L }
+                    if (parsedIncome != null) {
+                        val split = BudgetCalculator.compute503020SplitSen(parsedIncome)
+                        Spacer(Modifier.height(8.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_503020_needs), style = MaterialTheme.typography.bodySmall)
+                            Text(MyrFormatter.format(split.needsSen), style = MaterialTheme.typography.labelLarge)
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_503020_wants), style = MaterialTheme.typography.bodySmall)
+                            Text(MyrFormatter.format(split.wantsSen), style = MaterialTheme.typography.labelLarge)
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_503020_savings), style = MaterialTheme.typography.bodySmall)
+                            Text(MyrFormatter.format(split.savingsSen), style = MaterialTheme.typography.labelLarge)
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            PrismaticButton(
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_503020_apply_needs),
+                                variant = PrismaticButtonVariant.Secondary,
+                                onClick = {
+                                    limitInput = MyrFormatter.formatInputValue(split.needsSen)
+                                    if (customName.isBlank()) customName = "Needs (50%)"
+                                }
+                            )
+                            PrismaticButton(
+                                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_503020_apply_wants),
+                                variant = PrismaticButtonVariant.Secondary,
+                                onClick = {
+                                    limitInput = MyrFormatter.formatInputValue(split.wantsSen)
+                                    if (customName.isBlank()) customName = "Wants (30%)"
+                                }
+                            )
+                            if (scope == BudgetScope.OVERALL) {
+                                PrismaticButton(
+                                    text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.bud_503020_apply_spending),
+                                    variant = PrismaticButtonVariant.Primary,
+                                    onClick = {
+                                        limitInput = MyrFormatter.formatInputValue(split.needsSen + split.wantsSen)
+                                        if (customName.isBlank()) customName = "Monthly Spending (80%)"
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
         PrismaticTextField(
             value = limitInput,

@@ -220,6 +220,15 @@ private fun CardForm(existing: CardEntity?, wallets: List<Pair<Long, String>>, d
                 PrismaticButton(text = l, modifier = Modifier.weight(1f), onClick = { kind = k }, variant = if (kind == k) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost)
             }
         }
+        Caption(
+            androidx.compose.ui.res.stringResource(
+                when (kind) {
+                    CardKind.CREDIT -> com.diniy.duit.R.string.card_desc_credit
+                    CardKind.PREPAID -> com.diniy.duit.R.string.card_desc_prepaid
+                    else -> com.diniy.duit.R.string.card_desc_debit
+                }
+            )
+        )
         PrismaticTextField(name, { name = it.take(40) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_card_name_e_g_travel_card_a440))
         PrismaticTextField(bank, { bank = it.take(40) }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_bank_or_issuer_b545))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

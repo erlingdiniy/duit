@@ -2303,4 +2303,37 @@
     <string name="st_qa_preview_onboarding">Preview full onboarding</string>
     <string name="st_qa_preview_onboarding_sub">Safe QA replay — resets nothing</string>
     <string name="ex_space_tools_count">%1$d tools in this space</string>
+    <string name="bud_503020_toggle">50/30/20 Starter Guide</string>
+    <string name="bud_503020_subtitle" formatted="false">Split your monthly take-home pay into Needs (50%), Wants (30%), and Savings (20%).</string>
+    <string name="bud_503020_income_label">Monthly income</string>
+    <string name="bud_503020_needs" formatted="false">Needs (50%)</string>
+    <string name="bud_503020_wants" formatted="false">Wants (30%)</string>
+    <string name="bud_503020_savings" formatted="false">Savings (20%)</string>
+    <string name="bud_503020_apply_needs">Use Needs</string>
+    <string name="bud_503020_apply_wants">Use Wants</string>
+    <string name="bud_503020_apply_spending">Use Needs + Wants</string>
+    <string name="wallet_desc_cash">Physical cash you carry. Counted in Total Balance and Safe to Spend.</string>
+    <string name="wallet_desc_bank">Bank account (e.g. Maybank, CIMB). Linked debit cards share this balance without adding extra money.</string>
+    <string name="wallet_desc_ewallet">TNG eWallet, GrabPay, Boost, ShopeePay or similar e-wallet balance.</string>
+    <string name="wallet_desc_savings">Protected savings vault (Tabung, emergency fund). Kept out of Safe to Spend so it stays untouched.</string>
+    <string name="card_desc_debit">Debit cards spend from a linked bank account and do not create extra money.</string>
+    <string name="card_desc_credit">Credit cards track limit and owed balance separately. Available credit is not cash.</string>
+    <string name="card_desc_prepaid">Prepaid cards spend from a linked wallet or top-up balance.</string>
+    <string name="card_link_existing_wallet">Link existing wallet</string>
+    <string name="card_create_linked_wallet">Create new account</string>
+    <string name="card_new_wallet_name">Linked account name</string>
+    <string name="card_new_wallet_balance">Opening balance (optional)</string>
+    <string name="card_local_only_hint">Recorded in duit. only — not a live bank connection. Never enter full card numbers, CVV, PIN, or OTP.</string>
+    <string name="auto_intro_title">Automatic Tracking (Beta)</string>
+    <string name="auto_intro_body" formatted="false">Reads supported payment alerts 100% locally on this phone. Separate from normal app notifications — never reads OTPs, TACs, or bank logins.</string>
+    <string name="auto_step1_apps_title">1. Choose supported banks &amp; e-wallets</string>
+    <string name="auto_step2_access_title">2. Allow Notification Access</string>
+    <string name="auto_step3_mode_title">3. Choose how to record</string>
+    <string name="auto_step4_review_title">4. Payments to review (%1$d)</string>
+    <string name="auto_rule_add_title">Add a transaction rule</string>
+    <string name="auto_rule_keyword_label">Merchant or word to match</string>
+    <string name="auto_rule_keyword_hint">e.g. GRAB, TNG, PETRONAS</string>
+    <string name="auto_rule_save">Save rule</string>
+    <string name="auto_rule_saved">Rule saved</string>
+    <string name="auto_rule_any_wallet">Any wallet (ask or match)</string>
 </resources>

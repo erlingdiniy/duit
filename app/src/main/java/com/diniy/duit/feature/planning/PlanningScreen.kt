@@ -1477,6 +1477,7 @@ fun PlanningScreen(
             initialCycleId = uiState.budgetSelectedCycle?.id,
             salaryCycles = uiState.salaryCycles,
             categories = uiState.categories,
+            suggestedIncomeSen = uiState.periodCashflow.incomeSen.takeIf { it > 0L },
             onSave = { budget, onError ->
                 onSaveBudget(
                     budget,

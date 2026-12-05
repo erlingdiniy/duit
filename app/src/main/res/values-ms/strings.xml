@@ -2304,4 +2304,37 @@
     <string name="st_qa_preview_onboarding">Pratonton pengenalan penuh</string>
     <string name="st_qa_preview_onboarding_sub">Main semula QA selamat — tiada data dipadam</string>
     <string name="ex_space_tools_count">%1$d alat dalam ruang ini</string>
+    <string name="bud_503020_toggle">Panduan Mula 50/30/20</string>
+    <string name="bud_503020_subtitle" formatted="false">Agihkan gaji bersih bulanan kepada Keperluan (50%), Kehendak (30%), dan Simpanan (20%).</string>
+    <string name="bud_503020_income_label">Pendapatan bulanan</string>
+    <string name="bud_503020_needs" formatted="false">Keperluan (50%)</string>
+    <string name="bud_503020_wants" formatted="false">Kehendak (30%)</string>
+    <string name="bud_503020_savings" formatted="false">Simpanan (20%)</string>
+    <string name="bud_503020_apply_needs">Guna Keperluan</string>
+    <string name="bud_503020_apply_wants">Guna Kehendak</string>
+    <string name="bud_503020_apply_spending">Guna Keperluan + Kehendak</string>
+    <string name="wallet_desc_cash">Tunai fizikal yang anda pegang. Dikira dalam Jumlah Baki dan Selamat Dibelanja.</string>
+    <string name="wallet_desc_bank">Akaun bank (cth. Maybank, CIMB). Kad debit berpaut berkongsi baki ini tanpa menambah wang baharu.</string>
+    <string name="wallet_desc_ewallet">TNG eWallet, GrabPay, Boost, ShopeePay atau baki e-dompet lain.</string>
+    <string name="wallet_desc_savings">Tabung simpanan dilindungi. Diasingkan daripada Selamat Dibelanja supaya tidak terbelanja.</string>
+    <string name="card_desc_debit">Kad debit berbelanja daripada akaun bank berpaut dan tidak menambah wang baharu.</string>
+    <string name="card_desc_credit">Kad kredit menjejak had dan baki tertunggak berasingan. Kredit tersedia bukan wang tunai.</string>
+    <string name="card_desc_prepaid">Kad prabayar berbelanja daripada dompet atau baki tambah nilai berpaut.</string>
+    <string name="card_link_existing_wallet">Paut dompet sedia ada</string>
+    <string name="card_create_linked_wallet">Cipta akaun baharu</string>
+    <string name="card_new_wallet_name">Nama akaun berpaut</string>
+    <string name="card_new_wallet_balance">Baki permulaan (pilihan)</string>
+    <string name="card_local_only_hint">Direkod dalam duit. sahaja — bukan sambungan bank langsung. Jangan masukkan nombor kad penuh, CVV, PIN, atau OTP.</string>
+    <string name="auto_intro_title">Jejak Automatik (Beta)</string>
+    <string name="auto_intro_body" formatted="false">Membaca makluman bayaran disokong 100% secara tempatan pada telefon ini. Berasingan daripada notifikasi biasa — tidak sesekali membaca OTP, TAC, atau log masuk bank.</string>
+    <string name="auto_step1_apps_title">1. Pilih bank &amp; dompet elektronik disokong</string>
+    <string name="auto_step2_access_title">2. Benarkan Akses Notifikasi</string>
+    <string name="auto_step3_mode_title">3. Pilih cara merekod</string>
+    <string name="auto_step4_review_title">4. Bayaran untuk disemak (%1$d)</string>
+    <string name="auto_rule_add_title">Tambah peraturan transaksi</string>
+    <string name="auto_rule_keyword_label">Peniaga atau perkataan untuk dipadan</string>
+    <string name="auto_rule_keyword_hint">cth. GRAB, TNG, PETRONAS</string>
+    <string name="auto_rule_save">Simpan peraturan</string>
+    <string name="auto_rule_saved">Peraturan disimpan</string>
+    <string name="auto_rule_any_wallet">Mana-mana dompet (tanya atau padan)</string>
 </resources>

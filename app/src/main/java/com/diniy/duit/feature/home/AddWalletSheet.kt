@@ -93,6 +93,18 @@ fun AddWalletSheet(
                         )
                     }
                 }
+                Text(
+                    text = androidx.compose.ui.res.stringResource(
+                        when (selectedType) {
+                            WalletType.CASH -> com.diniy.duit.R.string.wallet_desc_cash
+                            WalletType.BANK -> com.diniy.duit.R.string.wallet_desc_bank
+                            WalletType.EWALLET -> com.diniy.duit.R.string.wallet_desc_ewallet
+                            WalletType.SAVINGS -> com.diniy.duit.R.string.wallet_desc_savings
+                        }
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
 
             PrismaticMoneyField(

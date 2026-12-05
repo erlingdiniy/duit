@@ -29,6 +29,13 @@ data class BudgetProgress(
     val matchingTransactions: List<FinanceTransaction>
 )
 
+data class Budget503020Split(
+    val monthlyIncomeSen: Long,
+    val needsSen: Long,
+    val wantsSen: Long,
+    val savingsSen: Long
+)
+
 data class BudgetPeriodOverview(
     val periodLabel: String,
     val periodType: BudgetPeriodType,
@@ -310,5 +317,19 @@ object BudgetCalculator {
                 compareBy<BudgetProgress> { it.budget.isArchived }
                     .thenByDescending { it.budget.updatedAtEpochMs }
             )
+    }
+
+    /** Exact Long-sen 50/30/20 allocation (Needs 50%, Wants 30%, Savings 20% = 100%). */
+    fun compute503020SplitSen(monthlyIncomeSen: Long): Budget503020Split {
+        val safeIncome = monthlyIncomeSen.coerceAtLeast(0L)
+        val needs = (safeIncome * 50L) / 100L
+        val wants = (safeIncome * 30L) / 100L
+        val savings = safeIncome - needs - wants
+        return Budget503020Split(
+            monthlyIncomeSen = safeIncome,
+            needsSen = needs,
+            wantsSen = wants,
+            savingsSen = savings
+        )
     }
 }

@@ -93,8 +93,10 @@ import com.diniy.duit.domain.cards.CardKind
 import com.diniy.duit.domain.cards.CardLedger
 import com.diniy.duit.domain.cards.EntryKind
 import com.diniy.duit.domain.model.DebtDirection
+import com.diniy.duit.domain.model.PrismaticAccentToken
 import com.diniy.duit.domain.model.VisualTheme
 import com.diniy.duit.domain.model.Wallet
+import com.diniy.duit.domain.model.WalletType
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -717,6 +719,11 @@ fun BankCardEditorSheet(
     var walletIndex by rememberSaveable(existing?.id) {
         mutableIntStateOf(wallets.indexOfFirst { it.id == existing?.walletId }.coerceAtLeast(0))
     }
+    var createNewLinkedWallet by rememberSaveable(existing?.id) {
+        mutableStateOf(existing == null && wallets.isEmpty())
+    }
+    var newWalletName by rememberSaveable(existing?.id) { mutableStateOf("") }
+    var newWalletOpeningBalance by rememberSaveable(existing?.id) { mutableStateOf("") }
     var creditLimit by rememberSaveable(existing?.id) {
         mutableStateOf(existing?.creditLimitSen?.let { MyrFormatter.formatInputValue(it) } ?: "")
     }
@@ -725,7 +732,7 @@ fun BankCardEditorSheet(
 
     SpatialGlassBottomSheetSurface(
         title = if (existing == null) stringResource(R.string.hb_new_card_cf9c) else stringResource(R.string.hb_edit_card_2077),
-        subtitle = stringResource(R.string.ex_wallets_local_disclaimer),
+        subtitle = stringResource(R.string.card_local_only_hint),
         onDismissRequest = onDismiss
     ) {
         Column(
@@ -744,6 +751,7 @@ fun BankCardEditorSheet(
                             onClick = {
                                 bank = preset.bank
                                 if (name.isBlank()) name = "${preset.bank} Card"
+                                if (newWalletName.isBlank()) newWalletName = "${preset.bank} Account"
                                 colorArgb = preset.primaryArgb
                                 network = preset.defaultNetwork
                             }
@@ -762,6 +770,17 @@ fun BankCardEditorSheet(
                     )
                 }
             }
+            Text(
+                text = stringResource(
+                    when (kind) {
+                        CardKind.CREDIT -> R.string.card_desc_credit
+                        CardKind.PREPAID -> R.string.card_desc_prepaid
+                        else -> R.string.card_desc_debit
+                    }
+                ),
+                style = typography.caption,
+                color = colors.secondaryText
+            )
 
             PrismaticTextField(name, { name = it.take(40) }, stringResource(R.string.hb_card_name_e_g_travel_card_a440))
             PrismaticTextField(bank, { bank = it.take(40) }, stringResource(R.string.hb_bank_or_issuer_b545))
@@ -800,19 +819,52 @@ fun BankCardEditorSheet(
             }
 
             if (kind != CardKind.CREDIT) {
-                val chosenWallet = wallets.getOrNull(walletIndex)
-                PrismaticButton(
-                    text = stringResource(
-                        R.string.f_spends_from_x_85ab,
-                        chosenWallet?.name ?: stringResource(R.string.t_choose_wallet_01a4)
-                    ),
-                    variant = PrismaticButtonVariant.Ghost,
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = wallets.isNotEmpty(),
-                    onClick = {
-                        if (wallets.isNotEmpty()) walletIndex = (walletIndex + 1) % wallets.size
+                if (wallets.isNotEmpty()) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        SpatialGlassPill(
+                            label = stringResource(R.string.card_link_existing_wallet),
+                            modifier = Modifier.weight(1f),
+                            selected = !createNewLinkedWallet,
+                            onClick = { createNewLinkedWallet = false }
+                        )
+                        SpatialGlassPill(
+                            label = stringResource(R.string.card_create_linked_wallet),
+                            modifier = Modifier.weight(1f),
+                            selected = createNewLinkedWallet,
+                            onClick = {
+                                createNewLinkedWallet = true
+                                if (newWalletName.isBlank()) {
+                                    newWalletName = bank.trim().ifBlank { name.trim() }.let { base ->
+                                        if (base.isNotBlank()) "$base Account" else "Bank Account"
+                                    }
+                                }
+                            }
+                        )
                     }
-                )
+                }
+                if (createNewLinkedWallet || wallets.isEmpty()) {
+                    PrismaticTextField(
+                        value = newWalletName,
+                        onValueChange = { newWalletName = it.take(40); saveError = null },
+                        label = stringResource(R.string.card_new_wallet_name)
+                    )
+                    PrismaticMoneyField(
+                        value = newWalletOpeningBalance,
+                        onValueChange = { newWalletOpeningBalance = it; saveError = null },
+                        label = stringResource(R.string.card_new_wallet_balance)
+                    )
+                } else {
+                    val chosenWallet = wallets.getOrNull(walletIndex)
+                    PrismaticButton(
+                        text = stringResource(
+                            R.string.f_spends_from_x_85ab,
+                            chosenWallet?.name ?: stringResource(R.string.t_choose_wallet_01a4)
+                        ),
+                        variant = PrismaticButtonVariant.Ghost,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = { walletIndex = (walletIndex + 1) % wallets.size }
+                    )
+                }
             } else {
                 PrismaticMoneyField(creditLimit, { creditLimit = it }, stringResource(R.string.hb_credit_limit_8240))
                 PrismaticTextField(
@@ -848,31 +900,62 @@ fun BankCardEditorSheet(
                     variant = PrismaticButtonVariant.Primary,
                     modifier = Modifier.weight(1f),
                     onClick = {
-                        val candidate = CardEntity(
-                            id = existing?.id ?: 0L,
-                            name = name.trim(),
-                            kind = kind,
-                            bank = bank.trim(),
-                            network = network,
-                            last4 = last4,
-                            expiryMonth = existing?.expiryMonth,
-                            expiryYear = existing?.expiryYear,
-                            colorArgb = colorArgb,
-                            walletId = if (kind == CardKind.CREDIT) null else wallets.getOrNull(walletIndex)?.id,
-                            linkedDebtId = existing?.linkedDebtId,
-                            creditLimitSen = if (kind == CardKind.CREDIT) MyrFormatter.parseToSen(creditLimit) else null,
-                            statementDay = if (kind == CardKind.CREDIT) statementDay.toIntOrNull() else null,
-                            dueDays = if (kind == CardKind.CREDIT) existing?.dueDays ?: 20 else null,
-                            minPaymentBps = existing?.minPaymentBps ?: 500,
-                            minPaymentFloorSen = existing?.minPaymentFloorSen ?: 5_000L,
-                            monthlyLimitSen = existing?.monthlyLimitSen,
-                            cashbackBps = existing?.cashbackBps ?: 0,
-                            isArchived = existing?.isArchived ?: false,
-                            createdAtEpochMs = existing?.createdAtEpochMs ?: 0L,
-                            appearanceJson = existing?.appearanceJson
-                        )
                         scope.launch {
-                            runCatching { container.cardRepository.saveCard(candidate) }
+                            runCatching {
+                                val resolvedWalletId: Long? = if (kind == CardKind.CREDIT) {
+                                    null
+                                } else if (createNewLinkedWallet || wallets.isEmpty()) {
+                                    val wName = newWalletName.trim().ifBlank { bank.trim().ifBlank { name.trim() } }.ifBlank { "Bank Account" }
+                                    val openingSen = if (newWalletOpeningBalance.isBlank()) {
+                                        0L
+                                    } else {
+                                        MyrFormatter.parseToSen(newWalletOpeningBalance)
+                                            ?: throw IllegalArgumentException("Enter a valid opening balance.")
+                                    }
+                                    val now = System.currentTimeMillis()
+                                    val wType = if (kind == CardKind.PREPAID) WalletType.EWALLET else WalletType.BANK
+                                    container.walletRepository.upsertWallet(
+                                        Wallet(
+                                            id = 0L,
+                                            name = wName,
+                                            type = wType,
+                                            balanceSen = openingSen,
+                                            isExcludedFromSafeToSpend = false,
+                                            accentToken = if (wType == WalletType.EWALLET) PrismaticAccentToken.LAVENDER else PrismaticAccentToken.AQUA,
+                                            createdAtEpochMs = now,
+                                            updatedAtEpochMs = now,
+                                            isIncludedInTotalBalance = true,
+                                            isArchived = false
+                                        )
+                                    )
+                                } else {
+                                    wallets.getOrNull(walletIndex)?.id
+                                }
+                                val candidate = CardEntity(
+                                    id = existing?.id ?: 0L,
+                                    name = name.trim(),
+                                    kind = kind,
+                                    bank = bank.trim(),
+                                    network = network,
+                                    last4 = last4,
+                                    expiryMonth = existing?.expiryMonth,
+                                    expiryYear = existing?.expiryYear,
+                                    colorArgb = colorArgb,
+                                    walletId = resolvedWalletId,
+                                    linkedDebtId = existing?.linkedDebtId,
+                                    creditLimitSen = if (kind == CardKind.CREDIT) MyrFormatter.parseToSen(creditLimit) else null,
+                                    statementDay = if (kind == CardKind.CREDIT) statementDay.toIntOrNull() else null,
+                                    dueDays = if (kind == CardKind.CREDIT) existing?.dueDays ?: 20 else null,
+                                    minPaymentBps = existing?.minPaymentBps ?: 500,
+                                    minPaymentFloorSen = existing?.minPaymentFloorSen ?: 5_000L,
+                                    monthlyLimitSen = existing?.monthlyLimitSen,
+                                    cashbackBps = existing?.cashbackBps ?: 0,
+                                    isArchived = existing?.isArchived ?: false,
+                                    createdAtEpochMs = existing?.createdAtEpochMs ?: 0L,
+                                    appearanceJson = existing?.appearanceJson
+                                )
+                                container.cardRepository.saveCard(candidate)
+                            }
                                 .onSuccess { id ->
                                     onSaved(id)
                                     onDismiss()

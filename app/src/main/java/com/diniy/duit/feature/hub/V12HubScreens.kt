@@ -298,12 +298,55 @@ internal fun LazyListScope.automationTool() = item(key = "automation") {
     LaunchedEffect(lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { access = hasNotificationAccess(context) } }
 
     var showSupportedApps by rememberSaveable { mutableStateOf(false) }
+    var ruleKeyword by rememberSaveable { mutableStateOf("") }
+    var ruleCategoryId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var ruleWalletId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var ruleMessage by rememberSaveable { mutableStateOf<String?>(null) }
+    var ruleIsError by rememberSaveable { mutableStateOf(false) }
+    val expenseCategories = remember(categories) { categories.filter { it.type == TransactionType.EXPENSE && !it.isArchived } }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        // Step 1: Enable auto-tracking (Notification Access)
+        // Plain-language privacy reassurance (distinct from standard app notifications)
         InputsCard {
             Text(
-                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.auto_step1_title),
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.auto_intro_title),
+                style = SpatialTheme.typography.cardTitle,
+                color = SpatialTheme.colors.primaryText
+            )
+            Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.auto_intro_body))
+        }
+
+        // Step 1: Supported banks & e-wallets (collapsible to avoid wall-of-text clutter)
+        InputsCard {
+            Text(
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.auto_step1_apps_title),
+                style = SpatialTheme.typography.cardTitle,
+                color = SpatialTheme.colors.primaryText
+            )
+            PrismaticButton(
+                text = if (showSupportedApps) {
+                    androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.auto_step2_hide)
+                } else {
+                    androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.auto_step2_show, Providers.all.size)
+                },
+                variant = PrismaticButtonVariant.Ghost,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { showSupportedApps = !showSupportedApps }
+            )
+            com.diniy.duit.core.ui.motion.DuitExpandableVisibility(visible = showSupportedApps) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Providers.all.forEach { p ->
+                        val status = if (p.formatValidated) "Format checked" else "Beta · always reviewed unless Auto is on"
+                        Caption("${p.displayName} · $status")
+                    }
+                }
+            }
+        }
+
+        // Step 2: Enable Notification Access (separate Android settings authorization)
+        InputsCard {
+            Text(
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.auto_step2_access_title),
                 style = SpatialTheme.typography.cardTitle,
                 color = SpatialTheme.colors.primaryText
             )
@@ -321,34 +364,26 @@ internal fun LazyListScope.automationTool() = item(key = "automation") {
             Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_only_notifications_from_the_apps_bel))
         }
 
-        // Step 2: Supported banks & e-wallets (collapsible to avoid wall-of-text clutter)
+        // Step 3: Recording preference
         InputsCard {
             Text(
-                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.auto_step2_title),
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.auto_step3_mode_title),
                 style = SpatialTheme.typography.cardTitle,
                 color = SpatialTheme.colors.primaryText
             )
-            PrismaticButton(
-                text = if (showSupportedApps) {
-                    androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.auto_step2_hide)
-                } else {
-                    androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.auto_step2_show, Providers.all.size)
-                },
-                variant = PrismaticButtonVariant.Ghost,
-                modifier = Modifier.fillMaxWidth(),
-                onClick = { showSupportedApps = !showSupportedApps }
-            )
-            com.diniy.duit.core.ui.motion.DuitExpandableVisibility(visible = showSupportedApps) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Providers.all.forEach { p ->
-                        Caption("${p.displayName} · " + (if (p.packageVerified) "app ID checked on Google Play" else "app ID unverified") + " · " + if (p.formatValidated) "formats validated" else "Beta: message formats not yet validated, always reviewed by you")
-                    }
-                }
+            AutomationMode.entries.forEach { m ->
+                PrismaticButton(
+                    text = m.label,
+                    onClick = { repo.setMode(m) },
+                    variant = if (mode == m) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
+            Caption(mode.description)
         }
 
-        // Step 3: Review detected transactions
-        SpatialGlassSection(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.auto_step3_title, pending.size)) {
+        // Step 4: Payments to review
+        SpatialGlassSection(title = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.auto_step4_review_title, pending.size)) {
             if (pending.isEmpty()) Caption(androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_nothing_to_review))
             pending.forEach { item ->
                 var walletIndex by rememberSaveable(item.id) {
@@ -393,22 +428,71 @@ internal fun LazyListScope.automationTool() = item(key = "automation") {
             }
         }
 
-        // Step 4: Auto-save mode & learned rules
+        // Transaction Rules (custom + learned)
         InputsCard {
             Text(
-                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.auto_step4_title),
+                androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.auto_rule_add_title),
                 style = SpatialTheme.typography.cardTitle,
                 color = SpatialTheme.colors.primaryText
             )
-            AutomationMode.entries.forEach { m ->
+            PrismaticTextField(
+                value = ruleKeyword,
+                onValueChange = { ruleKeyword = it.take(40); ruleMessage = null },
+                label = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.auto_rule_keyword_label),
+                placeholder = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.auto_rule_keyword_hint)
+            )
+            if (expenseCategories.isNotEmpty()) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    expenseCategories.take(10).forEach { cat ->
+                        PrismaticButton(
+                            text = cat.name,
+                            onClick = { ruleCategoryId = if (ruleCategoryId == cat.id) null else cat.id },
+                            variant = if (ruleCategoryId == cat.id) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost
+                        )
+                    }
+                }
+            }
+            if (wallets.isNotEmpty()) {
+                val chosenRuleWallet = wallets.firstOrNull { it.id == ruleWalletId }
                 PrismaticButton(
-                    text = m.label,
-                    onClick = { repo.setMode(m) },
-                    variant = if (mode == m) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost,
-                    modifier = Modifier.fillMaxWidth()
+                    text = chosenRuleWallet?.let {
+                        androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_wallet_x_38ad, it.name)
+                    } ?: androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.auto_rule_any_wallet),
+                    variant = PrismaticButtonVariant.Ghost,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        val idx = wallets.indexOfFirst { it.id == ruleWalletId }
+                        ruleWalletId = if (idx < 0) wallets.first().id else if (idx + 1 >= wallets.size) null else wallets[idx + 1].id
+                    }
                 )
             }
-            Caption(mode.description)
+            ruleMessage?.let { msg ->
+                Text(
+                    text = msg,
+                    style = SpatialTheme.typography.caption,
+                    color = if (ruleIsError) SpatialTheme.colors.expense else SpatialTheme.colors.income
+                )
+            }
+            val savedLabel = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.auto_rule_saved)
+            PrismaticButton(
+                text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.auto_rule_save),
+                variant = PrismaticButtonVariant.Secondary,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = {
+                    scope.launch {
+                        runCatching { repo.saveUserRule(ruleKeyword, ruleCategoryId, ruleWalletId) }
+                            .onSuccess {
+                                ruleKeyword = ""
+                                ruleIsError = false
+                                ruleMessage = savedLabel
+                            }
+                            .onFailure { err ->
+                                ruleIsError = true
+                                ruleMessage = err.message ?: "Enter at least 2 characters"
+                            }
+                    }
+                }
+            )
         }
 
         if (rules.isNotEmpty()) {
