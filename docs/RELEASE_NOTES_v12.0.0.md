@@ -37,6 +37,6 @@ Cara lebih mudah untuk urus duit anda.
 ## Verification
 - Package ID: com.diniy.duit.beta
 - Version: 12.0.0 (12000000)
-- APK size: PENDING_SIZE bytes
-- APK SHA-256: PENDING_SHA256
+- APK size: 31735306 bytes
+- APK SHA-256: 7722e12d9a93d1c43c0fd308b553d46fab67aef4915f163a6a028b0db85402da
 - Signing certificate SHA-256: e26f499ec2524650f5fbb7cf139e62f3de7dd001ad1afbbe1718034a2b785d14
