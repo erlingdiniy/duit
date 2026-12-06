@@ -521,6 +521,13 @@ dependencies {
     // On-device OCR (Apache-2.0) and PDF text extraction (Apache-2.0). Both run fully offline.
     implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+    constraints {
+        // pdfbox-android pulls BouncyCastle 1.72 and Firebase pulls Guava 31.1; both have published CVEs (OSV, 2026-12-06).
+        listOf("bcprov", "bcpkix", "bcutil").forEach {
+            implementation("org.bouncycastle:$it-jdk15to18:1.87") { because("CVE fixes in BouncyCastle >= 1.85") }
+        }
+        implementation("com.google.guava:guava:33.8.0-android") { because("CVE-2026-102554 fixed in 33.7.2") }
+    }
     // Shared Finance invites: QR encode/decode only (Apache-2.0, no camera library; photos come from the system camera).
     implementation("com.google.zxing:core:3.5.3")
     implementation("androidx.exifinterface:exifinterface:1.3.7")
