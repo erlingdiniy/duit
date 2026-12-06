@@ -2716,4 +2716,11 @@
     <string name="replay_vs_prev">vs %1$s</string>
     <string name="replay_pct_less">%1$d%% less</string>
     <string name="replay_pct_more">%1$d%% more</string>
+    <string name="whats_new_title">What\'s new in %1$s</string>
+    <string name="whats_new_fallback_headline">Here\'s what changed in this update.</string>
+    <string name="whats_new_panel_title">What\'s new</string>
+    <string name="whats_new_loading">Loading release notes…</string>
+    <string name="whats_new_unavailable">We couldn\'t load the release notes right now. Everything else is ready to go.</string>
+    <string name="whats_new_empty">This update doesn\'t include release notes.</string>
+    <string name="whats_new_got_it">Got it</string>
 </resources>

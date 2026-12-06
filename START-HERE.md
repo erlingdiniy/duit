@@ -42,7 +42,7 @@ Wireless ADB pairing does **not** move between PCs. Always use `adb -s <serial>`
 
 ## 6. Pick up where you left off
 - Status, rules, roadmap: `AGENTS.md` (section 1 is the checkpoint).
-- Latest handoff: `docs/v11.1.1-RC-HANDOFF.md`. Infrastructure and recovery: `docs/CROSS_PC_SETUP.md`.
+- Latest handoff: `docs/v12.0.0-RC-HANDOFF.md` (v12.0.0 release in progress; previous: `docs/v11.1.1-RC-HANDOFF.md`). Infrastructure and recovery: `docs/CROSS_PC_SETUP.md`.
 - Backend (private): `git clone https://github.com/erlingdiniy/duit-developer-console.git` only when the Worker or console needs changes.
 
 ## 7. Switching between PCs without conflicts

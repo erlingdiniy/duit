@@ -55,9 +55,15 @@ internal fun parseReleaseNotes(raw: String): List<NotesSection> {
  * notes (never invented). New features first, then improvements, then fixes. Lines that read like
  * development detail (commit hashes, PR numbers, refactor/chore/ci prefixes) are left out.
  */
-internal fun releaseHighlights(raw: String, max: Int = 5): List<String> {
+internal fun releaseHighlights(raw: String, max: Int = 5, malay: Boolean = false): List<String> {
+    val all = parseReleaseNotes(raw)
+    val malaySections = all.filter { isMalaySection(it.title) }
+    // A "## Bahasa Melayu" section is the BM copy of the highlights: shown alone in BM, never in English.
+    if (malay && malaySections.isNotEmpty()) {
+        return malaySections.flatMap { s -> s.items.filter { it.bullet } }.map { it.text.shorten(110) }.distinct().take(max)
+    }
     // An untitled lead-in before titled sections is the headline, not a highlight.
-    val sections = parseReleaseNotes(raw).let { all -> if (all.size > 1) all.filter { it.title.isNotBlank() } else all }
+    val sections = (all - malaySections.toSet()).let { rest -> if (rest.size > 1) rest.filter { it.title.isNotBlank() } else rest }
     fun rank(title: String) = when (title) {
         "What's New", "" -> 0
         "Improvements" -> 1
@@ -75,7 +81,17 @@ internal fun releaseHighlights(raw: String, max: Int = 5): List<String> {
 }
 
 /** A short lead-in line written before the first bullet, if the author gave one. */
-internal fun releaseHeadline(raw: String): String? = raw.take(12_000).lineSequence()
+internal fun releaseHeadline(raw: String, malay: Boolean = false): String? {
+    if (malay) {
+        parseReleaseNotes(raw).firstOrNull { isMalaySection(it.title) }?.items?.firstOrNull { !it.bullet }
+            ?.text?.takeIf { it.length in 4..90 && !TECHNICAL.containsMatchIn(it) }?.let { return it }
+    }
+    return englishHeadline(raw)
+}
+
+private fun isMalaySection(title: String) = "bahasa melayu" in title.lowercase()
+
+private fun englishHeadline(raw: String): String? = raw.take(12_000).lineSequence()
     .map { it.trim() }
     .filter { it.isNotEmpty() && !CHECKSUM.containsMatchIn(it) }
     .firstOrNull()

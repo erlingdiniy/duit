@@ -122,4 +122,32 @@ class ReleaseNotesTest {
         assertEquals(listOf("Improve chart colours"), releaseHighlights("- Improve chart colours"))
         assertEquals(null, releaseHeadline("## New\n- x"))
     }
+
+    @Test
+    fun bilingualNotes_pickTheAppLanguage_andNeverMixThem() {
+        val notes = """
+            A simpler way to manage your money.
+
+            ## What's New
+            - Cleaner design
+            - Premium bank cards
+            ## Bahasa Melayu
+            Cara lebih mudah urus duit anda.
+            - Reka bentuk lebih kemas
+            - Kad bank premium
+            ## Verification
+            - SHA-256: abc
+        """.trimIndent()
+        assertEquals(listOf("Cleaner design", "Premium bank cards"), releaseHighlights(notes))
+        assertEquals(listOf("Reka bentuk lebih kemas", "Kad bank premium"), releaseHighlights(notes, malay = true))
+        assertEquals("A simpler way to manage your money.", releaseHeadline(notes))
+        assertEquals("Cara lebih mudah urus duit anda.", releaseHeadline(notes, malay = true))
+    }
+
+    @Test
+    fun malayRequest_withoutMalaySection_fallsBackToEnglish() {
+        val notes = "Intro line.\n## What's New\n- Faster widgets"
+        assertEquals(listOf("Faster widgets"), releaseHighlights(notes, malay = true))
+        assertEquals("Intro line.", releaseHeadline(notes, malay = true))
+    }
 }

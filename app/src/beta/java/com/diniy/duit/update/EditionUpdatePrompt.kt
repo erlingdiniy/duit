@@ -1,5 +1,7 @@
 package com.diniy.duit.update
 
+import androidx.compose.ui.res.stringResource
+import com.diniy.duit.R
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -304,13 +306,13 @@ private fun NotesPanel(notes: String?, modifier: Modifier = Modifier, unavailabl
             .verticalScroll(rememberScrollState())
             .padding(14.dp)
     ) {
-        val highlights = remember(notes) { releaseHighlights(notes.orEmpty()) }
-        Text("What's new", style = type.cardTitle, color = colors.primaryText, modifier = Modifier.semantics { heading() })
+        val malay = isMalayUi()
+        val highlights = remember(notes, malay) { releaseHighlights(notes.orEmpty(), malay = malay) }
+        Text(stringResource(R.string.whats_new_panel_title), style = type.cardTitle, color = colors.primaryText, modifier = Modifier.semantics { heading() })
         when {
-            notes == null && !unavailable -> Text("Loading release notes…", style = type.supportingInfo, color = colors.secondaryText)
+            notes == null && !unavailable -> Text(stringResource(R.string.whats_new_loading), style = type.supportingInfo, color = colors.secondaryText)
             highlights.isEmpty() -> Text(
-                if (unavailable) "We couldn't load the release notes right now. Everything else is ready to go."
-                else "This update doesn't include release notes.",
+                stringResource(if (unavailable) R.string.whats_new_unavailable else R.string.whats_new_empty),
                 style = type.supportingInfo,
                 color = colors.secondaryText
             )
@@ -330,9 +332,10 @@ private fun WhatsNewScreen(state: WhatsNewState, onDone: () -> Unit) {
     val haptic = rememberDuitHaptic()
     CandyUpdateDialog(onDismiss = onDone, dismissible = false) {
         val version = state.versionName.ifBlank { "build ${state.versionCode}" }
-        StatusHeader(Icons.Rounded.Celebration, CandyTone.Mint, "What's new in $version", bounce = true)
+        StatusHeader(Icons.Rounded.Celebration, CandyTone.Mint, stringResource(R.string.whats_new_title, version), bounce = true)
+        val malay = isMalayUi()
         Text(
-            state.notes?.let(::releaseHeadline) ?: "Here's what changed in this update.",
+            state.notes?.let { releaseHeadline(it, malay = malay) } ?: stringResource(R.string.whats_new_fallback_headline),
             style = SpatialTheme.typography.supportingInfo,
             color = SpatialTheme.colors.secondaryText,
             textAlign = TextAlign.Center,
@@ -342,7 +345,7 @@ private fun WhatsNewScreen(state: WhatsNewState, onDone: () -> Unit) {
         NotesPanel(notes = state.notes, unavailable = state.unavailable, modifier = Modifier.weight(1f, fill = false))
         Spacer(Modifier.height(18.dp))
         PrismaticButton(
-            text = "Got it",
+            text = stringResource(R.string.whats_new_got_it),
             onClick = {
                 haptic(HapticFeedbackType.Confirm)
                 onDone()
@@ -477,3 +480,6 @@ private fun problemCopy(problem: UpdateProblem): ProblemCopy = when (problem) {
 private fun formatSize(bytes: Long): String =
     if (bytes >= 1024 * 1024) String.format(Locale.US, "%.1f MB", bytes / (1024f * 1024f))
     else String.format(Locale.US, "%d KB", (bytes / 1024).coerceAtLeast(1))
+
+@Composable
+private fun isMalayUi(): Boolean = LocalConfiguration.current.locales[0].language == "ms"

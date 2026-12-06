@@ -2717,4 +2717,11 @@
     <string name="replay_vs_prev">berbanding %1$s</string>
     <string name="replay_pct_less">%1$d%% kurang</string>
     <string name="replay_pct_more">%1$d%% lebih</string>
+    <string name="whats_new_title">Apa yang baharu dalam %1$s</string>
+    <string name="whats_new_fallback_headline">Ini perubahan dalam kemas kini ini.</string>
+    <string name="whats_new_panel_title">Apa yang baharu</string>
+    <string name="whats_new_loading">Memuatkan nota keluaran…</string>
+    <string name="whats_new_unavailable">Nota keluaran tidak dapat dimuatkan sekarang. Yang lain semua sedia digunakan.</string>
+    <string name="whats_new_empty">Kemas kini ini tiada nota keluaran.</string>
+    <string name="whats_new_got_it">Faham</string>
 </resources>

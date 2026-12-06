@@ -4,42 +4,41 @@
 
 <h1 align="center">duit.</h1>
 
-<p align="center"><b>Your money, made simple. A local-first personal finance app for Android.</b></p>
+<p align="center"><b>The Effortless Finance Experience. All your money. Made simple.</b></p>
 
 <p align="center">
-  <img alt="Version v1.2.0" src="https://img.shields.io/badge/version-v1.2.0-FF836B?style=for-the-badge">
+  <img alt="Version v12.0.0" src="https://img.shields.io/badge/version-v12.0.0-FF836B?style=for-the-badge">
   <img alt="License Apache 2.0" src="https://img.shields.io/badge/license-Apache_2.0-263B43?style=for-the-badge">
   <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B_(API_29)-79DCC6?style=for-the-badge">
-  <img alt="Offline first" src="https://img.shields.io/badge/storage-local--first-FFB84D?style=for-the-badge">
+  <img alt="Local first" src="https://img.shields.io/badge/storage-local--first-FFB84D?style=for-the-badge">
 </p>
 
-> **Official Stable Release (`v1.2.0` / `com.diniy.duit.beta`, `versionCode 1002000`)**  
-> Official signed APK downloads and in-app updates are distributed via [`erlingdiniy/duit-beta`](https://github.com/erlingdiniy/duit-beta/releases); source code lives here in [`erlingdiniy/duit`](https://github.com/erlingdiniy/duit). Public builds keep the existing `com.diniy.duit.beta` package ID and compatible signing certificate so `1.1.1` and `1.2.0` public betas upgrade in-place while preserving your data (create an encrypted backup under **Settings -> Backup & Restore** first as a precaution). Stable builds (`v1.2.0`) ignore pre-release tags in the in-app updater.
+> **Official Stable Release (`v12.0.0` / `com.diniy.duit.beta`, `versionCode 12000000`)**  
+> Signed APK downloads and in-app updates come from [`erlingdiniy/duit-beta`](https://github.com/erlingdiniy/duit-beta/releases); source code lives here in [`erlingdiniy/duit`](https://github.com/erlingdiniy/duit). v12.0.0 keeps the same package ID and signing certificate, so it installs in place over v11.1.1 and keeps your data. Make an encrypted backup under **Settings -> Backup & Restore** first.
 
-`duit.` helps you track wallets, see what is safe to spend for the rest of your salary cycle, attach receipts locally, plan bills and savings goals, and understand your spending patterns—without creating an account or syncing your financial history to any cloud server.
+`duit.` is a local-first personal finance app for Android. Track wallets and cards, see what is safe to spend until payday, plan bills, budgets and savings, and keep receipts, all without creating an account. Your financial records stay on your phone unless you export a backup.
 
 ---
 
 ## Features
 
-- **Dual Visual Themes (Light & Dark):**
-  - **Candy Bubble 2.0:** Tactile pastel surfaces with **Fredoka** display type and **Nunito** body/tabular numerals.
-  - **Pure Liquid Glass:** Translucent frosted aesthetic with selectable **LOW / MID / HIGH** glass intensity, AGSL shader refraction on Android 13+ (API 33+), frosted blur fallback on Android 12 (API 31–32), and clean translucent surfaces on Android 10–11.
-- **Wallets & Exact Integer Accounting:** Manage cash, bank, e-wallet, and savings accounts with income, expenses, transfers, and a Quick Action sheet. All monetary values are stored and calculated in integer *sen* (`Long`) to prevent floating-point rounding drift.
-- **Safe to Spend:** Calculates what remains free to spend in the current pay cycle after reserving upcoming commitments and protected savings.
-- **Planning Tools:**
-  - **Savings Goals** with targets, progress tracking, and protected balances.
-  - **Budgets** for monthly totals or specific categories, with 80% and 100% threshold alerts.
-  - **Bills, PayLater & Debts** tracking in one commitment view.
-  - **Savings Challenges**, **Smart Money Calendar** (with custom reminders), **My Tax Pocket**, and **Little Wins Club** milestones.
-  - **Optional Commission Tracking:** Sales, gross profit, and payout tracking (disabled by default in public builds; toggleable in Settings).
-- **Receipt Vault:** Attach local PDF, JPG, or PNG receipts to transactions. Files remain in private app storage and are included in encrypted `.duitbackup` archives.
-- **Insights & Money Personality:** Income vs. spending trends, category breakdowns, and a shareable PNG summary card.
-- **12 Glance Home Screen Widgets:** Safe to Spend, Wallets, Quick Add, Savings Goals, Upcoming Payments, Budgets, Pulse, Payday, Summary, Commitments, Buddy, and Privacy Mode toggle.
-- **Security & Backups:**
-  - 6-digit App Lock PIN (salted PBKDF2 key derivation backed by Android Keystore) plus optional biometric unlock (`USE_BIOMETRIC`).
-  - Blocks screenshots and obscures recents previews while App Lock is active, with one-tap **Privacy Mode** amount masking across screens and widgets.
-  - **AES-256-GCM** password-encrypted `.duitbackup` exports with staged atomic restore, alongside plain-text CSV exports.
+- **Three themes, Light / Dark / Follow System:**
+  - **Verde.** with Plus Jakarta Sans typography.
+  - **Pure Liquid Glass** with LOW / MID / HIGH glass intensity (AGSL refraction on Android 13+, frosted blur on Android 12, clean translucent surfaces on Android 10-11).
+  - **Candy Bubble 2.0** with Fredoka display and Nunito body type.
+- **English and Bahasa Melayu**, switchable in Settings.
+- **Guided onboarding:** a short welcome, feature introduction, permission setup and Getting Started tips.
+- **Wallets & Cards:** cash, bank, e-wallet, savings, debit and credit cards in one place, with premium bank card designs and your own card artwork. Credit card balances are tracked as money owed.
+- **Exact accounting:** every amount is stored and calculated in whole sen (`Long`), so there is no rounding drift.
+- **Safe to Spend:** what is left for the current pay cycle after upcoming commitments and protected savings.
+- **Personal, Business and Shared Finance:** separate spaces so business and shared money do not mix with your personal ledger.
+- **Planning tools:** budgets (including a 50/30/20 starter), savings goals, bills, PayLater and debts, Smart Money Calendar, savings challenges and calculators.
+- **Malaysian money tools:** salary, PCB, income tax, zakat and PTPTN estimators, plus My Tax Pocket.
+- **Receipt Vault:** attach PDF, JPG or PNG receipts; files stay in private app storage and are included in encrypted backups.
+- **Automatic Tracking (Beta):** optional, on-device reading of bank and e-wallet notifications into an Inbox for you to confirm.
+- **Insights** and **Home screen widgets**.
+- **Security:** 6-digit App Lock PIN (salted PBKDF2, Android Keystore), optional biometric unlock, screenshot blocking, and one-tap Privacy Mode amount masking.
+- **Backups:** password-encrypted (AES-256-GCM) `.duitbackup` files with safe staged restore, plus CSV export.
 
 ---
 
@@ -57,7 +56,7 @@
   <img src="docs/screenshots/07-receipt-vault-candy-light.png" alt="Receipt Vault — Candy Bubble 2.0 (Light)" width="200">
   <img src="docs/screenshots/08-receipt-preview-pure-dark.png" alt="Receipt PDF Preview — Pure Liquid Glass (Dark)" width="200">
 </p>
-<p align="center"><sub>Captured using isolated synthetic demo data — no real user financial data or personal receipts are included.</sub></p>
+<p align="center"><sub>Captured with synthetic demo data from an earlier version. No real financial data or personal receipts are included.</sub></p>
 
 ---
 
@@ -65,27 +64,25 @@
 
 - **OS:** Android 10 (API 29) or higher
 - **Target SDK:** Android 15 (API 35)
-- **Visual tiering:** Full AGSL Liquid Glass optics require Android 13+ (API 33+); Android 12 (API 31–32) uses RenderEffect frosted glass, and Android 10–11 uses a clean translucent fallback.
 
 ---
 
 ## Installation (Official Stable APK)
 
-1. Open the [`erlingdiniy/duit-beta` Releases](https://github.com/erlingdiniy/duit-beta/releases) page for `v1.2.0` on your Android device and download **`duit-1.2.0.apk`** under **Assets**.
-2. *(Recommended)* Verify the APK SHA-256 checksum against the hash published in [`docs/RELEASE_NOTES_v1.2.0.md`](docs/RELEASE_NOTES_v1.2.0.md) before installing:
+1. On your phone, open the [`erlingdiniy/duit-beta` Releases](https://github.com/erlingdiniy/duit-beta/releases) page for `v12.0.0` and download **`duit-12.0.0.apk`** under **Assets**.
+2. *(Recommended)* Check the APK SHA-256 against the value on the release page:
    ```bash
-   sha256sum duit-1.2.0.apk
+   sha256sum duit-12.0.0.apk
    ```
-   Or on Windows PowerShell:
    ```powershell
-   Get-FileHash .\duit-1.2.0.apk -Algorithm SHA256
+   Get-FileHash .\duit-12.0.0.apk -Algorithm SHA256
    ```
-3. Tap the APK to install. If prompted, allow your browser or file manager to install unknown apps.
+3. Tap the APK to install. If asked, allow your browser or file manager to install unknown apps.
 
-**Upgrading & Downgrading Notes:**
-- Upgrading over `com.diniy.duit.beta` `1.1.1` (`1001001`), `1.2.0-beta.1` (`1001901`), or `1.2.0-beta.2` (`1001902`)—either manually or via the in-app updater—preserves existing local data and Receipt Vault attachments (back up via **Settings -> Backup & Restore** first as a precaution).
-- Stable releases (`v1.2.0`) ignore pre-release tags when checking for updates.
-- Android does not allow downgrading `1.2.0` (`versionCode 1002000`) back to earlier beta or `1.1.x` builds without uninstalling.
+**Upgrading:**
+- Installing over v11.1.1 (manually or with the in-app updater) keeps your wallets, cards, transactions, budgets, savings, receipts and settings. Back up first as a precaution.
+- The in-app updater checks the download's SHA-256 and signing certificate before Android installs it.
+- Android cannot downgrade 12.0.0 to an older version without uninstalling.
 
 ---
 
@@ -96,7 +93,7 @@
 - **Android SDK 35** (`compileSdk = 35`, `minSdk = 29`)
 
 ### Personal / Offline Builds (`com.diniy.duit`)
-Personal build types strip the `INTERNET` permission and exclude the Firebase SDK completely:
+Personal builds remove the `INTERNET` permission and leave out Firebase completely:
 
 ```powershell
 # Debug build
@@ -111,8 +108,8 @@ Personal build types strip the `INTERNET` permission and exclude the Firebase SD
 .\gradlew.bat :app:assembleBeta
 ```
 
-- **Maintainer-only configuration excluded from version control:** Signing keystores (`.p12` / `.jks`), passwords, and `app/src/beta/google-services.json` are excluded from version control. Source builds without those files compile and pass unit tests cleanly: FCM Developer Broadcasts skip initialization cleanly without `google-services.json`, and **Settings -> Support duit.** displays a friendly notice while donations are temporarily unavailable.
-- Official beta signing reads four environment variables configured in [`app/build.gradle.kts`](app/build.gradle.kts): `DUIT_BETA_KEYSTORE`, `DUIT_BETA_STORE_PASSWORD`, `DUIT_BETA_KEY_ALIAS`, and `DUIT_BETA_KEY_PASSWORD`.
+- Signing keystores (`.p12` / `.jks`), passwords and `app/src/beta/google-services.json` are kept out of version control. Source builds without them still compile and pass unit tests; FCM broadcasts simply stay off.
+- Official signing reads `DUIT_BETA_KEYSTORE`, `DUIT_BETA_STORE_PASSWORD`, `DUIT_BETA_KEY_ALIAS` and `DUIT_BETA_KEY_PASSWORD` (see [`app/build.gradle.kts`](app/build.gradle.kts)).
 
 ### Running Tests
 ```powershell
@@ -123,28 +120,31 @@ Personal build types strip the `INTERNET` permission and exclude the Firebase SD
 
 ## Local-First Architecture & Privacy
 
-- **Zero accounts, zero cloud sync:** All wallets, transactions, goals, budgets, commitments, and receipts live strictly in your phone's local Room SQLite database and DataStore preferences.
-- **No Android auto-backup:** `android:allowBackup="false"` is enforced in [`app/src/main/AndroidManifest.xml`](app/src/main/AndroidManifest.xml) so Android does not automatically upload local records to Google Drive.
-- **No ads or analytics:** No advertising SDKs or usage trackers are included. In `com.diniy.duit.beta`, Firebase Analytics and ADID collection are explicitly disabled in [`app/src/beta/AndroidManifest.xml`](app/src/beta/AndroidManifest.xml).
-- **Network usage in public builds (`com.diniy.duit.beta` only):**
-  1. **Update checks:** Queries GitHub Releases (`erlingdiniy/duit-beta`) and verifies both the downloaded APK SHA-256 digest and signing certificate before Android prompts you to install. Stable builds exclude pre-release tags.
-  2. **Help & Feedback (opt-in):** Sends only category, message, optional email, app version, and a random installation ID to the developer's Google Apps Script backend (`feedback-backend/Code.gs`)—never balances, transactions, or logs.
-  3. **Developer Broadcasts (FCM):** Subscribes only to the active release-channel topic (`duit_announcements` on Stable builds; `duit_beta_broadcasts` on Beta builds, automatically unsubscribing from the inactive topic on channel switch) to display announcements on the `duit_developer_broadcasts` channel without uploading personal financial records or registration tokens.
+- **No account:** wallets, transactions, goals, budgets, commitments and receipts live in the app's private Room database and DataStore on your phone.
+- **No Android auto-backup:** `android:allowBackup="false"` stops Android from uploading your records to Google Drive. Backups and Device Sync (Beta) only go where you choose, and are encrypted.
+- **No ads:** no advertising SDKs; the advertising ID and AdServices permissions are removed.
+- **Optional analytics and crash reports:** Firebase Analytics and Crashlytics are off until you turn them on in Settings, and never include balances or transactions.
+- **Network use in public builds (`com.diniy.duit.beta`):**
+  1. **Update checks:** GitHub Releases (`erlingdiniy/duit-beta`), with SHA-256 and signing certificate checks before install.
+  2. **Help & Feedback, Ideas & Roadmap (opt-in):** only what you type, plus app version and a random install ID.
+  3. **Developer Broadcasts (FCM):** release announcements on the stable topic, with no financial data sent.
 
-See [`docs/PRIVACY.md`](docs/PRIVACY.md) for the privacy policy document and [`docs/RELEASE_NOTES_v1.2.0.md`](docs/RELEASE_NOTES_v1.2.0.md) for full `v1.2.0` release notes.
+See [`docs/PRIVACY.md`](docs/PRIVACY.md) for the privacy policy and [`docs/RELEASE_NOTES_v12.0.0.md`](docs/RELEASE_NOTES_v12.0.0.md) for the v12.0.0 release notes.
 
 ---
 
-## Known Limitations (`v1.2.0`)
+## Known Limitations (`v12.0.0`)
 
-- **On-device database encryption scope:** The local Room database relies on Android's app-private storage sandbox rather than separate SQLCipher database encryption. Exported `.duitbackup` archives *are* encrypted with AES-256-GCM using your password (forgotten backup passwords cannot be recovered).
-- **Voluntary donations temporarily unavailable:** **Settings -> Support duit.** displays an availability notice with no bundled personal payment QR image or payment processor.
-- **Environment-gated Beta tests:** Four opt-in tests (`SavingsGoalFormRenderTest`, `LiveFeedbackSmokeTest`, `CandySwitchRenderTest`, and `CandyButtonRenderTest`) require explicit opt-in environment configuration and are skipped during standard local test runs.
-- **Backup & receipt bounds:** Single receipt attachments (`10 MB` cap) and `.duitbackup` restore payloads (`12 MB` receipts / `32 MB` encrypted file cap) enforce documented size limits to prevent out-of-memory failures during backup/restore.
+- **No bank connection:** duit. does not log in to your bank and does not show live bank balances.
+- **Automatic Tracking (Beta):** tested with sample notification formats. Real bank and e-wallet formats can differ, so every item waits in the Inbox for your confirmation.
+- **Beta features:** bank statement import, receipt OCR, Device Sync, and Shared Finance (QR / invite code) are Beta and have limited real-world testing.
+- **Estimates, not official figures:** salary, PCB, tax, zakat and EPF results are estimates and are not a substitute for LHDN, KWSP or your employer's figures.
+- **Database encryption scope:** the on-device database relies on Android's private app storage, not SQLCipher. Exported `.duitbackup` files are encrypted with your password, and a forgotten backup password cannot be recovered.
+- **Size limits:** receipts are capped at `10 MB` each; restore payloads at `12 MB` receipts / `32 MB` encrypted file.
 
 ---
 
 ## Contributing & License
 
-- Contributions and bug reports are welcome! Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening an issue or pull request, and **never post personal financial balances, transactions, backups, or PINs** on GitHub.
-- **License:** Licensed under the **Apache License, Version 2.0** — see [`LICENSE`](LICENSE) for the full license text and [`NOTICE`](NOTICE) for required copyright and third-party notices (including SIL Open Font License 1.1 notices for the bundled **Fredoka** and **Nunito** fonts).
+- Contributions and bug reports are welcome! Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) first, and **never post personal financial balances, transactions, backups or PINs** on GitHub.
+- **License:** Apache License, Version 2.0. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE) for third-party notices, including SIL Open Font License 1.1 for the bundled **Fredoka**, **Nunito** and **Plus Jakarta Sans** fonts.
