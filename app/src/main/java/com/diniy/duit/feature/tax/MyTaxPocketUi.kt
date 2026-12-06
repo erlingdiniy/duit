@@ -62,6 +62,7 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
@@ -182,12 +183,12 @@ fun MyTaxPocketScreen(
                     contentDescription = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.common_close),
                     onClick = onClose
                 )
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(8.dp))
                 Text(
                     text = androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.t_my_tax_pocket),
-                    style = type.screenHeading,
+                    style = type.screenHeading.copy(fontSize = 22.sp, lineHeight = 26.sp),
                     color = colors.primaryText,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .weight(1f)

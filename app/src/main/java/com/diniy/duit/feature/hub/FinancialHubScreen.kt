@@ -1050,6 +1050,7 @@ private fun LazyListScope.debtTool() = item(key = "debt") {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 private fun LazyListScope.emergencyTool() = item(key = "emergency") {
     var essentials by rememberSaveable { mutableStateOf("") }
     var months by rememberSaveable { mutableStateOf("6") }
@@ -1058,17 +1059,21 @@ private fun LazyListScope.emergencyTool() = item(key = "emergency") {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         InputsCard {
             PrismaticMoneyField(essentials, { essentials = it }, androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.hb_monthly_essential_spending_446c))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 listOf("3", "6", "12").forEach { m ->
-                    PrismaticButton(
-                        text = if (m == "1") {
-                            androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_months_one)
-                        } else {
-                            androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_months_8074, m)
-                        },
-                        onClick = { months = m },
-                        variant = if (months == m) PrismaticButtonVariant.Primary else PrismaticButtonVariant.Ghost,
-                        modifier = Modifier.weight(1f)
+                    val label = if (m == "1") {
+                        androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_months_one)
+                    } else {
+                        androidx.compose.ui.res.stringResource(com.diniy.duit.R.string.f_x_months_8074, m)
+                    }
+                    com.diniy.duit.core.ui.components.SpatialGlassPill(
+                        label = label,
+                        selected = months == m,
+                        onClick = { months = m }
                     )
                 }
             }

@@ -836,9 +836,10 @@ private fun AppearanceSettingsScreen(
                     color = colors.secondaryText
                 )
                 Spacer(Modifier.height(12.dp))
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     com.diniy.duit.core.locale.AppLanguage.entries.forEach { language ->
                         val label = when (language) {
@@ -849,7 +850,6 @@ private fun AppearanceSettingsScreen(
                         }
                         com.diniy.duit.core.ui.components.SpatialGlassPill(
                             label = label,
-                            modifier = Modifier.weight(1f),
                             selected = current == language,
                             onClick = {
                                 if (activity != null && language != current) {

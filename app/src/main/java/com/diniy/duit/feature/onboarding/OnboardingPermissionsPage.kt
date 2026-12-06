@@ -12,6 +12,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,6 +39,7 @@ import androidx.compose.material.icons.rounded.FolderShared
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -325,10 +328,11 @@ fun OnboardingPermissionsPage(
                         }
                     }
                 }
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(16.dp))
             }
 
-            Spacer(Modifier.height(8.dp))
+            HorizontalDivider(color = colors.divider.copy(alpha = 0.5f))
+            Spacer(Modifier.height(10.dp))
 
             OnboardingPrimaryCta(
                 label = stringResource(R.string.t_onboard_continue),
@@ -348,6 +352,7 @@ fun OnboardingPermissionsPage(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PermissionStepCard(
     icon: ImageVector,
@@ -383,7 +388,11 @@ private fun PermissionStepCard(
                 }
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(title, style = typography.cardTitle.copy(fontSize = 15.sp), color = colors.primaryText)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
                         CandyStatusBadge(text = badge, tone = tone)
                         if (recommendedTag != null) {
                             CandyStatusBadge(text = recommendedTag, tone = CandyTone.Sunny)

@@ -153,7 +153,31 @@ References audited: [Belanje.](https://play.google.com/store/apps/details?id=com
 | 12 | Automatic encrypted backup to chosen folder incl. Google Drive (system picker), schedule, history, restore | Verified | Emulator: local folder; Google Drive provider not tested on emulator (needs a signed-in Drive app) |
 | 15 | Full suite green, isolation check | Verified | See CP43 & CP42 below |
 
-## Last verification (CP49–CP50 — 2026-12-05, Full Application Bug Hunt Gate on `feat/v12-dev`)
+## Last verification (CP51 — 2026-12-06, Final Physical Bug Hunt & 120 Hz Verification on Xiaomi `2602DPT53G`)
+- **Automated post-final-edit regression (emulators closed, `--no-daemon --max-workers=1`)**:
+  - `:app:testDebugUnitTest`: **438 / 438** pass across **92 suites** (`0` fail, `0` err, `0` skipped).
+  - `:app:testBetaUnitTest`: **469 pass / 1 skipped / 0 fail / 0 err** across **100 suites** (`470` total; `1` skipped = `LiveFeedbackSmokeTest` gated on `DUIT_FEEDBACK_LIVE=1`; all 3 Render tests `1/1`, `0` skipped).
+  - JS/Backend: `companions/web/core.test.cjs` **3 / 3** pass; `duit-developer-console/test/console.test.mjs` **12 / 12** pass.
+  - Builds & isolation: `:app:assembleBenchmark` PASS (`12.0.0` / `12000000`), `:app:assembleDebug` PASS, `:app:assembleBeta` PASS, `:app:verifyBetaReleaseIsolation` PASS, `:wear:assembleBenchmark` PASS.
+  - Staged APKs: `duit-12.0.0-qa-bench.apk` (`29,621,088` bytes, SHA-256 `060479c56918cbf58d98194bec73d144a4ac648721b07f5c6b9015a310d5c7f1`), `duit-12.0.0-qa-wear-bench.apk` (`21,640,671` bytes, SHA-256 `c33ab07305c2cbcac14be6a5a76cfed4124c994a3fc2b52ce6d8824fccd6a0cb`).
+- **Physical Device Verification (`adb-MRUSLJZ9F6EE6DJJ-gJurQa._adb-tls-connect._tcp`, Xiaomi `2602DPT53G`, Android 17 / API 37, `1268x2756`, `520 dpi`, `120.00 Hz`)**:
+  - **Safety**: `com.diniy.duit.beta` v`11.1.1` (`11001001`, `lastUpdateTime=2026-11-30 20:50:49`) verified untouched before and after; `0` crashes in `logcat -b crash -d`.
+  - **Pass #1 & Clean Pass #2 Fixes (`BH-048`..`BH-051`)**: Verified in-place upgrade, `pm clear` fresh onboarding + real Android 17 `POST_NOTIFICATIONS` denial recovery, Notification Access navigation, `<10s` tx & transfers, `FLAG_SECURE` hide toggle black screencap, Explore spaces/calculators/Automate/Business/Shared UI, Settings/Studios/Privacy/Help/About, `Pure` Low/Mid/High glass, all 3 active themes Light/Dark/System, Reduce Motion, Bahasa Melayu, `font_scale` 1.3/2.0, rapid stress, and visual Pass #2 verification of `BH-048` (Permissions `FlowRow` badge + bottom divider separation), `BH-049` (Emergency Fund `3/6/12 months` unclipped `FlowRow` pills), `BH-050` (`My Tax Pocket` unclipped header in Candy Bubble), and `BH-051` (`Bahasa Melayu` unclipped `FlowRow` language pill).
+  - **Startup, Memory & 120 Hz Performance Comparison (CP43 vs CP51 on Xiaomi `2602DPT53G`)**:
+    - Cold Start (`Verde.` Light): `202, 210, 207, 194, 182 ms` (Run 2–5 median **`200.5 ms`** vs CP43 **`283 ms`** — **-29.2%**).
+    - Memory (`Verde.` Light): `T+1.5s` **`98,813 KB`** PSS (`Graphics 40,370 KB`) and `T+5.0s` **`115,032 KB`** PSS (`Graphics 53,294 KB`) vs CP43 `100,422 KB` / `117,652 KB` (**-2.2%** steady-state PSS).
+    - 120 Hz Interaction Sweep (`dumpsys gfxinfo`, scroll + 4 tabs + `+` Quick Action open/close, **`0` Missed Vsync across all runs**):
+      | Theme & Mode | CP43 Modern Jank (Frames) | CP51 Frames | CP51 Modern `FrameTimeline` Jank | CP51 Legacy Jank | CP51 Frame `p50 / p90 / p95 / p99` | CP51 GPU `p50 / p99` | Missed Vsync |
+      |---|---|---|---|---|---|---|---|
+      | `Verde.` Light | `0.51%` (`1,167`) | `585` | **0.17%** (`1`) | `12.48%` (`73`) | `12 / 19 / 28 / 65 ms` | `3 / 7 ms` | `0` |
+      | `Verde.` Dark | `0.53%` (`1,131`) | `587` | **0.17%** (`1`) | `14.82%` (`87`) | `11 / 20 / 29 / 36 ms` | `3 / 7 ms` | `0` |
+      | `Pure` Light (`High` glass) | `0.42%` (`1,664`) | `694` | **0.00%** (`0`) | `57.93%` (`402`) | `21 / 30 / 34 / 65 ms` | `4 / 8 ms` | `0` |
+      | `Pure` Dark (`High` glass) | `0.35%` (`1,706`) | `706` | **0.00%** (`0`) | `61.47%` (`434`) | `20 / 29 / 31 / 42 ms` | `4 / 10 ms` | `0` |
+      | `Candy Bubble` Light | `0.38%` (`1,305`) | `673` | **0.30%** (`2`) | `13.82%` (`93`) | `12 / 20 / 26 / 36 ms` | `3 / 7 ms` | `0` |
+      | `Candy Bubble` Dark | `0.38%` (`1,305`) | `671` | **0.30%** (`2`) | `7.60%` (`51`) | `12 / 18 / 20 / 46 ms` | `3 / 7 ms` | `0` |
+      | `Verde.` Light (`Reduce Motion`) | — | `499` | **0.60%** (`3`) | `5.01%` (`25`) | `10 / 15 / 20 / 40 ms` | `3 / 7 ms` | `0` |
+
+## Previous verification (CP49–CP50 — 2026-12-05, Full Application Bug Hunt Gate on `feat/v12-dev`)
 - **Automated unit, JS & build verification (post-final-code-edit, emulators closed)**:
   - `:app:testDebugUnitTest`: **438 / 438** pass across **92 suites** (`0` failures, `0` errors, `0` skipped).
   - `:app:testBetaUnitTest`: **469 pass / 1 intentionally skipped / 0 fail / 0 err** across **100 suites** (`470` total; skipped = `com.diniy.duit.feedback.LiveFeedbackSmokeTest` gated on `DUIT_FEEDBACK_LIVE=1`; `OptionalCommissionTest` `3/3`, `FeedbackTest` `10/10`, and all 3 Render tests `1/1` each with `0` skipped).

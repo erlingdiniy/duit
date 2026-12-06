@@ -417,7 +417,7 @@ fun CandyStatusBadge(text: String, tone: CandyTone, modifier: Modifier = Modifie
             horizontalArrangement = Arrangement.spacedBy(5.dp)
         ) {
             Box(Modifier.size(6.dp).clip(CircleShape).background(t.fill))
-            Text(text = text, style = SpatialTheme.typography.caption, color = t.ink, maxLines = 1)
+            Text(text = text, style = SpatialTheme.typography.caption, color = t.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     } else {
         Row(
@@ -429,7 +429,7 @@ fun CandyStatusBadge(text: String, tone: CandyTone, modifier: Modifier = Modifie
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Box(Modifier.size(7.dp).clip(CircleShape).background(t.fill))
-            Text(text = text, style = SpatialTheme.typography.caption, color = t.ink, maxLines = 1)
+            Text(text = text, style = SpatialTheme.typography.caption, color = t.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }

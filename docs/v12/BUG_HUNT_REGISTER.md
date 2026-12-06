@@ -1,9 +1,9 @@
 # duit. v12.0.0 — Full Application Bug Hunt Register & QA Coverage Matrix
 
 - **Branch**: `feat/v12-dev`
-- **Baseline -> Gate**: CP43 (`8c891b8`) -> CP50 (CP44–CP50 Zero-Known-Bug Gate)
+- **Baseline -> Gate**: CP43 (`8c891b8`) -> CP51 (CP44–CP51 Final Physical Bug Hunt & Zero-Known-Bug Quality Gate)
 - **Quality Target**: Zero known open P0/P1/P2/P3 bugs on `com.diniy.duit.bench` (`versionCode = 12000000`, `versionName = 12.0.0`)
-- **Production Safety**: `com.diniy.duit.beta` v11.1.1 (`11001001`) untouched; all device testing restricted to isolated emulator `emulator-5554` (`duit_test`) and explicit serials only. Physical Xiaomi (`2602DPT53G`) was offline (`adb devices -l` empty) during CP48–CP50.
+- **Production Safety**: `com.diniy.duit.beta` v11.1.1 (`11001001`, `lastUpdateTime=2026-11-30 20:50:49`) verified untouched on physical Xiaomi `2602DPT53G` (`Android 17` / API 37, `-s adb-MRUSLJZ9F6EE6DJJ-gJurQa._adb-tls-connect._tcp`) before and after CP51 Pass #1, Clean Pass #2, and 120 Hz benchmarks.
 
 ---
 
@@ -13,68 +13,68 @@ Status legend: `AUDIT_OPEN` (audited, fixes queued), `STATIC_OK` (code audited c
 
 | # | Module / Screen | Bug IDs | Unit Test Status | Live QA Status | Notes |
 |---|---|---|---|---|---|
-| 1 | Splash Screen | — | FIXED_UNIT | EMULATOR_PASS | Cold/warm launch into onboarding verified (`pm clear` Pass #2) |
-| 2 | Welcome | BH-027, BH-028, BH-044, BH-045 | FIXED_UNIT | EMULATOR_PASS | Fresh launch after `pm clear` verified fixed (`BH-045`), `EN/BM` toggle, restore entry |
-| 3 | Feature Introduction (8-category) | BH-027, BH-028 | FIXED_UNIT | EMULATOR_PASS | 8-slide nav, Back, Continue verified on emulator |
-| 4 | Personalized Onboarding | BH-026, BH-027, BH-028, BH-045 | FIXED_UNIT | EMULATOR_PASS | `OnboardingGate`, goal pins verified live on Explore (`Bajet`, `Matlamat Simpanan`) |
-| 5 | Guided Permissions | BH-035 | FIXED_UNIT | EMULATOR_PASS | Real OS `POST_NOTIFICATIONS` denial (`Don't allow`), skip & recovery verified |
-| 6 | Privacy Consent | BH-003 | FIXED_UNIT | EMULATOR_PASS | Consent toggles, `FLAG_SECURE` under privacy mask verified live (black screencap) |
-| 7 | PIN & Biometric Setup / App Lock | BH-001, BH-003, BH-026 | FIXED_UNIT (BH-001/003) | EMULATOR_PASS | PinSetup `FLAG_SECURE` verified live; unit tests cover factory reset wipe & cooldown |
-| 8 | Home Dashboard | BH-010, BH-015, BH-022, BH-037 | FIXED_UNIT | EMULATOR_PASS | Verified Candy/Pure/Verde Light & Dark, BM, fontScale 1.3/2.0, Privacy Mask |
-| 9 | Getting Started Checklist | BH-022 | FIXED_UNIT | EMULATOR_PASS | Dynamic step dismissal (`Add your first wallet`) verified live |
-| 10 | Wallets | BH-010, BH-029, BH-030 | FIXED_UNIT (BH-010) | EMULATOR_PASS | Starter `Bank Account` + `Maybank` add, balances, archived guard verified |
-| 11 | Bank Cards (Smart Cards) | BH-004, BH-005, BH-014, BH-021, BH-029, BH-030, BH-039 | FIXED_UNIT (BH-004/005/014/021) | EMULATOR_PASS | Card add (`Maybank 4242` Debit), 48dp swatches, linked deduction verified |
-| 12 | Custom Card Artwork | BH-001 | FIXED_UNIT | STATIC_OK | Factory reset wipe in `DuitApplication`, unit tests (`CardAppearanceAndArtworkTest`); CP43 crop verified |
-| 13 | Quick Action Sheet | BH-040 | FIXED_UNIT | EMULATOR_PASS | Trailing `+` (Expense/Income/Transfer/Scan Receipt/Categories) verified across themes |
-| 14 | Transactions & Keypad Sheet | BH-014, BH-015, BH-021, BH-040, BH-046 | FIXED_UNIT (BH-014/015/021) | EMULATOR_PASS | `<10s` keypad `RM 12.50` debit tx + fixed Candy `Expense`/`Category` white-on-crimson contrast (`BH-046`) |
+| 1 | Splash Screen | — | FIXED_UNIT | DEVICE_PASS | Cold/warm launch on Xiaomi (`299 ms` fresh `pm clear`; `200.5 ms` settled median) |
+| 2 | Welcome | BH-027, BH-028, BH-044, BH-045 | FIXED_UNIT | DEVICE_PASS | Fresh Xiaomi launch (`BH-045`) + live `BM <-> EN` toggle + restore entry verified |
+| 3 | Feature Introduction (8-category) | BH-027, BH-028 | FIXED_UNIT | DEVICE_PASS | 8-slide nav (`Next`/`Back`/`Continue`) verified on Xiaomi & preview replay |
+| 4 | Personalized Onboarding | BH-026, BH-027, BH-028, BH-045 | FIXED_UNIT | DEVICE_PASS | `OnboardingGate`, goal pins verified live on Xiaomi Explore & Getting Started |
+| 5 | Guided Permissions | BH-035, BH-048 | FIXED_UNIT | DEVICE_PASS | Real Android 17 `POST_NOTIFICATIONS` denial recovery, Notification Access, `FlowRow` badge & sticky CTA separation (`BH-048` Pass #2) |
+| 6 | Privacy Consent | BH-003 | FIXED_UNIT | DEVICE_PASS | Consent toggles + `FLAG_SECURE` black screencap verified live on Xiaomi (`03b_home_hidden.png`) |
+| 7 | PIN & Biometric Setup / App Lock | BH-001, BH-003, BH-026 | FIXED_UNIT (BH-001/003) | EMULATOR_PASS | PinSetup `FLAG_SECURE` verified on emulator; unit tests cover factory reset wipe & cooldown |
+| 8 | Home Dashboard | BH-010, BH-015, BH-022, BH-037 | FIXED_UNIT | DEVICE_PASS | Verified on Xiaomi across Candy/Pure (Low/Mid/High)/Verde Light & Dark, System, BM, `font_scale` 1.3/2.0, Privacy Mask |
+| 9 | Getting Started Checklist | BH-022 | FIXED_UNIT | DEVICE_PASS | Verified live on Xiaomi Light/Dark/Pure/Verde & emulator step dismissal |
+| 10 | Wallets | BH-010, BH-029, BH-030 | FIXED_UNIT (BH-010) | DEVICE_PASS | Xiaomi live add `TnG RM 150.00` + `RM 50.00` transfer (`Bank RM 924.50` + `TnG RM 200.00` = `RM 1,124.50`) |
+| 11 | Bank Cards (Smart Cards) | BH-004, BH-005, BH-014, BH-021, BH-029, BH-030, BH-039 | FIXED_UNIT (BH-004/005/014/021) | DEVICE_PASS | Xiaomi live add `Maybank 4812` Debit + detail + Appearance Editor (`Reset`/`Cancel`/`Save`) |
+| 12 | Custom Card Artwork | BH-001 | FIXED_UNIT | DEVICE_PASS | CP43 Xiaomi crop/EXIF strip verified + CP51 `CardAppearanceEditorSheet` bottom controls & unit tests (`CardAppearanceAndArtworkTest`) |
+| 13 | Quick Action Sheet | BH-040 | FIXED_UNIT | DEVICE_PASS | Trailing `+` verified on Xiaomi across Pure High/Mid, Candy Bubble, Verde Light/Dark, `font_scale` 1.3, Commission toggle |
+| 14 | Transactions & Keypad Sheet | BH-014, BH-015, BH-021, BH-040, BH-046 | FIXED_UNIT (BH-014/015/021) | DEVICE_PASS | Xiaomi `<10s` keypad `25..50 -> RM 25.50` debit tx, `More details` scroll, white-on-crimson contrast (`BH-046`) |
 | 15 | Categories | BH-015, BH-043 | FIXED_UNIT (BH-015) | EMULATOR_PASS | EN/BM strings & high-contrast selected pills verified |
-| 16 | Commission & Company Commission | BH-014, BH-016, BH-021 | FIXED_UNIT | STATIC_OK | Unit tested payment reconciliation, overflow & privacy mask |
-| 17 | Activity Screen | BH-014, BH-021 | FIXED_UNIT | EMULATOR_PASS | `-RM 12.50` Maybank Card debit row, filters & nav verified |
-| 18 | Explore (4-Group Hub) | BH-022, BH-038, BH-043, BH-047 | FIXED_UNIT | EMULATOR_PASS | 4 groups (`Manage`/`Understand`/`Automate`/`More Tools`), Spaces, localized BM statutory footer (`BH-047`) |
-| 19 | Universal / Explore Search | BH-038, BH-043 | FIXED_UNIT | EMULATOR_PASS | EN/BM keyword parity (`bajet` -> `Budgets`), result routing verified |
-| 20 | Budgets & 50/30/20 Starter | BH-016, BH-021, BH-029, BH-040 | FIXED_UNIT (BH-016/021) | EMULATOR_PASS | Budgets view & Spending Limits live check; unit tested `50/30/20` & overflow guards |
-| 21 | Savings Goals & Protected Savings | BH-016, BH-021, BH-029, BH-044 | FIXED_UNIT (BH-016/021/044) | EMULATOR_PASS | Savings & Goals screen verified; `SavingsGoalFormRenderTest` (`1/1`, `0` skipped) |
-| 22 | Bills & Monthly Commitments | BH-014, BH-016, BH-021 | FIXED_UNIT | STATIC_OK | Legacy `commitmentId` reconciliation & unit overflow checks |
-| 23 | Debts | BH-011, BH-021 | FIXED_UNIT | STATIC_OK | Settled unarchived debt filtering in Money Health & unit privacy mask checks |
+| 16 | Commission & Company Commission | BH-014, BH-016, BH-021 | FIXED_UNIT | DEVICE_PASS | Settings toggle + Quick Action visibility verified live on Xiaomi; unit tested reconciliation & privacy mask |
+| 17 | Activity Screen | BH-014, BH-021 | FIXED_UNIT | DEVICE_PASS | Xiaomi `-RM 25.50` Food & Dining debit + `RM 50.00` transfer verified live |
+| 18 | Explore (4-Group Hub) | BH-022, BH-038, BH-043, BH-047 | FIXED_UNIT | DEVICE_PASS | Xiaomi 4 groups (`Manage`/`Understand`/`Automate`/`More Tools`), `Personal`/`Business`/`Shared` spaces, BM statutory footer (`BH-047`) |
+| 19 | Universal / Explore Search | BH-038, BH-043 | FIXED_UNIT | DEVICE_PASS | Xiaomi EN search + clear/re-query verified; BM `bajet` verified on emulator & CP43 Xiaomi |
+| 20 | Budgets & 50/30/20 Starter | BH-016, BH-021, BH-029, BH-040, BH-049 | FIXED_UNIT (BH-016/021) | DEVICE_PASS | Xiaomi Budgets 50/30/20 + `Emergency Fund Planner` unclipped `FlowRow` pills (`BH-049` Pass #2) |
+| 21 | Savings Goals & Protected Savings | BH-016, BH-021, BH-029, BH-044 | FIXED_UNIT (BH-016/021/044) | DEVICE_PASS | Xiaomi Savings screen verified live; `SavingsGoalFormRenderTest` (`1/1`, `0` skipped) |
+| 22 | Bills & Monthly Commitments | BH-014, BH-016, BH-021 | FIXED_UNIT | DEVICE_PASS | Xiaomi Bills & Monthly Payments screen verified live; unit reconciliation & overflow checks |
+| 23 | Debts | BH-011, BH-021 | FIXED_UNIT | DEVICE_PASS | Xiaomi Debts dashboard verified live; settled unarchived filtering & unit privacy checks |
 | 24 | PayLater & Installments | BH-016, BH-021 | FIXED_UNIT | STATIC_OK | Split/installment overflow & privacy mask unit checks |
 | 25 | Subscriptions | BH-021 | FIXED_UNIT | STATIC_OK | Recurring schedule & privacy mask unit checks |
-| 26 | Automatic Tracking | BH-002, BH-004, BH-005, BH-006 | FIXED_UNIT | EMULATOR_PASS | Screen & steps verified live; unit checks on `formatValidated`, OTP filter, duplicate prevention |
-| 27 | Receipt OCR | BH-008, BH-009, BH-019, BH-034 | Pending | Pending | `ExifInterface`/OOM guards, retry `submissionId` idempotency, camera `rememberSaveable` |
-| 28 | Receipt Vault | BH-001, BH-025 | Pending | Pending | Overlay closing on deep link, wipe completeness |
-| 29 | Statement Import (CSV / XLSX / PDF) | BH-007, BH-008, BH-009, BH-021 | FIXED_UNIT | Pending | Zip/col caps, newest-first sign inversion, PDF IO dispatcher bug, failure reporting |
-| 30 | Financial Health / Quick Answers | BH-011, BH-012, BH-040 | FIXED_UNIT (BH-011/012) | Pending | Money Health balance/debt filter, `healthScore` Int overflow, donut scaling |
-| 31 | Financial Assistant & Playbooks | BH-016 | FIXED_UNIT | Pending | Calculation helpers & localization |
-| 32 | Forecast | BH-016 | FIXED_UNIT | Pending | Horizon overflow guards & charts |
-| 33 | Financial Replay | BH-017 | FIXED_UNIT | Pending | Integer overflow & edge bounds |
-| 34 | Net Worth | BH-010, BH-013 | FIXED_UNIT | Pending | Same-day XIRR `-99.99%` collapse & future dividends filter |
-| 35 | Investments & Dividends | BH-013, BH-020, BH-021 | FIXED_UNIT | Pending | `pct(bps)` negative formatting, future dividends, privacy mask |
-| 36 | Malaysian Finance (EPF / SOCSO / PCB / PTPTN / Zakat / Hibah) | BH-017, BH-021, BH-043 | FIXED_UNIT (BH-017/021) | Pending | PTPTN month-0 ujrah & overflow guards, privacy mask, `ModelText` keys |
-| 37 | Financial Calculators (Loans / Compare / Life) | BH-016, BH-018, BH-021 | FIXED_UNIT | Pending | Loan/settlement overflow guards, privacy mask |
-| 38 | Business Mode (Overview / Hub) | BH-018, BH-021, BH-037 | FIXED_UNIT (BH-018/021) | Pending | Accounting math, full privacy mask, Verde contrast |
-| 39 | Invoices | BH-018, BH-021 | FIXED_UNIT | Pending | Payment recording overflow, privacy mask |
-| 40 | Quotations | BH-018, BH-021 | FIXED_UNIT | Pending | `convertQuotation` atomic safety & overflow |
-| 41 | Inventory | BH-018, BH-021 | FIXED_UNIT | Pending | Stock/cost math & privacy mask |
-| 42 | Shared Finance (Shared Spaces) | BH-001, BH-020, BH-031, BH-034, BH-043 | FIXED_UNIT (BH-001/020) | Pending | Wipe Keystore/files on reset, `BackHandler`, camera saveable, mixed EN/BM |
-| 43 | Family Finance | BH-021 | FIXED_UNIT | Pending | Member allocation masking & validation |
-| 44 | Money Calendar | BH-025 | Pending | Pending | Deep-link overlay clearing, date grid |
-| 45 | Reports & Exports | BH-021 | FIXED_UNIT | Pending | CSV/PDF/share respects privacy mask |
-| 46 | Notifications & Reminders | BH-006, BH-025, BH-035 | Pending | Pending | Deep link overlay handling, notification preference state |
-| 47 | Settings Hub | BH-023, BH-024, BH-030, BH-042, BH-043 | FIXED_UNIT | EMULATOR_PASS | Verified all 7 groups, Appearance (`Verde.`/`Pure`/`Candy`), EN/BM, Security |
-| 48 | Dashboard Studio | BH-038, BH-039 | FIXED_UNIT | STATIC_OK | Card toggle persistence & theme consistency |
-| 49 | Widget Studio | BH-038, BH-039 | FIXED_UNIT | STATIC_OK | Theme preview & `candySwitchColors()` theming (`CandySwitchRenderTest` 1/1) |
-| 50 | Backup, Restore & Auto-Backup | BH-001, BH-008, BH-009, BH-033 | FIXED_UNIT | STATIC_OK | Full wipe of Keystore/prefs/WorkManager, bounded read, SHA-256 normalization, dirty edit discard prompt |
-| 51 | Connected Devices (Device Sync) | BH-001 | FIXED_UNIT | STATIC_OK | Wipe `duit_device_sync`, Keystore key, base/tmp files on factory reset |
-| 52 | Help Centre & Feedback | BH-028, BH-044 | FIXED_UNIT | STATIC_OK | Reset `SentContent`, `navigationBarsPadding()`, offline unit test verification (`FeedbackTest` 10/10) |
-| 53 | About & OTA Updates | BH-024, BH-037 | FIXED_UNIT | STATIC_OK | Dead/navigation callbacks, `QA_ONBOARDING_PREVIEW` |
-| 54 | Developer Center & Dev Enrollment | BH-031, BH-032 | FIXED_UNIT | STATIC_OK | Enrollment `BackHandler` & dead callback, `DeveloperCenterShell` `isMoreHubRoot` & `imePadding()` (`DevCenter4Test` pass) |
-| 55 | Planning & Insights Keep-Alive Hosts | BH-022, BH-038, BH-040 | FIXED_UNIT | EMULATOR_PASS | `BackHandler` enabled while off-tab, Pure `isClean` chart leak, Reduce Motion |
-| 56 | Global Motion, Theme, Typography & A11y | BH-037..BH-042, BH-046 | FIXED_UNIT | EMULATOR_PASS | Verde Light coral contrast, Rail/Switch theme, `tnum`, `>=48dp` targets, Reduce Motion, `font_scale` 1.3/2.0, `SpatialGlassPill` contrast |
-| 57 | Global Localization (EN / BM) & Plurals | BH-042, BH-043, BH-047 | FIXED_UNIT | EMULATOR_PASS | 2,717 EN / 2,716 MS keys, `ModelTextTest` & `StringsParityTest`, BM statutory footer & Settings |
-| 58 | Beta Compose Render Test Gate | BH-044 | FIXED_UNIT | STATIC_OK | Un-skipped 3 Beta UI render tests (`1/1` each, `0` skipped); optional `DUIT_RENDER=1` artifact export |
+| 26 | Automatic Tracking | BH-002, BH-004, BH-005, BH-006 | FIXED_UNIT | DEVICE_PASS | Xiaomi 4-step flow + 13 supported apps disclosure + `Payments to Review` routing verified; real bank notification formats unvalidated |
+| 27 | Receipt OCR | BH-008, BH-009, BH-019, BH-034 | FIXED_UNIT | EMULATOR_PASS | Synthetic OCR verified on emulator; `ExifInterface`/OOM guards, retry `submissionId`; real thermal receipts unverified |
+| 28 | Receipt Vault | BH-001, BH-025 | FIXED_UNIT | DEVICE_PASS | Xiaomi `Receipt Vault` + My Tax Pocket header (`BH-050` Pass #2) verified cleanly |
+| 29 | Statement Import (CSV / XLSX / PDF) | BH-007, BH-008, BH-009, BH-021 | FIXED_UNIT | DEVICE_PASS | Xiaomi `Import Bank Statement` UI verified; CSV/XLSX/PDF parser unit/emulator tested; real bank PDFs unvalidated |
+| 30 | Financial Health / Quick Answers | BH-011, BH-012, BH-040 | FIXED_UNIT (BH-011/012) | DEVICE_PASS | Xiaomi `Quick Money Answers` (`RM 25.50`, all 4 Insights tabs) & `Money Health` 30-day (`RM 1,124.50 -> RM 1,116.10`) verified |
+| 31 | Financial Assistant & Playbooks | BH-016 | FIXED_UNIT | DEVICE_PASS | Xiaomi `Financial Assistant` rule-based prompt cards verified live |
+| 32 | Forecast | BH-016 | FIXED_UNIT | DEVICE_PASS | Search maps cleanly to `Money Health` 30-day projection on Xiaomi; unit overflow guards |
+| 33 | Financial Replay | BH-017 | FIXED_UNIT | EMULATOR_PASS | Verified unit bounds, localization, and emulator flows |
+| 34 | Net Worth | BH-010, BH-013 | FIXED_UNIT | DEVICE_PASS | Xiaomi `Net Worth & Assets` (`RM 1,124.50` coherent across wallets) verified; unit XIRR & dividend guards |
+| 35 | Investments & Dividends | BH-013, BH-020, BH-021 | FIXED_UNIT | STATIC_OK | `pct(bps)` negative formatting, future dividends, privacy mask unit-tested |
+| 36 | Malaysian Finance (Salary / Tax / Zakat / PTPTN / Tax Pocket) | BH-017, BH-021, BH-043, BH-050 | FIXED_UNIT (BH-017/021) | DEVICE_PASS | Xiaomi live checks: Salary (`RM 5,000 -> RM 4,305.35`), Income Tax (`RM 60,000 -> RM 1,320`), PTPTN (`RM 20,000 -> 8 yr 8 mo`), Zakat, `My Tax Pocket` header (`BH-050` Pass #2); LHDN e-PCB cross-check open |
+| 37 | Financial Calculators (Loans / Compare / Life / Emergency Fund) | BH-016, BH-018, BH-021, BH-049 | FIXED_UNIT | DEVICE_PASS | Xiaomi `Emergency Fund Planner` unclipped `FlowRow` pills (`BH-049` Pass #2) & overflow guards |
+| 38 | Business Mode (Overview / Hub) | BH-018, BH-021, BH-037 | FIXED_UNIT (BH-018/021) | DEVICE_PASS | Xiaomi `Business Mode` space switcher & intro screen verified live; accounting math unit-tested |
+| 39 | Invoices | BH-018, BH-021 | FIXED_UNIT | STATIC_OK | Payment recording overflow, privacy mask unit-tested; emulator lifecycle verified |
+| 40 | Quotations | BH-018, BH-021 | FIXED_UNIT | STATIC_OK | `convertQuotation` atomic safety & overflow unit-tested |
+| 41 | Inventory | BH-018, BH-021 | FIXED_UNIT | STATIC_OK | Stock/cost math & privacy mask unit-tested |
+| 42 | Shared Finance (Shared Spaces) | BH-001, BH-020, BH-031, BH-034, BH-043 | FIXED_UNIT (BH-001/020) | PARTIAL (DEVICE_UI / BLOCKED_EXTERNAL) | Xiaomi `Shared Finance (Beta)` UI verified; live Google Drive shared folder & physical QR camera scan remain `BLOCKED_EXTERNAL` |
+| 43 | Family Finance | BH-021 | FIXED_UNIT | STATIC_OK | Member allocation masking & validation unit-tested |
+| 44 | Money Calendar | BH-025 | FIXED_UNIT | DEVICE_PASS | Xiaomi Calendar launched from Home top bar verified live (`03c_calendar.png`) |
+| 45 | Reports & Exports | BH-021 | FIXED_UNIT | STATIC_OK | CSV/PDF/share respects privacy mask |
+| 46 | Notifications & Reminders | BH-006, BH-025, BH-035 | FIXED_UNIT | DEVICE_PASS | Settings entries + Android 17 `POST_NOTIFICATIONS` permission state verified live on Xiaomi |
+| 47 | Settings Hub | BH-023, BH-024, BH-030, BH-042, BH-043, BH-051 | FIXED_UNIT | DEVICE_PASS | Xiaomi 7 groups, `Privacy & Your Data`, `Appearance` (3 themes, Low/Mid/High glass, Reduce Motion, unclipped `Language` `FlowRow` `BH-051` Pass #2) |
+| 48 | Dashboard Studio | BH-038, BH-039 | FIXED_UNIT | DEVICE_PASS | Xiaomi `Dashboard Customization` verified live (`19h_dashboard_studio.png`) |
+| 49 | Widget Studio | BH-038, BH-039 | FIXED_UNIT | DEVICE_PASS | Xiaomi `Widgets` live preview + styles verified (`19g_widget_studio.png`); `CandySwitchRenderTest` (`1/1`) |
+| 50 | Backup, Restore & Auto-Backup | BH-001, BH-008, BH-009, BH-033 | FIXED_UNIT | DEVICE_PASS | Xiaomi `Automatic Backup` UI verified (`17e_auto_backup.png`); live Google Drive folder picker remains `BLOCKED_EXTERNAL` |
+| 51 | Connected Devices (Device Sync) | BH-001 | FIXED_UNIT | DEVICE_PASS | Xiaomi `Device Sync (Beta)` UI (`Xiaomi 2602DPT53G`) verified (`17f_device_sync.png`); dual-phone Drive sync `BLOCKED_EXTERNAL` |
+| 52 | Help Centre & Feedback | BH-028, BH-044 | FIXED_UNIT | DEVICE_PASS | Xiaomi 12-topic `Help Centre` verified live (`19d_help_centre_ok.png`); offline `FeedbackTest` (`10/10`) |
+| 53 | About & OTA Updates | BH-024, BH-037 | FIXED_UNIT | DEVICE_PASS | Xiaomi `About duit. Version 12.0.0` + `Preview full onboarding` verified live (`19e_about_ok.png`) |
+| 54 | Developer Center & Dev Enrollment | BH-031, BH-032 | FIXED_UNIT | BLOCKED_EXTERNAL | `DevCenter4Test` & `console.test.mjs` (`12/12`) pass; live deploy awaiting owner approval (`0002_dev_center_4.sql` + `wrangler deploy`) |
+| 55 | Planning & Insights Keep-Alive Hosts | BH-022, BH-038, BH-040 | FIXED_UNIT | DEVICE_PASS | Xiaomi Home/Explore/Insights & `BackHandler` lifecycle verified live |
+| 56 | Global Motion, Theme, Typography & A11y | BH-037..BH-042, BH-046, BH-048..051 | FIXED_UNIT | DEVICE_PASS | Verified live on Xiaomi 120 Hz (`0.00%–0.30%` modern jank, `0` Missed Vsync), `Reduce Motion`, `font_scale` 1.3/2.0, `Pure` Low/Mid/High, rapid stress (`0` crashes) |
+| 57 | Global Localization (EN / BM) & Plurals | BH-042, BH-043, BH-047, BH-051 | FIXED_UNIT | DEVICE_PASS | 2,717 EN / 2,716 MS keys, `ModelTextTest` & `StringsParityTest`; Xiaomi BM Home/Explore/Appearance & Language `FlowRow` verified |
+| 58 | Beta Compose Render Test Gate | BH-044 | FIXED_UNIT | STATIC_OK | All 3 Beta Compose render tests execute & pass (`1/1` each, `0` skipped); optional `DUIT_RENDER=1` export |
 
 ---
 
-## 2. Confirmed Bug Register (`BH-001` .. `BH-044`)
+## 2. Confirmed Bug Register (`BH-001` .. `BH-051`)
 
 ### CP44 — Security, Wipe, Automation, Cards, Importer & Backup
 
@@ -147,9 +147,34 @@ Status legend: `AUDIT_OPEN` (audited, fixes queued), `STATIC_OK` (code audited c
 | BH-046 | P1 | Selected Pill WCAG Contrast | `SpatialGlassComponents.kt` (`SpatialGlassPill`) | Live Pass #1 screenshot inspection of Candy Bubble `TransactionEditorSheet` showed `DeepTeal` text and category icon rendered on dark crimson `colors.expense` (`#9C1139`) selected pills (`Expense`, `Food & Dining`). Replaced fixed `DeepTeal` ink with luminance-aware ink (`resolvedContainer.luminance() > 0.22f -> DeepTeal else Color.White`) and wrapped `leadingIcon` + label in `CompositionLocalProvider(LocalContentColor provides resolvedContent)`. Re-verified crisp white text + icon on Pass #2 screenshot. | FIXED_VERIFIED |
 | BH-047 | P2 | BM Explore Footer Localization | `strings.xml`, `values-ms/strings.xml`, `FinancialHubScreen.kt` | Live Pass #1 BM `Explore` screenshot showed mixed EN/BM statutory footer (`YA 2025 tax · EPF 2025 · PERKESO from Oct 2024`). Added localized `ui_hub_statutory_ruleset` (`cukai TT 2025 · KWSP 2025 · PERKESO mulai Okt 2024` in BM) and wired `FinancialHubScreen.kt` while keeping `MalaysiaStatutory.RULESET_LABEL` intact. Re-verified live on Pass #2 UI dump. | FIXED_VERIFIED |
 
+### CP51 — Physical Xiaomi Bug Hunt & Clean Pass #2 (2026-12-06)
+
+| ID | Severity | Area | Location(s) | Summary | Status |
+|---|---|---|---|---|---|
+| BH-048 | P2 | Guided Permissions Layout | `OnboardingPermissionsPage.kt`, `CandyBubbleComponents.kt` | `PermissionStepCard` badge `Row` clipped `"Recommended for your choice"` beside `"Off"`, and post-denial OS hint placed card 2 flush against sticky `Continue`. Replaced badge `Row` with `FlowRow`, enabled `maxLines = 2` + `TextOverflow.Ellipsis` on `CandyStatusBadge`, and added bottom scroll `Spacer(16.dp)` + `HorizontalDivider`. Verified unclipped in Pass #2 (`p2_04_permissions_fix.png`). | FIXED_VERIFIED |
+| BH-049 | P2 | Emergency Fund Planner Pills | `FinancialHubScreen.kt` (`emergencyTool`) | Equal `Modifier.weight(1f)` `PrismaticButton` row with `20.dp` horizontal padding truncated `"12 months"` to `"12 mon..."` at `1.0x` font scale. Switched horizon selector to `FlowRow` of `SpatialGlassPill`. Verified unclipped `"3 months"`, `"6 months"`, `"12 months"` in Pass #2 (`p2_02_emergency_fix.png`). | FIXED_VERIFIED |
+| BH-050 | P2 | My Tax Pocket Top Bar | `MyTaxPocketUi.kt` (`MyTaxPocketScreen`) | `screenHeading` (`30.sp` Fredoka display font) truncated `"My Tax Pocket"` to `"My Tax Poc..."` beside Close + Export + Add icon buttons in Candy Bubble. Adjusted heading to `22.sp` / `lineHeight = 26.sp` (`maxLines = 2`) with `8.dp` spacing. Verified unclipped in Candy Bubble on Pass #2 (`p2_03b_candy_tax_pocket_fix.png`). | FIXED_VERIFIED |
+| BH-051 | P2 | Settings Language Pill Row | `SettingsHubScreen.kt` (`AppLanguage`) | Equal `Modifier.weight(1f)` `Row` truncated `"Bahasa Melayu"` to `"Bahasa Mel..."` at `1.0x` font scale across EN and BM UI. Replaced `Row` with `FlowRow` of `SpatialGlassPill` (matching the adjacent Motion selector). Verified unclipped in Pass #2 (`p2_01_language_fix.png`). | FIXED_VERIFIED |
+
 ---
 
-## 3. CP49–CP50 Final Gate Summary (2026-12-05)
+## 3. CP51 Final Physical Gate Summary (2026-12-06)
+
+- **Open P0/P1/P2/P3 bugs**: **0** (`BH-001`..`BH-051` all `FIXED_UNIT` or `FIXED_VERIFIED`; zero open entries remain).
+- **Post-Final-Edit Regression Verification (CP51, emulators closed)**:
+  - `:app:testDebugUnitTest`: **92 suites**, **438 / 438** passed (`0` failures, `0` errors, `0` skipped).
+  - `:app:testBetaUnitTest`: **100 suites**, **470 tests** (**469 passed**, `0` failures, `0` errors, **`1` skipped** = `com.diniy.duit.feedback.LiveFeedbackSmokeTest`, gated on `DUIT_FEEDBACK_LIVE=1`; `SavingsGoalFormRenderTest`, `CandySwitchRenderTest`, `CandyButtonRenderTest` all `1/1`, `0` skipped).
+  - `node --test companions/web/core.test.cjs`: **3 / 3** passed.
+  - `node --test test/console.test.mjs` (`C:\Users\SV\Documents\duit-developer-console`): **12 / 12** passed.
+  - `:app:assembleBenchmark` (`12.0.0` / `12000000`), `:app:assembleDebug`, `:app:assembleBeta`, `:app:verifyBetaReleaseIsolation`, `:wear:assembleBenchmark`: all **PASS**.
+- **CP51 Staging & Physical Xiaomi Verification (`adb-MRUSLJZ9F6EE6DJJ-gJurQa._adb-tls-connect._tcp`, Xiaomi `2602DPT53G`, Android 17 / API 37, `1268x2756`, `520 dpi`, `120.00 Hz`)**:
+  - Staged phone QA APK: `C:\Users\SV\Documents\duit-release-staging\v12.0.0-qa\duit-12.0.0-qa-bench.apk` (`29,621,088` bytes, SHA-256 `060479c56918cbf58d98194bec73d144a4ac648721b07f5c6b9015a310d5c7f1`).
+  - Staged wear QA APK: `C:\Users\SV\Documents\duit-release-staging\v12.0.0-qa\duit-12.0.0-qa-wear-bench.apk` (`21,640,671` bytes, SHA-256 `c33ab07305c2cbcac14be6a5a76cfed4124c994a3fc2b52ce6d8824fccd6a0cb`).
+  - **Pass #1**: In-place upgrade preserved CP43 QA data (`01_upgrade_home.png`); `pm clear` fresh onboarding (`299 ms`), `BM <-> EN` Welcome toggle, 8-slide Intro, Goals, real Android 17 `POST_NOTIFICATIONS` double-denial recovery, Notification Access launch, Bank/TnG wallet & Maybank 4812 debit card, `<10s` keypad `RM 25.50` tx & `RM 50.00` transfer, `FLAG_SECURE` hide toggle black screencap, `Explore` Personal/Business/Shared, Calculators, Automatic Tracking (4 steps + 13 apps), Bank Statement Import, Receipt Vault, Automatic Backup, Device Sync, Settings Hub/Studios/Privacy/Help/About, Pure Low/Mid/High glass, Candy/Verde Light/Dark/System, Reduce Motion, Commission QA toggle, BM Home/Explore (`BH-047`), `font_scale` `1.3` & `2.0`, rapid tab/sheet/back stress, `0` crashes in `logcat -b crash -d`. Found `BH-048`..`BH-051`.
+  - **Clean Pass #2 & Benchmarks (final staged APK)**: Verified all 4 fixes (`BH-048`..`BH-051`) visually clean & unclipped (`p2_01..p2_04b`), `Verde.` Light cold start `202 / 210 / 207 / 194 / 182 ms` (Run 2–5 median **`200.5 ms`** vs CP43 `283 ms`), `TOTAL PSS` `98,813 KB` (`T+1.5s`) / `115,032 KB` (`T+5.0s`, vs CP43 `117,652 KB`), `0.00%–0.30%` modern `FrameTimeline` jank across all 6 active theme/mode pairs (`0.60%` Reduce Motion ON), **`0` Missed Vsync** throughout, `0` crashes in `logcat -b crash -d`, and verified production `com.diniy.duit.beta` v`11.1.1` (`11001001`, `lastUpdateTime=2026-11-30 20:50:49`) untouched.
+  - **Remaining unverified / external items**: Physical Wear OS watch pairing, live Google Drive sync / Shared Finance folder & physical QR camera scan, real bank notification/PDF samples, real thermal-receipt OCR, LHDN e-PCB official cross-check, owner-approved Dev Center 4.0 backend deployment (`0002_dev_center_4.sql` + `wrangler deploy`), physical TalkBack swipe pass, and independent first-time human usability testing.
+
+### Previous CP49–CP50 Summary (2026-12-05)
 
 - **Open P0/P1/P2/P3 bugs**: **0** (`BH-001`..`BH-047` all `FIXED_UNIT` or `FIXED_VERIFIED`; zero open entries remain).
 - **CP49 Verification (post-final-code-edit, emulators closed)**:
