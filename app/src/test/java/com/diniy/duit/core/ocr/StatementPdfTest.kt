@@ -26,7 +26,7 @@ class StatementPdfTest {
     private val context = ApplicationProvider.getApplicationContext<Application>()
     private val line = "QA STATEMENT 01/12 GROCERY PURCHASE RM 25.50 BALANCE RM 4,976.35"
 
-    private fun pdf(protect: Boolean): File {
+    private fun pdf(protect: Boolean, userPassword: String = "user-pw"): File {
         PDFBoxResourceLoader.init(context)
         val file = File.createTempFile("statement", ".pdf", context.cacheDir)
         PDDocument().use { doc ->
@@ -39,7 +39,7 @@ class StatementPdfTest {
                 cs.endText()
             }
             if (protect) {
-                doc.protect(StandardProtectionPolicy("owner-pw", "user-pw", AccessPermission()).apply { encryptionKeyLength = 256 })
+                doc.protect(StandardProtectionPolicy("owner-pw", userPassword, AccessPermission()).apply { encryptionKeyLength = 256 })
             }
             doc.save(file)
         }
@@ -50,6 +50,13 @@ class StatementPdfTest {
     fun plainPdf_extractsEmbeddedText_withoutOcr() {
         val result = StatementPdf.extract(context, pdf(protect = false))
         assertEquals(1, result.pages)
+        assertEquals(0, result.ocrPages)
+        assertTrue(result.text, result.text.contains("GROCERY PURCHASE RM 25.50"))
+    }
+
+    @Test
+    fun ownerPasswordOnlyPdf_likeManyBankStatements_isDecryptedAndRead() {
+        val result = StatementPdf.extract(context, pdf(protect = true, userPassword = ""))
         assertEquals(0, result.ocrPages)
         assertTrue(result.text, result.text.contains("GROCERY PURCHASE RM 25.50"))
     }
